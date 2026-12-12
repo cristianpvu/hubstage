@@ -199,3 +199,9 @@ CREATE TABLE IF NOT EXISTS ai_jobs (
   finished_at   TEXT
 );
 CREATE INDEX IF NOT EXISTS ai_jobs_status ON ai_jobs (status, id);
+
+-- Ultima dată când fiecare worker a cerut de lucru (indicatorul „worker activ” din /surse).
+CREATE TABLE IF NOT EXISTS ai_workers (
+  worker        TEXT PRIMARY KEY,
+  last_seen     TEXT NOT NULL
+);

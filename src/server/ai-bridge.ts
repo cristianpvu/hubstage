@@ -55,10 +55,17 @@ export function completeJob(id: number, r: { ok: true; data: unknown; model?: st
   }
 }
 
-/** Ultima dată când un worker a cerut de lucru (pentru indicatorul din /surse). */
-const lastSeen = new Map<string, number>();
-export function markWorkerSeen(worker: string) { lastSeen.set(worker, Date.now()); }
-export function workersOnline(withinMs = 60_000): string[] {
+/**
+ * Ultima dată când un worker a cerut de lucru. Stă în bază, nu în memorie: în Next.js endpoint-urile și paginile nu
+ * împart starea modulelor. Scrierea e rărită la o dată la 5 s per worker.
+ */
+const lastWrite = new Map<string, number>();
+export function markWorkerSeen(worker: string) {
   const now = Date.now();
-  return [...lastSeen].filter(([, t]) => now - t < withinMs).map(([w]) => w);
+  if (now - (lastWrite.get(worker) ?? 0) < 5_000) return;
+  lastWrite.set(worker, now);
+  getDb().prepare("INSERT INTO ai_workers (worker, last_seen) VALUES (?, datetime('now')) ON CONFLICT(worker) DO UPDATE SET last_seen = excluded.last_seen").run(worker);
+}
+export function workersOnline(withinSeconds = 60): string[] {
+  return (getDb().prepare("SELECT worker FROM ai_workers WHERE last_seen > datetime('now', ?) ORDER BY worker").all(`-${withinSeconds} seconds`) as { worker: string }[]).map((r) => r.worker);
 }
