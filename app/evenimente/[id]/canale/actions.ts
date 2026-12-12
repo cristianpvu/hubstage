@@ -1,0 +1,84 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/server/session";
+import { getEvent } from "@/server/events";
+import {
+  acceptOffer, addChannel, addManualSales, createRfq, recordOffer, rejectOffer, removeChannel, requestReports, saveChannelTerms, simulateOffers,
+} from "@/server/channels";
+
+// Acțiunile ecranului Canale. Erorile de validare se întorc în pagină (?eroare=), ca organizatorul să vadă ce lipsește.
+const back = (id: string, msg?: string, anchor = "") => redirect(`/evenimente/${id}/canale${msg ? `?eroare=${encodeURIComponent(msg)}` : ""}${anchor}`);
+const num = (v: FormDataEntryValue | null) => { const s = String(v ?? "").trim().replace(",", "."); return s === "" ? null : Number(s); };
+
+async function run(id: string, f: () => unknown | Promise<unknown>, anchor = "") {
+  let err: string | undefined;
+  try { await f(); } catch (e) { err = e instanceof Error ? e.message : String(e); }
+  revalidatePath(`/evenimente/${id}`, "layout");
+  back(id, err, anchor);
+}
+
+export async function addChannelAction(id: string, form: FormData) {
+  const user = await requireUser();
+  const pick = String(form.get("pick") ?? "");
+  await run(id, () => pick === "__nou" || pick === "__propriu"
+    ? addChannel(id, user.id, { name: String(form.get(pick === "__nou" ? "name" : "own") ?? ""), kind: pick === "__propriu" ? "proprie" : "platforma" })
+    : addChannel(id, user.id, { id: pick }), "#canale");
+}
+
+export async function removeChannelAction(id: string, platformId: string) {
+  await requireUser();
+  await run(id, () => removeChannel(id, platformId), "#canale");
+}
+
+export async function saveTermsAction(id: string, platformId: string, form: FormData) {
+  await requireUser();
+  await run(id, () => saveChannelTerms(id, platformId, { email: String(form.get("email") ?? ""), procent: num(form.get("procent")) }), "#canale");
+}
+
+export async function manualSalesAction(id: string, form: FormData) {
+  const user = await requireUser();
+  await run(id, () => addManualSales(id, String(form.get("platform") ?? ""), user, {
+    category: String(form.get("category") ?? ""), tickets: Number(form.get("tickets")), price: num(form.get("price")) ?? NaN,
+    commission: num(form.get("commission")) ?? 0, date: String(form.get("date") ?? ""),
+  }), "#manual");
+}
+
+export async function requestReportsAction(id: string, form: FormData) {
+  const user = await requireUser();
+  const e = getEvent(id)!;
+  await run(id, () => requestReports(e, user, { from: String(form.get("from") ?? ""), to: String(form.get("to") ?? "") }, user.id), "#mesaje");
+}
+
+export async function createRfqAction(id: string, form: FormData) {
+  const user = await requireUser();
+  const e = getEvent(id)!;
+  const picked = form.getAll("platforms").map(String);
+  const extra = String(form.get("extra") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  await run(id, () => {
+    // platformele scrise de mână intră în catalogul organizatorului (fără să fie adăugate încă la eveniment)
+    const added = extra.map((name) => addChannel(id, user.id, { name }));
+    return createRfq(e, user, [...picked, ...added], String(form.get("note") ?? ""), user.id);
+  }, "#broker");
+}
+
+export async function recordOfferAction(id: string, offerId: number, form: FormData) {
+  await requireUser();
+  await run(id, () => recordOffer(offerId, { commission: num(form.get("commission")) ?? NaN, buyer_fee: num(form.get("buyer_fee")), payout_days: num(form.get("payout_days")), notes: String(form.get("notes") ?? "") }), "#broker");
+}
+
+export async function simulateOffersAction(id: string, rfqId: number) {
+  await requireUser();
+  await run(id, () => simulateOffers(rfqId), "#broker");
+}
+
+export async function acceptOfferAction(id: string, offerId: number) {
+  const user = await requireUser();
+  await run(id, () => acceptOffer(offerId, user, user.id), "#broker");
+}
+
+export async function rejectOfferAction(id: string, offerId: number) {
+  await requireUser();
+  await run(id, () => rejectOffer(offerId), "#broker");
+}

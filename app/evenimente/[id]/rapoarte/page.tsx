@@ -14,7 +14,7 @@ import { confirmReport, reextractReport, rejectReport, uploadReports } from "./a
 
 export const dynamic = "force-dynamic";
 
-const TY: Record<string, string> = { link: "LINK", pdf: "PDF", xls: "XLS", captura: "PNG" };
+const TY: Record<string, string> = { link: "LINK", pdf: "PDF", xls: "XLS", captura: "PNG", manual: "MAN" };
 const PAGE = 12;
 const FILTERS = [
   ["toate", "Toate"],

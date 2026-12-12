@@ -1,0 +1,13 @@
+/* Canale: canalele de vânzare, vânzările introduse de mână, mesajele către platforme și brokerul de ticketing. */
+.pg-canale section{margin-bottom:18px}
+.pg-canale .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pg-canale input[type=date],.pg-canale input[type=number],.pg-canale select{background:var(--s2);border:1px solid var(--l);border-radius:8px;color:var(--t);font:inherit;padding:7px 10px;height:34px}
+.pg-canale input[type=text]{height:34px;padding:7px 10px}
+.pg-canale .w80{width:80px!important}.pg-canale .w120{width:120px!important}.pg-canale .w220{width:220px!important}
+.pg-canale .msg{border-top:1px solid var(--l);padding:12px 0}
+.pg-canale .msg pre{white-space:pre-wrap;font:inherit;font-size:13px;color:var(--m);margin-top:6px}
+.pg-canale .offers td b{font-family:var(--disp);font-size:20px}
+.pg-canale .best{outline:1px solid color-mix(in srgb,var(--ok) 50%,transparent);border-radius:8px}
+.pg-canale .chk{display:inline-flex;gap:6px;align-items:center;background:var(--s2);border:1px solid var(--l);border-radius:99px;padding:5px 12px;font-size:13px}
+.pg-canale .chk input{accent-color:var(--pink)}
+@media (max-width:700px){.pg-canale .w220{width:100%!important}}
