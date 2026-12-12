@@ -1,11 +1,10 @@
 import { redirect } from "next/navigation";
-import "../styles/login.css";
 import { currentUser } from "@/server/session";
-import { AuthPage } from "../login/AuthPage";
+import { AuthForm } from "../AuthForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function Inregistrare() {
   if (await currentUser()) redirect("/evenimente");
-  return <AuthPage mode="signup" />;
+  return <AuthForm mode="signup" />;
 }

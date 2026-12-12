@@ -154,6 +154,8 @@ tr:last-child td{border-bottom:0}
 .dt a.chip{height:26px}
 .pager .pg a{border-radius:6px;border:0;color:var(--m);height:26px;min-width:26px}
 .pager .pg a:hover{background:rgba(255,255,255,.05)}
+.pager .pg span{min-width:26px;height:26px;display:grid;place-items:center;color:var(--d)}
+.pager .pg span.off{opacity:.4}
 .pager .pg a.on{background:rgba(255,255,255,.09);color:var(--t);box-shadow:var(--hi)}
 .toolbar{gap:6px}
 .toolbar .chip+.chip{margin-left:0}

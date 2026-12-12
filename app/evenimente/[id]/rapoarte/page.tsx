@@ -1,6 +1,7 @@
 import Link from "next/link";
 import "../../../styles/pages/rapoarte.css";
 import { Header } from "@/components/Header";
+import { Pager } from "@/components/Pager";
 import { requireEvent, pill } from "@/server/events";
 import { decont } from "@/server/calc/decont";
 import { allPlatforms, extractionOf, reports, type ReportRow } from "@/server/calc/sales";
@@ -191,13 +192,7 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
           </div>
           <div className="pager">
             <span>{filtered.length ? `${(page - 1) * PAGE + 1}–${Math.min(filtered.length, page * PAGE)} din ${filtered.length} de rapoarte` : "Niciun raport"}</span>
-            {pages > 1 ? (
-              <div className="pg">
-                <Link href={lnk({ p: Math.max(1, page - 1) })} aria-label="Pagina anterioară">‹</Link>
-                {Array.from({ length: pages }, (_, i) => i + 1).map((x) => <Link key={x} href={lnk({ p: x })} className={x === page ? "on" : undefined}>{x}</Link>)}
-                <Link href={lnk({ p: Math.min(pages, page + 1) })} aria-label="Pagina următoare">›</Link>
-              </div>
-            ) : null}
+            <Pager page={page} pages={pages} href={(p) => lnk({ p })} />
           </div>
         </div>
       </div>

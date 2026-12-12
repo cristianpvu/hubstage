@@ -1,6 +1,7 @@
 import Link from "next/link";
 import "../../../styles/pages/tablou.css";
 import { Header } from "@/components/Header";
+import { Pager } from "@/components/Pager";
 import { requireEvent, pill } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { decont } from "@/server/calc/decont";
@@ -114,7 +115,6 @@ export default async function Tablou({ params, searchParams }: { params: Promise
     return str ? `?${str}` : "?";
   };
   const pages = Math.max(1, Math.ceil(lines.total / PAGE));
-  const pageLinks = [...new Set([1, page - 1, page, page + 1, pages])].filter((x) => x >= 1 && x <= pages).sort((a, b) => a - b);
 
   return (
     <>
@@ -162,7 +162,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           <div className="panel">
             <div className="ph2">
               <h3>Vânzări pe zile</h3>
-              <div className="r"><div className="seg"><Link href={q({ unit: undefined })} className={unit === "gross" ? "on" : undefined}>Lei</Link><Link href={q({ unit: "bilete" })} className={unit === "tickets" ? "on" : undefined}>Bilete</Link></div></div>
+              <div className="r"><div className="seg"><Link href={q({ unit: undefined })} scroll={false} className={unit === "gross" ? "on" : undefined}>Lei</Link><Link href={q({ unit: "bilete" })} scroll={false} className={unit === "tickets" ? "on" : undefined}>Bilete</Link></div></div>
             </div>
             {n ? (
               <svg id="bars" viewBox="0 0 900 230" preserveAspectRatio="none" role="img" aria-label="Vânzări zilnice pe platforme">
@@ -279,13 +279,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           </div>
           <div className="pager">
             <span>{lines.total ? `${(page - 1) * PAGE + 1}–${Math.min(lines.total, page * PAGE)} din ${lei(lines.total)} de rânduri` : "Niciun rând de vânzare încă"}</span>
-            {pages > 1 ? (
-              <div className="pg">
-                <Link href={q({ p: Math.max(1, page - 1) })} aria-label="Pagina anterioară">‹</Link>
-                {pageLinks.map((x) => <Link key={x} href={q({ p: x })} className={x === page ? "on" : undefined}>{x}</Link>)}
-                <Link href={q({ p: Math.min(pages, page + 1) })} aria-label="Pagina următoare">›</Link>
-              </div>
-            ) : null}
+            <Pager page={page} pages={pages} href={(p) => q({ p })} />
           </div>
         </div>
       </div>

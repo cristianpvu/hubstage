@@ -70,7 +70,7 @@ Dacă trecem pe Postgres mai târziu: schema e SQL simplu; FTS5 → `tsvector`, 
 
 ```
 app/                         rutele Next.js
-  login/, inregistrare/      intrare și creare cont (email + parolă), cu animația cu valuri
+  (auth)/                    login și înregistrare, cu un layout comun ca animația să nu repornească
 proxy.ts                     trimite la /login cererile fără sesiune; sesiunea se verifică pe server (session.ts)
   evenimente/                lista: KPI, carduri cu afiș, filtre, căutare, tabelul celor trecute
   evenimente/nou             eveniment nou: culorile extrase din afiș, detalii, categorii, platforme (ciornă)

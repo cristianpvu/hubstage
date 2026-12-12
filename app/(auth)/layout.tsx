@@ -1,12 +1,12 @@
-import { AuthForm } from "./AuthForm";
+import "../styles/login.css";
 import { Waves } from "./Waves";
 
-export function AuthPage({ mode, next }: { mode: "login" | "signup"; next?: string }) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="login">
       <section className="side">
         <span className="logo">HUB<span className="st">STAGE</span></span>
-        <AuthForm mode={mode} next={next} />
+        {children}
       </section>
       <section className="stage" aria-hidden="true"><Waves /></section>
     </div>
