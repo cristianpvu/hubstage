@@ -128,6 +128,12 @@ export function findPlace(text: string): { city?: Found<string>; country?: Found
   }
   const v = /\b(?:loca[țt]ia|loca[țt]ie|locul|venue|sala|la sala|în sala|in sala|at)\s*:?\s+([A-ZĂÎÂȘȚ][\wăîâșțĂÎÂȘȚ.'&-]+(?:\s+[A-ZĂÎÂȘȚ0-9][\wăîâșțĂÎÂȘȚ.'&-]+){0,4})/.exec(text);
   if (v) out.venue = { value: v[1].replace(/[,.]$/, ""), from: snippet(text, v.index, v[0].length), by: "text" };
+  // „… la Arenele Romane, București”: locul e grupul cu majuscule de după „la/pe/în”, urmat de virgulă și oraș.
+  if (!out.venue && out.city) {
+    const re = new RegExp(`\\b(?:la|pe|în|in|at)\\s+((?:[A-ZĂÎÂȘȚ][\\wăîâșțĂÎÂȘȚ.'&-]*\\s*){1,5}),\\s*${out.city.value}`, "u");
+    const m = re.exec(text);
+    if (m) out.venue = { value: m[1].trim(), from: snippet(text, m.index, m[0].length), by: "text" };
+  }
   return out;
 }
 
@@ -156,7 +162,9 @@ export function extractDeterministic(text: string, catalog: { id: string; name: 
   // Numele: subiectul unui email („Subject:” / „Subiect:”), sau primul rând scurt fără dată/preț.
   const subj = /^(?:subject|subiect|re|fwd?)\s*:\s*(.+)$/im.exec(t);
   const first = t.split("\n").map((l) => l.trim()).find((l) => l.length >= 3 && l.length <= 70 && !/^(from|to|de la|către|catre|date|data|cc)\s*:/i.test(l) && !/\d{1,2}[./]\d{1,2}|lei|eur|€|@/i.test(l));
-  const nm = subj?.[1].replace(/^(fwd?|re)\s*:\s*/i, "").trim() || first;
+  // „concertul Fluxus Live la …”: numele e grupul cu majuscule de după cuvântul care spune tipul evenimentului.
+  const named = /\b(?:concertul|festivalul|spectacolul|evenimentul|show-ul|turneul|piesa|conferin[țt]a|gala|concert|festival)\s+(?:„|")?((?:[A-Z0-9ĂÎÂȘȚ][\wăîâșțĂÎÂȘȚ'&!.-]*\s?){1,6})/u.exec(t);
+  const nm = subj?.[1].replace(/^(fwd?|re)\s*:\s*/i, "").trim() || named?.[1].trim().replace(/[.,]$/, "") || first;
   if (nm) out.name = { value: nm.slice(0, 80), from: nm.slice(0, 80), by: "text" };
   const art = /(?:^|[\s(])(?:[Aa]rti[șs]ti|[Ll]ine-?up|LINE-?UP|ARTI[ȘS]TI|[Ff]eaturing|feat\.|with)\s*:?\s+([A-ZĂÎÂȘȚ][^\n.]{2,140})/.exec(t);
   if (art) out.artists = art[1].split(/,|\s+și\s+|\s+si\s+|\s+and\s+|&/).map((s) => s.trim()).filter((s) => s.length > 1 && s.length < 40).slice(0, 12)
