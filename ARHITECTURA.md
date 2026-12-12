@@ -75,7 +75,7 @@ proxy.ts                     trimite la /login cererile fără sesiune; sesiunea
   evenimente/                lista: KPI, carduri cu afiș, filtre, căutare, tabelul celor trecute
   evenimente/nou             eveniment nou: culorile extrase din afiș, detalii, categorii, platforme (ciornă)
   evenimente/[id]/tablou     KPI, vânzări pe zile, harta sălii, platforme, „De rezolvat”, ultimele vânzări
-  evenimente/[id]/rapoarte   adaugă (fișiere, captură lipită, link), flux pe zile cu filtre, căutare și paginare;
+  evenimente/[id]/rapoarte   adaugă (fișiere, captură lipită) în stânga, flux pe zile cu filtre, căutare și paginare;
                              organizatorul răspunde doar la o categorie nouă (ținută minte în meta.aliases)
   evenimente/[id]/declaratii împărțirea încasărilor, calendarul termenelor, tabelul cu proveniență sau gol
   evenimente/[id]/decont     așteptat vs. primit pe platforme, dovada, mailul de reclamație, viramentele

@@ -139,17 +139,22 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
     return (
       <article className={`it${loss ? " flag" : ""}${old ? " old" : ""}`}>
         {ty}
-        <div className="t"><b>{title(r)}</b><div>{sub}</div></div>
-        {old ? <span /> : (
-          <div className="chk">
-            <span>total</span>
-            <span>prețuri</span>
-            {loss ? <span className="w">comision {rate != null ? `${num1(rate)}% · ` : ""}−{lei(-loss)} lei</span> : rate != null ? <span>comision {num1(rate)}%</span> : null}
-          </div>
-        )}
-        {loss ? <Link className="go" href={`/evenimente/${id}/decont`}>Vezi în Decont</Link> : (
-          <div className="sum"><b>{plus}{lei(r.tickets)}</b><div>bilete · {plus}{lei(r.gross)} lei</div></div>
-        )}
+        <div className="t">
+          <b>{title(r)}</b>
+          <div>{sub}</div>
+          {old ? null : (
+            <div className="chk">
+              <span>total</span>
+              <span>prețuri</span>
+              {loss ? <span className="w">comision {rate != null ? `${num1(rate)}% · ` : ""}−{lei(-loss)} lei</span> : rate != null ? <span>comision {num1(rate)}%</span> : null}
+            </div>
+          )}
+        </div>
+        <div className="sum">
+          <b>{plus}{lei(r.tickets)}</b><div>bilete</div>
+          <div className="g">{plus}{lei(r.gross)} lei</div>
+          {loss ? <Link className="go" href={`/evenimente/${id}/decont`}>Vezi în Decont</Link> : null}
+        </div>
       </article>
     );
   };
@@ -159,8 +164,9 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
       {all.some((x) => x.s === "citire") ? <meta httpEquiv="refresh" content="4" /> : null}
       <Header event={pill(event)} active="rapoarte" />
       <div className="wrap pg-rapoarte">
-        <AddReport action={uploadReports.bind(null, id)} platforms={platforms.map((p) => ({ id: p.id, name: p.name, color: p.color ?? event.accent }))} />
-
+        <div className="lay">
+        <aside><AddReport action={uploadReports.bind(null, id)} platforms={platforms.map((p) => ({ id: p.id, name: p.name }))} /></aside>
+        <div className="main-col">
         <div className="toolbar">
           <div className="seg">
             {FILTERS.map(([k, label]) => {
@@ -208,6 +214,8 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
             <Pager page={page} pages={pages} href={(p) => lnk({ p })} />
           </div>
         ) : null}
+        </div>
+        </div>
       </div>
     </>
   );
