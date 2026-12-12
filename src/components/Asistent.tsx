@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
-import { askHelp } from "@/server/actions/asistent";
-import type { GuideSection, HelpAnswer } from "@/server/asistent";
+import { askHelp, quickAnswer } from "@/server/actions/asistent";
+import type { GuideSection, HelpAnswer, VerifiedRule } from "@/server/asistent";
 
 // Asistentul din colțul paginii: „Despre pagina asta” (ghidul, fără AI) și întrebări. Pentru platformă răspunde din
 // ghid; pentru taxe, termene, avize, din textele oficiale, cu citate verificate. Niciun răspuns fără sursă.
-type Msg = { q: string; a: HelpAnswer | null };
+type Quick = { legal: boolean; rules: VerifiedRule[]; sections: GuideSection[] };
+type Msg = { q: string; quick: Quick | null; a: HelpAnswer | null };
 
 export function Asistent({ guide }: { guide: GuideSection[] }) {
   const path = usePathname() ?? "/";
@@ -25,10 +26,13 @@ export function Asistent({ guide }: { guide: GuideSection[] }) {
     const t = text.trim();
     if (!t || pending) return;
     setQ("");
-    setMsgs((m) => [...m, { q: t, a: null }]);
+    setMsgs((m) => [...m, { q: t, quick: null, a: null }]);
+    const idx = msgs.length;
+    // Pasul 1, instant: ce știm sigur (reguli verificate, ghid). Pasul 2: răspunsul formulat, cu citate verificate.
+    quickAnswer(t).then((quick) => setMsgs((m) => m.map((x, i) => (i === idx ? { ...x, quick } : x)))).catch(() => {});
     start(async () => {
       const a = await askHelp(t, eventId).catch(() => ({ kind: "nimic" as const, message: "Nu am putut răspunde acum. Încearcă din nou." }));
-      setMsgs((m) => m.map((x, i) => (i === m.length - 1 ? { ...x, a } : x)));
+      setMsgs((m) => m.map((x, i) => (i === idx ? { ...x, a } : x)));
     });
   };
 
@@ -54,7 +58,13 @@ export function Asistent({ guide }: { guide: GuideSection[] }) {
             {msgs.map((m, i) => (
               <div key={i} className="as-msg">
                 <div className="as-q">{m.q}</div>
-                {!m.a ? <div className="as-a sub">{/(tax|timbru|tva|impozit|termen|aviz|ucmr|lege)/i.test(m.q) ? "Caut în textele oficiale…" : "Caut în ghid…"}</div> : <Answer a={m.a} hrefOf={hrefOf} />}
+                {!m.a ? (
+                  <>
+                    {m.quick?.rules.length ? <Rules rules={m.quick.rules} /> : null}
+                    {m.quick && !m.quick.legal && m.quick.sections.length ? <div className="as-a">{m.quick.sections.map((s) => <p key={s.id}><b>{s.titlu}.</b> {s.text}</p>)}</div> : null}
+                    <div className="as-a sub">{m.quick?.legal ? "Formulez răspunsul din textele oficiale, cu citate verificate (poate dura până la un minut)…" : "Formulez răspunsul…"}</div>
+                  </>
+                ) : <Answer a={m.a} hrefOf={hrefOf} />}
               </div>
             ))}
           </div>
@@ -86,7 +96,7 @@ function Answer({ a, hrefOf }: { a: HelpAnswer; hrefOf: (s: GuideSection) => str
     <div className="as-a">
       {r.outcome === "raspuns" ? (
         <>
-          <p>{r.segments.map((s, i) => <span key={i}>{s.text}{s.citations.map((c, j) => <sup key={j} title={`„${c.citedText}”`}>[{c.ref}]</sup>)}</span>)}</p>
+          <p>{r.segments.map((s, i) => <span key={i} style={s.citations.length ? undefined : { color: "var(--m)" }}>{s.text}{s.citations.map((c, j) => <sup key={j} title={`„${c.citedText}”`}>[{c.ref}]</sup>)}</span>)}</p>
           <div className="as-src">
             {cits.map((c, i) => (
               <div key={i} className="as-quote"><b>{c.sourceTitle}, {c.ref}</b>{c.officialUrl ? <> · <a href={c.officialUrl} target="_blank" rel="noreferrer">textul oficial</a></> : null}<div>„{c.citedText}”</div></div>
@@ -94,20 +104,25 @@ function Answer({ a, hrefOf }: { a: HelpAnswer; hrefOf: (s: GuideSection) => str
             <span className="tag ok">citate verificate literal în textul oficial</span>
           </div>
         </>
-      ) : a.rules.length ? (
-        <>
-          <p>Din regulile verificate pe textul oficial:</p>
-          <div className="as-src">
-            {a.rules.map((x) => (
-              <div key={x.id} className="as-quote"><b>{x.label}</b> · {x.source}{x.ref ? `, ${x.ref}` : ""}{x.url ? <> · <a href={x.url} target="_blank" rel="noreferrer">textul oficial</a></> : null}<div>„{x.quote}”</div></div>
-            ))}
-            <span className="tag ok">citate verificate literal în textul oficial</span>
-          </div>
-        </>
-      ) : (
+      ) : null}
+      {a.rules.length ? <Rules rules={a.rules} /> : r.outcome === "raspuns" ? null : (
         <p className="sub">{r.outcome === "fara_surse" ? "Nu găsesc asta în textele oficiale pe care le avem. Nu răspundem din auzite: dacă e important, îți arătăm unde să întrebi." : r.outcome === "fara_cheie" ? "Asistentul juridic e oprit acum; textele oficiale sunt la Declarații, lângă fiecare sumă." : r.outcome === "citat_invalid" ? "Răspunsul găsit avea un citat care nu se regăsește exact în lege, așa că nu ți-l arătăm." : "Nu am putut răspunde acum. Încearcă din nou."}</p>
       )}
       {a.sections.length ? <div className="as-src">Vezi și: {a.sections.map((s) => <Link key={s.id} href={hrefOf(s)}>{s.titlu}</Link>)}</div> : null}
+    </div>
+  );
+}
+
+function Rules({ rules }: { rules: VerifiedRule[] }) {
+  return (
+    <div className="as-a">
+      <p>Regulile verificate legate de întrebare:</p>
+      <div className="as-src">
+        {rules.map((x) => (
+          <div key={x.id} className="as-quote"><b>{x.label}</b> · {x.source}{x.ref ? `, ${x.ref}` : ""}{x.url ? <> · <a href={x.url} target="_blank" rel="noreferrer">textul oficial</a></> : null}<div>„{x.quote}”</div></div>
+        ))}
+        <span className="tag ok">citate verificate literal în textul oficial</span>
+      </div>
     </div>
   );
 }

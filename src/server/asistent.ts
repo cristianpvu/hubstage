@@ -95,3 +95,10 @@ export async function helpAnswer(q: string, eventId?: string): Promise<HelpAnswe
     return { kind: "ghid", mode: "sectiuni", segments: [], sections: hits.slice(0, 1) };
   }
 }
+
+/** Primul pas, instant și fără AI: regulile verificate potrivite (pentru lege) și secțiunea din ghid. */
+export function quickHelp(q: string): { legal: boolean; rules: VerifiedRule[]; sections: GuideSection[] } {
+  const question = q.trim().slice(0, 500);
+  const legal = isLegal(question);
+  return { legal, rules: legal ? verifiedRulesFor(question) : [], sections: retrieveGuide(question).slice(0, 1) };
+}
