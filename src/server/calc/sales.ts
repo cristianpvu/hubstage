@@ -24,6 +24,15 @@ export type EventMeta = {
   momente?: { data: string; eticheta: string }[];
   /** Moneda evenimentului (ISO 4217): a prețurilor din categorii și a cifrelor din Tablou. Lipsă = RON. */
   currency?: string;
+  /** Țara evenimentului (ISO 3166, două litere). Lipsă = RO. */
+  country?: string;
+  /** Intrare liberă: fără categorii de bilete; avizele și raportările rămân. */
+  gratuit?: boolean;
+  artists?: string[]; cui?: string;
+  /** Textul din care a pornit evenimentul (email lipit, brief, email redirecționat), ca dovadă. */
+  intake?: { text: string; at: string; via?: "formular" | "email" };
+  /** Integrări declarate de organizator, pe platformă: linkul public de raport (îl citim) și dacă există o cheie API. */
+  integrari?: Record<string, { link?: string; cheie?: string }>;
   /** Procent din încasări ținut deoparte pentru retururi (anulare, amânare). Implicit 0. */
   rezerva_retur?: number;
 };

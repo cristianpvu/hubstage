@@ -17,3 +17,6 @@ export function validToken(eventId: string, token: string): boolean {
   const a = Buffer.from(publicToken(eventId)), b = Buffer.from(token);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+/** Adresa de evenimente a unui organizator: emailurile redirecționate aici devin ciorne (în demo: lipite în inbox). */
+export const intakeAddress = (userId: number) => `evenimente+${createHmac("sha256", secret()).update(`intake:${userId}`).digest("hex").slice(0, 10)}@hubstage.example`;
