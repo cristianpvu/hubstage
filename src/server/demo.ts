@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { venuesFile, zoneCapacities } from "./venues.ts";
 import { seedMarketingDemo } from "./marketing-demo.ts";
+import { demoPublicare } from "./publicare.ts";
 
 // Datele demo din design (design/design/*.html): evenimente, vânzări pe zile și categorii, rapoarte, viramente.
 // Totul e fictiv și marcat `demo` în meta sau în extraction, ca să poată fi șters oricând fără să atingă date reale.
@@ -240,6 +241,8 @@ export function seedDemo(db: DatabaseSync) {
       categories: e.categories, ...(e.momente ? { momente: e.momente } : {}), ...(e.tinta ? { tinta: e.tinta } : {}),
       // Adresele demo sunt pe domeniul rezervat .example: nu ajung la nimeni.
       contracts: Object.fromEntries(Object.entries(e.contracts).map(([pid, c]) => [pid, { ...c, email: `decontari@${pid}.example`, plata_zile: PAYOUT_DAYS[pid] ?? 14 }])),
+      // Publicarea demo: canalele live pe linkuri fictive (.example), cote pe canal proporționale cu vânzările.
+      publicare: demoPublicare(e),
       ...(e.kind === "festival" || e.capacity >= 10000 ? { rezerva_retur: 2 } : {}),
     };
     insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta), v?.id ?? null);

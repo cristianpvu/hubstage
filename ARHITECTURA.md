@@ -356,3 +356,12 @@ deschise efectiv în cercetare; o obligație fără sursă arată „în pregăt
     încrucișat prin leu și marcat ca orientativ.
   - Declarația impozitului reținut intră în planul de depuneri (`artisti-straini.impozit`): la contabil (D100)
     în România, la autoritatea țării în rest.
+
+## Lansare (publicarea pe canale)
+
+`src/server/publicare.ts`, afișat în `/evenimente/[id]/anunta` (secțiunea Lansare), deasupra mesajelor „Anunță pe toată lumea”.
+- **Pachetul de listare:** o singură descriere (editată o dată, `meta.publicare.descriere`, plus vârsta minimă și deschiderea porților), variante pe lungimi (titlu 80, rezumat 160, standard 1000, completă 5000 de caractere), copiere și export JSON/CSV (`/anunta/listare`). Nu presupunem formularul exact al vreunei platforme.
+- **Verificări înainte de publicare** (`prepublishChecks`, funcție pură): dată, locație, capacitate, prețuri, categorii ≤ capacitate, comision și termen de plată pe fiecare platformă, cote pe canale ≤ capacitate, descriere, afiș. Sunt de bun-simț, nu valori legale.
+- **Stadiul pe canal:** cerută → configurată → live (cu linkul public de bilete) / respinsă, în `meta.publicare.canale`. La trecerea în live se creează automat un link de tracking HubStage (`createLink` din marketing). „Simulează răspunsurile” mută cererile în „configurată” (demo).
+- **Cote pe canal** (`allocation`, funcție pură): vândut din cotă, ritmul pe 14 zile, estimarea până la eveniment; sugerează mutarea biletelor care ar rămâne nevândute la un canal lent către canalul care rămâne fără, rotunjit la 10.
+- Tabloul are în „De rezolvat” canalele care nu sunt încă live.
