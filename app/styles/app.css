@@ -229,3 +229,8 @@ header button.av:focus-visible{outline:2px solid var(--accent);outline-offset:2p
 .filing{scroll-margin-top:90px}
 .filing:target{box-shadow:0 0 0 1.5px var(--accent);animation:filing-in 1.2s ease-out}
 @keyframes filing-in{from{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 45%,transparent)}}
+/* Meniul evenimentului are multe tab-uri: se strânge, apoi derulează orizontal în loc să împingă restul antetului. */
+header nav{gap:16px;min-width:0;flex:0 1 auto;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:13.5px}
+header nav::-webkit-scrollbar{display:none}
+header nav a{flex:0 0 auto}
+header>:not(nav){flex-shrink:0}
