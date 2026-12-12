@@ -23,22 +23,12 @@ export default async function Decont({ params, searchParams }: { params: Promise
   const rows = d.payouts.filter((p) => filter === "toate" || (filter === "diferente" ? (p.diff ?? 0) < -0.5 : p.received == null));
   const nextDue = (pid?: string) => d.payouts.filter((x) => (!pid || x.platformId === pid) && x.received == null && x.dueOn).map((x) => x.dueOn as string).sort()[0];
 
-  // Banii evenimentului: brutul vândut se împarte în ce ai primit, comisionul din contract, ce s-a reținut în plus și ce urmează.
   const withContract = d.payouts.filter((p) => p.contractPct != null);
   const gross = d.payouts.reduce((a, p) => a + p.gross, 0);
   const received = d.payouts.reduce((a, p) => a + (p.received ?? 0), 0);
   const expectedAll = withContract.reduce((a, p) => a + (p.expected ?? 0), 0);
-  const expectedDone = withContract.filter((p) => p.received != null).reduce((a, p) => a + (p.expected ?? 0), 0);
   const pendingLei = d.payouts.filter((p) => p.received == null).reduce((a, p) => a + (p.expected ?? p.gross - p.retained), 0);
-  const fair = withContract.reduce((a, p) => a + (p.gross * (p.contractPct ?? 0)) / 100, 0);
   const extra = d.toRecover;
-  const parts = [
-    { k: "Primit", v: received, c: "var(--ok)" },
-    { k: "Comision din contract", v: fair, c: "rgba(255,255,255,.22)" },
-    { k: "Reținut în plus", v: extra, c: "var(--bad)" },
-    { k: "Urmează să primești", v: pendingLei, c: "hatch" },
-  ].filter((x) => x.v > 0.5);
-  const partsTotal = parts.reduce((a, x) => a + x.v, 0);
   const due = nextDue();
 
   const bad = d.platforms.find((p) => p.status === "diferenta");
@@ -54,9 +44,6 @@ export default async function Decont({ params, searchParams }: { params: Promise
         ],
       }
     : null;
-
-  // Scala graficului de comisioane: de la 0 până puțin peste cel mai mare procent
-  const scale = Math.max(8, ...d.platforms.map((p) => Math.max(p.retainedPct, p.contract?.procent ?? 0))) * 1.15;
 
   return (
     <>
@@ -88,28 +75,9 @@ export default async function Decont({ params, searchParams }: { params: Promise
           </div>
         </section>
 
-        {partsTotal > 0 ? (
-          <section className="panel flow">
-            <div className="ph2"><h3>Unde ajung banii</h3><div className="r"><span className="sub">{lei(Math.round(partsTotal))} lei vânduți prin platforme</span></div></div>
-            <div className="split" role="img" aria-label={parts.map((x) => `${x.k}: ${lei(Math.round(x.v))} lei`).join(", ")}>
-              {parts.map((x) => <i key={x.k} className={x.c === "hatch" ? "hatch" : undefined} style={{ width: `${(x.v / partsTotal) * 100}%`, background: x.c === "hatch" ? undefined : x.c }} />)}
-            </div>
-            <div className="legend">
-              {parts.map((x) => (
-                <div key={x.k}>
-                  <i className={x.c === "hatch" ? "hatch" : undefined} style={{ background: x.c === "hatch" ? undefined : x.c }} />
-                  <span>{x.k}</span>
-                  <b>{lei(Math.round(x.v))} lei</b>
-                  <em>{num1((x.v / partsTotal) * 100)}%</em>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
         <div className="lay">
           <section className="panel">
-            <div className="ph2"><h3>Pe platforme</h3></div>
+            <div className="ph2"><h3>Platforme</h3></div>
             {d.platforms.length ? d.platforms.map((p) => (
               <div key={p.platformId} className="pl">
                 <div className="n">
@@ -155,24 +123,16 @@ export default async function Decont({ params, searchParams }: { params: Promise
               <MailActions to={bad.contract?.email} subject={mail.subject} body={mail.body.join("\n\n")} />
             </section>
           ) : (
-            <section className="panel rates">
-              <div className="ok-head">
-                <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" /><path d="M14 24.5l6.5 6.5L34 17.5" /></svg>
-                <div><b>Comisioanele bat cu contractele</b><span>Fiecare platformă a reținut cât scrie în contract.</span></div>
+            <section className="panel allgood">
+              <div className="art" aria-hidden="true">
+                <div className="doc d1"><i /><i /><i /><i /></div>
+                <div className="doc d2"><i /><i /><i /><i /><i /></div>
+                <div className="doc d3"><i /><i /><i /></div>
+                <svg className="seal" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" /><path d="M19 33l9 9 18-19" /></svg>
+                {Array.from({ length: 14 }, (_, i) => <span key={i} className={`cf c${i}`} />)}
               </div>
-              <div className="scale">
-                {d.platforms.filter((p) => p.contract).map((p) => (
-                  <div key={p.platformId} className="rate">
-                    <span>{p.name}</span>
-                    <div className="axis">
-                      <i className="ct" style={{ left: `${(p.contract!.procent / scale) * 100}%` }} />
-                      <i className="rt" style={{ left: `${(p.retainedPct / scale) * 100}%`, background: color(p.color) }} />
-                    </div>
-                    <b>{num1(p.retainedPct)}%</b>
-                  </div>
-                ))}
-              </div>
-              <div className="key"><span><i className="rt" />reținut</span><span><i className="ct" />contract</span></div>
+              <h3>Ura! Totul e în regulă.</h3>
+              <p>Fiecare platformă a reținut exact cât scrie în contract. Nu ai nimic de reclamat.</p>
             </section>
           )}
         </div>
