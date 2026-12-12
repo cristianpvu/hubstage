@@ -260,10 +260,11 @@ export function launchSummary(e: EventRow, userId: number, now: string) {
 export function demoPublicare(e: { id: string; capacity: number; sales: { platform: string; tickets: number }[] }): Publicare {
   const tot = e.sales.reduce((a, s) => a + s.tickets, 0) || 1;
   const canale: Record<string, PubChannel> = {};
-  e.sales.forEach((s, i) => {
+  e.sales.forEach((s) => {
     canale[s.platform] = {
-      status: i === e.sales.length - 1 && e.sales.length > 2 ? "configurata" : "live",
-      url: i === e.sales.length - 1 && e.sales.length > 2 ? undefined : `https://bilete.example/${s.platform}/${e.id}`,
+      // Un canal cu vânzări e, evident, live; fără vânzări încă, doar configurat.
+      status: s.tickets > 0 ? "live" : "configurata",
+      url: s.tickets > 0 ? `https://bilete.example/${s.platform}/${e.id}` : undefined,
       cota: Math.floor(((e.capacity * s.tickets) / tot) / 10) * 10,
     };
   });
