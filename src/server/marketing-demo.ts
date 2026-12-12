@@ -18,6 +18,18 @@ function rng(seed: number) { let s = seed; return () => (s = (s * 16807) % 21474
 const ascii = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export function seedMarketingDemo(db: DatabaseSync) {
+  // Versiunea datelor demo: la o versiune nouă, datele demo vechi se șterg și se refac (datele reale nu se ating).
+  const V = "2";
+  const had = db.prepare("SELECT value FROM kv WHERE key = 'marketing.demo_v'").get() as { value: string } | undefined;
+  if (had?.value !== V) {
+    db.prepare("DELETE FROM campaigns WHERE demo = 1").run();
+    db.prepare("DELETE FROM link_clicks WHERE link_id IN (SELECT id FROM tracking_links WHERE demo = 1)").run();
+    db.prepare("DELETE FROM tracking_links WHERE demo = 1").run();
+    db.prepare("DELETE FROM segments WHERE demo = 1").run();
+    db.prepare("DELETE FROM contact_orders WHERE demo = 1").run();
+    db.prepare("DELETE FROM contacts WHERE demo = 1").run();
+    db.prepare("INSERT INTO kv (key, value) VALUES ('marketing.demo_v', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(V);
+  }
   if ((db.prepare("SELECT COUNT(*) n FROM contacts WHERE demo = 1").get() as { n: number }).n > 0) return;
   const events = db.prepare(
     `SELECT e.id, e.name, e.meta, MIN(l.sold_on) a, MAX(l.sold_on) b FROM events e JOIN sales_lines l ON l.event_id = e.id
@@ -41,7 +53,7 @@ export function seedMarketingDemo(db: DatabaseSync) {
   let n = 0;
   // Rulează în tranzacția seed-ului (seed() → tx): totul sau nimic.
   {
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < 2500; i++) {
       const f = pick(FIRST), l = pick(LAST);
       const consent = r() < 0.6 ? 1 : 0;
       const id = Number(insC.run(`${ascii(f)}.${ascii(l)}${i}@example.com`, f, l, pick(CITIES), consent, consent ? "export platformă (demo)" : null).lastInsertRowid);
@@ -66,9 +78,11 @@ export function seedMarketingDemo(db: DatabaseSync) {
     const insK = db.prepare("INSERT INTO link_clicks (link_id, at, referrer_host) VALUES (?, ?, ?)");
     let k = 0;
     for (const e of events) {
-      const orders = db.prepare("SELECT utm_source s, utm_medium m, utm_campaign c, COUNT(*) n FROM contact_orders WHERE event_id = ? AND utm_source IS NOT NULL GROUP BY s, c").all(e.id) as { s: string; m: string; c: string; n: number }[];
+      const orders = db.prepare("SELECT utm_source s, utm_medium m, utm_campaign c, COUNT(*) n, SUM(amount) v FROM contact_orders WHERE event_id = ? AND utm_source IS NOT NULL GROUP BY s, c").all(e.id) as { s: string; m: string; c: string; n: number; v: number }[];
       for (const o of orders) {
-        const spend = ["facebook", "google", "tiktok"].includes(o.s) ? Math.round(o.n * (40 + r() * 80)) : null;
+        // Bugetul plătit: ROAS realist (google brand ~6×, facebook ~3×, tiktok aproape de prag), ca tabelul să spună ceva.
+        const roas = o.s === "google" ? 5 + r() * 2 : o.s === "facebook" ? 2.5 + r() * 1.5 : 1.1 + r() * 0.6;
+        const spend = ["facebook", "google", "tiktok"].includes(o.s) ? Math.round(o.v / roas) : null;
         const lid = Number(insL.run(e.id, `d${(k++).toString(36)}${e.id.slice(0, 3)}`, LABEL[o.s] ?? o.s, `https://bilete.example/${e.id}`, o.s, o.m, o.c, spend).lastInsertRowid);
         const clicks = Math.round(o.n * (8 + r() * 14));
         for (let j = 0; j < clicks; j++) insK.run(lid, `${dayIn(e.a, e.b)} ${String(8 + Math.floor(r() * 15)).padStart(2, "0")}:00:00`, REF[o.s] || null);

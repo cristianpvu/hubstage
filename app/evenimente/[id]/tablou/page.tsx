@@ -15,6 +15,8 @@ import { categoryForecast, comparables, curveByT, observations, pace, platformTr
 
 import { targetAction, momentAction, removeMomentAction, revokeShareAction, weeklyReportAction, removeWeeklyAction } from "./actions";
 import { shareToken, SHARE_SCOPES } from "@/server/public-link";
+import { periodOf, previous, stats } from "@/server/calc/perioade";
+import { PeriodCompare } from "@/components/PeriodCompare";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +32,7 @@ function Spark({ values, color }: { values: number[]; color: string }) {
   return <svg viewBox="0 0 72 30" aria-hidden="true"><polyline fill="none" stroke={color} strokeWidth="2" points={pts} /></svg>;
 }
 
-export default async function Tablou({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ zile?: string; unit?: string; p?: string; vs?: string; eroare?: string }> }) {
+export default async function Tablou({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ zile?: string; unit?: string; p?: string; vs?: string; eroare?: string; per?: string; de?: string; pana?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const event = await requireEvent(id);
@@ -140,6 +142,13 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   const onTrack = pc.rateNeeded == null || pc.rate7 >= pc.rateNeeded;
   const wk = pc.prevWeek.t ? ((pc.week.t - pc.prevWeek.t) / pc.prevWeek.t) * 100 : null;
   const TONE: Record<string, string> = { ok: "var(--ok)", warn: "var(--amb)", bad: "var(--bad)", info: "var(--m)" };
+
+  // Comparație pe perioade: perioada aleasă față de cea anterioară de aceeași lungime.
+  const perKind = ["7", "30", "luna", "90", "custom"].includes(sp.per ?? "") ? sp.per! : "7";
+  const curP = periodOf(perKind, now, sp.de, sp.pana);
+  const pcCur = stats([id], curP), pcPrev = stats([id], previous(curP));
+  const nextN = Math.min(pcCur.days, pc.forecast.length);
+  const pcNext = nextN && perKind !== "custom" ? { days: nextN, tickets: pc.forecast[nextN - 1].t - pc.sold, gross: (pc.forecast[nextN - 1].t - pc.sold) * pc.avgPrice } : null;
 
   // De rezolvat
   type Todo = { href: string; ic: string; tone: "p" | "a" | "o"; title: string; sub: string; tag: string; tagTone: string };
@@ -282,6 +291,8 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             </ul>
           </div>
         </div>
+
+        <PeriodCompare cur={pcCur} prev={pcPrev} kind={perKind} next={pcNext} href={(o) => `${q(o)}#perioade`} hidden={Object.fromEntries(Object.entries({ zile: sp.zile, unit: sp.unit, vs: sp.vs }).filter(([, v]) => v)) as Record<string, string>} />
 
         <div className="g3b">
           <div className="panel">

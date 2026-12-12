@@ -8,6 +8,8 @@ import { decont } from "@/server/calc/decont";
 import { deadlineFor } from "@/server/calc/termene";
 import { dailyTotals, eventCurrency, eventTotals, metaOf } from "@/server/calc/sales";
 import { cash } from "@/server/calc/bani";
+import { periodOf, previous, stats } from "@/server/calc/perioade";
+import { PeriodCompare } from "@/components/PeriodCompare";
 import { getDb } from "@/server/db";
 import { today } from "@/server/legal/rules";
 import { dateRo, daysBetween, dayMonth, lei, moneyList } from "@/components/format";
@@ -33,7 +35,7 @@ function summary(e: EventRow) {
   return { e, rep, dec, reviews, alerts: dec.diffs + reviews, meta: metaOf(e), own, ron, toRecoverRon };
 }
 
-export default async function Evenimente({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
+export default async function Evenimente({ searchParams }: { searchParams: Promise<{ f?: string; q?: string; per?: string; de?: string; pana?: string }> }) {
   const sp = await searchParams;
   const now = today();
   const events = listEvents();
@@ -73,9 +75,16 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
   const nextIn = live.flatMap(({ e, c }) => c.channels.filter((ch) => ch.atPlatform > 0 && ch.nextPayout).map((ch) => ({ e, ch }))).sort((a, b) => a.ch.nextPayout!.localeCompare(b.ch.nextPayout!))[0];
   const overdue = live.reduce((a, { c }) => a + c.rates.overdue, 0);
 
+  // Comparație pe perioade, pe toate evenimentele (viitoare și trecute).
+  const perKind = ["7", "30", "luna", "90", "custom"].includes(sp.per ?? "") ? sp.per! : "30";
+  const curP = periodOf(perKind, now, sp.de, sp.pana);
+  const allIds = events.map((e) => e.id);
+  const pcCur = stats(allIds, curP), pcPrev = stats(allIds, previous(curP));
+  const names = Object.fromEntries(events.map((e) => [e.id, e.name]));
+
   const link = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    const m = { f: f === "viitoare" ? undefined : f, ...o };
+    const m = { f: f === "viitoare" ? undefined : f, per: sp.per, de: sp.de, pana: sp.pana, ...o };
     for (const [k, v] of Object.entries(m)) if (v) u.set(k, v);
     return `/evenimente${u.size ? `?${u}` : ""}`;
   };
@@ -185,6 +194,9 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           ) : null}
         </div>
         <p className="sub" id="grid-empty" hidden={shown.length > 0} style={{ marginTop: 8 }}>Niciun eveniment nu se potrivește filtrelor.</p>
+        <div style={{ marginTop: 22 }}>
+          <PeriodCompare cur={pcCur} prev={pcPrev} kind={perKind} names={names} href={(o) => `${link(o)}#perioade`} hidden={f === "viitoare" ? {} : { f }} />
+        </div>
       </div>
     </>
   );
