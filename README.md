@@ -35,3 +35,13 @@ Confirmarea regulilor (din „propus” în „verificat”) o face un om, în a
 
 `/evenimente` → alegi un eveniment → Tablou, Rapoarte, Declarații, Decont, Simulator, Chitanță, Avize. `/surse` e
 registrul juridic: acte, versiuni, reguli, verificare și asistentul. Prototipul static e la `/prototip/login.html`.
+
+## Server (demo comun)
+
+https://hubstage.dinedroid.com (cu parolă). Rulează pe serverul DineDroid, în `/var/www/hubstage`, sub pm2 (`hubstage`,
+portul 4200), cu un Node 26 separat în `~/.local/node-hubstage` (Node-ul de sistem rămâne 20, pentru DineDroid).
+Baza de pe server e cea comună: acolo se confirmă regulile.
+
+- Deploy după `git push`: `./scripts/deploy.sh`
+- Sincronizarea legilor: cron din oră în oră (`scripts/cron-sync.sh`, log în `~/hubstage-sync.log`)
+- Cheia Claude: `ANTHROPIC_API_KEY` în `/var/www/hubstage/.env.local` pe server, apoi `pm2 reload hubstage --update-env`
