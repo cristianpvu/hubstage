@@ -33,8 +33,10 @@ const dateRo = (iso: string) => new Date(iso).toLocaleDateString("ro-RO", { day:
 /** Termenul dintr-o regulă verificată: {zi, luna: "urmatoare"} sau {zile_dupa: n} (de la eveniment). */
 // Calcul pe dată calendaristică (an, lună, zi din textul datei), fără fus orar: „16 decembrie + 25 de zile” e
 // 10 ianuarie oriunde rulează serverul.
-export function dueFrom(value: { zi?: number; luna?: string; zile_dupa?: number; zile?: number }, eventDate: string): string | null {
+export function dueFrom(value: { zi?: number; luna?: string; zile_dupa?: number; zile?: number; exceptie_decembrie?: { zi: number; luna?: string } }, eventDate: string): string | null {
   const [y, m, d] = eventDate.slice(0, 10).split("-").map(Number);
+  // Excepție pentru luna decembrie (ex. timbrele: „cu excepția lunii decembrie, pentru care termenul este 31 ianuarie”).
+  if (m === 12 && value.exceptie_decembrie) return new Date(Date.UTC(y + 1, 0, value.exceptie_decembrie.zi)).toISOString().slice(0, 10);
   if (typeof value.zile_dupa === "number" || typeof value.zile === "number") {
     const n = (value.zile_dupa ?? value.zile)!;
     return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);

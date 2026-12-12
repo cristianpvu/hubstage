@@ -82,6 +82,8 @@ function field(xml: string, name: string): string {
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Portalul stochează titlurile cu diacriticele vechi (ş, ţ cu sedilă); o căutare cu ș, ț (virgulă) nu găsește nimic.
+export const portalDiacritics = (s: string) => s.replace(/ș/g, "ş").replace(/ț/g, "ţ").replace(/Ș/g, "Ş").replace(/Ț/g, "Ţ");
 const opt = (name: string, v: unknown) => (v === undefined || v === "" ? "" : `<d4p1:${name}>${esc(String(v))}</d4p1:${name}>`);
 
 export async function getToken(): Promise<string> {
@@ -97,7 +99,7 @@ export async function search(q: PortalQuery, page = 0, token?: string): Promise<
     "Search",
     `<Search xmlns="${NS_TEMPURI}"><SearchModel xmlns:d4p1="${NS_DATA}">` +
       `<d4p1:NumarPagina>${page}</d4p1:NumarPagina><d4p1:RezultatePagina>10</d4p1:RezultatePagina>` +
-      opt("SearchAn", q.an) + opt("SearchNumar", q.numar) + opt("SearchText", q.text) + opt("SearchTitlu", q.titlu) +
+      opt("SearchAn", q.an) + opt("SearchNumar", q.numar) + opt("SearchText", q.text && portalDiacritics(q.text)) + opt("SearchTitlu", q.titlu && portalDiacritics(q.titlu)) +
       `</SearchModel><tokenKey>${esc(t)}</tokenKey></Search>`,
   );
   const acts = [...xml.matchAll(/<(?:\w+:)?Legi>([\s\S]*?)<\/(?:\w+:)?Legi>/g)].map(([, el]) => ({

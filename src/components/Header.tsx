@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listEvents, shortDate } from "@/server/events";
 import { today } from "@/server/legal/rules";
-import { currentUser } from "@/server/session";
+import { currentUser, isAdmin } from "@/server/session";
 import { AccountMenu } from "./AccountMenu";
 import { EventSwitcher } from "./EventSwitcher";
 
@@ -43,7 +43,7 @@ export async function Header({ event, active }: { event?: EventPill; active?: st
               );
             })
           : null}
-        {event || active === "surse" ? (
+        {isAdmin(user) && (event || active === "surse") ? (
           <Link href={event ? `/evenimente/${event.id}/surse` : "/surse"} className={active === "surse" ? "on" : undefined}>
             Surse
           </Link>

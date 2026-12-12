@@ -39,7 +39,7 @@ export function tieredAmount(base: number, tiers: Tier[], mode: "pe_transe" | "p
 }
 export type TaxInput = { gross: number; tickets: number; vatBase: number | null; eventKind?: string };
 export type TaxResult =
-  | { ok: true; amount: number; formula: string; pct: number | null; applies: boolean }
+  | { ok: true; amount: number; formula: string; pct: number | null; applies: boolean; bound?: boolean }
   | { ok: false; gap: string };
 
 function round2(n: number) { return Math.round(n * 100) / 100; }
@@ -59,9 +59,15 @@ export function computeTax(v: TaxValue, from: Pick<Provenance, "appliesTo">, x: 
     const t = tieredAmount(base, v.trepte, v.mod_trepte);
     return { ok: true, amount: t.amount, pct: null, applies: true, formula: `${t.formula}${v.baza === "pret_bilet" ? "" : " (din încasări fără TVA)"}` };
   }
-  if (v.procent == null) {
-    return { ok: false, gap: v.procent_max != null ? "legea dă doar cota maximă; cota efectivă e a consiliului local, care nu e încă sursă verificată" : "regula nu are cotă" };
+  if (v.procent == null && v.procent_max != null) {
+    // Legea dă doar plafonul (ex. impozitul pe spectacole: „până la 2%”, cota exactă o hotărăște consiliul local).
+    // Nu inventăm cota: dăm plafonul legal, verificat, marcat ca atare. Când avem hotărârea locală, regula ei îl înlocuiește.
+    const base = v.baza === "pret_bilet" ? x.gross : x.vatBase;
+    if (base == null) return { ok: false, gap: "baza fără TVA lipsește (regula TVA nu e verificată)" };
+    const p = v.procent_max;
+    return { ok: true, amount: round2((base * p) / 100), pct: p, applies: true, bound: true, formula: `cel mult ${fmt(base)} × ${fmt(p)}% (cota maximă din lege; cota exactă e stabilită de consiliul local)` };
   }
+  if (v.procent == null) return { ok: false, gap: "regula nu are cotă" };
   const p = v.procent;
   if (v.se_adauga_la_pret) {
     return { ok: true, amount: round2((x.gross * p) / (100 + p)), pct: p, applies: true, formula: `${fmt(x.gross)} × ${fmt(p)}/${fmt(100 + p)} (adăugat peste preț, deci inclus în încasări)` };

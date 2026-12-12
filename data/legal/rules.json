@@ -54,7 +54,8 @@
       "presentation": {
         "declaratie": "impozit-spectacole",
         "autoritate": "primăria localității",
-        "ordine": 30
+        "ordine": 30,
+        "eticheta": "Impozit pe spectacole"
       }
     },
     {
@@ -88,7 +89,8 @@
       "presentation": {
         "declaratie": "timbru-muzical",
         "autoritate": "Ministerul Culturii (organizațiile de creatori)",
-        "ordine": 20
+        "ordine": 20,
+        "eticheta": "Timbru muzical"
       }
     },
     {
@@ -97,9 +99,9 @@
       "label": "Termenul de virare a timbrului muzical",
       "kind": "termen",
       "value": null,
-      "source_id": "legea-35-1994",
+      "source_id": "norme-timbre-2003",
       "source_ref": null,
-      "note": "Prototipul afișează 25 ale lunii; nu știm încă de unde vine. De găsit în lege sau în normele de aplicare.",
+      "note": "Normele metodologice (Ordinul 2.823/2003): termenul până la care organizatorii virează lunar sumele din timbre (ziua din luna următoare).",
       "presentation": {
         "declaratie": "timbru-muzical"
       }
@@ -116,7 +118,8 @@
       "presentation": {
         "declaratie": "timbru-teatral",
         "autoritate": "Ministerul Culturii (organizațiile de creatori)",
-        "ordine": 21
+        "ordine": 21,
+        "eticheta": "Timbru teatral"
       }
     },
     {
@@ -131,7 +134,8 @@
       "presentation": {
         "declaratie": "timbru-cinematografic",
         "autoritate": "Ministerul Culturii (organizațiile de creatori)",
-        "ordine": 22
+        "ordine": 22,
+        "eticheta": "Timbru cinematografic"
       }
     },
     {
@@ -146,7 +150,8 @@
       "presentation": {
         "declaratie": "timbru-divertisment",
         "autoritate": "Ministerul Culturii (organizațiile de creatori)",
-        "ordine": 23
+        "ordine": 23,
+        "eticheta": "Timbru de divertisment"
       }
     },
     {
@@ -164,7 +169,8 @@
       "presentation": {
         "declaratie": "crucea-rosie",
         "autoritate": "Societatea Națională de Cruce Roșie",
-        "ordine": 60
+        "ordine": 60,
+        "eticheta": "Crucea Roșie"
       }
     },
     {
@@ -179,7 +185,8 @@
       "presentation": {
         "declaratie": "ucmr-ada",
         "autoritate": "UCMR-ADA · drepturi de autor",
-        "ordine": 10
+        "ordine": 10,
+        "eticheta": "UCMR-ADA"
       }
     },
     {
@@ -194,43 +201,40 @@
       "presentation": {
         "declaratie": "ucmr-ada",
         "autoritate": "UCMR-ADA · drepturi de autor",
-        "ordine": 11
+        "ordine": 11,
+        "eticheta": "UCMR-ADA"
       }
     },
     {
       "id": "credidam.remuneratie",
       "domain": "declaratii",
-      "label": "Remunerația CREDIDAM (artiști interpreți)",
+      "label": "Remunerația artiștilor interpreți (CREDIDAM) pentru fonogramele folosite la evenimente",
       "kind": "cota",
-      "value": {
-        "procent": 1.5,
-        "baza": "incasari_fara_tva"
-      },
-      "source_id": "legea-8-1996",
+      "value": null,
+      "source_id": "orda-hotarare-arbitrala-1-2016",
       "source_ref": null,
-      "note": "Cota vine din metodologia publicată în Monitorul Oficial, nu din lege. De adăugat metodologia ca sursă.",
+      "note": "Metodologia din Hotărârea arbitrală nr. 1/2016: cota pentru comunicarea publică a fonogramelor în scop lucrativ (evenimente, spectacole, festivaluri, discoteci), cota artiștilor interpreți. Se aplică acolo unde se folosește muzică înregistrată.",
       "presentation": {
         "declaratie": "credidam",
         "autoritate": "CREDIDAM · artiști interpreți",
-        "ordine": 40
+        "ordine": 40,
+        "eticheta": "CREDIDAM"
       }
     },
     {
       "id": "upfr.remuneratie",
       "domain": "declaratii",
-      "label": "Remunerația UPFR (producători de fonograme)",
+      "label": "Remunerația producătorilor de fonograme (UPFR) pentru fonogramele folosite la evenimente",
       "kind": "cota",
-      "value": {
-        "procent": 1.5,
-        "baza": "incasari_fara_tva"
-      },
-      "source_id": "legea-8-1996",
+      "value": null,
+      "source_id": "orda-hotarare-arbitrala-1-2016",
       "source_ref": null,
-      "note": "Ca la CREDIDAM: din metodologia publicată, de adăugat ca sursă.",
+      "note": "Metodologia din Hotărârea arbitrală nr. 1/2016: cota producătorilor de fonograme pentru comunicarea publică în scop lucrativ (evenimente). Se aplică acolo unde se folosește muzică înregistrată.",
       "presentation": {
         "declaratie": "upfr",
         "autoritate": "UPFR · producători de fonograme",
-        "ordine": 50
+        "ordine": 50,
+        "eticheta": "UPFR"
       }
     },
     {
@@ -259,22 +263,22 @@
     {
       "id": "primarie.acord.cand",
       "domain": "avize",
-      "label": "Acordul primăriei pentru evenimente în spațiul public",
+      "label": "Declarația prealabilă la primărie pentru adunările publice în aer liber (și scutirile ei)",
       "kind": "cerinta",
       "value": null,
       "source_id": "legea-60-1991",
       "source_ref": null,
-      "note": "Legea 60/1991 privește adunările publice; spectacolele în aer liber au de obicei regulamente locale (HCL). De verificat ce se aplică și adăugat HCL-urile orașelor țintă ca surse."
+      "note": "Legea 60/1991: adunările publice în locuri deschise se declară prealabil la primărie (art. 7); art. 3 enumeră manifestările care nu trebuie declarate (ex. cultural-artistice, sportive). Valoarea: obligatoriu true/false pentru evenimentele cultural-artistice, cu articolul."
     },
     {
       "id": "paza.plan.cand",
       "domain": "avize",
-      "label": "Planul de pază și ordine (Poliție / Jandarmerie)",
+      "label": "Măsurile de ordine și siguranță obligatorii la competițiile sportive (organizator)",
       "kind": "cerinta",
       "value": null,
-      "source_id": "legea-333-2003",
+      "source_id": "legea-4-2008",
       "source_ref": null,
-      "note": "De verificat obligațiile organizatorului și pragurile (număr de participanți)."
+      "note": "Legea 4/2008: obligațiile organizatorului unei competiții sportive privind ordinea și siguranța (stewarzi, plan de măsuri, colaborarea cu jandarmeria). Domeniu: sport."
     },
     {
       "id": "ucmr-ada.termen-raport",

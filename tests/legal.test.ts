@@ -105,3 +105,11 @@ test("citat din mai multe bucăți: fiecare bucată trebuie să fie literală", 
   assert.ok(!containsQuote(text, "d) timbrul muzical, în valoare de 6% din prețul unui bilet; [...] (3) Timbrele se aplică pe fiecare bilet vândut"));
   assert.ok(!containsQuote(text, "d) timbrul muzical, în valoare de 5% din prețul unui bilet; [...] (3)"), "bucată prea scurtă");
 });
+
+test("acte fără articole (norme, metodologii): textul se împarte fără să se piardă nimic", () => {
+  const long = Array.from({ length: 400 }, (_, i) => `Rândul ${i} ${"text ".repeat(20)}`).join("\n");
+  const chunks = chunkByArticle(`Norme metodologice\n${long}\nFINALUL TEXTULUI`);
+  assert.ok(chunks.length > 5);
+  assert.ok(chunks.some((c) => c.text.includes("FINALUL TEXTULUI")), "finalul textului trebuie să fie găsit");
+  assert.ok(chunks.every((c) => c.text.length <= 4000));
+});

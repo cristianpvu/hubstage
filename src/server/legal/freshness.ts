@@ -42,12 +42,12 @@ async function compute(sourceId: string): Promise<Freshness> {
   if (!s) return fail("sursa nu e sincronizată");
   if (s.adapter !== "portal_legislativ" && s.adapter !== "portal_link") return fail("sursă din afara Portalului Legislativ: prospețimea nu se poate verifica automat");
   if (!s.in_force_from) return fail("nu știm data consolidării");
-  const loc = json<{ numar?: number; an?: number }>(s.locator, {});
-  if (!loc.numar || !loc.an) return fail("lipsește numărul actului pentru căutarea modificărilor");
+  const loc = json<{ numar?: number; an?: number; titlu_referinta?: string }>(s.locator, {});
+  if ((!loc.numar || !loc.an) && !loc.titlu_referinta) return fail("lipsește numărul actului pentru căutarea modificărilor");
 
   let later: PortalAct[];
   try {
-    later = await actsReferencing(loc.numar, loc.an, s.in_force_from);
+    later = loc.numar && loc.an ? await actsReferencing(loc.numar, loc.an, s.in_force_from) : await actsReferencingTitle(loc.titlu_referinta!, s.in_force_from);
   } catch (e) {
     return fail(`nu am putut verifica modificările pe Portal: ${e instanceof Error ? e.message : String(e)}`);
   }
@@ -56,7 +56,7 @@ async function compute(sourceId: string): Promise<Freshness> {
   const modifying = later.filter((a) => /modific|complet|abrog|suspend|prorog/i.test(a.titlu) && !/^(DECIZI|DECRET)/i.test(a.tipAct));
   const withArticles: LaterAct[] = [];
   for (const a of modifying) {
-    withArticles.push({ act: a, inForce: a.dataVigoare <= today(), articles: await touchedArticles(a, loc.numar, loc.an) });
+    withArticles.push({ act: a, inForce: a.dataVigoare <= today(), articles: loc.numar && loc.an ? await touchedArticles(a, loc.numar, loc.an) : null });
   }
   const pending = withArticles.filter((l) => l.inForce);
   const upcoming = withArticles.filter((l) => !l.inForce);
@@ -80,6 +80,20 @@ async function compute(sourceId: string): Promise<Freshness> {
 }
 
 /** Actele de pe Portal care numesc „nr. N/AN” în titlu, intrate (sau care intră) în vigoare după `since`. */
+/** Pentru acte fără număr (norme, metodologii): actele care le modifică, după un fragment din titlul lor. */
+async function actsReferencingTitle(fragment: string, since: string): Promise<PortalAct[]> {
+  const token = await getToken();
+  const found: PortalAct[] = [];
+  for (let page = 0; page < 5; page++) {
+    const r = await search({ titlu: fragment }, page, token);
+    found.push(...r);
+    if (r.length < 10) break;
+  }
+  const frag = normalize(fragment).toLowerCase();
+  return [...new Map(found.map((a) => [a.linkHtml, a])).values()]
+    .filter((a) => a.dataVigoare > since && normalize(a.titlu).toLowerCase().includes(frag));
+}
+
 async function actsReferencing(numar: number, an: number, since: string): Promise<PortalAct[]> {
   const ref = new RegExp(`\\bnr\\.\\s*${numar}\\s*/\\s*${an}\\b`);
   const token = await getToken();
