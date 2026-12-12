@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export type EventPill = { id: string; name: string; meta: string; badges?: { decont?: number; rapoarte?: number } };
 
-// Meniul unui eveniment. „Avize” e ecranul nou față de prototip; restul sunt cele din design.
+// Meniul unui eveniment; „Surse” apare doar acolo (și pe pagina Surse). „Avize” e ecranul nou față de prototip; restul sunt cele din design.
 const TABS = [
   ["tablou", "Tablou"],
   ["rapoarte", "Rapoarte"],
@@ -36,9 +36,11 @@ export function Header({ event, active, summary }: { event?: EventPill; active?:
               );
             })
           : null}
-        <Link href="/surse" className={active === "surse" ? "on" : undefined}>
-          Surse
-        </Link>
+        {event || active === "surse" ? (
+          <Link href="/surse" className={active === "surse" ? "on" : undefined}>
+            Surse
+          </Link>
+        ) : null}
       </nav>
       {event ? (
         <Link className="ev" href="/evenimente" title="Schimbă evenimentul">
