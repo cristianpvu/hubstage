@@ -275,6 +275,19 @@
       "source_id": "legea-333-2003",
       "source_ref": null,
       "note": "De verificat obligațiile organizatorului și pragurile (număr de participanți)."
+    },
+    {
+      "id": "ucmr-ada.termen-raport",
+      "domain": "declaratii",
+      "label": "Termenul de transmitere a raportului de calcul către UCMR-ADA",
+      "kind": "termen",
+      "value": null,
+      "source_id": "orda-decizia-46-2020",
+      "source_ref": null,
+      "note": "Metodologia (Decizia ORDA 46/2020): în câte zile de la spectacol se transmite raportul / declarația și se plătește remunerația. Site-ul UCMR-ADA spune 25 de zile, dar trebuie găsit în metodologie.",
+      "presentation": {
+        "declaratie": "ucmr-ada"
+      }
     }
   ]
 }

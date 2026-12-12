@@ -182,3 +182,27 @@ aprobă un cod), `urmeaza: ["PROTOCOL","METODOLOGIE"]` (lanț de documente legat
 Limite cunoscute: hotărârile consiliilor locale (cota efectivă a impozitului pe spectacole) nu sunt pe Portal; un act
 „omnibus” care nu numește legea în titlu e prins doar de descoperire (pe cuvinte-cheie); când doi cititori nu sunt de
 acord (ex. UCMR-ADA spectacol: intră și teatrul?), regula rămâne în coadă: e o ambiguitate reală, nu o eroare.
+
+
+## Depuneri: platforma pregătește și trimite, organizatorul aprobă
+
+Pentru fiecare eveniment, `/evenimente/[id]/depuneri` arată tot ce trebuie trimis, gata făcut (`src/server/filings/`):
+
+- **Registrul obligațiilor** (`data/legal/depuneri.json`, date, nu cod): instituția, canalul (email / contabil / plată),
+  când (înainte / după / lunar), declarația din care vine suma, regula de termen, semnătura cerută, documentele generate
+  și cele pe care doar organizatorul le are (ex. scenariul ISU, întocmit de un specialist atestat).
+- **Firma**: organizatorul dă doar CUI-ul; denumirea, sediul și TVA vin din registrul public ANAF (`company.ts`), cu
+  cifra de control verificată local. Firma unui utilizator nu ajunge niciodată în documentele altuia.
+- **Destinatarii** (`contacts.ts`, `data/institutii/`): citiți de pe paginile oficiale ale instituțiilor și acceptați doar
+  dacă pagina e pe domeniul oficial, pasajul despre depunere apare literal pe pagină, iar emailul e în pasaj sau lângă
+  el. Reverificați zilnic de ciclu; o schimbare de adresă apare în jurnal. Fără adresă verificată, nu se trimite.
+- **Documente** PDF (diacritice, cu proveniența fiecărei cifre: lege, articol, citat) din vânzările confirmate și din
+  regulile verificate. Fără vânzări confirmate sau cu o sumă necalculabilă, depunerea rămâne „lipsesc date”.
+- **Trimitere** (`send.ts`): doar după „Aprobă și trimite”; Reply-To și CC la organizator; fără SMTP configurat
+  (`SMTP_URL`, `MAIL_FROM`) rămâne „aprobat”, cu documentele de descărcat. Plățile nu pleacă din platformă: pregătim
+  suma, beneficiarul și referința.
+
+Ce cere legea și nu poate fi ocolit: semnătura e a reprezentantului legal (ISU cere semnătură electronică calificată;
+următorul pas e integrarea unei semnături calificate la distanță, ex. certSIGN Paperless / Trans Sped, ca organizatorul
+să semneze din platformă cu un cod); banii pleacă din contul firmei (inițiere de plată PSD2 printr-un furnizor licențiat);
+D300 la ANAF cere un împuternicit cu certificat calificat (azi: situația merge la contabil).

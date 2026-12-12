@@ -1,0 +1,72 @@
+{
+  "_citeste": "Ce trebuie depus pentru un eveniment, cui și cum. Platforma pregătește tot (documente completate din vânzări și reguli verificate, destinatarul verificat pe pagina oficială, termenul din reguli), iar organizatorul doar aprobă. 'cand': inainte | dupa | lunar. 'declaratie': legătura cu Declarațiile (suma). 'incarcari': documente pe care doar organizatorul (sau specialistul lui) le are. O obligație nouă = o intrare aici.",
+  "depuneri": [
+    {
+      "id": "ucmr-ada.raport",
+      "nume": "Raportul de calcul pentru UCMR-ADA",
+      "institutie": "ucmr-ada",
+      "canal": "email",
+      "cand": "dupa",
+      "declaratie": "ucmr-ada",
+      "termen_regula": "ucmr-ada.termen-raport",
+      "semnatura": "olografa_sau_calificata",
+      "documente": ["raport_calcul"],
+      "incarcari": [],
+      "subiect": "Raport de calcul spectacol: {eveniment}, {data}, {organizator} (CUI {cui})"
+    },
+    {
+      "id": "impozit-spectacole.decont",
+      "nume": "Decontul impozitului pe spectacole",
+      "institutie": "ditl",
+      "canal": "email",
+      "cand": "lunar",
+      "declaratie": "impozit-spectacole",
+      "termen_regula": "impozit.spectacole.termen",
+      "semnatura": "olografa_sau_calificata",
+      "documente": ["decont_impozit"],
+      "incarcari": [],
+      "subiect": "Decont impozit pe spectacole, luna {luna}: {organizator} (CUI {cui})"
+    },
+    {
+      "id": "isu.aviz",
+      "nume": "Cererea de aviz / autorizație de securitate la incendiu",
+      "institutie": "isu",
+      "canal": "email",
+      "cand": "inainte",
+      "regula_obligatie": "isu.aviz.cand",
+      "semnatura": "calificata",
+      "documente": ["cerere_isu"],
+      "incarcari": [
+        { "id": "scenariu", "nume": "Scenariul de securitate la incendiu (întocmit de un specialist atestat, semnat electronic calificat)" },
+        { "id": "plan", "nume": "Planul amplasamentului, cu căile de evacuare" }
+      ],
+      "subiect": "Cerere aviz securitate la incendiu: {eveniment}, {loc}, {data}"
+    },
+    {
+      "id": "tva.contabil",
+      "nume": "Situația pentru decontul de TVA (D300), către contabil",
+      "institutie": null,
+      "canal": "contabil",
+      "cand": "lunar",
+      "declaratie": "tva",
+      "termen_regula": "tva.declaratie.termen",
+      "semnatura": "niciuna",
+      "documente": ["situatie_tva"],
+      "incarcari": [],
+      "subiect": "Situația TVA din bilete, luna {luna}: {eveniment}"
+    },
+    {
+      "id": "timbre.plata",
+      "nume": "Plata timbrelor (muzical, teatral, cinematografic, divertisment)",
+      "institutie": null,
+      "canal": "plata",
+      "cand": "lunar",
+      "declaratie": ["timbru-muzical", "timbru-teatral", "timbru-cinematografic", "timbru-divertisment"],
+      "termen_regula": "timbru.muzical.termen",
+      "semnatura": "niciuna",
+      "documente": ["instructiuni_plata"],
+      "incarcari": [],
+      "subiect": "Plata timbrelor, luna {luna}: {eveniment}"
+    }
+  ]
+}

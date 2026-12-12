@@ -126,3 +126,26 @@ test("contactele instituțiilor: acceptate doar de pe domeniul oficial, cu pasaj
   assert.match(acceptContact({ ...ok, pagina: "https://evil.example.com/x" }, pages, "igsu.ro")!, /domeniul oficial/);
   assert.match(acceptContact({ ...ok, citat: "Documentele se trimit urgent la avizare.isubh@rdsor.ro" }, pages, "igsu.ro")!, /literal/);
 });
+
+test("depuneri: termenul din regulă (zi din luna următoare / zile după eveniment)", async () => {
+  const { dueFrom } = await import("../src/server/filings/plan.ts");
+  assert.equal(dueFrom({ zi: 10, luna: "urmatoare" }, "2026-12-16T19:30:00"), "2027-01-10");
+  assert.equal(dueFrom({ zi: 25, luna: "urmatoare" }, "2026-06-26T18:00:00"), "2026-07-25");
+  assert.equal(dueFrom({ zile_dupa: 25 }, "2026-12-16T00:00:00"), "2027-01-10");
+  assert.equal(dueFrom({ zi: 25 }, "2026-12-16T00:00:00"), null);
+});
+
+test("firma: CUI validat local (cifra de control) înainte de orice cerere la ANAF", async () => {
+  const { normalizeCui, validCui } = await import("../src/server/company.ts");
+  assert.equal(normalizeCui("RO 14399840"), "14399840");
+  assert.equal(normalizeCui("14399841"), null);
+  assert.ok(validCui("14399840"));
+});
+
+test("contact: o simplă adresă de contact nu e acceptată ca instrucțiune de depunere", async () => {
+  const { acceptContact } = await import("../src/server/contacts.ts");
+  const page = "Persoane juridice Str. Mureș nr.18-24 021 311 91 08 registratura@primarias1.ro";
+  const pages = new Map([["https://www.impozitelocale1.ro/contact/", page]]);
+  const r = acceptContact({ gasit: true, email: "registratura@primarias1.ro", citat: page, pagina: "https://www.impozitelocale1.ro/contact/" }, pages, "impozitelocale1.ro");
+  assert.match(r!, /depunere/);
+});

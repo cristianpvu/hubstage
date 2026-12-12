@@ -16,6 +16,7 @@ const TABS = [
   ["simulator", "Simulator"],
   ["chitanta", "Chitanță"],
   ["avize", "Avize"],
+  ["depuneri", "Depuneri"],
 ] as const;
 
 export function Logo() {

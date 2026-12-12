@@ -312,3 +312,14 @@ CREATE TABLE IF NOT EXISTS filings (
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (event_id, obligation, period)
 );
+
+-- Firma organizatoare a unui utilizator. Organizatorul dă doar CUI-ul; restul vine de la ANAF (registrul public).
+CREATE TABLE IF NOT EXISTS organizations (
+  user_id       INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  cui           TEXT NOT NULL,
+  denumire      TEXT, adresa TEXT, judet TEXT, platitor_tva INTEGER,
+  reprezentant  TEXT,                          -- cine semnează (din cont sau completat o dată)
+  email_contabil TEXT,                         -- unde pleacă exporturile pentru contabil (D300)
+  anaf_raw      TEXT,                          -- răspunsul ANAF, păstrat ca dovadă
+  verified_at   TEXT
+);

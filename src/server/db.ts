@@ -21,6 +21,9 @@ export function getDb(): DatabaseSync {
   ensureColumn(db, "rules", "verification", "TEXT");
   ensureColumn(db, "rules", "presentation", "TEXT");
   ensureColumn(db, "legal_sources", "origin", "TEXT");
+  ensureColumn(db, "events", "owner_id", "INTEGER");
+  // Depunerile vechi fără perioadă (NULL) se dublau; le păstrăm doar pe cele cu perioadă explicită.
+  db.exec("DELETE FROM filings WHERE period IS NULL");
   ensureColumn(db, "events", "venue_id", "TEXT REFERENCES venues(id)");
   return db;
 }

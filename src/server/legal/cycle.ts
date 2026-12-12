@@ -8,6 +8,8 @@ import { autoVerifyPending, type AutoVerifyResult } from "./autoverify.ts";
 import { discover, type DiscoverResult } from "./discover.ts";
 import { resolveRule } from "./rules.ts";
 import { recordChange } from "./changes.ts";
+import { refreshContacts } from "../contacts.ts";
+import { planFilings } from "../filings/plan.ts";
 
 // Ciclul juridic, rulat periodic (timer systemd, vezi deploy/). Un singur ciclu odată (blocaj în bază). Pașii:
 //
@@ -25,6 +27,7 @@ export type CycleSummary = {
   started: string; finished: string; ok: boolean; host: string;
   sync: SyncResult[]; amendments: { source: string; detail: string; rulesOut: string[] }[];
   discovery: DiscoverResult | { skipped: string }; verification: AutoVerifyResult[]; audit: { checked: number; removed: string[] };
+  contacts?: { verified: number; total: number } | { skipped: string }; filings?: { events: number; ready: number };
   error?: string;
 };
 
@@ -52,6 +55,20 @@ export async function runCycle(opts: { forceSync?: boolean; forceDiscovery?: boo
 
     if (aiAvailable()) summary.verification = await autoVerifyPending({ includeQueued: opts.retryQueued });
     summary.audit = audit();
+
+    // 6. Contactele instituțiilor, o dată pe zi (adresele de depunere se mai schimbă: ISU a trecut la depunere electronică).
+    const lastContacts = Number(kvGet("contacts.last") ?? 0);
+    if (aiAvailable() && Date.now() - lastContacts > DISCOVERY_EVERY_MS) {
+      const r = await refreshContacts();
+      summary.contacts = { verified: r.filter((c) => c.status === "verificat").length, total: r.length };
+      kvSet("contacts.last", String(Date.now()));
+    } else summary.contacts = { skipped: aiAvailable() ? "verificate în ultimele 24 h" : "AI oprit" };
+
+    // 7. Depunerile evenimentelor active (fără AI): sume, termene și documente refăcute din datele de acum.
+    const active = getDb().prepare("SELECT id FROM events WHERE starts_at >= date('now', '-60 days')").all() as { id: string }[];
+    let ready = 0;
+    for (const { id } of active) ready += (await planFilings(id)).filter((f) => f.status === "pregatit").length;
+    summary.filings = { events: active.length, ready };
   } catch (e) {
     summary.ok = false;
     summary.error = e instanceof Error ? e.message : String(e);

@@ -10,3 +10,4 @@ data/legal/manual/test-*.txt
 data/uploads/
 next-env.d.ts
 node_modules/
+data/filings/

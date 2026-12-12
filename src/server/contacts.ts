@@ -27,7 +27,7 @@ const Found = z.object({
   pagina: z.string().describe("URL-ul paginii pe care e pasajul, din lista dată"),
 });
 
-const DEPUNERE = /depun|transmit|trimi|înregistr|inregistr|registratur|avizar|autorizar|declara|cereri|solicit|documenta|e-mail|email|corespondență|corespondenta/i;
+const DEPUNERE = /depun|transmit|trimi|înregistr|inregistr|registratur|avizar|autorizar|declara|cereri|solicit|documenta|corespondență|corespondenta/i;
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
 async function pageText(url: string): Promise<{ text: string; links: { url: string; label: string }[] }> {
@@ -61,7 +61,8 @@ export function acceptContact(f: z.infer<typeof Found>, pages: Map<string, strin
     const near = [...hay.matchAll(new RegExp(eMail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))].some((m) => Math.abs(m.index! - qPos) <= 600 + f.citat.length);
     if (!near) return "emailul nu e lângă pasajul despre depunere";
   }
-  if (!DEPUNERE.test(f.citat)) return "pasajul nu vorbește despre depunere sau transmitere";
+  // Cuvintele despre depunere se caută în pasaj fără adrese de email („registratura@...” nu e o instrucțiune).
+  if (!DEPUNERE.test(f.citat.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, " "))) return "pasajul nu vorbește despre depunere sau transmitere";
   return null;
 }
 
