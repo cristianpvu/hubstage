@@ -8,5 +8,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ eventId
   const { eventId, file } = await params;
   const p = docPath(eventId, decodeURIComponent(file));
   if (!p) return new Response("nu există", { status: 404 });
-  return new Response(readFileSync(p), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${file}"` } });
+  const eml = file.endsWith(".eml");
+  return new Response(readFileSync(p), { headers: { "Content-Type": eml ? "message/rfc822" : "application/pdf", "Content-Disposition": `${eml ? "attachment" : "inline"}; filename="${file}"` } });
 }

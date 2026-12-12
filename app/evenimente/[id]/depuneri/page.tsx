@@ -2,10 +2,11 @@ import { Header } from "@/components/Header";
 import { requireEvent, pill } from "@/server/events";
 import { requireUser } from "@/server/session";
 import { filingsOf, obligations, type FilingDoc } from "@/server/filings/plan";
-import { smtpConfigured } from "@/server/filings/send";
+import { smtpConfigured, BANKS } from "@/server/filings/send";
+import { demoMode } from "@/server/demo-mode";
 import { organizationOf } from "@/server/company";
 import { getDb, json } from "@/server/db";
-import { approveAction, planAction, saveOrgAction, uploadAction } from "./actions";
+import { approveAction, planAction, saveOrgAction, uploadAction, signDemoAction, demoUploadAction, payDemoAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,11 @@ const STATUS: Record<string, { label: string; tag: string }> = {
   trimis: { label: "trimis", tag: "ok" }, confirmat: { label: "confirmat", tag: "ok" }, eroare: { label: "eroare", tag: "bad" },
 };
 const CANAL: Record<string, string> = { email: "email la instituție", contabil: "email la contabil", plata: "plată din contul firmei", portal: "portalul instituției" };
+// Suma unei depuneri de plată, din documentul generat de plan (pagina nu recalculează nimic).
+function amountOf(f: { body: string | null }): string {
+  const m = f.body?.match(/Suma calculată: ([\d.,]+) lei/);
+  return m ? m[1].replace(/\./g, "").replace(",", ".") : "0";
+}
 const dateRo = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" }) : "—");
 
 export default async function Depuneri({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mesaj?: string; eroare?: string }> }) {
@@ -62,7 +68,7 @@ export default async function Depuneri({ params, searchParams }: { params: Promi
 
         <p className="sub" style={{ marginBottom: 12 }}>
           {filings.length ? `${filings.length} depuneri, ${ready} gata de trimis.` : "Apasă „Pregătește din nou” ca să generăm depunerile."}
-          {smtpConfigured() ? "" : " Serviciul de email nu e configurat încă: aprobarea pregătește tot, iar documentele se pot descărca."}
+          {demoMode() ? " Mod demo: trimiterea, semnătura electronică și plata sunt simulate (nimic nu pleacă din platformă, niciun ban nu se mișcă). Calculele, sursele juridice, adresele instituțiilor și documentele sunt reale." : smtpConfigured() ? "" : " Serviciul de email nu e configurat încă: aprobarea pregătește tot, iar documentele se pot descărca."}
         </p>
 
         <div className="stack">
@@ -102,10 +108,25 @@ export default async function Depuneri({ params, searchParams }: { params: Promi
                 ) : null}
 
                 <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap", alignItems: "center" }}>
-                  {f.status === "pregatit" || f.status === "aprobat" || f.status === "eroare" ? (
-                    <form action={approveAction.bind(null, id, f.id)}><button className="btn">{f.channel === "plata" ? "Aprobă plata" : "Aprobă și trimite"}</button></form>
+                  {f.channel === "plata" && f.status === "aprobat" && demoMode() ? (
+                    <form action={payDemoAction.bind(null, id, f.id)} className="panel" style={{ background: "var(--s2)", display: "grid", gap: 8, padding: 14, minWidth: 380 }}>
+                      <b>Inițiere plată (simulare PSD2)</b>
+                      <span className="sub2">Suma: {amountOf(f)} lei · beneficiar: organizațiile de creatori · referință generată la autorizare</span>
+                      <select name="bank" className="chip" defaultValue="Banca Transilvania">{BANKS.map((b) => <option key={b}>{b}</option>)}</select>
+                      <input type="hidden" name="amount" value={amountOf(f)} />
+                      <span className="sub2">În realitate: te redirecționăm în aplicația băncii, unde autorizezi plata cu datele tale. Aici e simulat.</span>
+                      <button className="btn">Autorizează plata în bancă (simulare)</button>
+                    </form>
+                  ) : f.status === "pregatit" || f.status === "aprobat" || f.status === "eroare" ? (
+                    <form action={approveAction.bind(null, id, f.id)}><button className="btn">{f.channel === "plata" ? "Aprobă plata" : demoMode() ? "Aprobă și trimite (simulare)" : "Aprobă și trimite"}</button></form>
                   ) : null}
-                  {f.sent_at ? <span className="sub2">trimis {f.sent_at}{f.message_id ? ` · ${f.message_id}` : ""}</span> : null}
+                  {(f as typeof f & { confirmation?: string | null }).confirmation ? <span className="tag ok">{(f as typeof f & { confirmation?: string | null }).confirmation}</span> : f.sent_at ? <span className="sub2">trimis {f.sent_at}</span> : null}
+                  {demoMode() && missing.some((m) => m.startsWith("semnătura")) ? (
+                    <form action={signDemoAction.bind(null, id, f.id)}><button className="btn ghost">Semnează electronic (simulare)</button></form>
+                  ) : null}
+                  {demoMode() ? (o?.incarcari ?? []).filter((u) => missing.includes(u.nume)).map((u) => (
+                    <form key={u.id} action={demoUploadAction.bind(null, id, f.id)}><input type="hidden" name="name" value={u.nume} /><button className="btn ghost">Document demo: {u.nume.split(" (")[0].slice(0, 40)}</button></form>
+                  )) : null}
                   {f.error ? <span className="gap">{f.error}</span> : null}
                   {f.status !== "trimis" && f.status !== "confirmat" ? (
                     <form action={uploadAction.bind(null, id, f.id)} style={{ display: "flex", gap: 6, alignItems: "center" }}>

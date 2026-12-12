@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { planFilings } from "@/server/filings/plan";
-import { approveAndSend, attachUpload } from "@/server/filings/send";
+import { approveAndSend, attachUpload, signDemo, demoUpload, payDemo } from "@/server/filings/send";
+import { getDb } from "@/server/db";
 import { saveOrganization } from "@/server/company";
 
 const back = (id: string, q = "") => `/evenimente/${id}/depuneri${q}`;
@@ -50,4 +51,30 @@ export async function uploadAction(eventId: string, filingId: number, form: Form
     redirect(back(eventId, `?eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`));
   }
   redirect(back(eventId, "?mesaj=Document+încărcat"));
+}
+
+// ───────────── Modul demo: semnătură, documente și plată simulate ─────────────
+
+export async function signDemoAction(eventId: string, filingId: number) {
+  const user = await requireUser();
+  const org = getDb().prepare("SELECT reprezentant FROM organizations WHERE user_id = ?").get(user.id) as { reprezentant: string | null } | undefined;
+  await signDemo(filingId, org?.reprezentant ?? user.name);
+  redirect(back(eventId, "?mesaj=Documentele+au+fost+semnate+electronic+(simulare)"));
+}
+
+export async function demoUploadAction(eventId: string, filingId: number, form: FormData) {
+  await requireUser();
+  await demoUpload(filingId, String(form.get("name")));
+  redirect(back(eventId, "?mesaj=Document+demo+adăugat"));
+}
+
+export async function payDemoAction(eventId: string, filingId: number, form: FormData) {
+  const user = await requireUser();
+  let msg: string;
+  try {
+    msg = `mesaj=${encodeURIComponent(`Plată autorizată și executată (simulare), ref. ${payDemo(filingId, String(form.get("bank")), Number(form.get("amount")), user)}`)}`;
+  } catch (e) {
+    msg = `eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`;
+  }
+  redirect(back(eventId, `?${msg}`));
 }

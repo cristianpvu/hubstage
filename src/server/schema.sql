@@ -323,3 +323,16 @@ CREATE TABLE IF NOT EXISTS organizations (
   anaf_raw      TEXT,                          -- răspunsul ANAF, păstrat ca dovadă
   verified_at   TEXT
 );
+
+-- Plățile unei depuneri. În modul demo, inițierea plății e simulată (niciun ban nu se mișcă).
+CREATE TABLE IF NOT EXISTS payments (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  filing_id     INTEGER NOT NULL REFERENCES filings(id),
+  bank          TEXT NOT NULL,
+  amount        REAL NOT NULL,
+  beneficiary   TEXT,
+  reference     TEXT NOT NULL,
+  status        TEXT NOT NULL,                 -- initiata | autorizata | executata | respinsa
+  simulated     INTEGER NOT NULL DEFAULT 1,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);

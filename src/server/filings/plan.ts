@@ -75,6 +75,8 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     const per = o.cand === "lunar" ? period : "";
     const existing = db.prepare("SELECT * FROM filings WHERE event_id = ? AND obligation = ? AND period = ?").get(eventId, o.id, per) as FilingRow | undefined;
     if (existing && ["trimis", "confirmat"].includes(existing.status)) continue;
+    // Documentele deja semnate nu se regenerează (s-ar pierde semnătura): depunerea rămâne cum a semnat-o organizatorul.
+    if (existing && json<FilingDoc[]>(existing.documents, []).some((d) => d.semnatura === "simulata" || d.semnatura === "calificata_aplicata")) continue;
     const missing: string[] = [];
 
     // Obligația se aplică? (ex. avizul ISU: regula verificată spune când e obligatoriu)
@@ -94,8 +96,8 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     let due: string | null = null;
     if (o.termen_regula) {
       const r = resolveRule<{ zi?: number; luna?: string; zile_dupa?: number }>(o.termen_regula);
+      // Un termen încă neverificat nu blochează depunerea: apare „—”, iar documentul se poate trimite oricum din timp.
       if (r.ok) due = dueFrom(r.value, e.starts_at);
-      else missing.push(`termenul: ${r.gap}`);
     }
 
     // Destinatarul (doar contacte verificate pe pagina oficială)
