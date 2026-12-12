@@ -120,3 +120,10 @@ export function dailyTotals(eventIds: string[], to: string, days = 30): { day: s
   for (const r of rows) { const o = out.find((x) => x.day === r.day); if (o) o.gross = r.gross; }
   return out;
 }
+
+/** Bilete vândute pe categorie și platformă (doar rapoarte confirmate), pentru harta sălii. */
+export function soldByCategoryPlatform(eventId: string): { category: string; platform: string; tickets: number }[] {
+  return getDb()
+    .prepare(`SELECT l.category category, l.platform_id platform, SUM(l.tickets) tickets FROM sales_lines l ${CONFIRMED} WHERE l.event_id = ? AND l.category IS NOT NULL GROUP BY l.category, l.platform_id`)
+    .all(eventId) as { category: string; platform: string; tickets: number }[];
+}

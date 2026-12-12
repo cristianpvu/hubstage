@@ -5,7 +5,8 @@ import { Pager } from "@/components/Pager";
 import { requireEvent, pill } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { decont } from "@/server/calc/decont";
-import { allPlatforms, categorySales, dailySeries, lastReportByPlatform, latestLines, reports } from "@/server/calc/sales";
+import { allPlatforms, categorySales, dailySeries, lastReportByPlatform, latestLines, reports, soldByCategoryPlatform } from "@/server/calc/sales";
+import { getVenue, seatsOf } from "@/server/venues";
 import { daysBetween, dayMonth, lei, lei2, num1, signed } from "@/components/format";
 import { today } from "@/server/legal/rules";
 
@@ -66,29 +67,39 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   const bw = n ? (W / n) * 0.62 : 0;
   const ticksEvery = Math.max(1, Math.round(n / 5));
 
-  // Sala: un punct pe loc (sau pe mai multe locuri la săli mari), colorat după platforma care l-a vândut
+  // Sala cu loc numerotat: fiecare loc din hartă, colorat după platforma care l-a vândut (rândurile din față se vând întâi).
   const capacity = event.capacity ?? 0;
-  const dots = Math.min(capacity, 4000);
-  const perDot = dots ? capacity / dots : 1;
-  const seats: [number, number][] = [];
-  if (dots) {
-    const rows = 40;
-    const perRow = Array.from({ length: rows }, (_, r) => 70 + r * 1.2);
-    const scale = dots / perRow.reduce((a, b) => a + b, 0);
-    for (let r = 0; r < rows && seats.length < dots; r++) {
-      const rad = 190 + r * 7.6, k = Math.max(2, Math.round(perRow[r] * scale));
-      for (let j = 0; j < k && seats.length < dots; j++) {
-        const a = Math.PI / 2 + (j / (k - 1) - 0.5) * 1.55;
-        seats.push([400 + rad * Math.cos(a), 330 - (-160 + rad * Math.sin(a))]);
-      }
-    }
-  }
-  let s = 11;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const order = seats.map((_, i) => [i, i / seats.length + rnd() * 0.9] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  const venue = getVenue(event.venue_id);
+  const seats = venue ? seatsOf(venue.zones) : [];
   const owner = new Array<string | null>(seats.length).fill(null);
-  let pos = 0;
-  for (const p of rep.platforms) for (let j = 0; j < Math.round(p.tickets / perDot) && pos < order.length; j++) owner[order[pos++]] = p.platformId;
+  if (venue) {
+    let s = 11;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const sold = soldByCategoryPlatform(id);
+    venue.zones.forEach((z, zi) => {
+      const idx = seats.map((x, i) => [i, x] as const).filter(([, x]) => x.zone === zi);
+      const order = idx.map(([i, x]) => [i, x.row / z.rows + rnd() * 0.7] as const).sort((p, q) => p[1] - q[1]).map((x) => x[0]);
+      const buyers = rep.platforms.flatMap((p) => new Array<string>(sold.find((x) => x.category === z.name && x.platform === p.platformId)?.tickets ?? 0).fill(p.platformId))
+        .map((pid) => [pid, rnd()] as const).sort((p, q) => p[1] - q[1]).map((x) => x[0]);
+      buyers.slice(0, order.length).forEach((pid, k) => { owner[order[k]] = pid; });
+    });
+  }
+  const box = seats.reduce((b, p) => ({ x0: Math.min(b.x0, p.x), x1: Math.max(b.x1, p.x), y0: Math.min(b.y0, p.y) }), { x0: 0, x1: 0, y0: 0 });
+  const viewBox = `${(box.x0 - 6).toFixed(0)} ${(box.y0 - 6).toFixed(0)} ${(box.x1 - box.x0 + 12).toFixed(0)} ${(-box.y0 + 14).toFixed(0)}`;
+
+  // Fără loc numerotat: cum se umple locul. 200 de pătrățele, fiecare o parte egală din capacitate.
+  const CELLS = 200;
+  const per = capacity / CELLS;
+  const last7 = dayTickets.slice(-7).reduce((a, b) => a + b, 0) / Math.max(1, Math.min(7, dayTickets.length));
+  const upcoming = daysLeft > 0;
+  const projected = upcoming ? Math.min(capacity, totals.tickets + last7 * daysLeft) : totals.tickets;
+  const soldOutIn = last7 > 0 && capacity > totals.tickets ? Math.ceil((capacity - totals.tickets) / last7) : null;
+  const cells: (string | "proj" | null)[] = [];
+  if (capacity) {
+    for (const p of rep.platforms) for (let j = 0; j < Math.round(p.tickets / per) && cells.length < CELLS; j++) cells.push(p.platformId);
+    while (cells.length < Math.min(CELLS, Math.round(projected / per))) cells.push("proj");
+    while (cells.length < CELLS) cells.push(null);
+  }
   const free = Math.max(0, capacity - totals.tickets);
 
   // De rezolvat
@@ -185,14 +196,41 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             </div>
           </div>
           <div className="panel hall">
-            <div className="ph2"><h3>Sala, loc cu loc</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
-            {dots ? (
-              <svg id="seats" viewBox="0 0 800 330" role="img" aria-label={`Harta sălii: ${totals.tickets} din ${capacity} locuri vândute`}>
-                {seats.map(([x, y], i) => <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.5" style={{ fill: owner[i] ? pcolor(owner[i]!) : "#2E2735" }} />)}
-              </svg>
-            ) : <p className="sub">Adaugă capacitatea sălii ca să vezi harta.</p>}
-            <div className="stage">SCENA</div>
-            {perDot > 1 ? <p className="sub" style={{ textAlign: "center", marginTop: 6, fontSize: 11.5 }}>un punct = {num1(perDot)} locuri</p> : null}
+            {venue ? (
+              <>
+                <div className="ph2"><h3>{venue.name}, loc cu loc</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
+                <svg id="seats" viewBox={viewBox} role="img" aria-label={`Harta sălii ${venue.name}: ${totals.tickets} din ${capacity} locuri vândute`}>
+                  {seats.map((p, i) => <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="2.4" style={{ fill: owner[i] ? pcolor(owner[i]!) : "#2E2735" }} />)}
+                </svg>
+                <div className="stage">SCENA</div>
+              </>
+            ) : (
+              <>
+                <div className="ph2"><h3>Cum se umple</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
+                {capacity ? (
+                  <>
+                    <div className="fill-head">
+                      <b>{Math.round((totals.tickets / capacity) * 100)}<small>%</small></b>
+                      <span>
+                        {lei(totals.tickets)} din {lei(capacity)} de bilete, fără loc numerotat.
+                        {upcoming && last7 > 0
+                          ? soldOutIn !== null && soldOutIn <= daysLeft
+                            ? ` La ritmul din ultima săptămână (${lei(Math.round(last7))} pe zi) se vând toate în ${soldOutIn} ${soldOutIn === 1 ? "zi" : "zile"}.`
+                            : ` La ritmul din ultima săptămână (${lei(Math.round(last7))} pe zi) ajungi la ${Math.round((projected / capacity) * 100)}% până la eveniment.`
+                          : null}
+                      </span>
+                    </div>
+                    <div className="waffle" role="img" aria-label={`${totals.tickets} din ${capacity} bilete vândute`}>
+                      {cells.map((c, i) => <i key={i} className={c === "proj" ? "proj" : undefined} style={c && c !== "proj" ? { background: pcolor(c) } : undefined} />)}
+                    </div>
+                    <div className="leg">
+                      <span>un pătrățel = {lei(Math.round(per))} bilete</span>
+                      {upcoming && projected > totals.tickets ? <span><i className="dot proj" />estimat până la eveniment</span> : null}
+                    </div>
+                  </>
+                ) : <p className="sub">Adaugă capacitatea ca să vezi cât s-a vândut din ea.</p>}
+              </>
+            )}
             {cats.length ? (
               <div className="cats">
                 {cats.map((c) => (

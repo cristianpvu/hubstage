@@ -83,8 +83,8 @@ test("legea schimbă cota: regula iese imediat din calcule", async () => {
 test("declarațiile fără reguli verificate apar ca goluri, nu ca sume estimate", () => {
   const rep = computeDeclarations("best-of-vienna");
   // seed-ul demo (src/server/demo.ts), doar rapoartele confirmate
-  assert.equal(rep.totals.tickets, 3085);
-  assert.equal(rep.totals.gross, 752590);
+  assert.equal(rep.totals.tickets, 3084);
+  assert.equal(rep.totals.gross, 700600);
   assert.equal(rep.dueTotal, 0);
   assert.equal(rep.gaps, rep.lines.length);
   for (const l of rep.lines) assert.equal(l.ok, false);

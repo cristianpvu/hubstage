@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { tx } from "./db.ts";
 import { seedDemo } from "./demo.ts";
+import { venuesFile, zoneCapacities } from "./venues.ts";
 
 // Încarcă registrul de surse, regulile și avizele din data/legal/*.json, plus evenimentul demo.
 // Se poate rula oricând: o regulă deja verificată sau propusă NU e suprascrisă (doar eticheta și nota se actualizează),
@@ -58,6 +59,14 @@ export function seed() {
     for (const p of permits) {
       permit.run(String(p.id), String(p.name), String(p.authority), (p.rule_id as string) ?? null,
         JSON.stringify(p.depends_on ?? []), JSON.stringify(p.documents ?? []));
+    }
+
+    const venue = db.prepare(
+      `INSERT INTO venues (id, name, city, capacity, layout) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, city = excluded.city, capacity = excluded.capacity, layout = excluded.layout`,
+    );
+    for (const v of venuesFile()) {
+      venue.run(v.id, v.name, v.city, zoneCapacities(v.zones).reduce((a, z) => a + z.capacity, 0), JSON.stringify(v.zones));
     }
 
     seedDemo(db);

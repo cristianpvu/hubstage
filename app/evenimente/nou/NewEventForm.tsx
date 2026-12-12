@@ -42,6 +42,7 @@ function extract(img: HTMLImageElement): string[] {
 }
 
 type Cat = { name: string; price: string; capacity: string };
+export type VenueOption = { id: string; name: string; city: string; capacity: number; zones: { name: string; capacity: number }[] };
 const num = (s: string) => Number(s.replace(/[^\d,]/g, "").replace(",", "."));
 
 const ROWS = 8;
@@ -63,13 +64,16 @@ function PosterPlaceholder({ name }: { name: string }) {
   );
 }
 
-export function NewEventForm({ platforms }: { platforms: { id: string; name: string }[] }) {
+export function NewEventForm({ platforms, venues }: { platforms: { id: string; name: string }[]; venues: VenueOption[] }) {
   const [poster, setPoster] = useState<string | null>(null);
   const [palette, setPalette] = useState<string[]>([]);
   const [accent, setAccent] = useState(DEF);
   const [hexText, setHexText] = useState(DEF);
   const [f, setF] = useState({ name: "", venue: "", city: "", date: "", time: "", capacity: "", organizer: "" });
-  const [cats, setCats] = useState<Cat[]>([{ name: "", price: "", capacity: "" }]);
+  const [open, setOpen] = useState(venues.length === 0);
+  const [cats, setCats] = useState<Cat[]>(open ? [{ name: "", price: "", capacity: "" }] : []);
+  const [venueId, setVenueId] = useState("");
+  const venue = open ? undefined : venues.find((v) => v.id === venueId);
   const [plats, setPlats] = useState<string[]>(platforms.slice(0, 2).map((p) => p.id));
   const [err, setErr] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -80,7 +84,17 @@ export function NewEventForm({ platforms }: { platforms: { id: string; name: str
 
   const pick = (h: string, fromHex = false) => { h = h.toUpperCase(); setAccent(h); if (!fromHex) setHexText(h); };
   const rec = palette.find(usable) ?? null;
-  const filled = [f.name, f.venue, f.city, f.date, f.time, f.capacity, f.organizer].filter(Boolean).length + (cats.some((x) => x.name && x.price) ? 1 : 0) + (plats.length ? 1 : 0);
+  const chooseVenue = (id: string) => {
+    setVenueId(id);
+    const v = venues.find((x) => x.id === id);
+    if (v) setCats(v.zones.map((z) => ({ name: z.name, capacity: String(z.capacity), price: cats.find((c) => c.name === z.name)?.price ?? "" })));
+  };
+  const toggleOpen = (on: boolean) => {
+    setOpen(on);
+    setCats(on ? [{ name: "", price: "", capacity: "" }] : venue ? cats : []);
+    if (!on && venueId) chooseVenue(venueId);
+  };
+  const filled = [f.name, venue ? venue.name : f.venue, venue ? venue.city : f.city, f.date, f.time, venue ? venue.capacity : f.capacity, f.organizer].filter(Boolean).length + (cats.some((x) => x.name && x.price) ? 1 : 0) + (plats.length ? 1 : 0);
   const field = (k: keyof typeof f) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value }) });
 
   const onFile = (file?: File) => {
@@ -95,8 +109,10 @@ export function NewEventForm({ platforms }: { platforms: { id: string; name: str
     setErr(null);
     start(async () => {
       const res = await createEvent({
-        name: f.name, venue: f.venue, city: f.city, date: f.date, time: f.time, organizer: f.organizer, accent,
-        capacity: f.capacity ? num(f.capacity) : undefined,
+        name: f.name, date: f.date, time: f.time, organizer: f.organizer, accent,
+        ...(open
+          ? { venue: f.venue, city: f.city, capacity: f.capacity ? num(f.capacity) : undefined }
+          : { venueId }),
         categories: cats.filter((x) => x.name.trim() && num(x.price) > 0).map((x) => ({ name: x.name.trim(), price: num(x.price), capacity: num(x.capacity) || 0 })),
         platforms: plats,
       });
@@ -156,15 +172,43 @@ export function NewEventForm({ platforms }: { platforms: { id: string; name: str
           <div className="ph2"><h3>Detalii</h3><div className="r"><span className={`tag ${filled >= 7 ? "ok" : ""}`}>{filled} din 9 completate</span></div></div>
           <div className="form">
             <div className="f w"><label htmlFor="n">Numele evenimentului</label><input className="in" id="n" {...field("name")} /></div>
-            <div className="f"><label htmlFor="s">Sală</label><input className="in" id="s" {...field("venue")} /></div>
-            <div className="f"><label htmlFor="o">Oraș</label><input className="in" id="o" {...field("city")} /></div>
+            {open ? (
+              <>
+                <div className="f"><label htmlFor="s">Locul</label><input className="in" id="s" placeholder="ex. Romexpo, Pavilion B2" {...field("venue")} /></div>
+                <div className="f"><label htmlFor="o">Oraș</label><input className="in" id="o" {...field("city")} /></div>
+              </>
+            ) : (
+              <>
+                <div className="f">
+                  <label htmlFor="s">Sală</label>
+                  <select className="in" id="s" value={venueId} onChange={(e) => chooseVenue(e.target.value)}>
+                    <option value="" disabled>Alege sala</option>
+                    {venues.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                  </select>
+                </div>
+                <div className="f"><label htmlFor="o">Oraș</label><input className="in" id="o" value={venue?.city ?? ""} readOnly tabIndex={-1} /></div>
+              </>
+            )}
+            {venues.length ? (
+              <label className="ga">
+                <input type="checkbox" checked={open} onChange={(e) => toggleOpen(e.target.checked)} />
+                Fără loc numerotat<span>acces general: fără hartă, doar capacitatea</span>
+              </label>
+            ) : null}
             <div className="f"><label htmlFor="d">Data</label><input className="in" id="d" type="date" {...field("date")} /></div>
             <div className="f"><label htmlFor="h">Ora</label><input className="in" id="h" type="time" {...field("time")} /></div>
-            <div className="f"><label htmlFor="c">Capacitate</label><input className="in" id="c" inputMode="numeric" {...field("capacity")} /></div>
+            <div className="f"><label htmlFor="c">Capacitate</label>{open ? <input className="in" id="c" inputMode="numeric" {...field("capacity")} /> : <input className="in" id="c" value={venue ? venue.capacity.toLocaleString("ro-RO") : ""} readOnly tabIndex={-1} />}</div>
             <div className="f"><label htmlFor="org">Organizator</label><input className="in" id="org" {...field("organizer")} /></div>
             <div className="cat">
-              <label style={{ marginBottom: 6 }}>Categorii de bilete</label>
-              {cats.map((x, i) => (
+              <label style={{ marginBottom: 6 }}>Categorii de bilete{!open ? <em>{venue ? "zonele sălii; pune doar prețul" : "alege sala ca să vezi zonele"}</em> : null}</label>
+              {!open ? cats.map((x, i) => (
+                <div className="r" key={x.name}>
+                  <input className="in" aria-label="Categorie" value={x.name} readOnly tabIndex={-1} />
+                  <input className="in" placeholder="Preț, lei" aria-label={`Preț ${x.name}`} inputMode="decimal" value={x.price} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, price: e.target.value } : y)))} />
+                  <input className="in" aria-label="Locuri" value={`${Number(x.capacity).toLocaleString("ro-RO")} locuri`} readOnly tabIndex={-1} />
+                  <span />
+                </div>
+              )) : cats.map((x, i) => (
                 <div className="r" key={i}>
                   <input className="in" placeholder="Categorie" aria-label="Categorie" value={x.name} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} />
                   <input className="in" placeholder="Preț, lei" aria-label="Preț" inputMode="decimal" value={x.price} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, price: e.target.value } : y)))} />
@@ -172,7 +216,7 @@ export function NewEventForm({ platforms }: { platforms: { id: string; name: str
                   <button type="button" className="more" aria-label="Șterge categoria" onClick={() => setCats(cats.length > 1 ? cats.filter((_, j) => j !== i) : [{ name: "", price: "", capacity: "" }])}>×</button>
                 </div>
               ))}
-              <button type="button" className="addl" onClick={() => setCats([...cats, { name: "", price: "", capacity: "" }])}>+ Adaugă categorie</button>
+              {open ? <button type="button" className="addl" onClick={() => setCats([...cats, { name: "", price: "", capacity: "" }])}>+ Adaugă categorie</button> : null}
             </div>
             <div className="f w"><label>Unde vinzi biletele</label></div>
             <div className="plats">

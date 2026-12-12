@@ -109,6 +109,15 @@ CREATE TABLE IF NOT EXISTS permit_types (
 
 -- ───────────────────────── Evenimente și vânzări ─────────────────────────
 
+-- Săli cu loc numerotat: zonele (rânduri pe arcuri în fața scenei) din data/venues.json, încărcate de seed.
+CREATE TABLE IF NOT EXISTS venues (
+  id        TEXT PRIMARY KEY,
+  name      TEXT NOT NULL,
+  city      TEXT NOT NULL,
+  capacity  INTEGER NOT NULL,
+  layout    TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS events (
   id            TEXT PRIMARY KEY,
   name          TEXT NOT NULL,
@@ -119,7 +128,8 @@ CREATE TABLE IF NOT EXISTS events (
   accent        TEXT NOT NULL DEFAULT '#7B5CFF',
   kind          TEXT NOT NULL DEFAULT 'concert', -- concert | festival | teatru | film | conferinta | sport
   outdoor       INTEGER NOT NULL DEFAULT 0,
-  meta          TEXT NOT NULL DEFAULT '{}'
+  meta          TEXT NOT NULL DEFAULT '{}',
+  venue_id      TEXT REFERENCES venues(id) -- NULL: fără loc numerotat
 );
 
 CREATE TABLE IF NOT EXISTS platforms (

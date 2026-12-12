@@ -18,3 +18,10 @@
 .pg-tablou .todo .ic.p{background:rgba(255,92,108,.14);color:var(--bad)}
 .pg-tablou .todo .ic.a{background:rgba(255,184,107,.14);color:var(--amb)}
 .pg-tablou .todo .ic.o{background:rgba(95,224,181,.12);color:var(--ok)}
+.pg-tablou .fill-head{display:flex;align-items:flex-end;gap:16px;margin:4px 0 14px}
+.pg-tablou .fill-head b{font-family:var(--disp);font-weight:900;font-size:64px;line-height:.8}
+.pg-tablou .fill-head b small{font-size:28px;color:var(--m);margin-left:2px}
+.pg-tablou .fill-head span{color:var(--m);font-size:12.5px;line-height:1.5;max-width:46ch}
+.pg-tablou .waffle{display:grid;grid-template-columns:repeat(25,1fr);gap:3px}
+.pg-tablou .waffle i{aspect-ratio:1;border-radius:2px;background:#2E2735}
+.pg-tablou .waffle i.proj,.pg-tablou .leg .dot.proj{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 55%,transparent) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}

@@ -5,10 +5,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/server/db";
+import { getVenue, zoneCapacities } from "@/server/venues";
 
 const Cat = z.object({ name: z.string().trim().min(1), price: z.number().positive(), capacity: z.number().int().nonnegative() });
 const Input = z.object({
   name: z.string().trim().min(2, "Scrie numele evenimentului."),
+  venueId: z.string().optional(),
   venue: z.string().trim().max(120).optional(),
   city: z.string().trim().max(80).optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Alege data evenimentului."),
@@ -33,10 +35,16 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
   const known = new Set((db.prepare("SELECT id FROM platforms").all() as { id: string }[]).map((p) => p.id));
   let id = slug(v.name);
   for (let n = 2; db.prepare("SELECT 1 FROM events WHERE id = ?").get(id); n++) id = `${slug(v.name)}-${n}`;
-  const capacity = v.capacity ?? (v.categories.reduce((a, c) => a + c.capacity, 0) || null);
-  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
-    id, v.name, v.venue || null, v.city || null, `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(),
-    JSON.stringify({ status: "ciorna", categories: v.categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined }),
+  const hall = v.venueId !== undefined ? getVenue(v.venueId) : undefined;
+  if (v.venueId !== undefined && !hall) return { error: "Alege sala sau bifează „Fără loc numerotat”." };
+  const categories = hall
+    ? zoneCapacities(hall.zones).map((z) => ({ ...z, price: v.categories.find((c) => c.name === z.name)?.price })).filter((c): c is typeof c & { price: number } => c.price !== undefined)
+    : v.categories;
+  const capacity = hall ? hall.capacity : v.capacity ?? (v.categories.reduce((a, c) => a + c.capacity, 0) || null);
+  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, meta, venue_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
+    id, v.name, hall?.name ?? (v.venue || null), hall?.city ?? (v.city || null), `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(),
+    JSON.stringify({ status: "ciorna", categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined }),
+    hall?.id ?? null,
   );
   revalidatePath("/evenimente");
   redirect(`/evenimente/${id}/tablou`);

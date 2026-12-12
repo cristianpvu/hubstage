@@ -88,7 +88,8 @@ proxy.ts                     trimite la /login cererile fără sesiune; sesiunea
   api/legal/{ask,sync}       API pentru asistent și pentru cron
 src/server/
   db.ts, schema.sql          baza de date (schema se aplică la pornire)
-  seed.ts                    încarcă data/legal/*.json + datele demo
+  seed.ts                    încarcă data/legal/*.json, sălile din data/venues.json + datele demo
+  venues.ts                  săli cu loc numerotat: zone, locuri pe hartă (hărți de test, `npm run db:init`)
   demo.ts                    evenimentele, rapoartele și viramentele demo (deterministe, marcate demo)
   ai.ts                      clientul Claude, modelul, fallback-ul
   legal/text.ts              normalizare, hash, tăiere pe articole, verificarea citatelor

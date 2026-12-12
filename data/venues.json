@@ -1,0 +1,44 @@
+{
+  "nota": "Hărți de test pentru demo și dezvoltare. Numărul de locuri e aproximativ, nu planul oficial al sălii.",
+  "venues": [
+    {
+      "id": "sala-palatului", "name": "Sala Palatului", "city": "București",
+      "zones": [
+        {"name": "Cat. 1", "rows": 12, "r0": 40, "span": 156},
+        {"name": "Cat. 2", "rows": 13, "span": 156},
+        {"name": "Cat. 3", "rows": 14, "span": 156},
+        {"name": "Balcon", "rows": 7, "span": 144, "gap": 22}
+      ]
+    },
+    {
+      "id": "ateneul-roman", "name": "Ateneul Român", "city": "București",
+      "zones": [
+        {"name": "Parter", "rows": 15, "r0": 40, "span": 110},
+        {"name": "Balcon", "rows": 6, "span": 160, "gap": 20}
+      ]
+    },
+    {
+      "id": "tnb-sala-mare", "name": "TNB, Sala Mare", "city": "București",
+      "zones": [
+        {"name": "Parter", "rows": 17, "r0": 52, "span": 100},
+        {"name": "Balcon", "rows": 7, "span": 112, "gap": 22}
+      ]
+    },
+    {
+      "id": "opera-nationala", "name": "Opera Națională București", "city": "București",
+      "zones": [
+        {"name": "Parter", "rows": 17, "r0": 46, "span": 96},
+        {"name": "Loji", "rows": 2, "span": 150, "gap": 16},
+        {"name": "Balcon", "rows": 5, "span": 128, "gap": 14}
+      ]
+    },
+    {
+      "id": "teatrul-national-iasi", "name": "Teatrul Național Iași", "city": "Iași",
+      "zones": [
+        {"name": "Parter", "rows": 13, "r0": 44, "span": 100},
+        {"name": "Loji", "rows": 2, "span": 160, "gap": 14},
+        {"name": "Galerie", "rows": 4, "span": 136, "gap": 12}
+      ]
+    }
+  ]
+}

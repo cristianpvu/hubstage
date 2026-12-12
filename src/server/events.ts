@@ -4,7 +4,7 @@ import { decont } from "./calc/decont.ts";
 
 export type EventRow = {
   id: string; name: string; venue: string | null; city: string | null; starts_at: string;
-  capacity: number | null; accent: string; kind: string; outdoor: number; meta: string;
+  capacity: number | null; accent: string; kind: string; outdoor: number; meta: string; venue_id: string | null;
 };
 
 export function listEvents(): EventRow[] {

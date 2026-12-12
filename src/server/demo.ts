@@ -1,11 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
+import { venuesFile, zoneCapacities } from "./venues.ts";
 
 // Datele demo din design (design/design/*.html): evenimente, vânzări pe zile și categorii, rapoarte, viramente.
 // Totul e fictiv și marcat `demo` în meta sau în extraction, ca să poată fi șters oricând fără să atingă date reale.
 // Aici NU există nicio cotă legală: comisioanele sunt termeni contractuali cu platformele (date ale evenimentului),
 // iar taxele se calculează doar din regulile verificate (src/server/legal/rules.ts).
 
-export const DEMO_VERSION = 2;
+export const DEMO_VERSION = 3;
 
 type Cat = { name: string; price: number; capacity: number };
 type Contract = { procent: number; ref: string };
@@ -15,16 +16,16 @@ type DemoEvent = {
   kind: string; outdoor: number; status: "vanzare" | "presale" | "inchis" | "decont_deschis"; poster: string; tagline: string;
   categories: Cat[]; contracts: Record<string, Contract>; sales: PlatformSales[]; from: string; to: string; peak?: string;
   pendingPlatforms?: string[]; reviewLast?: string;
+  /** Sala cu loc numerotat: categoriile sunt zonele ei, cu prețul de aici și locurile din hartă. */
+  hall?: { id: string; prices: Record<string, number> };
 };
 
 const EVENTS: DemoEvent[] = [
   {
     id: "best-of-vienna", name: "Best of Vienna", venue: "Sala Palatului", city: "București", starts_at: "2026-12-16T19:30:00",
     capacity: 4000, accent: "#7B5CFF", kind: "concert", outdoor: 0, status: "vanzare", poster: "rings", tagline: "Johann Strauss Ensemble",
-    categories: [
-      { name: "Cat. 1", price: 390, capacity: 600 }, { name: "Cat. 2", price: 290, capacity: 1100 },
-      { name: "Cat. 3", price: 200, capacity: 1600 }, { name: "Balcon", price: 150, capacity: 700 },
-    ],
+    hall: { id: "sala-palatului", prices: { "Cat. 1": 390, "Cat. 2": 290, "Cat. 3": 200, Balcon: 150 } },
+    categories: [],
     contracts: {
       iabilet: { procent: 5.5, ref: "contractul nr. 118/2026, art. 4" },
       eventim: { procent: 6.5, ref: "contractul nr. 2026-0931, art. 7" },
@@ -42,7 +43,8 @@ const EVENTS: DemoEvent[] = [
   {
     id: "gala-de-craciun", name: "Gala de Crăciun", venue: "Ateneul Român", city: "București", starts_at: "2026-12-22T19:00:00",
     capacity: 800, accent: "#F2384A", kind: "concert", outdoor: 0, status: "vanzare", poster: "stars", tagline: "Corul și Orchestra Lyra",
-    categories: [{ name: "Parter", price: 480, capacity: 450 }, { name: "Balcon", price: 360, capacity: 350 }],
+    hall: { id: "ateneul-roman", prices: { Parter: 480, Balcon: 360 } },
+    categories: [],
     contracts: {
       eventim: { procent: 6.5, ref: "contractul nr. 2026-1104, art. 7" },
       entertix: { procent: 6, ref: "contractul nr. 503/2026, art. 5.1" },
@@ -70,9 +72,10 @@ const EVENTS: DemoEvent[] = [
     from: "2026-11-20", to: "2026-12-12", peak: "2026-11-27",
   },
   {
-    id: "om-la-luna", name: "Om la Lună", venue: "Teatrul Național", city: "Iași", starts_at: "2027-02-14T19:00:00",
+    id: "om-la-luna", name: "Om la Lună", venue: "TNB, Sala Mare", city: "București", starts_at: "2027-02-14T19:00:00",
     capacity: 700, accent: "#FF6B1A", kind: "concert", outdoor: 0, status: "presale", poster: "block", tagline: "Turneul „Acasă”",
-    categories: [{ name: "Parter", price: 150, capacity: 450 }, { name: "Lojă", price: 120, capacity: 250 }],
+    hall: { id: "tnb-sala-mare", prices: { Parter: 150, Balcon: 120 } },
+    categories: [],
     contracts: {
       iabilet: { procent: 5.5, ref: "contractul nr. 140/2026, art. 4" },
       entertix: { procent: 6, ref: "contractul nr. 511/2026, art. 5.1" },
@@ -100,16 +103,17 @@ const EVENTS: DemoEvent[] = [
     from: "2026-11-01", to: "2026-12-12", peak: "2026-11-15",
   },
   {
-    id: "simfonic-pop", name: "Simfonic Pop", venue: "Sala Palatului", city: "București", starts_at: "2026-10-12T20:00:00",
+    id: "simfonic-pop", name: "Simfonic Pop", venue: "Opera Națională București", city: "București", starts_at: "2026-10-12T20:00:00",
     capacity: 4000, accent: "#E0457B", kind: "concert", outdoor: 0, status: "inchis", poster: "rings", tagline: "Orchestra Română de Tineret",
-    categories: [{ name: "Cat. 1", price: 320, capacity: 1500 }, { name: "Cat. 2", price: 220, capacity: 2500 }],
+    hall: { id: "opera-nationala", prices: { Parter: 320, Loji: 250, Balcon: 220 } },
+    categories: [],
     contracts: {
       iabilet: { procent: 5.5, ref: "contractul nr. 087/2026, art. 4" },
       eventim: { procent: 6.5, ref: "contractul nr. 2026-0611, art. 7" },
     },
     sales: [
-      { platform: "iabilet", tickets: 2420, retained: 5.5, kind: "link" },
-      { platform: "eventim", tickets: 1484, retained: 6.5, kind: "pdf" },
+      { platform: "iabilet", tickets: 566, retained: 5.5, kind: "link" },
+      { platform: "eventim", tickets: 364, retained: 6.5, kind: "pdf" },
     ],
     from: "2026-08-20", to: "2026-10-12",
   },
@@ -178,16 +182,23 @@ export function seedDemo(db: DatabaseSync) {
   }
 
   const insEvent = db.prepare(
-    `INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET meta = excluded.meta WHERE json_extract(events.meta,'$.demo') = 1`,
+    `INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta, venue_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET meta = excluded.meta, venue = excluded.venue, city = excluded.city, capacity = excluded.capacity,
+       venue_id = excluded.venue_id WHERE json_extract(events.meta,'$.demo') = 1`,
   );
   const hasReports = db.prepare("SELECT COUNT(*) n FROM sales_reports WHERE event_id = ?");
-  for (const e of EVENTS) {
+  const halls = venuesFile();
+  for (const d of EVENTS) {
+    const v = d.hall ? halls.find((h) => h.id === d.hall!.id) : undefined;
+    const e: DemoEvent = v
+      ? { ...d, venue: v.name, city: v.city, categories: zoneCapacities(v.zones).map((z) => ({ ...z, price: d.hall!.prices[z.name] })) }
+      : d;
+    if (v) e.capacity = e.categories.reduce((a, c) => a + c.capacity, 0);
     const meta = {
       demo: true, demoVersion: DEMO_VERSION, status: e.status, poster: e.poster, tagline: e.tagline,
       categories: e.categories, contracts: e.contracts,
     };
-    insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta));
+    insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta), v?.id ?? null);
     if ((hasReports.get(e.id) as { n: number }).n === 0) seedSales(db, e);
   }
 }
