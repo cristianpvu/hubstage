@@ -11,10 +11,12 @@ export type EventPill = { id: string; name: string; meta: string; badges?: { dec
 const TABS = [
   ["tablou", "Tablou"],
   ["rapoarte", "Rapoarte"],
+  ["canale", "Canale"],
   ["declaratii", "Declarații"],
   ["decont", "Decont"],
   ["simulator", "Simulator"],
   ["chitanta", "Chitanță"],
+  ["artisti", "Artiști"],
   ["avize", "Avize"],
   ["depuneri", "Depuneri"],
 ] as const;

@@ -201,6 +201,33 @@ Limite cunoscute: direcțiile de taxe locale sunt în `data/institutii/instituti
 acord (ex. UCMR-ADA spectacol: intră și teatrul?), regula rămâne în coadă: e o ambiguitate reală, nu o eroare.
 
 
+## Artiști, fani și rapoarte fără AI
+
+- **Artiști** (`/evenimente/<id>/artisti`): cât primesc compozitorii (UCMR-ADA), interpreții (CREDIDAM) și producătorii
+  (UPFR) din eveniment, pe platforme, cu termenul și starea raportului. Aceleași cifre ca în Declarații; rapoartele de
+  calcul pentru toate trei pleacă din Depuneri (`data/legal/depuneri.json`). O declarație care nu se aplică tipului de
+  eveniment („nu se aplică (concert)”) nu generează depunere.
+- **Chitanța publică** (`/bilet/<id>/<token>`, fără cont): tokenul e o semnătură HMAC a evenimentului
+  (`src/server/public-link.ts`, secret din `HUBSTAGE_SECRET` sau generat o dată în `kv`). Pagina apare doar când toate
+  cotele sunt confirmate. Ține cont de statutul de TVA al firmei.
+- **Rapoarte fără AI** (`readTabular` în `ingest/extract.ts`): Excel/CSV cu antet recunoscut (română, engleză, germană)
+  se citesc direct în cod. AI-ul intră doar pentru PDF, imagini sau tabele nerecunoscute ori care nu trec verificările.
+  Pentru orice fișier cu text (Excel/CSV/link), fiecare cifră transcrisă trebuie să apară exact în fișier.
+
+## Canale de vânzare și brokerul de ticketing (`src/server/channels.ts`, ecranul Canale)
+
+Fără nicio dependență externă: orice canal se poate folosi și doar cu introducere manuală.
+- **Canale**: platformele din catalog, platforme adăugate de organizator (doar numele; `platforms.owner_id`) și vânzarea
+  proprie (`platforms.kind = 'proprie'`: casă de bilete, site propriu, la intrare, invitații). Pe canal: comisionul din
+  contract și contactul (în `events.meta.contracts`).
+- **Vânzări de mână**: un raport `source_kind = 'manual'`, confirmat, marcat „declarat de organizator”. Pentru multe
+  rânduri, șablonul CSV (`/evenimente/<id>/canale/sablon`) se încarcă la Rapoarte și se citește fără AI.
+- **Un mesaj către toate platformele** (tabelul `messages`): cererea de rapoarte pleacă o dată, către toate platformele
+  evenimentului care au contact; în demo mesajul se păstrează, marcat „simulat”.
+- **Broker** (`rfqs`, `offers`): un brief trimis deodată mai multor platforme; ofertele (notate de organizator sau, în
+  demo, simulate și marcate ca atare) se compară; cea acceptată devine contractul evenimentului: comisionul intră în
+  `meta.contracts` (verificat de Decont la fiecare plată), platforma intră în canale, contractul se generează ca PDF.
+
 ## Depuneri: platforma pregătește și trimite, organizatorul aprobă
 
 Pentru fiecare eveniment, `/evenimente/[id]/depuneri` arată tot ce trebuie trimis, gata făcut (`src/server/filings/`):

@@ -346,3 +346,44 @@ CREATE TABLE IF NOT EXISTS payments (
   simulated     INTEGER NOT NULL DEFAULT 1,
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ───────────────────────── Canale de vânzare, mesaje, broker ─────────────────────────
+
+-- Mesajele trimise de HubStage în numele organizatorului către platforme (cereri de rapoarte, cereri de ofertă).
+-- În modul demo nu pleacă nimic: mesajul se păstrează, marcat „simulat”.
+CREATE TABLE IF NOT EXISTS messages (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  kind          TEXT NOT NULL,                 -- cerere_rapoarte | cerere_oferta
+  subject       TEXT NOT NULL,
+  body          TEXT NOT NULL,
+  recipients    TEXT NOT NULL DEFAULT '[]',    -- JSON: [{platform, nume, email}]
+  without_email TEXT NOT NULL DEFAULT '[]',    -- JSON: canalele fără adresă (nume)
+  simulated     INTEGER NOT NULL DEFAULT 1,
+  created_by    TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Brokerul: o cerere de ofertă (un brief) trimisă deodată mai multor platforme, și ofertele primite.
+CREATE TABLE IF NOT EXISTS rfqs (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  brief         TEXT NOT NULL,                 -- JSON: ce a cerut organizatorul
+  message_id    INTEGER REFERENCES messages(id),
+  created_by    TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS offers (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  rfq_id        INTEGER NOT NULL REFERENCES rfqs(id),
+  platform_id   TEXT NOT NULL REFERENCES platforms(id),
+  status        TEXT NOT NULL DEFAULT 'asteptare', -- asteptare | primita | acceptata | respinsa
+  commission    REAL,                          -- % din încasări reținut de platformă
+  buyer_fee     REAL,                          -- taxa plătită de cumpărător, lei / bilet
+  payout_days   INTEGER,                       -- în câte zile după eveniment se plătesc banii
+  notes         TEXT,
+  simulated     INTEGER NOT NULL DEFAULT 0,
+  contract_file TEXT,
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (rfq_id, platform_id)
+);

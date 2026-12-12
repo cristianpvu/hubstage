@@ -2,15 +2,18 @@ import Link from "next/link";
 import "../../../styles/pages/tablou.css";
 import { Header } from "@/components/Header";
 import { Pager } from "@/components/Pager";
-import { requireEvent, pill } from "@/server/events";
+import { getEvent, requireEvent, pill } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { decont } from "@/server/calc/decont";
-import { allPlatforms, categorySales, dailySeries, eventCurrency, eventTotals, lastReportByPlatform, latestLines, platformSales, reports, reportState, soldByCategoryPlatform } from "@/server/calc/sales";
+import { allPlatforms, categorySales, dailySeries, eventCurrency, eventTotals, lastReportByPlatform, latestLines, metaOf, platformSales, reports, reportState, soldByCategoryPlatform } from "@/server/calc/sales";
 import { convert } from "@/server/fx";
 import { BASE, currenciesOf, unit } from "@/money";
 import { getVenue, seatsOf } from "@/server/venues";
 import { daysBetween, dayMonth, lei, lei2, money, moneyList, num1, signed } from "@/components/format";
 import { today } from "@/server/legal/rules";
+import { categoryForecast, comparables, curveByT, observations, pace, platformTrends, weekdayMix } from "@/server/calc/insights";
+
+import { targetAction, momentAction, removeMomentAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +29,7 @@ function Spark({ values, color }: { values: number[]; color: string }) {
   return <svg viewBox="0 0 72 30" aria-hidden="true"><polyline fill="none" stroke={color} strokeWidth="2" points={pts} /></svg>;
 }
 
-export default async function Tablou({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ zile?: string; unit?: string; p?: string }> }) {
+export default async function Tablou({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ zile?: string; unit?: string; p?: string; vs?: string; eroare?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const event = await requireEvent(id);
@@ -111,6 +114,32 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   }
   const free = Math.max(0, capacity - totals.tickets);
 
+  // Ritm: cumulat, prognoză, țintă, altă ediție aliniată pe zile până la eveniment, momente de marketing.
+  const pc = pace(event, now);
+  const cmpList = comparables(event).slice(0, 4);
+  const cmp = sp.vs === "niciuna" ? null : (sp.vs ? getEvent(sp.vs) : null) ?? cmpList.find((c) => c.score >= 5)?.e ?? null;
+  const obs = observations(event, now, cmp);
+  const moments = metaOf(event).momente ?? [];
+  const catF = categoryForecast(event, now);
+  const wd = weekdayMix(id);
+  const wdMax = Math.max(1, ...wd.map((d) => d.t));
+  const pTrend = pc.points.length ? platformTrends(event, pc.points[pc.points.length - 1].day) : [];
+  const RW = 900, RH = 250, PAD = 26;
+  const firstDay = pc.points[0]?.day ?? now;
+  const eventDay = event.starts_at.slice(0, 10);
+  const span = Math.max(1, daysBetween(firstDay, eventDay));
+  const cmpCurve = cmp ? curveByT(cmp).map((c) => ({ day: new Date(Date.parse(eventDay) + c.t * 86400000).toISOString().slice(0, 10), t: (c.pct / 100) * (capacity || pc.target || 1) })).filter((c) => c.day >= firstDay) : [];
+  const yMax = Math.max(1, pc.target, capacity, pc.projected, ...cmpCurve.map((c) => c.t)) * 1.06;
+  const X = (d: string) => PAD + (Math.max(0, Math.min(span, daysBetween(firstDay, d))) / span) * (RW - PAD * 2);
+  const Y = (v: number) => RH - 18 - (v / yMax) * (RH - 34);
+  const path = (pts: { day: string; t: number }[]) => pts.map((p, i) => `${i ? "L" : "M"}${X(p.day).toFixed(1)},${Y(p.t).toFixed(1)}`).join(" ");
+  const actualPath = path(pc.points);
+  const areaPath = pc.points.length ? `${actualPath} L${X(pc.points[pc.points.length - 1].day).toFixed(1)},${Y(0).toFixed(1)} L${X(firstDay).toFixed(1)},${Y(0).toFixed(1)} Z` : "";
+  const fcPath = pc.forecast.length ? path([pc.points[pc.points.length - 1], ...pc.forecast]) : "";
+  const onTrack = pc.rateNeeded == null || pc.rate7 >= pc.rateNeeded;
+  const wk = pc.prevWeek.t ? ((pc.week.t - pc.prevWeek.t) / pc.prevWeek.t) * 100 : null;
+  const TONE: Record<string, string> = { ok: "var(--ok)", warn: "var(--amb)", bad: "var(--bad)", info: "var(--m)" };
+
   // De rezolvat
   type Todo = { href: string; ic: string; tone: "p" | "a" | "o"; title: string; sub: string; tag: string; tagTone: string };
   const todos: Todo[] = [];
@@ -130,7 +159,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
 
   const q = (o: Record<string, string | number | undefined>) => {
     const u = new URLSearchParams();
-    const m = { zile: range === 30 ? undefined : range, unit: unitSel === "tickets" ? "bilete" : undefined, p: page > 1 ? page : undefined, ...o };
+    const m = { zile: range === 30 ? undefined : range, unit: unitSel === "tickets" ? "bilete" : undefined, p: page > 1 ? page : undefined, vs: sp.vs, ...o };
     for (const [k, v] of Object.entries(m)) if (v !== undefined && v !== "") u.set(k, String(v));
     const str = u.toString();
     return str ? `?${str}` : "?";
@@ -160,6 +189,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             <span key={p.platformId} className="chip on"><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</span>
           ))}
           <span className="sp" />
+          <a className="btn" href={`/evenimente/${id}/tablou/export`}>Export CSV</a>
           <Link className="btn" href={`/evenimente/${id}/rapoarte`}>Importă raport</Link>
         </div>
 
@@ -179,6 +209,117 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           )}
         </div>
 
+
+        {sp.eroare ? <p className="tag bad" style={{ marginBottom: 12 }}>{sp.eroare}</p> : null}
+        <div className="g2" id="ritm">
+          <div className="panel">
+            <div className="ph2">
+              <h3>Ritm față de țintă</h3>
+              <div className="r">
+                <div className="seg">
+                  {cmpList.map((c) => <Link key={c.e.id} scroll={false} href={q({ vs: c.e.id })} className={cmp?.id === c.e.id ? "on" : undefined}>vs {c.e.name.length > 22 ? `${c.e.name.slice(0, 21)}…` : c.e.name}</Link>)}
+                  {cmpList.length ? <Link scroll={false} href={q({ vs: "niciuna" })} className={!cmp ? "on" : undefined}>fără</Link> : null}
+                </div>
+              </div>
+            </div>
+            <div className="pace-k">
+              <div><span>Ritm 7 zile</span><b>{lei(Math.round(pc.rate7))}<small> bilete/zi</small></b>{wk != null ? <em className={wk >= 0 ? "up" : "dn"}>{signed(Math.round(wk))}% vs săpt. trecută</em> : null}</div>
+              <div><span>Necesar pentru țintă</span><b>{pc.rateNeeded == null ? "—" : lei(Math.ceil(pc.rateNeeded))}<small>{pc.rateNeeded == null ? "" : " bilete/zi"}</small></b><em className={onTrack ? "up" : "dn"}>{pc.rateNeeded == null ? (pc.daysLeft ? "țintă atinsă" : "vânzare încheiată") : onTrack ? "pe drumul bun" : "sub ritm"}</em></div>
+              <div><span>Prognoză la eveniment</span><b>{lei(Math.round(pc.projected))}<small>{pc.target ? ` / ${lei(pc.target)}` : ""}</small></b><em>{pc.target ? `${Math.round((pc.projected / pc.target) * 100)}% din țintă` : ""}</em></div>
+              <div><span>Preț mediu</span><b>{lei2(pc.avgPrice)}<small> {unit(cur)}</small></b><em>{pc.targetLei ? `${Math.round((pc.gross / pc.targetLei) * 100)}% din ținta de ${money(pc.targetLei, cur)}` : `${money(pc.gross, cur)} încasat`}</em></div>
+            </div>
+            {pc.points.length ? (
+              <svg className="pace" viewBox={`0 0 ${RW} ${RH}`} preserveAspectRatio="none" role="img" aria-label={`Bilete cumulate: ${pc.sold}, prognoză ${Math.round(pc.projected)}, țintă ${pc.target}`}>
+                {[0.25, 0.5, 0.75].map((g) => <line key={g} x1={PAD} x2={RW - PAD} y1={Y(yMax * g)} y2={Y(yMax * g)} stroke="#2E2735" />)}
+                {capacity && capacity !== pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(capacity)} y2={Y(capacity)} stroke="#635A6C" strokeDasharray="2 4" /><text x={RW - PAD} y={Y(capacity) - 5} textAnchor="end" fill="#635A6C" fontSize="11">capacitate {lei(capacity)}</text></> : null}
+                {pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(pc.target)} y2={Y(pc.target)} stroke="var(--amb)" strokeDasharray="6 5" /><text x={PAD + 4} y={Y(pc.target) - 6} fill="var(--amb)" fontSize="11">țintă {lei(pc.target)}</text></> : null}
+                {cmpCurve.length > 1 ? <path d={path(cmpCurve)} fill="none" stroke="#8A8194" strokeWidth="1.6" strokeDasharray="1 0" opacity=".7" /> : null}
+                <path d={areaPath} fill="var(--accent)" opacity=".12" />
+                <path d={actualPath} fill="none" stroke="var(--accent)" strokeWidth="2.6" />
+                {fcPath ? <path d={fcPath} fill="none" stroke="var(--accent)" strokeWidth="2" strokeDasharray="5 5" opacity=".8" /> : null}
+                {moments.filter((mo) => mo.data >= firstDay && mo.data <= eventDay).map((mo, i) => (
+                  <g key={i}><line x1={X(mo.data)} x2={X(mo.data)} y1={16} y2={RH - 18} stroke="var(--pink)" strokeDasharray="3 3" /><circle cx={X(mo.data)} cy={16} r="4" fill="var(--pink)" /><text x={X(mo.data) + 7} y={20 + (i % 3) * 13} fill="var(--pink)" fontSize="11">{mo.eticheta}</text></g>
+                ))}
+                {pc.points.length ? <circle cx={X(pc.points[pc.points.length - 1].day)} cy={Y(pc.sold)} r="4.5" fill="var(--accent)" /> : null}
+                <text x={PAD} y={RH - 3} fill="#635A6C" fontSize="11">{dayMonth(firstDay)}</text>
+                <text x={RW - PAD} y={RH - 3} textAnchor="end" fill="#635A6C" fontSize="11">{dayMonth(eventDay)} · eveniment</text>
+              </svg>
+            ) : <p className="sub" style={{ padding: "40px 0" }}>Curba apare după primul raport confirmat.</p>}
+            <div className="leg">
+              <span><i className="dot" style={{ background: "var(--accent)" }} />vândut</span>
+              {fcPath ? <span><i className="dot proj" />prognoză la ritmul ultimei săptămâni</span> : null}
+              {cmp && cmpCurve.length > 1 ? <span><i className="dot" style={{ background: "#8A8194" }} />{cmp.name}, aliniat pe zile până la eveniment</span> : null}
+              {moments.length ? <span><i className="dot" style={{ background: "var(--pink)" }} />momente de marketing</span> : null}
+            </div>
+            <details className="pace-edit">
+              <summary>Ținta și momentele de marketing</summary>
+              <div className="pace-forms">
+                <form action={targetAction.bind(null, id)}>
+                  <label>Țintă bilete<input name="bilete" inputMode="numeric" defaultValue={metaOf(event).tinta?.bilete ?? ""} placeholder={capacity ? String(capacity) : "ex. 5000"} /></label>
+                  <label>Țintă încasări ({unit(cur)})<input name="lei" inputMode="numeric" defaultValue={metaOf(event).tinta?.lei ?? ""} placeholder="opțional" /></label>
+                  <button className="btn">Salvează ținta</button>
+                </form>
+                <form action={momentAction.bind(null, id)}>
+                  <label>Data<input type="date" name="data" defaultValue={now} /></label>
+                  <label>Ce s-a întâmplat<input name="eticheta" placeholder="Anunț headliner, campanie Meta, tier 2…" maxLength={60} /></label>
+                  <button className="btn">Adaugă momentul</button>
+                </form>
+              </div>
+              {moments.length ? (
+                <ul className="moments">
+                  {moments.map((mo, i) => (
+                    <li key={i}><span>{dayMonth(mo.data)}</span>{mo.eticheta}<form action={removeMomentAction.bind(null, id, i)}><button className="x" aria-label={`Șterge ${mo.eticheta}`}>×</button></form></li>
+                  ))}
+                </ul>
+              ) : null}
+            </details>
+          </div>
+          <div className="panel">
+            <div className="ph2"><h3>Ce se vede în cifre</h3><div className="r"><span className="tag">{obs.length}</span></div></div>
+            <ul className="obs">
+              {obs.map((o, i) => <li key={i}><i style={{ background: TONE[o.tone] }} />{o.text}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        <div className="g3b">
+          <div className="panel">
+            <div className="ph2"><h3>Categorii: când se termină</h3></div>
+            <table className="dt">
+              <thead><tr><th className="l">Categorie</th><th>Vândut</th><th>Ritm/zi</th><th className="l">Sold-out</th></tr></thead>
+              <tbody>
+                {catF.map((c) => (
+                  <tr key={c.name}>
+                    <td className="l">{c.name}<span className="sub2">{money(c.price, cur)}</span></td>
+                    <td><span className="mini"><i style={{ width: `${Math.min(100, Math.round(c.pct))}%` }} /></span>{Math.round(c.pct)}%</td>
+                    <td>{num1(c.rate)}</td>
+                    <td className="l">{c.sold >= c.capacity && c.capacity ? <span className="tag ok">sold-out</span> : c.soldOutOn ? <span className="tag warn">~{dayMonth(c.soldOutOn)}</span> : <span className="sub2">nu înainte de eveniment</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="panel">
+            <div className="ph2"><h3>Ziua săptămânii</h3></div>
+            <div className="wd">
+              {wd.map((d) => <div key={d.day}><i style={{ height: `${Math.max(3, (d.t / wdMax) * 100)}%`, background: d.t === wdMax ? "var(--pink)" : undefined }} /><span>{d.day.slice(0, 2)}</span><b>{lei(d.t)}</b></div>)}
+            </div>
+          </div>
+          <div className="panel">
+            <div className="ph2"><h3>Canale, ultimele 7 zile</h3></div>
+            <div className="ptr">
+              {pTrend.map((p) => (
+                <div key={p.pid}>
+                  <span><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</span>
+                  <b>{lei(p.week)}</b>
+                  <em className={p.growth == null ? "" : p.growth >= 0 ? "up" : "dn"}>{p.growth == null ? "nou" : `${signed(Math.round(p.growth))}%`}</em>
+                  <i className="bar" style={{ ["--p" as string]: `${Math.round(p.share)}%`, ["--c" as string]: colorOf(p.color) }} />
+                </div>
+              ))}
+              {!pTrend.length ? <p className="sub">Fără vânzări în ultima săptămână.</p> : null}
+            </div>
+          </div>
+        </div>
         <div className="g2">
           <div className="panel">
             <div className="ph2">

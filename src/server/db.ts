@@ -27,6 +27,10 @@ export function getDb(): DatabaseSync {
   // Depunerile vechi fără perioadă (NULL) se dublau; le păstrăm doar pe cele cu perioadă explicită.
   db.exec("DELETE FROM filings WHERE period IS NULL");
   ensureColumn(db, "events", "venue_id", "TEXT REFERENCES venues(id)");
+  // Canale de vânzare: platformă cunoscută, platformă adăugată de organizator sau vânzare proprie (casă, site, intrare).
+  ensureColumn(db, "platforms", "kind", "TEXT NOT NULL DEFAULT 'platforma'");
+  ensureColumn(db, "platforms", "owner_id", "INTEGER");
+  ensureColumn(db, "platforms", "email", "TEXT");
   ensureColumn(db, "sales_lines", "currency", "TEXT NOT NULL DEFAULT 'RON'");
   ensureColumn(db, "payouts", "currency", "TEXT NOT NULL DEFAULT 'RON'");
   return db;

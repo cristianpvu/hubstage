@@ -7,6 +7,7 @@ import { z } from "zod";
 import { getDb } from "@/server/db";
 import { getVenue, zoneCapacities } from "@/server/venues";
 import { CURRENCIES } from "@/money";
+import { addChannel } from "@/server/channels";
 
 const Cat = z.object({ name: z.string().trim().min(1), price: z.number().positive(), capacity: z.number().int().nonnegative() });
 const Input = z.object({
@@ -22,6 +23,8 @@ const Input = z.object({
   categories: z.array(Cat).max(20),
   platforms: z.array(z.string()).max(10),
   currency: z.enum(CURRENCIES).default("RON"),
+  extra: z.array(z.string().trim().min(2).max(60)).max(10).optional(),
+  own: z.boolean().optional(),
 });
 
 const slug = (s: string) =>
@@ -29,7 +32,7 @@ const slug = (s: string) =>
 
 /** Creează evenimentul ca ciornă și deschide tabloul lui. */
 export async function createEvent(raw: unknown): Promise<{ error: string } | void> {
-  await requireUser();
+  const user = await requireUser();
   const r = Input.safeParse(raw);
   if (!r.success) return { error: r.error.issues[0]?.message ?? "Verifică câmpurile." };
   const v = r.data;
@@ -48,6 +51,9 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
     JSON.stringify({ status: "ciorna", categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined, currency: v.currency === "RON" ? undefined : v.currency }),
     hall?.id ?? null,
   );
+  // Platformele pe care nu le avem în catalog și vânzarea proprie devin canale ale evenimentului (doar numele ajunge).
+  for (const name of v.extra ?? []) addChannel(id, user.id, { name });
+  if (v.own) addChannel(id, user.id, { name: "Vânzare proprie", kind: "proprie" });
   revalidatePath("/evenimente");
   redirect(`/evenimente/${id}/tablou`);
 }

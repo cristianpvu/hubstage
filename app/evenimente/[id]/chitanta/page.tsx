@@ -3,10 +3,12 @@ import "../../../styles/pages/chitanta.css";
 import { Header } from "@/components/Header";
 import { requireEvent, pill } from "@/server/events";
 import { ticketBreakdown } from "@/server/calc/bilet";
+import { computeDeclarations } from "@/server/calc/declaratii";
 import { eventCurrency, eventTotals, metaOf } from "@/server/calc/sales";
 import { unit } from "@/money";
 import { today } from "@/server/legal/rules";
 import { dateRo, lei, lei2, money, num1 } from "@/components/format";
+import { publicToken } from "@/server/public-link";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +23,11 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
   const cur = eventCurrency(event);
   const u = unit(cur);
   const t = eventTotals(event);
+  const rep = computeDeclarations(id);
   const commissionPct = t.gross ? Math.round((t.commission / t.gross) * 1000) / 10 : 0;
   const price = chosen?.price ?? 0;
-  const b = ticketBreakdown(price, commissionPct, undefined, event.kind, cur);
+  const b = ticketBreakdown(price, commissionPct, undefined, event.kind, rep.profile.platitorTva !== false, cur);
+  const publicUrl = `/bilet/${event.id}/${publicToken(event.id)}${chosen ? `?cat=${encodeURIComponent(chosen.name)}` : ""}`;
   const pct = (n: number) => (price ? Math.round((n / price) * 100) : 0);
   const taxPct = b.taxes != null ? pct(b.taxes) : null;
   const stagePct = b.stage != null ? 100 - (taxPct ?? 0) - pct(b.commission) : null;
@@ -98,7 +102,11 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
                   <figcaption>Postare 1:1</figcaption>
                 </figure>
               </div>
-              <p className="sub" style={{ marginTop: 18 }}>Exportul imaginilor și linkul public urmează.</p>
+              {b.gaps ? null : (
+                <p className="sub" style={{ marginTop: 18 }}>
+                  Link public pentru fani, fără cont: <Link href={publicUrl} target="_blank" style={{ borderBottom: "1px solid var(--accent)", color: "var(--t)" }}>deschide chitanța publică</Link>. Îl poți pune în descrierea evenimentului sau în story.
+                </p>
+              )}
             </div>
           </div>
         ) : (

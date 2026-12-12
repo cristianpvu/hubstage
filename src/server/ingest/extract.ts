@@ -136,8 +136,24 @@ export type CheckedLine = {
   commission: number | null; sold_on: string | null; uncertain: string[];
 };
 
-/** Verificările deterministe peste ce a citit AI-ul. Exportată pentru teste. */
-export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: EventMeta, platformId: string, platformName: string) {
+/**
+ * Toate numerele dintr-un text, citite în ambele formate (românesc „1.234,50” și englezesc „1,234.50”), ca să putem
+ * verifica în cod că o cifră transcrisă de AI apare chiar în fișier.
+ */
+export function numbersInText(s: string): number[] {
+  const out: number[] = [];
+  for (const m of s.match(/\d[\d.,]*/g) ?? []) {
+    const t = m.replace(/[.,]$/, "");
+    const ro = Number(t.replace(/\./g, "").replace(",", "."));
+    const en = Number(t.replace(/,/g, ""));
+    if (Number.isFinite(ro)) out.push(ro);
+    if (Number.isFinite(en)) out.push(en);
+  }
+  return out;
+}
+
+/** Verificările deterministe peste ce a citit AI-ul. Exportată pentru teste. `sourceText`: textul exact al fișierului (Excel/CSV/link). */
+export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: EventMeta, platformId: string, platformName: string, sourceText?: string) {
   const cats = meta.categories ?? [];
   const fields: NonNullable<Extraction["fields"]> = [];
   // Moneda: cea scrisă în raport; dacă raportul nu o scrie, moneda în care virează platforma (contractul), altfel a
@@ -221,10 +237,98 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
     fields.push({ label: `Valoare ${l.rawCategory}`, value: `${l.tickets} × ${l.unit_price} = ${amt(l.tickets * l.unit_price, l.currency)}, raportul scrie ${amt(l.gross, l.currency)}`, sure: false });
   }
 
+  // Când avem textul exact al fișierului, fiecare cifră citită trebuie să apară în el (nu doar să se adune).
+  if (sourceText) {
+    const present = numbersInText(sourceText);
+    const has = (n: number | null) => n == null || present.some((p) => Math.abs(p - n) < 0.005);
+    const absent = [
+      ...read.linii.flatMap((l) => [l.pret_unitar, l.bilete, l.valoare_bruta, l.comision].filter((n) => !has(n))),
+      ...[read.total_bilete, read.total_brut, read.total_comision].filter((n) => !has(n)),
+    ];
+    fields.push({ label: "Cifrele din fișier", value: absent.length ? `nu apar în fișier: ${[...new Set(absent)].join(", ")}` : "toate cifrele citite apar exact în fișier", sure: absent.length === 0 });
+  }
+
   const unsure = fields.filter((f) => !f.sure).length + lines.filter((l) => l.uncertain.length).length;
   // Blochează confirmarea automată doar ce trebuie decis de organizator.
   const blocking = fields.filter((f) => !f.sure).map((f) => f.label);
   return { lines, fields, sumT, sumG, confidence: Math.max(30, 100 - unsure * 8), blocking };
+}
+
+// ── Citire directă (fără AI) pentru tabele cu antet recunoscut: Excel / CSV de la platforme ──
+const COL: Record<string, RegExp> = {
+  categorie: /^(categorie|categoria|kategorie|preiskategorie|category|cat)\b/,
+  pret: /^(pret|preis|price)/,
+  bilete: /^(nr bilete|bilete|tickets|anzahl|cantitate|qty|quantity)/,
+  valoare: /^(valoare bruta|valoare|umsatz|gross|brut|incasari)/,
+  comision: /^(comision|gebuhr|gebuehr|fee|commission)/,
+  data: /^(data|datum|date)$/,
+  eveniment: /^(eveniment|veranstaltung|event)/,
+};
+
+/** Număr dintr-o celulă: „4.680,00”, „4,680.00”, „390.00”, „304.2”. */
+export function parseNum(s: string): number | null {
+  const t = s.replace(/\s|lei|ron/gi, "");
+  if (!/^-?[\d.,]+$/.test(t)) return null;
+  const lastDot = t.lastIndexOf("."), lastComma = t.lastIndexOf(",");
+  const dec = lastDot > lastComma ? "." : lastComma > lastDot ? "," : "";
+  const thousands = dec === "." ? /,/g : /\./g;
+  let norm = t.replace(thousands, "");
+  // „4.680” (un singur punct, urmat de exact 3 cifre, fără zecimale) e mii în formatul românesc
+  if (dec === "." && /^\d{1,3}\.\d{3}$/.test(t)) norm = t.replace(".", "");
+  const n = Number(dec === "," ? norm.replace(",", ".") : norm);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Citește un raport tabelar direct, fără AI. Întoarce null dacă nu recunoaște antetul; rezultatul trece apoi prin
+ * aceleași verificări ca o citire AI (preț × bilete, totaluri, categorii, cifre prezente în fișier).
+ */
+export function readTabular(text: string, cats: { name: string; price: number }[]): ReportRead | null {
+  const rows = text.split("\n").map((l) => (l.includes(";") ? l.split(";") : l.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/)).map((c) => c.replace(/^"|"$/g, "").trim()));
+  const key = (c: string) => norm(c).replace(/ (ron|lei)$/, "");
+  const hi = rows.findIndex((r) => {
+    const k = r.map(key);
+    return k.some((c) => COL.categorie.test(c)) && k.some((c) => COL.bilete.test(c)) && k.some((c) => COL.valoare.test(c));
+  });
+  if (hi < 0) return null;
+  const head = rows[hi].map(key);
+  // Fiecare coloană e luată o singură dată, în ordinea din COL („Preiskategorie” e categoria, nu prețul).
+  const taken = new Set<number>();
+  const idx = Object.fromEntries(Object.entries(COL).map(([k, re]) => {
+    const i = head.findIndex((c, j) => !taken.has(j) && re.test(c));
+    if (i >= 0) taken.add(i);
+    return [k, i];
+  })) as Record<keyof typeof COL, number>;
+  const before = rows.slice(0, hi);
+  const after = (re: RegExp) => { for (const r of before) { const i = r.findIndex((c) => re.test(norm(c))); if (i >= 0) return r.slice(i + 1).find((c) => c) ?? ""; } return ""; };
+  const linii: ReportRead["linii"] = [];
+  let total: string[] | null = null;
+  for (const r of rows.slice(hi + 1)) {
+    if (!r.some((c) => c)) continue;
+    if (/^(total|summe|sum|totaluri)\b/.test(norm(r[0] ?? ""))) { total = r; break; }
+    const cat = r[idx.categorie] ?? "", price = parseNum(r[idx.pret] ?? ""), qty = parseNum(r[idx.bilete] ?? ""), gross = parseNum(r[idx.valoare] ?? "");
+    if (!cat || price == null || qty == null || gross == null) continue;
+    const match = cats.find((c) => nameMatches(cat, c.name) && near(c.price, price, 0.01));
+    linii.push({
+      categorie_raport: cat, categorie_eveniment: match?.name ?? "", pret_unitar: price, bilete: Math.round(qty), valoare_bruta: gross,
+      comision: idx.comision >= 0 ? parseNum(r[idx.comision] ?? "") : null, data: idx.data >= 0 ? r[idx.data] ?? "" : "", moneda: "",
+    });
+  }
+  if (!linii.length) return null;
+  const dates = linii.map((l) => l.data).filter((d) => /\d{1,2}\.\d{1,2}\.\d{4}/.test(d)).sort((a, b) => (toIso(a) ?? "").localeCompare(toIso(b) ?? ""));
+  const evCol = idx.eveniment >= 0 ? rows[hi + 1]?.[idx.eveniment] ?? "" : "";
+  // Moneda: un rând „Monedă: EUR” deasupra tabelului sau moneda din capul de tabel („Valoare (EUR)”, „Betrag €”).
+  const curCell = after(/^(moneda|currency|wahrung|valuta)\b/);
+  const curHead = rows[hi].join(" ").match(/€|\b(lei|ron|eur|usd|gbp|chf|huf|pln|czk|bgn)\b/i)?.[0] ?? "";
+  return {
+    platforma: "", eveniment: evCol || after(/^(veranstaltung|event|eveniment)\b/), cumulativ: false, observatii: "", moneda: curCell || curHead,
+    perioada: after(/^(zeitraum|period|perioada)\b/) || (dates.length ? `${dates[0]} – ${dates.at(-1)}` : ""),
+    linii,
+    total_bilete: total && idx.bilete >= 0 ? (parseNum(total[idx.bilete] ?? "") ?? null) : null,
+    total_brut: total && idx.valoare >= 0 ? parseNum(total[idx.valoare] ?? "") : null,
+    total_comision: total && idx.comision >= 0 ? parseNum(total[idx.comision] ?? "") : null,
+    text_sursa: rows.slice(Math.max(0, hi - 3), hi + 1 + linii.length + 1).map((r) => r.join(" ; ")),
+  };
 }
 
 function toIso(s: string): string | null {
@@ -237,11 +341,11 @@ export async function extractReport(reportId: number): Promise<void> {
   const db = getDb();
   const r = db.prepare("SELECT id, event_id, platform_id, source_kind, file_path, extraction FROM sales_reports WHERE id = ?").get(reportId) as ReportRow | undefined;
   if (!r) return;
+  const report = r; // pentru funcția save de mai jos (TypeScript nu păstrează îngustarea în funcții interne)
   const prev = json<Extraction & { stored?: string; pending?: boolean }>(r.extraction, {});
   const setNote = (note: string, pending: boolean) =>
     db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify({ ...prev, pending, note }), reportId);
 
-  if (!aiAvailable()) return void setNote("AI-ul e oprit (AI_PROVIDER). Raportul e păstrat și așteaptă extragerea.", true);
   const event = db.prepare("SELECT * FROM events WHERE id = ?").get(r.event_id) as EventRow;
   const meta = json<EventMeta>(event.meta, {});
   const platform = db.prepare("SELECT name FROM platforms WHERE id = ?").get(r.platform_id) as { name: string };
@@ -249,6 +353,16 @@ export async function extractReport(reportId: number): Promise<void> {
 
   try {
     const { docs, files } = await loadInput(r, prev.stored);
+    const sourceText = docs.length ? docs.map((d) => d.text).join("\n") : undefined;
+
+    // Întâi citirea directă, fără AI (Excel / CSV cu antet recunoscut). Dacă trece verificările (sau rămâne doar o
+    // întrebare de categorie pentru organizator), nu mai cerem nimic AI-ului: mai sigur, mai rapid, fără abonament.
+    const direct = sourceText && r.source_kind !== "link" ? readTabular(sourceText, meta.categories ?? []) : null;
+    if (direct) {
+      const cd = check(direct, event, meta, r.platform_id, platform.name, sourceText);
+      if (!cd.blocking.some((b) => !b.startsWith("Categoria")) || !aiAvailable()) return void save(direct, cd, 0, "citit direct din fișier, fără AI");
+    }
+    if (!aiAvailable()) return void setNote("AI-ul e oprit (AI_PROVIDER). Raportul e păstrat și așteaptă extragerea.", true);
     const readOnce = (extra = "") => structured(
       SYSTEM, docs,
       `Raport încărcat pentru evenimentul „${event.name}” (${event.venue ?? ""}, ${event.starts_at.slice(0, 10)}), platforma aleasă: ${platform.name}.\n` +
@@ -262,7 +376,7 @@ export async function extractReport(reportId: number): Promise<void> {
 
     // O categorie nouă e o întrebare pentru organizator; orice altă nepotrivire (totaluri, valori, eveniment)
     // înseamnă probabil o citire greșită, așa că raportul se citește încă o dată și se păstrează citirea care se adună.
-    let c = check(read, event, meta, r.platform_id, platform.name);
+    let c = check(read, event, meta, r.platform_id, platform.name, sourceText);
     const misread = (x: typeof c) => x.blocking.some((b) => !b.startsWith("Categoria"));
     let reads = 1;
     if (misread(c)) {
@@ -270,14 +384,21 @@ export async function extractReport(reportId: number): Promise<void> {
       reads = 2;
       const again = await readOnce("\nE a doua citire: prima nu s-a adunat. Verifică fiecare cifră; suma rândurilor trebuie să dea totalul scris în raport.");
       if (again?.linii.length) {
-        const c2 = check(again, event, meta, r.platform_id, platform.name);
+        const c2 = check(again, event, meta, r.platform_id, platform.name, sourceText);
         if (c2.blocking.length < c.blocking.length) { read = again; c = c2; }
       }
     }
+    save(read, c, reads);
+  } catch (e) {
+    setNote(`Extragerea a eșuat: ${e instanceof Error ? e.message : String(e)}`, true);
+  }
+
+  function save(read: ReportRead, c: ReturnType<typeof check>, reads: number, how?: string) {
     const auto = c.blocking.length === 0;
-    const extraction: Extraction & { stored?: string; cumulative?: boolean; auto?: unknown; reads?: number } = {
+    const extraction: Extraction & { stored?: string; cumulative?: boolean; auto?: unknown; reads?: number; metoda?: string } = {
       stored: prev.stored, confidence: c.confidence, reads, rows: c.lines.length, source_text: read.text_sursa.slice(0, 40),
-      note: read.observatii || undefined, fields: c.fields, cumulative: read.cumulativ,
+      note: [how, read.observatii].filter(Boolean).join(" · ") || undefined, fields: c.fields, cumulative: read.cumulativ,
+      metoda: reads === 0 ? "direct" : "ai",
       auto: auto ? { confirmat: new Date().toISOString(), motiv: "toate verificările au trecut" } : { asteapta: c.blocking },
     };
     tx((db) => {
@@ -285,12 +406,10 @@ export async function extractReport(reportId: number): Promise<void> {
       const ins = db.prepare(
         "INSERT INTO sales_lines (report_id, event_id, platform_id, category, unit_price, tickets, gross, commission, sold_on, uncertain, currency) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       );
-      for (const l of c.lines) ins.run(reportId, r.event_id, r.platform_id, l.category, l.unit_price, l.tickets, l.gross, l.commission, l.sold_on, JSON.stringify(l.uncertain), l.currency);
+      for (const l of c.lines) ins.run(reportId, report.event_id, report.platform_id, l.category, l.unit_price, l.tickets, l.gross, l.commission, l.sold_on, JSON.stringify(l.uncertain), l.currency);
       db.prepare("UPDATE sales_reports SET extraction = ?, status = ? WHERE id = ?").run(JSON.stringify(extraction), auto ? "confirmat" : "de_verificat", reportId);
       if (auto && read.cumulativ) replacePrevious(db, reportId);
     });
-  } catch (e) {
-    setNote(`Extragerea a eșuat: ${e instanceof Error ? e.message : String(e)}`, true);
   }
 }
 
