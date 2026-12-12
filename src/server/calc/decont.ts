@@ -15,7 +15,7 @@ export type PayoutRow = {
 };
 
 export type PlatformDecont = {
-  platformId: string; name: string; color: string | null; contract: { procent: number; ref?: string } | null;
+  platformId: string; name: string; color: string | null; contract: { procent: number; ref?: string; email?: string } | null;
   gross: number; retained: number; retainedPct: number; expected: number | null; received: number | null; pending: number;
   diff: number; status: "corect" | "diferenta" | "asteptat" | "fara_contract";
   worst?: PayoutRow;

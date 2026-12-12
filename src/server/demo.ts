@@ -196,7 +196,9 @@ export function seedDemo(db: DatabaseSync) {
     if (v) e.capacity = e.categories.reduce((a, c) => a + c.capacity, 0);
     const meta = {
       demo: true, demoVersion: DEMO_VERSION, status: e.status, poster: e.poster, tagline: e.tagline,
-      categories: e.categories, contracts: e.contracts,
+      categories: e.categories,
+      // Adresele demo sunt pe domeniul rezervat .example: nu ajung la nimeni.
+      contracts: Object.fromEntries(Object.entries(e.contracts).map(([pid, c]) => [pid, { ...c, email: `decontari@${pid}.example` }])),
     };
     insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta), v?.id ?? null);
     if ((hasReports.get(e.id) as { n: number }).n === 0) seedSales(db, e);

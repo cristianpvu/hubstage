@@ -5,7 +5,8 @@ import type { EventRow } from "../events.ts";
 // Contează doar rapoartele confirmate (automat sau de organizator) (status = 'confirmat'), la fel ca în declarații.
 
 export type Category = { name: string; price: number; capacity: number };
-export type Contract = { procent: number; ref?: string };
+/** Contractul cu o platformă: comisionul, referința și adresa la care se trimit reclamațiile de decont. */
+export type Contract = { procent: number; ref?: string; email?: string };
 export type EventMeta = {
   demo?: boolean; status?: "vanzare" | "presale" | "inchis" | "decont_deschis" | "ciorna"; poster?: string; tagline?: string;
   categories?: Category[]; contracts?: Record<string, Contract>; platforms?: string[]; organizer?: string;
