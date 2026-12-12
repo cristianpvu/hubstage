@@ -80,7 +80,7 @@ export default async function Depuneri({ params, searchParams }: { params: Promi
             const c = f.institution_id ? contacts.get(f.institution_id) : undefined;
             const st = STATUS[f.status] ?? { label: f.status, tag: "warn" };
             return (
-              <div key={f.id} className="panel">
+              <div key={f.id} id={`o-${f.obligation}`} className="panel filing">
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start" }}>
                   <div>
                     <h3>{o?.nume ?? f.obligation}{f.period ? ` · ${f.period}` : ""}</h3>

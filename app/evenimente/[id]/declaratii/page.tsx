@@ -7,6 +7,7 @@ import { requireEvent, pill } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { deadlineFor } from "@/server/calc/termene";
 import { today } from "@/server/legal/rules";
+import { filingsOf, obligations } from "@/server/filings/plan";
 import { daysBetween, dayMonth, lei, lei2 } from "@/components/format";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,14 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
   const rep = computeDeclarations(id);
   const now = today();
   const eventDay = event.starts_at.slice(0, 10);
+
+  // Depunerea fiecărei declarații (tab-ul Depuneri): obligația care ia suma din ea și starea ei pentru acest eveniment.
+  const filings = filingsOf(id);
+  const filingFor = (declId: string) => {
+    const o = obligations().find((x) => (Array.isArray(x.declaratie) ? x.declaratie.includes(declId) : x.declaratie === declId));
+    return o ? { obligation: o.id, status: filings.find((f) => f.obligation === o.id)?.status ?? null } : null;
+  };
+  const SENT = new Set(["aprobat", "trimis", "confirmat"]);
 
   const items = rep.lines.map((l) => ({
     l, d: deadlineFor(l.id, event), na: l.ok && l.formula.startsWith("nu se aplică"),
@@ -124,6 +133,18 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
                     <h4>{l.label}</h4>
                     <p>{na && l.ok ? l.formula : l.authority}</p>
                   </div>
+                  {(() => {
+                    const fl = na ? null : filingFor(l.id);
+                    if (!fl) return <span />;
+                    const sent = fl.status != null && SENT.has(fl.status);
+                    const ready = fl.status === "pregatit";
+                    return (
+                      // <a> simplu: o navigare completă, ca depunerea să fie :target și să apară evidențiată
+                      <a className={`go${ready ? " ready" : sent ? " sent" : ""}`} href={`/evenimente/${id}/depuneri#o-${fl.obligation}`}>
+                        {sent ? (fl.status === "aprobat" ? "Aprobat" : "Depus") : ready ? "Trimite" : "Depune"}
+                      </a>
+                    );
+                  })()}
                   <div className="amt">
                     {na ? <span className="tag">nu se aplică</span>
                       : !l.ok ? <span className="tag">în verificare</span>

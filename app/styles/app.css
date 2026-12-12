@@ -224,3 +224,8 @@ header button.av:focus-visible{outline:2px solid var(--accent);outline-offset:2p
 .acct-menu .av.big{width:38px;height:38px;border-radius:50%;background:var(--t);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
 .acct-menu .out{width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:9px 10px;color:var(--t);font:inherit;font-size:13.5px;cursor:pointer}
 .acct-menu .out:hover,.acct-menu .out:focus-visible{background:rgba(255,92,108,.1);color:#FF8A96;outline:none}
+
+/* Depuneri: depunerea deschisă din Declarații */
+.filing{scroll-margin-top:90px}
+.filing:target{box-shadow:0 0 0 1.5px var(--accent);animation:filing-in 1.2s ease-out}
+@keyframes filing-in{from{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 45%,transparent)}}
