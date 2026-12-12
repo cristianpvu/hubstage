@@ -87,15 +87,83 @@ export async function search(q: PortalQuery, page = 0, token?: string): Promise<
 }
 
 /**
- * Aduce un act anume (tip + număr + an). Dacă API-ul întoarce mai multe acte cu același număr și an, alegem doar
- * potrivirea exactă de tip; altfel aruncăm eroare. Nu ghicim niciodată actul.
+ * Titlul spune anul actului: „LEGE nr. 227 din 8 septembrie 2015 privind Codul fiscal”. Filtrul SearchAn al API-ului
+ * nu e anul actului (pentru 227/2015 întoarce și Legea 227/2006, republicată în 2016), deci potrivim pe titlu.
  */
-export async function fetchAct(q: Required<Pick<PortalQuery, "tip" | "numar" | "an">>): Promise<PortalAct> {
+export function titleMatches(titlu: string, numar: number, an: number): boolean {
+  const m = titlu.replace(/\s+/g, " ").match(/nr\.\s*(\d+)\s+din\s+(.{0,40}?)\b(\d{4})\b/i);
+  return Boolean(m) && Number(m![1]) === numar && Number(m![3]) === an;
+}
+
+/**
+ * Găsește un act anume (tip + număr + an). Dacă rămâne mai mult sau mai puțin de un candidat, aruncăm eroare cu
+ * titlurile găsite. Nu ghicim niciodată actul.
+ */
+export async function findAct(q: Required<Pick<PortalQuery, "tip" | "numar" | "an">>): Promise<PortalAct> {
   const acts = await search(q);
-  const exact = acts.filter((a) => a.numar === String(q.numar));
+  const exact = acts.filter((a) => a.numar === String(q.numar) && titleMatches(a.titlu, q.numar, q.an));
   if (exact.length !== 1) {
-    throw new Error(`Portal Legislativ: ${exact.length} rezultate pentru ${q.tip} ${q.numar}/${q.an}, aștept exact 1`);
+    const seen = acts.map((a) => a.titlu.replace(/\s+/g, " ").slice(0, 90)).join(" | ");
+    throw new Error(`Portal Legislativ: ${exact.length} acte potrivite pentru ${q.tip} ${q.numar}/${q.an}, aștept exact 1. Găsite: ${seen || "nimic"}`);
   }
-  if (!exact[0].text) throw new Error(`Portal Legislativ: ${q.tip} ${q.numar}/${q.an} a venit fără text`);
   return exact[0];
+}
+
+export type Consolidated = { url: string; text: string; consolidatedOn?: string; articles: number; approvedActUrl?: string };
+
+const PORTAL = "https://legislatie.just.ro";
+const toAbsolute = (href: string) => PORTAL + href.replace(/^(~\/)?(\.\.\/)+/, "/").replace(/^\/?Public/, "/Public");
+
+/**
+ * Forma consolidată (la zi) a unui act, de pe pagina lui oficială. Asta e forma în vigoare: câmpul Text din SOAP poate
+ * fi forma de bază sau trunchiat (la Codul fiscal vine cu 185 de caractere).
+ */
+export async function fetchConsolidated(url: string): Promise<Consolidated> {
+  const abs = url.replace(/^http:/, "https:");
+  const res = await fetch(abs, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(180_000) });
+  if (!res.ok) throw new Error(`Portal Legislativ: HTTP ${res.status} la ${abs}`);
+  const html = await res.text();
+
+  // Data ultimei consolidări din „istoric consolidări” (cea mai recentă dintre cele listate; marcajul roșu lipsește
+  // pe unele pagini). Atenție: Portalul nu consolidează imediat orice act; Legea 35/1994 are ultima consolidare în 2002.
+  const dates = [...html.matchAll(/Consolidarea din (\d{2})\.(\d{2})\.(\d{4})/g)].map((m) => `${m[3]}-${m[2]}-${m[1]}`).sort();
+  const consolidatedOn = dates.at(-1);
+  const start = Math.max(0, html.search(/<span class="S_(DEN|HDR)"/));
+  const body = html
+    .slice(start)
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<span class="TAG_COLLAPSED"[^>]*>[^<]*<\/span>/g, "")       // butoanele „+” de pliere
+    .replace(/<span\b[^>]*display:\s*none[^>]*>[^<]*<\/span>/g, "")       // variantele scurte ascunse (S_*_SHORT, „...”)
+    .replace(/<span\b[^>]*class="S_[A-Z]+_SHORT"[^>]*>[^<]*<\/span>/g, "")
+    .replace(/<span class="S_(ART|ALN|LIT|LIN|PAR|CAP|SEC|TTL|NTA|ANX|DEN|PUB|EMT)\b/g, "\n$&");
+  const text = decodeEntities(body.replace(/<[^>]+>/g, " "));
+  const articles = (html.match(/class="S_ART"/g) ?? []).length;
+
+  // Unele legi doar aprobă un cod (Legea 227/2015 → Codul fiscal); textul codului e actul legat din pagină.
+  const ref = html.match(/<span class="S_REF"><A href="([^"]*DetaliiDocumentAfis\/\d+)"/i);
+  return {
+    url: abs,
+    text,
+    consolidatedOn,
+    articles,
+    approvedActUrl: ref ? toAbsolute(ref[1]) : undefined,
+  };
+}
+
+/**
+ * Actul în forma consolidată. Cu `urmeazaActulAprobat` (setat explicit în registru, ex. pentru Codul fiscal), urmează
+ * linkul spre actul aprobat de lege; fără el, o pagină cu prea puține articole e tratată ca eroare, nu ca text.
+ */
+export async function fetchAct(
+  q: Required<Pick<PortalQuery, "tip" | "numar" | "an">> & { urmeazaActulAprobat?: boolean },
+): Promise<PortalAct & { consolidatedOn?: string; url: string }> {
+  const act = await findAct(q);
+  if (!act.linkHtml) throw new Error(`Portal Legislativ: ${q.tip} ${q.numar}/${q.an} nu are link spre forma consolidată`);
+  let page = await fetchConsolidated(act.linkHtml);
+  if (q.urmeazaActulAprobat) {
+    if (!page.approvedActUrl) throw new Error(`Portal Legislativ: ${q.tip} ${q.numar}/${q.an} nu are link spre actul aprobat`);
+    page = await fetchConsolidated(page.approvedActUrl);
+  }
+  if (page.articles < 1) throw new Error(`Portal Legislativ: pagina ${page.url} nu conține articole (structură schimbată?)`);
+  return { ...act, text: page.text, consolidatedOn: page.consolidatedOn, url: page.url };
 }

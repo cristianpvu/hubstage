@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS legal_source_versions (
   source_id     TEXT NOT NULL REFERENCES legal_sources(id),
   content_hash  TEXT NOT NULL,                 -- sha256 pe textul normalizat
   text          TEXT NOT NULL,                 -- textul consolidat, normalizat (spații, diacritice ș/ț corecte)
-  in_force_from TEXT,                          -- DataVigoare de la Portal Legislativ, dacă există
+  in_force_from TEXT,                          -- data consolidării oficiale (Portal Legislativ, „forma la zi”)
   fetched_at    TEXT NOT NULL DEFAULT (datetime('now')),
   is_current    INTEGER NOT NULL DEFAULT 1,
   UNIQUE (source_id, content_hash)

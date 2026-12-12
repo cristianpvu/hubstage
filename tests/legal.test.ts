@@ -88,3 +88,12 @@ test("declarațiile fără reguli verificate apar ca goluri, nu ca sume estimate
   assert.equal(rep.gaps, rep.lines.length);
   for (const l of rep.lines) assert.equal(l.ok, false);
 });
+
+test("actul se alege după anul din titlu, nu după filtrul API-ului", async () => {
+  const { titleMatches } = await import("../src/server/legal/portal-legislativ.ts");
+  assert.ok(titleMatches("LEGE nr. 227 din 8 septembrie 2015    privind Codul fiscal", 227, 2015));
+  assert.ok(!titleMatches("LEGE nr. 227 din 7 iunie 2006 (*republicată*) privind prevenirea şi combaterea dopajului", 227, 2015));
+  assert.ok(!titleMatches("LEGE nr. 139 din 28 octombrie 1996 pentru ratificarea Acordului", 139, 1995));
+  assert.ok(titleMatches("LEGE nr. 60 din 23 septembrie 1991 privind organizarea şi desfăşurarea adunărilor publice", 60, 1991));
+  assert.ok(!titleMatches("LEGE nr. 60 din 29 octombrie 1974 *** Republicat Legea sanitară veterinara", 60, 1991));
+});

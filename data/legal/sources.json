@@ -1,14 +1,15 @@
 [
   {
     "id": "legea-227-2015",
-    "title": "Legea nr. 227/2015 privind Codul fiscal",
+    "title": "Codul fiscal (aprobat prin Legea nr. 227/2015), forma consolidată",
     "kind": "lege",
     "issuer": "Parlamentul României",
     "adapter": "portal_legislativ",
     "locator": {
       "tip": "LEGE",
       "numar": 227,
-      "an": 2015
+      "an": 2015,
+      "urmeaza_actul_aprobat": true
     },
     "official_url": null,
     "topics": [

@@ -17,8 +17,9 @@ async function fetchSource(s: SourceRow): Promise<Fetched> {
   const loc = json<Record<string, unknown>>(s.locator, {});
   switch (s.adapter) {
     case "portal_legislativ": {
-      const act = await fetchAct({ tip: String(loc.tip), numar: Number(loc.numar), an: Number(loc.an) });
-      return { text: act.text, inForceFrom: act.dataVigoare || undefined, officialUrl: act.linkHtml || undefined };
+      const act = await fetchAct({ tip: String(loc.tip), numar: Number(loc.numar), an: Number(loc.an), urmeazaActulAprobat: loc.urmeaza_actul_aprobat === true });
+      // inForceFrom = data consolidării oficiale pe care o avem (forma „la zi” a Portalului).
+      return { text: act.text, inForceFrom: act.consolidatedOn ?? (act.dataVigoare || undefined), officialUrl: act.url };
     }
     case "http": {
       const res = await fetch(String(loc.url), { signal: AbortSignal.timeout(30_000) });
@@ -66,6 +67,8 @@ export async function syncSource(sourceId: string): Promise<SyncResult> {
     .get(s.id) as { id: number; content_hash: string } | undefined;
 
   if (current?.content_hash === hash) {
+    // Același text, dar data consolidării e metadată și se poate corecta fără versiune nouă.
+    if (fetched.inForceFrom) db.prepare("UPDATE legal_source_versions SET in_force_from = ? WHERE id = ?").run(fetched.inForceFrom, current.id);
     db.prepare("INSERT INTO legal_sync_runs (source_id, outcome, version_id) VALUES (?, 'neschimbat', ?)").run(s.id, current.id);
     return { source: s.id, outcome: "neschimbat" };
   }

@@ -9,6 +9,12 @@ export const dynamic = "force-dynamic";
 
 type SourceView = { id: string; title: string; adapter: string; official_url: string | null; version_id: number | null; fetched_at: string | null; in_force_from: string | null; last_outcome: string | null; last_detail: string | null; last_at: string | null };
 
+// Portalul nu consolidează imediat fiecare modificare. O sursă neconsolidată de peste un an primește avertisment.
+function isStale(consolidatedOn: string | null): boolean {
+  if (!consolidatedOn) return true;
+  return Date.now() - new Date(consolidatedOn).getTime() > 365 * 24 * 3600 * 1000;
+}
+
 const STATUS: Record<string, string> = { verificat: "ok", propus: "warn", neverificat: "warn", de_reverificat: "bad" };
 
 export default async function Surse({ searchParams }: { searchParams: Promise<{ eroare?: string }> }) {
@@ -56,7 +62,8 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
                       {s.official_url ? <a href={s.official_url} target="_blank" rel="noreferrer">{s.title}</a> : s.title}
                       <div className="sub2">{s.id} · {s.adapter}</div>
                     </td>
-                    <td className="l">{s.version_id ? `v${s.version_id}, adusă ${s.fetched_at}` : <span className="gap">nesincronizată</span>}{s.in_force_from ? <div className="sub2">în vigoare din {s.in_force_from}</div> : null}</td>
+                    <td className="l">{s.version_id ? `v${s.version_id}, adusă ${s.fetched_at}` : <span className="gap">nesincronizată</span>}{s.in_force_from ? <div className="sub2">forma consolidată din {s.in_force_from}</div> : null}
+                      {isStale(s.in_force_from) ? <div className="gap">Ultima consolidare pe Portal e din {s.in_force_from}: modificările de după pot lipsi. Verifică actele modificatoare înainte de a confirma reguli pe această sursă.</div> : null}</td>
                     <td className="l" style={{ whiteSpace: "normal", maxWidth: 360 }}>
                       {s.last_outcome ? <><span className={`tag ${s.last_outcome === "eroare" ? "bad" : "ok"}`}>{s.last_outcome}</span> <span className="sub2">{s.last_at}</span>{s.last_detail ? <div className="sub2">{s.last_detail}</div> : null}</> : "—"}
                     </td>
