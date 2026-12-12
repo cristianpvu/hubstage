@@ -1,13 +1,16 @@
 import { z } from "zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { getDb } from "../db.ts";
-import { ai, hasKey, MODEL } from "../ai.ts";
+import { aiAvailable, structured } from "../ai.ts";
 import { containsQuote } from "./text.ts";
+import { retrieve } from "./ask.ts";
 import type { RuleRow } from "./rules.ts";
 
 // AI-ul nu decide nicio regulă. Pentru o regulă neverificată caută în textul oficial curent pasajul care o susține și
 // propune: citatul exact, articolul și valoarea. Propunerea intră în sistem doar dacă citatul se găsește literal în
 // sursă; chiar și atunci rămâne „propus” până o confirmă un om din ecranul Surse.
+//
+// Nu trimitem toată legea (Codul fiscal are ~2,5 milioane de caractere): doar articolele sursei care se potrivesc cel
+// mai bine cu eticheta, articolul indicat și nota regulii.
 
 const Proposal = z.object({
   gasit: z.boolean().describe("true doar dacă textul conține explicit regula"),
@@ -17,6 +20,10 @@ const Proposal = z.object({
   observatii: z.string().describe("ce lipsește sau ce e ambiguu; gol dacă nimic"),
 });
 
+const SYSTEM =
+  "Găsești în articolele unui act normativ pasajul care stabilește o regulă dată. Copiezi pasajul exact, fără să-l reformulezi. " +
+  "Dacă articolele nu stabilesc explicit regula, întorci gasit=false. Nu completezi din cunoștințe proprii.";
+
 export type ProposeResult =
   | { ok: true; ruleId: string; quote: string; ref: string; value: unknown }
   | { ok: false; ruleId: string; reason: string };
@@ -25,36 +32,22 @@ export async function proposeRule(ruleId: string): Promise<ProposeResult> {
   const db = getDb();
   const r = db.prepare("SELECT * FROM rules WHERE id = ?").get(ruleId) as RuleRow | undefined;
   if (!r?.source_id) return { ok: false, ruleId, reason: "regula nu există sau nu are sursă" };
-  if (!hasKey()) return { ok: false, ruleId, reason: "lipsește ANTHROPIC_API_KEY" };
+  if (!aiAvailable()) return { ok: false, ruleId, reason: "AI-ul e oprit (AI_PROVIDER)" };
   const v = db.prepare("SELECT id, text FROM legal_source_versions WHERE source_id = ? AND is_current = 1").get(r.source_id) as
     | { id: number; text: string }
     | undefined;
   if (!v) return { ok: false, ruleId, reason: "sursa nu a fost sincronizată" };
 
-  const res = await ai().messages.parse({
-    model: MODEL,
-    max_tokens: 4000,
-    thinking: { type: "adaptive" },
-    system:
-      "Găsești într-un act normativ pasajul care stabilește o regulă dată. Copiezi pasajul exact, fără să-l reformulezi. " +
-      "Dacă textul nu stabilește explicit regula, întorci gasit=false. Nu completezi din cunoștințe proprii.",
-    messages: [
-      {
-        role: "user",
-        content: [
-          { type: "document", source: { type: "text", media_type: "text/plain", data: v.text }, title: r.source_id },
-          {
-            type: "text",
-            text: `Regula căutată: ${r.label} (${r.kind}).\nValoarea pe care o credem acum (neverificată): ${r.value ?? "necunoscută"}.\n` +
-              `Indiciu: ${r.source_ref ?? "fără articol cunoscut"}. ${r.note ?? ""}`,
-          },
-        ],
-      },
-    ],
-    output_config: { format: zodOutputFormat(Proposal) },
-  });
+  const hits = retrieve(`${r.label} ${r.source_ref ?? ""} ${r.note ?? ""}`, 12, r.source_id);
+  if (!hits.length) return { ok: false, ruleId, reason: "niciun articol din sursă nu se potrivește cu regula" };
 
-  const p = res.parsed_output;
+  const p = await structured(
+    SYSTEM,
+    hits.map((h) => ({ title: `${r.source_id}, ${h.ref}`, text: h.text })),
+    `Regula căutată: ${r.label} (${r.kind}).\nValoarea pe care o credem acum (neverificată): ${r.value ?? "necunoscută"}.\n` +
+      `Indiciu: ${r.source_ref ?? "fără articol cunoscut"}. ${r.note ?? ""}`,
+    Proposal,
+  );
   if (!p) return { ok: false, ruleId, reason: "răspuns fără structura cerută" };
   if (!p.gasit || !p.citat) return { ok: false, ruleId, reason: p.observatii || "textul sursei nu stabilește explicit regula" };
   if (!containsQuote(v.text, p.citat)) return { ok: false, ruleId, reason: "citatul propus nu apare literal în sursă; propunerea e respinsă" };

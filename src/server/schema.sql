@@ -179,3 +179,23 @@ CREATE TABLE IF NOT EXISTS payouts (
   received_on   TEXT,                          -- NULL = încă neprimit
   amount        REAL                           -- suma primită; NULL dacă nu a venit încă
 );
+
+-- ───────────────────────── Puntea AI (Claude Code pe laptop) ─────────────────────────
+
+-- Cu AI_PROVIDER=bridge, fiecare cerere AI devine un job aici. Worker-ul de pe laptop (scripts/ai-bridge.ts) îl ia,
+-- îl rezolvă cu Claude Code și scrie rezultatul. Cererea din aplicație așteaptă rezultatul ca pe un apel API.
+CREATE TABLE IF NOT EXISTS ai_jobs (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind          TEXT NOT NULL,                 -- cited_answer | structured
+  request       TEXT NOT NULL,                 -- JSON: system, documents, prompt, json_schema
+  status        TEXT NOT NULL DEFAULT 'queued',-- queued | running | done | error | expirat
+  result        TEXT,                          -- JSON, forma depinde de kind
+  error         TEXT,
+  worker        TEXT,
+  model         TEXT,
+  usage         TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  claimed_at    TEXT,
+  finished_at   TEXT
+);
+CREATE INDEX IF NOT EXISTS ai_jobs_status ON ai_jobs (status, id);
