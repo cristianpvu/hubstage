@@ -1,0 +1,18 @@
+/* Anunță pe toată lumea + inbox de evenimente */
+.pg-anunta .drafts,.pg-inbox .drafts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.pg-anunta .draft{display:flex;flex-direction:column;gap:8px}
+.pg-anunta .draft.noaddr{box-shadow:inset 2px 0 0 var(--amb)}
+.pg-anunta .inc{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pg-anunta .inc h3{margin:0}
+.pg-anunta .fl,.pg-inbox .fl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--m)}
+.pg-anunta .in,.pg-inbox .in{background:var(--s2);border:1px solid var(--l);border-radius:8px;color:var(--t);padding:7px 9px;font:inherit;font-size:13px}
+.pg-anunta textarea.in,.pg-inbox textarea.in{resize:vertical;line-height:1.45;font-size:12.5px}
+.pg-anunta .integ summary{cursor:pointer;color:var(--m);font-size:12px}
+.pg-anunta .integ{display:flex;flex-direction:column;gap:8px}
+.pg-anunta .send{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin-top:16px}
+.pg-anunta .send .sub{margin-right:auto}
+.pg-anunta .sentl,.pg-inbox .sentl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--l);font-size:13px}
+.pg-anunta .sentl .sub,.pg-inbox .sentl .sub{grid-column:1}
+.pg-anunta .sentl .tag,.pg-inbox .sentl .tag{grid-column:2;grid-row:1/3;align-self:center}
+.pg-inbox .addr{display:flex;align-items:center;gap:10px;font-family:ui-monospace,monospace;font-size:14px;background:var(--s2);border-radius:10px;padding:12px 14px;margin:6px 0 4px}
+@media (max-width:700px){.pg-anunta .drafts,.pg-inbox .drafts{grid-template-columns:1fr}}

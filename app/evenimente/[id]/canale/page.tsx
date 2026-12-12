@@ -128,7 +128,7 @@ export default async function Canale({ params, searchParams }: { params: Promise
             return (
               <details key={m.id} className="msg">
                 <summary>
-                  <b>{m.subject}</b> <span className="sub">· {m.kind === "cerere_oferta" ? "cerere de ofertă" : "cerere de rapoarte"} · {dateRo(m.created_at)}</span>{" "}
+                  <b>{m.subject}</b> <span className="sub">· {m.kind === "cerere_oferta" ? "cerere de ofertă" : m.kind === "anunt_eveniment" ? "anunț eveniment nou" : "cerere de rapoarte"} · {dateRo(m.created_at)}</span>{" "}
                   <span className="tag ok">{m.simulated ? "trimis (simulare)" : "trimis"}</span>
                 </summary>
                 <p className="sub" style={{ marginTop: 6 }}>

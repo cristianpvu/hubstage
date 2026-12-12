@@ -291,3 +291,19 @@ monede) sau se convertesc explicit, la un curs cu zi și sursă, iar cursul folo
   - Ecranul arată ce mai e de încasat, ratele întârziate (cu numărul comenzii, fără date personale), planurile anulate și biletele inactive la intrare.
 - Termenii de plată ai platformelor sunt termeni comerciali din contract, nu reguli legale. Lipsa lor se afișează, nu se presupune în tăcere.
 - Pagina Evenimente arată „Bani acum”, însumat pe toate evenimentele care încă au bani în mișcare.
+
+## Eveniment nou din orice: citire, formular adaptat, anunț către toți
+
+- **Pornește de la orice** (`src/server/intake.ts`): un email, un mesaj, un brief, un afiș sau un contract (text, PDF, imagine).
+  - Întâi citirea deterministă, fără rețea: date în format RO/EN, ore, prețuri cu monedă, capacitate, platformele din catalog, orașe, tipul evenimentului, CUI, organizator, artiști.
+  - AI-ul (prin `ai.ts`, când e disponibil) completează doar golurile și doar cu un citat găsit în text.
+  - Fiecare câmp completat are lângă el „din text”, iar la hover se vede bucata din care l-am luat. Ce lipsește apare „lipsă”; nu ghicim nimic.
+- **Formular adaptat** după tip, țară, aer liber și intrare liberă:
+  - la intrare liberă, fără categorii de bilete;
+  - în altă țară, moneda țării, iar obligațiile apar „în pregătire” până avem pachetul țării.
+- **Ce face HubStage pentru eveniment** (`src/server/intake-plan.ts`): checklist-ul se calculează din reguli (declarații, avize) și din `permitsFor`, fără nicio valoare legală în cod. O regulă neverificată apare „în pregătire”.
+- **Anunță pe toată lumea** (`/evenimente/[id]/anunta`, `src/server/announce.ts`): după creare, mesaje gata scrise și editabile către fiecare platformă (configurare, acces la rapoarte, contract și termen de plată), contabil, locație și parteneri, trimise într-o singură acțiune.
+  - Mesajele se salvează în `messages` (kind `anunt_eveniment`) ca simulate.
+  - Adresele noi se salvează în `meta.contracts[pid].email`.
+  - Integrarea declarată se salvează în `meta.integrari`: linkul public de raport, iar din cheia API doar ultimele 4 caractere. Cheia nu se folosește.
+- **Adresa de evenimente** (`/evenimente/nou/inbox`): fiecare organizator are `evenimente+<hmac>@hubstage.example`. Un email redirecționat (în demo: lipit) devine ciornă prin același cititor (`src/server/intake-draft.ts`). E nevoie de nume și dată găsite în text; textul sursă se păstrează în `meta.intake`.
