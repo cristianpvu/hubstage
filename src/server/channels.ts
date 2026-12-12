@@ -21,7 +21,7 @@ export type Channel = { id: string; name: string; color: string | null; kind: "p
 export const OWN_KINDS = ["Casa de bilete", "Site propriu", "Bilete la intrare", "Invitații / protocol"];
 
 const metaOfRow = (e: EventRow) => json<EventMeta>(e.meta, {});
-function saveMeta(eventId: string, f: (m: EventMeta) => void) {
+export function saveMeta(eventId: string, f: (m: EventMeta) => void) {
   const db = getDb();
   const e = db.prepare("SELECT meta FROM events WHERE id = ?").get(eventId) as { meta: string } | undefined;
   if (!e) throw new Error("evenimentul nu există");

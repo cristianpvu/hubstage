@@ -16,6 +16,8 @@ type DemoEvent = {
   kind: string; outdoor: number; status: "vanzare" | "presale" | "inchis" | "decont_deschis"; poster: string; tagline: string;
   categories: Cat[]; contracts: Record<string, Contract>; sales: PlatformSales[]; from: string; to: string; peak?: string;
   pendingPlatforms?: string[]; reviewLast?: string;
+  /** Momente de marketing (pe graficul de ritm din Tablou) și ținta organizatorului. */
+  momente?: { data: string; eticheta: string }[]; tinta?: { bilete?: number; lei?: number };
   /** Sala cu loc numerotat: categoriile sunt zonele ei, cu prețul de aici și locurile din hartă. */
   hall?: { id: string; prices: Record<string, number> };
 };
@@ -38,7 +40,7 @@ const EVENTS: DemoEvent[] = [
       { platform: "entertix", tickets: 611, retained: 7.2, kind: "xls" },
       { platform: "roticket", tickets: 315, retained: 6, kind: "captura" },
     ],
-    from: "2026-11-13", to: "2026-12-12", peak: "2026-12-01", pendingPlatforms: ["roticket"], reviewLast: "roticket",
+    from: "2026-11-13", to: "2026-12-12", peak: "2026-12-01", momente: [{ data: "2026-11-30", eticheta: "Reclamă Meta, 2 zile" }], pendingPlatforms: ["roticket"], reviewLast: "roticket",
   },
   {
     id: "gala-de-craciun", name: "Gala de Crăciun", venue: "Ateneul Român", city: "București", starts_at: "2026-12-22T19:00:00",
@@ -54,6 +56,7 @@ const EVENTS: DemoEvent[] = [
       { platform: "entertix", tickets: 300, retained: 6, kind: "xls" },
     ],
     from: "2026-10-20", to: "2026-12-12", peak: "2026-11-28",
+    momente: [{ data: "2026-11-27", eticheta: "Black Friday −15%" }, { data: "2026-12-05", eticheta: "Newsletter Moș Nicolae" }],
   },
   {
     id: "jazz-in-the-park", name: "Jazz in the Park", venue: "Parcul Etnografic", city: "Cluj-Napoca", starts_at: "2027-06-26T18:00:00",
@@ -70,6 +73,7 @@ const EVENTS: DemoEvent[] = [
       { platform: "roticket", tickets: 380, retained: 6, kind: "captura" },
     ],
     from: "2026-11-20", to: "2026-12-12", peak: "2026-11-27",
+    momente: [{ data: "2026-11-26", eticheta: "Anunț line-up" }], tinta: { bilete: 10000, lei: 2200000 },
   },
   {
     id: "om-la-luna", name: "Om la Lună", venue: "TNB, Sala Mare", city: "București", starts_at: "2027-02-14T19:00:00",
@@ -101,6 +105,7 @@ const EVENTS: DemoEvent[] = [
       { platform: "entertix", tickets: 1250, retained: 7.2, kind: "xls" },
     ],
     from: "2026-11-01", to: "2026-12-12", peak: "2026-11-15",
+    momente: [{ data: "2026-11-14", eticheta: "Anunț headliner" }, { data: "2026-12-01", eticheta: "Early bird aproape gata" }],
   },
   {
     id: "simfonic-pop", name: "Simfonic Pop", venue: "Opera Națională București", city: "București", starts_at: "2026-10-12T20:00:00",
@@ -196,7 +201,7 @@ export function seedDemo(db: DatabaseSync) {
     if (v) e.capacity = e.categories.reduce((a, c) => a + c.capacity, 0);
     const meta = {
       demo: true, demoVersion: DEMO_VERSION, status: e.status, poster: e.poster, tagline: e.tagline,
-      categories: e.categories,
+      categories: e.categories, ...(e.momente ? { momente: e.momente } : {}), ...(e.tinta ? { tinta: e.tinta } : {}),
       // Adresele demo sunt pe domeniul rezervat .example: nu ajung la nimeni.
       contracts: Object.fromEntries(Object.entries(e.contracts).map(([pid, c]) => [pid, { ...c, email: `decontari@${pid}.example` }])),
     };

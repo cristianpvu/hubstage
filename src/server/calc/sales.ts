@@ -12,6 +12,9 @@ export type EventMeta = {
   categories?: Category[]; contracts?: Record<string, Contract>; platforms?: string[]; organizer?: string;
   /** Categorii din rapoarte potrivite o dată de organizator: numele din raport (normalizat) → categoria evenimentului. */
   aliases?: Record<string, string>;
+  /** Ținta organizatorului (implicit: capacitatea) și momentele de marketing marcate pe graficul de ritm. */
+  tinta?: { bilete?: number; lei?: number };
+  momente?: { data: string; eticheta: string }[];
 };
 
 export const metaOf = (e: EventRow) => json<EventMeta>(e.meta, {});
