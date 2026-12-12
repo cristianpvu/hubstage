@@ -1,13 +1,15 @@
 import "../../styles/pages/eveniment-nou.css";
 import { Header } from "@/components/Header";
-import { allPlatforms } from "@/server/calc/sales";
+import { catalog } from "@/server/channels";
+import { requireUser } from "@/server/session";
 import { listVenues, zoneCapacities } from "@/server/venues";
 import { NewEventForm } from "./NewEventForm";
 
 export const dynamic = "force-dynamic";
 
-export default function EvenimentNou() {
-  const platforms = allPlatforms().map(({ id, name }) => ({ id, name }));
+export default async function EvenimentNou() {
+  const user = await requireUser();
+  const platforms = catalog(user.id).filter((p) => p.kind === "platforma").map(({ id, name }) => ({ id, name }));
   const venues = listVenues().map(({ zones, ...v }) => ({ ...v, zones: zoneCapacities(zones) }));
   return (
     <>

@@ -75,6 +75,8 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
   const [venueId, setVenueId] = useState("");
   const venue = open ? undefined : venues.find((v) => v.id === venueId);
   const [plats, setPlats] = useState<string[]>(platforms.slice(0, 2).map((p) => p.id));
+  const [extra, setExtra] = useState("");
+  const [own, setOwn] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, start] = useTransition();
 
@@ -115,6 +117,8 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
           : { venueId }),
         categories: cats.filter((x) => x.name.trim() && num(x.price) > 0).map((x) => ({ name: x.name.trim(), price: num(x.price), capacity: num(x.capacity) || 0 })),
         platforms: plats,
+        extra: extra.split(",").map((s) => s.trim()).filter(Boolean),
+        own,
       });
       if (res?.error) setErr(res.error);
     });
@@ -226,6 +230,13 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
                   {p.name}<span>{KIND[p.id] ?? ""}</span>
                 </label>
               ))}
+              <label className="pk">
+                <input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} />
+                Vând și singur<span>casă de bilete, site, la intrare</span>
+              </label>
+            </div>
+            <div className="f w">
+              <input className="in" placeholder="Altă platformă? Scrie numele (mai multe, cu virgulă)" aria-label="Alte platforme" value={extra} onChange={(e) => setExtra(e.target.value)} />
             </div>
           </div>
         </div>
