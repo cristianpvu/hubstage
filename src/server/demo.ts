@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { venuesFile, zoneCapacities } from "./venues.ts";
+import { seedMarketingDemo } from "./marketing-demo.ts";
 
 // Datele demo din design (design/design/*.html): evenimente, vânzări pe zile și categorii, rapoarte, viramente.
 // Totul e fictiv și marcat `demo` în meta sau în extraction, ca să poată fi șters oricând fără să atingă date reale.
@@ -245,6 +246,7 @@ export function seedDemo(db: DatabaseSync) {
     if ((hasReports.get(e.id) as { n: number }).n === 0) seedSales(db, e);
     if (e.installments && (db.prepare("SELECT COUNT(*) n FROM installment_plans WHERE event_id = ?").get(e.id) as { n: number }).n === 0) seedInstallments(db, e);
   }
+  seedMarketingDemo(db);
 }
 
 function seedSales(db: DatabaseSync, e: DemoEvent) {

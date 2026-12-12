@@ -307,3 +307,27 @@ monede) sau se convertesc explicit, la un curs cu zi și sursă, iar cursul folo
   - Adresele noi se salvează în `meta.contracts[pid].email`.
   - Integrarea declarată se salvează în `meta.integrari`: linkul public de raport, iar din cheia API doar ultimele 4 caractere. Cheia nu se folosește.
 - **Adresa de evenimente** (`/evenimente/nou/inbox`): fiecare organizator are `evenimente+<hmac>@hubstage.example`. Un email redirecționat (în demo: lipit) devine ciornă prin același cititor (`src/server/intake-draft.ts`). E nevoie de nume și dată găsite în text; textul sursă se păstrează în `meta.intake`.
+
+## Marketing: public, segmente, newsletter, tracking
+
+Totul e la noi și nu depinde de niciun serviciu extern (`src/server/marketing.ts`, ecranele `/marketing` și tab-ul Marketing al evenimentului):
+- **Public** (`contacts`, `contact_orders`). Se importă exportul de cumpărători al oricărei platforme (CSV/XLSX):
+  - coloanele se recunosc automat după antete RO/EN/DE (email, nume, oraș, consimțământ, comandă, categorie, bilete, sumă, dată, utm_*, cod promo); maparea se poate corecta înainte de import (`audience_imports`, previzualizare → import);
+  - un contact = un email normalizat per organizator (`owner_id`; 0 = date demo vizibile tuturor), unit peste platforme;
+  - consimțământul dat o dată nu îl retrage alt export; o comandă reimportată (același nr.) nu se dublează.
+- **Segmente**: evenimentul la care au cumpărat, „n-au încă bilet la” (cross-sell), platforma, orașul, categoria, sursa, suma cheltuită, numărul de evenimente, recența și consimțământul. Mărimea se calculează în timp real; segmentele se pot salva.
+- **Newsletter** (`campaigns`):
+  - pleacă doar către contactele cu consimțământ din segment; cei excluși se numără;
+  - câmpuri {prenume} {eveniment} {link}; trimiterea e simulată (`simulated = 1`, plus un rând în `messages` pentru eveniment);
+  - linkul din mesaj devine automat un link de tracking cu sursa `newsletter`.
+- **Linkuri de tracking** (`tracking_links`, `link_clicks`):
+  - `/l/<cod>` e public, numără clicul (ora și site-ul de proveniență, fără IP) și redirecționează la pagina de bilete a oricărei platforme, cu UTM-urile adăugate;
+  - platforma raportează vânzarea pe sursa corectă, iar exportul ei o aduce înapoi în atribuire.
+- **Atribuire**:
+  - comenzile importate (utm_source/utm_campaign) unite cu clicurile pe linkurile cu aceeași campanie;
+  - pe fiecare sursă: conversie, venit pe clic și, cu bugetul introdus, ROAS și cost pe bilet;
+  - codurile promo sunt separate, iar comenzile fără sursă se arată ca procent.
+- **Pixeli** (kv `marketing.pixels.<user>`): GA4, Meta, TikTok și Google Ads, introduse o singură dată și validate ca format.
+  - Lista „lipește aceleași ID-uri în fiecare platformă” e formulată generic: nu inventăm meniurile platformelor.
+  - Fragmentul `<head>` pentru site-ul propriu conține doar pixelii configurați.
+- **Demo**: `src/server/marketing-demo.ts` creează 400 de persoane fictive (@example.com), comenzi pe evenimentele demo (unele pe două platforme), linkuri cu clicuri, două segmente și o campanie. Rulează o singură dată, în tranzacția seed-ului.

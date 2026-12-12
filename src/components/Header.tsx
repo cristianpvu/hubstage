@@ -13,6 +13,7 @@ const TABS = [
   ["bani", "Bani"],
   ["rapoarte", "Rapoarte"],
   ["canale", "Canale"],
+  ["marketing", "Marketing"],
   ["declaratii", "Declarații"],
   ["decont", "Decont"],
   ["simulator", "Simulator"],
@@ -45,7 +46,12 @@ export async function Header({ event, active }: { event?: EventPill; active?: st
                 </Link>
               );
             })
-          : null}
+          : (
+            <>
+              <Link href="/evenimente" className={active === "evenimente" ? "on" : undefined}>Evenimente</Link>
+              <Link href="/marketing" className={active === "marketing" ? "on" : undefined}>Marketing</Link>
+            </>
+          )}
         {isAdmin(user) && (event || active === "surse") ? (
           <Link href={event ? `/evenimente/${event.id}/surse` : "/surse"} className={active === "surse" ? "on" : undefined}>
             Surse
