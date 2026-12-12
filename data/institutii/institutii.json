@@ -589,7 +589,11 @@
         "https://ucmr-ada.ro/contact/"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email la care organizatorii de spectacole trimit cererea de autorizare și raportul de calcul"
+      "cauta": "adresa de email la care organizatorii de spectacole trimit cererea de autorizare și raportul de calcul",
+      "adresa_echipa": {
+        "email": "ada@ucmr-ada.ro",
+        "pagina": "https://ucmr-ada.ro/contact/"
+      }
     },
     {
       "id": "ditl-b1",
