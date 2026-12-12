@@ -6,6 +6,11 @@ import { runCycle } from "../src/server/legal/cycle.ts";
 //   npm run legal:cycle                 → ce e scadent
 //   npm run legal:cycle -- --all        → sincronizează toate sursele acum
 //   npm run legal:cycle -- --descoperire → rulează și descoperirea, chiar dacă a rulat azi
+// Comutator: HUBSTAGE_LEGAL_CYCLE=off în .env.local (citit și de serviciul systemd) oprește ciclul fără sudo.
+if (process.env.HUBSTAGE_LEGAL_CYCLE === "off") {
+  console.log("Ciclul juridic e oprit (HUBSTAGE_LEGAL_CYCLE=off). Starea verificată vine din data/legal/verificate.json.");
+  process.exit(0);
+}
 seed();
 const args = process.argv.slice(2);
 const t0 = Date.now();

@@ -98,7 +98,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           <div className="c">
             <span className="lb">Termene în următoarele 14 zile</span>
             <b className="big">{unknown && !soon.length ? "—" : soon.length}</b>
-            <p className="nt">{unknown && !soon.length ? `${unknown} termene așteaptă reguli verificate` : soon[0]?.d.ok ? `Cel mai apropiat: ${soon[0].l.label}, ${dayMonth(soon[0].d.date)}` : "Niciun termen apropiat"}</p>
+            <p className="nt">{unknown && !soon.length ? `${unknown} termene în pregătire` : soon[0]?.d.ok ? `Cel mai apropiat: ${soon[0].l.label}, ${dayMonth(soon[0].d.date)}` : "Niciun termen apropiat"}</p>
           </div>
           <div className={`c${recover > 0 ? " bad" : ""}`}>
             <span className="lb">De recuperat de la platforme</span>

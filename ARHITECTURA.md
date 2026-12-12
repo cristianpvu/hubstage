@@ -166,6 +166,21 @@ manual: `npm run legal:cycle`, sau butonul din `/surse`). Un singur ciclu odată
 4. **Verificare automată** (`autoverify.ts`): doi cititori independenți, citate literale, cifre scrise în citat (format
    românesc), acord pe valoare, trepte, domeniu; sursă la zi. Ce nu trece rămâne în coada echipei, cu motivul.
 5. **Audit**: fiecare regulă verificată e recitită exact cum o citesc calculele; orice abatere o scoate din calcule.
+6. **Contactele instituțiilor** (zilnic) și **depunerile** evenimentelor active.
+7. **Harta acoperirii** (`coverage.ts`): fiecare sumă, termen, aviz, depunere și adresă pe care o vede organizatorul trebuie
+   să aibă o sursă oficială adusă la zi și o regulă verificată. Golurile apar în `/surse` (doar echipa) și o dată în jurnal.
+   În terminal: `npx tsx scripts/coverage.ts`. Regulile din coadă se reîncearcă la 1h, 2h, 4h, 8h, apoi zilnic.
+
+**Starea verificată, înghețată în repo** (`data/legal/verificate.json`, generat cu `npm run legal:snapshot`). La `seed()`,
+o regulă din snapshot intră „verificat” doar dacă sursa are exact același text (hash) și citatul apare literal în el;
+`resolveRule()` reface verificarea citatului la fiecare citire. Un server nou pornește cu tot ce e verificat, fără AI.
+
+**Ciclul se poate opri** cu `HUBSTAGE_LEGAL_CYCLE=off` în `.env.local` (serviciul systemd citește fișierul): pentru demo
+datele rămân pe snapshot și nu se consumă AI. Repornire: scoți variabila (sau `npm run legal:cycle` manual).
+
+**Organizatorul nu vede verificarea.** Golurile unei reguli apar la el ca „în pregătire” (mesaj neutru din `resolveRule`);
+motivul exact, sursele și coada sunt doar în `/surse` (admin, `HUBSTAGE_ADMINS`). Calculele țin cont de profilul firmei
+proprietare (ANAF: plătitor de TVA sau nu, forma juridică) și de tipul evenimentului (domeniul fiecărei reguli).
 
 Jurnalul „Ce s-a schimbat” (`legal_changes`) și starea ultimului ciclu se văd în `/surse`.
 
@@ -180,7 +195,8 @@ aprobă un cod), `urmeaza: ["PROTOCOL","METODOLOGIE"]` (lanț de documente legat
 (când același tip, număr și an au mai multe acte, ex. două „DECIZIE nr. 46/2020”). Actele descoperite folosesc adaptorul
 `portal_link` (linkul exact de pe Portal).
 
-Limite cunoscute: hotărârile consiliilor locale (cota efectivă a impozitului pe spectacole) nu sunt pe Portal; un act
+Limite cunoscute: direcțiile de taxe locale sunt în `data/institutii/institutii.json` doar pentru București (6 sectoare)
+și 9 municipii mari; pentru restul localităților harta acoperirii arată golul. Hotărârile consiliilor locale (cota efectivă a impozitului pe spectacole) nu sunt pe Portal; un act
 „omnibus” care nu numește legea în titlu e prins doar de descoperire (pe cuvinte-cheie); când doi cititori nu sunt de
 acord (ex. UCMR-ADA spectacol: intră și teatrul?), regula rămâne în coadă: e o ambiguitate reală, nu o eroare.
 

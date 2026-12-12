@@ -112,7 +112,9 @@ export async function search(q: PortalQuery, page = 0, token?: string): Promise<
     linkHtml: field(el, "LinkHtml"),
     text: htmlToText(field(el, "Text")),
   }));
-  return q.tip ? acts.filter((a) => a.tipAct.toUpperCase().includes(q.tip!.toUpperCase())) : acts;
+  // Portalul scrie tipul cu diacritice („HOTĂRÂRE”); comparăm fără ele.
+  const bare = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+  return q.tip ? acts.filter((a) => bare(a.tipAct).includes(bare(q.tip!))) : acts;
 }
 
 /**

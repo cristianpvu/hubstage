@@ -18,7 +18,9 @@ export type DeclarationsReport = {
   computedOn: string;
   totals: { tickets: number; gross: number; commission: number };
   platforms: PlatformTotals[];
-  vatBase: { ok: true; value: number; from: Provenance } | { ok: false; gap: string };
+  vatBase: { ok: true; value: number; from: Provenance | null } | { ok: false; gap: string };
+  /** Pentru cine e calculat: firma proprietară (din ANAF) și tipul evenimentului. */
+  profile: { firma: string | null; cui: string | null; formaJuridica: string | null; platitorTva: boolean | null; tipEveniment: string | null };
   lines: DeclarationLine[];
   dueTotal: number;      // suma declarațiilor calculabile
   gaps: number;          // câte declarații nu se pot calcula încă
@@ -56,14 +58,26 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
   const totals = platforms.reduce((a, p) => ({ tickets: a.tickets + p.tickets, gross: a.gross + p.gross, commission: a.commission + p.commission }), { tickets: 0, gross: 0, commission: 0 });
 
   const vat = resolveRule<{ procent: number; inclus_in_pret?: boolean }>("tva.bilete.cota", on);
+  const ev = getDb().prepare(
+    `SELECT e.kind, o.denumire, o.cui, o.platitor_tva, json_extract(o.anaf_raw, '$.date_generale.forma_juridica') AS forma
+     FROM events e LEFT JOIN organizations o ON o.user_id = e.owner_id WHERE e.id = ?`,
+  ).get(eventId) as { kind: string; denumire: string | null; cui: string | null; platitor_tva: number | null; forma: string | null } | undefined;
+  const profile = {
+    firma: ev?.denumire ?? null, cui: ev?.cui ?? null, formaJuridica: ev?.forma || null,
+    platitorTva: ev?.platitor_tva == null ? null : ev.platitor_tva === 1, tipEveniment: ev?.kind ?? null,
+  };
+  // Firma neînregistrată în scopuri de TVA (registrul ANAF) nu are TVA în preț: baza „fără TVA” e chiar încasarea.
+  const noVat = profile.platitorTva === false;
   const share = (amount: number) =>
     Object.fromEntries(platforms.map((p) => [p.platformId, totals.gross ? round2((amount * p.gross) / totals.gross) : 0]));
 
-  const vatBase = vat.ok
-    ? { ok: true as const, value: round2(totals.gross / (1 + vat.value.procent / 100)), from: vat.from }
-    : { ok: false as const, gap: `TVA: ${vat.gap}` };
+  const vatBase = noVat
+    ? { ok: true as const, value: totals.gross, from: null }
+    : vat.ok
+      ? { ok: true as const, value: round2(totals.gross / (1 + vat.value.procent / 100)), from: vat.from }
+      : { ok: false as const, gap: `TVA: ${vat.gap}` };
 
-  const kind = (getDb().prepare("SELECT kind FROM events WHERE id = ?").get(eventId) as { kind: string } | undefined)?.kind;
+  const kind = ev?.kind;
   // O declarație poate avea câte o regulă pe tip de eveniment (ex. UCMR-ADA: spectacol / festival): păstrăm, pentru
   // fiecare declarație, regula care se aplică evenimentului; dacă niciuna nu se aplică, prima (care spune „nu se aplică”).
   const lines: DeclarationLine[] = pickPerDeclaration(declarationRules().map((s) => {
@@ -75,7 +89,9 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
     return { ...base, ok: true, amount: tax.amount, formula: tax.formula, byPlatform: share(tax.amount), from: r.from, applies: tax.applies };
   }));
 
-  if (vat.ok && vatBase.ok) {
+  if (noVat && vat.ok) {
+    lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: true, amount: 0, formula: "nu se aplică (firma nu e înregistrată în scopuri de TVA, conform ANAF)", byPlatform: share(0), from: vat.from });
+  } else if (vat.ok && vatBase.ok) {
     const amount = round2(totals.gross - vatBase.value);
     lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: true, amount, formula: `${totals.gross} × ${vat.value.procent}/${100 + vat.value.procent}`, byPlatform: share(amount), from: vat.from });
   } else {
@@ -83,5 +99,5 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
   }
 
   const dueTotal = round2(lines.reduce((a, l) => a + (l.ok ? l.amount : 0), 0));
-  return { eventId, computedOn: on, totals, platforms, vatBase, lines, dueTotal, gaps: lines.filter((l) => !l.ok).length };
+  return { eventId, computedOn: on, totals, platforms, vatBase, profile, lines, dueTotal, gaps: lines.filter((l) => !l.ok).length };
 }

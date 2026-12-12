@@ -77,7 +77,7 @@ test("legea schimbă cota: regula iese imediat din calcule", async () => {
   assert.equal((await syncSource("test-timbru")).outcome, "schimbat");
   const r = resolveRule("timbru.muzical.cota");
   assert.equal(r.ok, false);
-  assert.match((r as { gap: string }).gap, /reverificat/);
+  assert.match((r as { gap: string }).gap, /s-a modificat recent/);
 });
 
 test("declarațiile fără reguli verificate apar ca goluri, nu ca sume estimate", () => {

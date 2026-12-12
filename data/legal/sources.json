@@ -202,5 +202,115 @@
       "upfr"
     ],
     "check_every_h": 24
+  },
+  {
+    "id": "hg-571-2016",
+    "title": "Hotărârea Guvernului nr. 571/2016 pentru aprobarea categoriilor de construcții și amenajări care se supun avizării și/sau autorizării privind securitatea la incendiu",
+    "kind": "hg",
+    "issuer": "Guvernul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "HOTARARE",
+      "numar": 571,
+      "an": 2016
+    },
+    "official_url": null,
+    "topics": [
+      "avize",
+      "isu"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-207-2015",
+    "title": "Legea nr. 207/2015 privind Codul de procedură fiscală",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 207,
+      "an": 2015,
+      "urmeaza_actul_aprobat": true
+    },
+    "official_url": null,
+    "topics": [
+      "declaratii",
+      "termene",
+      "depuneri"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-214-2024",
+    "title": "Legea nr. 214/2024 privind utilizarea semnăturii electronice, a mărcii temporale și prestarea serviciilor de încredere bazate pe acestea",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 214,
+      "an": 2024
+    },
+    "official_url": null,
+    "topics": [
+      "depuneri",
+      "semnatura"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-50-1991",
+    "title": "Legea nr. 50/1991 privind autorizarea executării lucrărilor de construcții",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 50,
+      "an": 1991
+    },
+    "official_url": null,
+    "topics": [
+      "avize",
+      "structuri-temporare"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-61-1991",
+    "title": "Legea nr. 61/1991 pentru sancționarea faptelor de încălcare a unor norme de conviețuire socială, a ordinii și liniștii publice",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 61,
+      "an": 1991
+    },
+    "official_url": null,
+    "topics": [
+      "avize",
+      "ordine-publica"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "hg-301-2012",
+    "title": "Hotărârea Guvernului nr. 301/2012 pentru aprobarea Normelor metodologice de aplicare a Legii nr. 333/2003 privind paza obiectivelor, bunurilor, valorilor și protecția persoanelor",
+    "kind": "hg",
+    "issuer": "Guvernul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "HOTARARE",
+      "numar": 301,
+      "an": 2012
+    },
+    "official_url": null,
+    "topics": [
+      "avize",
+      "paza"
+    ],
+    "check_every_h": 24
   }
 ]

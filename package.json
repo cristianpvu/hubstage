@@ -17,7 +17,8 @@
     "try:extract": "tsx scripts/try-extract.ts",
     "legal:autoverify": "tsx scripts/legal-autoverify.ts",
     "legal:cycle": "tsx scripts/legal-cycle.ts",
-    "contacts": "tsx scripts/contacts.ts"
+    "contacts": "tsx scripts/contacts.ts",
+    "legal:snapshot": "tsx scripts/legal-snapshot.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

@@ -113,7 +113,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
     todos.push({ href: `/evenimente/${id}/rapoarte?f=rezolvat`, ic: ask ? "?" : "!", tone: "a", title: `${pname(r.platform_id)}: ${ask ? "o categorie nouă de potrivit" : "raportul nu se adună"}`, sub: ask ? "Alegi o dată, ținem minte pentru data viitoare" : "Îl citim din nou sau ceri altul de la platformă", tag: "raport", tagTone: "warn" });
   }
   if (rep.gaps) {
-    todos.push({ href: `/evenimente/${event.id}/declaratii`, ic: String(rep.gaps), tone: "a", title: `${rep.gaps} declarații în verificare`, sub: "Echipa HubStage le confirmă automat pe textul oficial", tag: "declarații", tagTone: "warn" });
+    todos.push({ href: `/evenimente/${event.id}/declaratii`, ic: String(rep.gaps), tone: "a", title: `${rep.gaps} declarații în pregătire`, sub: "Le completăm noi din sursele oficiale; nu ai nimic de făcut", tag: "declarații", tagTone: "warn" });
   }
   for (const p of dec.platforms.filter((x) => x.status === "fara_contract")) {
     todos.push({ href: `/evenimente/${id}/decont`, ic: "%", tone: "o", title: `${p.name}: lipsește comisionul din contract`, sub: "Fără el nu putem verifica decontul", tag: "contract", tagTone: "" });
@@ -160,9 +160,9 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           {taxesKnown ? (
             <div className="kpi"><span>Taxe datorate</span><b>{lei(rep.dueTotal)}<small>lei</small></b><em>{totals.gross ? `${num1((rep.dueTotal / totals.gross) * 100)}% din brut` : ""}</em></div>
           ) : (
-            <Link className="kpi" href={`/evenimente/${id}/declaratii`}><span>Taxe datorate</span><b>{rep.dueTotal ? lei(rep.dueTotal) : "—"}{rep.dueTotal ? <small>lei, parțial</small> : null}</b><em>{rep.gaps} declarații așteaptă reguli verificate</em></Link>
+            <Link className="kpi" href={`/evenimente/${id}/declaratii`}><span>Taxe datorate</span><b>{rep.dueTotal ? lei(rep.dueTotal) : "—"}{rep.dueTotal ? <small>lei, parțial</small> : null}</b><em>{rep.gaps ? `${rep.gaps} declarații în pregătire` : "toate declarațiile calculate"}</em></Link>
           )}
-          <div className="kpi"><span>Net estimat</span><b>{net == null ? "—" : lei(net)}{net == null ? null : <small>lei</small>}</b><em>{net == null ? "după ce se verifică regulile" : "după taxe și comisioane"}</em></div>
+          <div className="kpi"><span>Net estimat</span><b>{net == null ? "—" : lei(net)}{net == null ? null : <small>lei</small>}</b><em>{net == null ? "după ce sunt gata toate declarațiile" : "după taxe și comisioane"}</em></div>
           {dec.toRecover > 0 ? (
             <Link className="kpi hot" href={`/evenimente/${id}/decont`}><span>De recuperat</span><b>{lei(dec.toRecover)}<small>lei</small></b><em className="dn">{dec.platforms.filter((p) => p.status === "diferenta").map((p) => p.name).join(", ")}, comision greșit</em></Link>
           ) : (

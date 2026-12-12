@@ -58,12 +58,9 @@ export function resolveRule<T = Record<string, unknown>>(id: string, on: string 
   if (!r) return { ok: false, ruleId: id, label: id, gap: "regula nu există în registru" };
   const fail = (gap: string): Resolved<T> => ({ ok: false, ruleId: id, label: r.label, gap });
 
-  if (r.status === "neverificat") return fail("nu e încă legată de un citat oficial verificat");
-  if (r.status === "propus") {
-    const why = json<{ motiv?: string }>(r.verification, {}).motiv;
-    return fail(`verificarea automată nu a confirmat-o${why ? `: ${why.length > 180 ? `${why.slice(0, 180)}…` : why}` : ""} (în coada echipei HubStage)`);
-  }
-  if (r.status === "de_reverificat") return fail("sursa s-a modificat după verificare; trebuie reverificată");
+  // Golurile le vede organizatorul: mesaje neutre, fără detaliile verificării (motivul exact e în Surse, pentru echipă).
+  if (r.status === "neverificat" || r.status === "propus") return fail("în pregătire: echipa HubStage o completează din sursa oficială, nu ai nimic de făcut");
+  if (r.status === "de_reverificat") return fail("legea s-a modificat recent; valoarea nouă se completează din textul oficial");
   if (!r.source_id || !r.quote || !r.verified_on_version || !r.verified_by || !r.verified_at) {
     return fail("e marcată verificată, dar îi lipsește sursa, citatul sau verificatorul");
   }

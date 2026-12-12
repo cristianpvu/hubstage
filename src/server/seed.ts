@@ -3,6 +3,7 @@ import path from "node:path";
 import { tx } from "./db.ts";
 import { seedDemo } from "./demo.ts";
 import { venuesFile, zoneCapacities } from "./venues.ts";
+import { importSnapshot } from "./legal/snapshot.ts";
 
 // Încarcă registrul de surse, regulile și avizele din data/legal/*.json, plus evenimentul demo.
 // Se poate rula oricând: o regulă deja verificată sau propusă NU e suprascrisă (doar eticheta și nota se actualizează),
@@ -68,6 +69,9 @@ export function seed() {
     for (const v of venuesFile()) {
       venue.run(v.id, v.name, v.city, zoneCapacities(v.zones).reduce((a, z) => a + z.capacity, 0), JSON.stringify(v.zones));
     }
+
+    // Regulile deja verificate (înghețate în repo) intră doar dacă textul oficial e identic și conține citatul.
+    importSnapshot(db);
 
     seedDemo(db);
   });

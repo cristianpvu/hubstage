@@ -13,5 +13,5 @@ export function Provenance({ from }: { from: P }) {
 }
 
 export function Gap({ text }: { text: string }) {
-  return <div className="gap">[de completat: {text}]</div>;
+  return <div className="gap">[{text}]</div>;
 }

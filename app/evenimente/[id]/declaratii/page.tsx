@@ -105,6 +105,9 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
           <h3>Toate declarațiile, în ordinea termenelor</h3>
           <span className="sub">
             {rep.lines.length} declarații · {lei(rep.totals.tickets)} bilete · {lei(rep.totals.gross)} lei încasați
+            {rep.profile.firma ? ` · pentru ${rep.profile.firma}` : ""}
+            {rep.profile.platitorTva === null ? "" : rep.profile.platitorTva ? ", plătitoare de TVA" : ", neplătitoare de TVA"}
+            {rep.profile.tipEveniment ? ` · ${rep.profile.tipEveniment}` : ""}
             {admin ? <> · <Link href={`/evenimente/${event.id}/surse`}>Editează regulile</Link></> : null}
           </span>
         </div>
