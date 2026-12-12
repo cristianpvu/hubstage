@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { getEvent } from "@/server/events";
 import {
-  acceptOffer, addChannel, addManualSales, createRfq, recordOffer, rejectOffer, removeChannel, requestReports, saveChannelTerms, simulateOffers,
+  acceptOffer, addChannel, addManualSales, createRfq, draftCounter, recordOffer, rejectOffer, removeChannel, requestReports, saveChannelTerms, simulateOffers,
 } from "@/server/channels";
 
 // Acțiunile ecranului Canale. Erorile de validare se întorc în pagină (?eroare=), ca organizatorul să vadă ce lipsește.
@@ -65,7 +65,21 @@ export async function createRfqAction(id: string, form: FormData) {
 
 export async function recordOfferAction(id: string, offerId: number, form: FormData) {
   await requireUser();
-  await run(id, () => recordOffer(offerId, { commission: num(form.get("commission")) ?? NaN, buyer_fee: num(form.get("buyer_fee")), payout_days: num(form.get("payout_days")), notes: String(form.get("notes") ?? "") }), "#broker");
+  const pick = <T extends string>(k: string, ok: readonly T[]) => { const v = String(form.get(k) ?? ""); return (ok as readonly string[]).includes(v) ? (v as T) : null; };
+  const yes = (k: string) => { const v = String(form.get(k) ?? ""); return v === "da" ? true : v === "nu" ? false : null; };
+  await run(id, () => recordOffer(offerId, {
+    commission: num(form.get("commission")) ?? NaN, buyer_fee: num(form.get("buyer_fee")), payout_days: num(form.get("payout_days")), notes: String(form.get("notes") ?? ""),
+    payout_mode: pick("payout_mode", ["dupa_eveniment", "saptamanal", "lunar"] as const), fee_payer: pick("fee_payer", ["cumparator", "organizator"] as const),
+    rebate_pct: num(form.get("rebate_pct")), advance: num(form.get("advance")), advance_recoup: pick("advance_recoup", ["din_vanzari", "dupa_eveniment"] as const),
+    exclusivity_pct: num(form.get("exclusivity_pct")), term_years: num(form.get("term_years")), auto_renew: yes("auto_renew"),
+    refund_liability: pick("refund_liability", ["platforma", "organizator", "impartit"] as const), chargeback: pick("chargeback", ["platforma", "organizator", "impartit"] as const),
+    data_export: yes("data_export"), segregated: yes("segregated"),
+  }), "#broker");
+}
+
+export async function counterOfferAction(id: string, offerId: number) {
+  const user = await requireUser();
+  await run(id, () => draftCounter(offerId, user, user.id), "#broker");
 }
 
 export async function simulateOffersAction(id: string, rfqId: number) {
