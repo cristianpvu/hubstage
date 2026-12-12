@@ -2,12 +2,6 @@
 @property --accent{syntax:'<color>';inherits:true;initial-value:#7B5CFF}
 .pg-eveniment-nou{transition:--accent .5s ease}
 .pg-eveniment-nou{padding-bottom:80px}
-.pg-eveniment-nou .steps{display:flex;gap:6px;margin-bottom:22px}
-.pg-eveniment-nou .steps a{display:flex;align-items:center;gap:10px;height:36px;padding:0 14px 0 6px;border-radius:8px;border:1px solid var(--l);color:var(--m);font-weight:500;font-size:13px}
-.pg-eveniment-nou .steps a b{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.05);color:var(--m)}
-.pg-eveniment-nou .steps a.on{color:var(--t);border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
-.pg-eveniment-nou .steps a.on b{background:var(--accent);color:#fff}
-.pg-eveniment-nou .steps a.dn b{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .pg-eveniment-nou .lay{display:grid;grid-template-columns:340px 1fr 1.15fr;gap:16px;align-items:start}
 .pg-eveniment-nou .poster{position:relative;aspect-ratio:3/4.2;border-radius:12px;overflow:hidden;border:1px solid var(--l);background:#000}
 .pg-eveniment-nou .poster img{width:100%;height:100%;object-fit:cover;display:block}
@@ -32,8 +26,6 @@
 .pg-eveniment-nou .in{height:36px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid var(--l);color:var(--t);font:inherit;font-size:13.5px;padding:0 11px;outline:none;width:100%}
 .pg-eveniment-nou .in:focus{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 .pg-eveniment-nou .hex{width:110px;font-variant-numeric:tabular-nums;text-transform:uppercase}
-.pg-eveniment-nou .chk{font-size:12px;color:var(--m);margin-top:10px;display:flex;gap:6px;align-items:center}
-.pg-eveniment-nou .chk b{font-weight:600}
 .pg-eveniment-nou .prev{margin-top:18px;border:1px solid var(--l);border-radius:10px;padding:14px;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pg-eveniment-nou .prev .k span{display:block;color:var(--m);font-size:11.5px}
 .pg-eveniment-nou .prev .k b{font-family:var(--disp);font-weight:800;font-size:30px;color:var(--accent);line-height:1}
@@ -56,20 +48,29 @@
 .pg-eveniment-nou .addl{font-size:12.5px;color:var(--m);font-weight:500}
 .pg-eveniment-nou .addl:hover{color:var(--t)}
 .pg-eveniment-nou .plats{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pg-eveniment-nou .pk{display:flex;align-items:center;gap:10px;border:1px solid var(--l);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer}
-.pg-eveniment-nou .pk input{accent-color:var(--accent);width:15px;height:15px}
+.pg-eveniment-nou .pk{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--l);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer}
+.pg-eveniment-nou .pk input{position:absolute;opacity:0;pointer-events:none}
 .pg-eveniment-nou .pk span{color:var(--d);font-size:11.5px;margin-left:auto}
-.pg-eveniment-nou .pk:has(input:checked){border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.pg-eveniment-nou .pk:has(input:checked){border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .pg-eveniment-nou .bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:10px;padding:0 40px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--l);z-index:5}
 .pg-eveniment-nou .bar .sub{margin-right:auto}
 /* Adăugate pentru aplicație */
-.pg-eveniment-nou .poster .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px;background:repeating-linear-gradient(135deg,var(--s1) 0 10px,var(--bg) 10px 20px);border:1px dashed rgba(255,255,255,.14);border-radius:12px}
-.pg-eveniment-nou .poster .empty b{font-weight:600;font-size:15px}
-.pg-eveniment-nou .poster .empty span{color:var(--m);font-size:12.5px}
-.pg-eveniment-nou .steps a{cursor:default}
 .pg-eveniment-nou button.chip,.pg-eveniment-nou button.more,.pg-eveniment-nou button.addl{font-family:inherit;cursor:pointer}
 .pg-eveniment-nou button.more{background:none;border:0;color:var(--d);font-size:16px}
 .pg-eveniment-nou button.more:hover{color:var(--t)}
 .pg-eveniment-nou button.addl{background:none;border:0;padding:4px 0;text-align:left}
 .pg-eveniment-nou .bar button.btn{border:0;font-family:inherit;cursor:pointer}
 .pg-eveniment-nou .in[type=date],.pg-eveniment-nou .in[type=time]{color-scheme:dark}
+
+.pg-eveniment-nou .ph-poster{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2px;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 1px,transparent 1px 14px),var(--accent);transition:background-color .5s}
+.pg-eveniment-nou .ph-row{display:flex;width:max-content;white-space:nowrap;animation:ph-marquee 34s linear infinite;font-family:Figtree,sans-serif;font-weight:800;font-size:46px;line-height:1.12;letter-spacing:-.01em;color:#fff}
+.pg-eveniment-nou .ph-row span{display:flex}
+.pg-eveniment-nou .ph-row b{font-weight:inherit;padding-right:.55em}
+.pg-eveniment-nou .ph-row.lite{font-weight:400;color:rgba(255,255,255,.42)}
+.pg-eveniment-nou .ph-row:not(.lite){color:rgba(255,255,255,.62)}
+.pg-eveniment-nou .ph-row:nth-child(4n+3){color:#fff}
+.pg-eveniment-nou .ph-row.rev{animation-direction:reverse}
+@keyframes ph-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.pg-eveniment-nou .ph-row{animation:none}}
+.pg-eveniment-nou .pk:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}

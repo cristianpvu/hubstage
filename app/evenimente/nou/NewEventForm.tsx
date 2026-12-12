@@ -44,6 +44,25 @@ function extract(img: HTMLImageElement): string[] {
 type Cat = { name: string; price: string; capacity: string };
 const num = (s: string) => Number(s.replace(/[^\d,]/g, "").replace(",", "."));
 
+const ROWS = 8;
+
+function PosterPlaceholder({ name }: { name: string }) {
+  const word = name.trim() || "Eveniment nou";
+  return (
+    <div className="ph-poster" aria-label="Afișul se generează din numele evenimentului">
+      {Array.from({ length: ROWS }, (_, r) => (
+        <div key={r} className={`ph-row${r % 2 ? " lite rev" : ""}`} style={{ animationDuration: `${30 + (r % 3) * 8}s`, marginLeft: `${-((r * 83) % 240)}px` }}>
+          {Array.from({ length: 2 }, (_, half) => (
+            <span key={half} aria-hidden={half === 1}>
+              {Array.from({ length: 4 }, (_, i) => <b key={i}>{word}</b>)}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function NewEventForm({ platforms }: { platforms: { id: string; name: string }[] }) {
   const [poster, setPoster] = useState<string | null>(null);
   const [palette, setPalette] = useState<string[]>([]);
@@ -61,7 +80,6 @@ export function NewEventForm({ platforms }: { platforms: { id: string; name: str
 
   const pick = (h: string, fromHex = false) => { h = h.toUpperCase(); setAccent(h); if (!fromHex) setHexText(h); };
   const rec = palette.find(usable) ?? null;
-  const c = contrast(accent, "#120E16"), w = contrast(accent, "#FFFFFF");
   const filled = [f.name, f.venue, f.city, f.date, f.time, f.capacity, f.organizer].filter(Boolean).length + (cats.some((x) => x.name && x.price) ? 1 : 0) + (plats.length ? 1 : 0);
   const field = (k: keyof typeof f) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value }) });
 
@@ -88,18 +106,11 @@ export function NewEventForm({ platforms }: { platforms: { id: string; name: str
 
   return (
     <>
-      <div className="steps">
-        <a className="on"><b>1</b>Afiș și detalii</a>
-        <a><b>2</b>Platforme de vânzare</a>
-        <a><b>3</b>Prețuri și serii fiscale</a>
-        <a><b>4</b>Taxe și contracte</a>
-      </div>
-
       <div className="lay">
         <div>
           <label className="poster" htmlFor="file" style={{ cursor: "pointer", display: "block" }}>
             {poster ? <img src={poster} alt="Afișul încărcat" /> : (
-              <div className="empty"><b>Încarcă afișul</b><span>JPG sau PNG. Din el luăm culorile.</span></div>
+              <PosterPlaceholder name={f.name} />
             )}
           </label>
           <div className="repl">
@@ -131,16 +142,10 @@ export function NewEventForm({ platforms }: { platforms: { id: string; name: str
               let v = e.target.value.trim(); if (!v.startsWith("#")) v = "#" + v;
               if (/^#[0-9a-f]{6}$/i.test(v)) pick(v, true);
             }} />
-            <span className="sub">sau alege tu orice culoare</span>
           </div>
-          <div className="chk">
-            {c >= 3
-              ? <><span className="tag ok">se vede bine</span><span>Contrast pe fundal {c.toFixed(1)}:1 · text alb pe ea {w.toFixed(1)}:1</span></>
-              : <><span className="tag warn">prea închisă</span><span>Contrast pe fundal doar {c.toFixed(1)}:1. Alege o nuanță mai deschisă.</span></>}
-          </div>
-          <h4 style={{ marginTop: 18 }}>Așa va arăta tabloul evenimentului</h4>
+          <h4 style={{ marginTop: 18 }}>Preview</h4>
           <div className="prev">
-            <div className="row"><span className="navl">Tablou</span><span className="sub" style={{ marginRight: "auto" }}>Rapoarte · Declarații</span><span className="btn" style={{ height: 28, fontSize: 12 }}>Importă raport</span></div>
+            <div className="row"><span className="navl">Tablou</span><span className="sub">Rapoarte</span><span className="sub" style={{ marginRight: "auto" }}>Declarații</span><span className="btn" style={{ height: 28, fontSize: 12 }}>Importă raport</span></div>
             <div className="k"><span>Încasat brut</span><b>0 lei</b></div>
             <div className="bars">{[30, 45, 38, 62, 100, 70, 76].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
             <div className="stubm"><div><small>{cats[0]?.name || "Early bird"}</small>{cats[0]?.price ? `${num(cats[0].price)} lei` : "180 lei"}</div><span>SERIA A</span></div>
