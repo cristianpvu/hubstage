@@ -53,6 +53,8 @@ export type Pace = {
   sold: number; gross: number; capacity: number; target: number; targetLei: number | null;
   rate7: number; rateNeeded: number | null; projected: number; daysLeft: number; avgPrice: number;
   week: { t: number; g: number }; prevWeek: { t: number; g: number };
+  /** Cum s-a făcut prognoza: după forma vânzărilor edițiilor trecute (pickup) sau liniar, la ritmul ultimei săptămâni. */
+  method: "pickup" | "liniar"; low: number; high: number; basis: string[]; soldOutChance: number | null;
 };
 
 /** Cumulat zi de zi de la prima vânzare până azi (sau până la eveniment), plus prognoza liniară la ritmul ultimei săptămâni. */
@@ -82,13 +84,59 @@ export function pace(e: EventRow, now: string): Pace {
   const daysLeft = Math.max(0, Math.round((at(eventDay) - at(lastDay)) / DAY));
   const cap = capacity || Infinity;
   const forecast: Pace["forecast"] = [];
-  for (let i = 1; i <= daysLeft; i++) forecast.push({ day: iso(at(lastDay) + i * DAY), t: Math.min(cap, sold + rate7 * i) });
-  const projected = forecast.at(-1)?.t ?? sold;
+  const linearEnd = Math.min(cap, sold + rate7 * daysLeft);
+  // Pickup (Weatherford & Kimes 2003, adaptat): forma curbei evenimentelor încheiate, pe fracțiunea scursă din perioada
+  // de vânzare. Dacă la fracțiunea u un eveniment avea vândut s(u) din total, prognoza e vândut / s(u). Mediana dă
+  // valoarea centrală, extremele intervalul. Fără evenimente trecute comparabile, rămâne prognoza liniară.
+  const firstDay = points[0]?.day ?? lastDay;
+  const span = Math.max(1, (at(eventDay) - at(firstDay)) / DAY);
+  const u = Math.min(1, (at(lastDay) - at(firstDay)) / DAY / span);
+  const shapes = daysLeft > 0 && sold > 0 ? pastShapes(e, now) : [];
+  const fromShape = shapes.map((sh) => ({ name: sh.name, s: shareAt(sh.pts, u), pts: sh.pts })).filter((x) => x.s >= 0.03);
+  let method: Pace["method"] = "liniar";
+  let projected = linearEnd, low = linearEnd, high = linearEnd;
+  let curve: (v: number) => number = (v) => Math.min(cap, sold + rate7 * (v - u) * span);
+  if (fromShape.length) {
+    const ends = fromShape.map((x) => Math.min(cap, sold / x.s)).sort((a, b) => a - b);
+    projected = ends[Math.floor(ends.length / 2)];
+    low = Math.min(ends[0], linearEnd); high = Math.max(ends[ends.length - 1], linearEnd);
+    method = "pickup";
+    const mid = fromShape[Math.floor(fromShape.length / 2)];
+    curve = (v) => Math.min(cap, sold * (shareAt(mid.pts, v) / mid.s));
+  }
+  for (let i = 1; i <= daysLeft; i++) forecast.push({ day: iso(at(lastDay) + i * DAY), t: Math.max(sold, curve(u + i / span)) });
+  if (forecast.length) forecast[forecast.length - 1].t = projected;
+  const all = method === "pickup" ? [...fromShape.map((x) => Math.min(cap, sold / x.s)), linearEnd] : [linearEnd];
+  const soldOutChance = capacity && daysLeft > 0 ? all.filter((v) => v >= capacity * 0.98).length / all.length : null;
   return {
     points, forecast, sold, gross, capacity, target, targetLei: m.tinta?.lei ?? null,
     rate7, rateNeeded: daysLeft > 0 && target > sold ? (target - sold) / daysLeft : null,
     projected, daysLeft, avgPrice: sold ? gross / sold : 0, week, prevWeek,
+    method, low, high, basis: fromShape.map((x) => x.name), soldOutChance,
   };
+}
+
+/** Forma vânzărilor evenimentelor încheiate: (fracțiune din perioada de vânzare, fracțiune din totalul vândut). */
+function pastShapes(e: EventRow, now: string): { name: string; pts: [number, number][] }[] {
+  // Doar evenimente încheiate (vânzarea lor e completă), altfel forma ar fi trunchiată.
+  return listEvents().filter((x) => x.id !== e.id && x.starts_at.slice(0, 10) < now.slice(0, 10)).map((x) => {
+    const rows = perDay(x.id);
+    if (rows.length < 5) return null;
+    const total = rows.reduce((a, r) => a + r.t, 0);
+    const a0 = at(rows[0].day), span = Math.max(1, at(x.starts_at) - a0);
+    let c = 0;
+    const pts: [number, number][] = [[0, 0]];
+    for (const r of rows) { c += r.t; pts.push([Math.min(1, (at(r.day) - a0) / span), c / total]); }
+    if (pts[pts.length - 1][0] < 1) pts.push([1, 1]);
+    return { name: x.name, pts };
+  }).filter((x): x is { name: string; pts: [number, number][] } => !!x);
+}
+function shareAt(pts: [number, number][], u: number): number {
+  if (u <= 0) return 0;
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i][0] >= u) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return x1 === x0 ? y1 : y0 + ((u - x0) / (x1 - x0)) * (y1 - y0); }
+  }
+  return 1;
 }
 
 /** Curba unui eveniment ca % din capacitate, pe „zile până la eveniment” (−60 … 0), ca două ediții să se poată suprapune. */
@@ -172,6 +220,11 @@ export function observations(e: EventRow, now: string, cmp?: EventRow | null): O
     if (p.rateNeeded == null) out.push({ tone: "ok", text: `Ținta de ${fmt(p.target)} bilete e atinsă.` });
     else if (p.rate7 >= p.rateNeeded) out.push({ tone: "ok", text: `Pe drumul bun: vinzi ${fmt(p.rate7)} pe zi, ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} ca să ajungi la ${fmt(p.target)}.` });
     else out.push({ tone: "warn", text: `Sub țintă: la ${fmt(p.rate7)} bilete pe zi ajungi la ~${fmt(p.projected)}. Pentru ${fmt(p.target)} ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} pe zi, adică ×${(p.rateNeeded / Math.max(p.rate7, 0.1)).toFixed(1)}.` });
+  }
+  // Preț prea mic (Leslie & Sorensen 2014: vânzările rapide și sold-out-urile timpurii semnalează un preț sub cerere).
+  if (p.soldOutChance != null && p.soldOutChance >= 0.75 && p.daysLeft > 30 && p.capacity) {
+    const dayOut = p.forecast.find((f) => f.t >= p.capacity * 0.98)?.day;
+    if (dayOut && (at(e.starts_at) - at(dayOut)) / DAY > 14) out.push({ tone: "warn", text: `Se pare că vinzi prea ieftin: după ${p.method === "pickup" ? `forma vânzărilor la ${p.basis.join(", ")}` : "ritmul actual"}, biletele se termină în jur de ${dm(dayOut)}, cu ${Math.round((at(e.starts_at) - at(dayOut)) / DAY)} zile înainte de eveniment. Ai loc pentru o treaptă de preț mai scumpă.` });
   }
   for (const c of categoryForecast(e, now)) {
     if (c.sold >= c.capacity && c.capacity) out.push({ tone: "ok", text: `${c.name} e sold-out. Poți deschide o categorie nouă sau crește prețul la următoarea.` });

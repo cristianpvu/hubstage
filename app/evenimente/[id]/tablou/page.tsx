@@ -225,7 +225,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             <div className="pace-k">
               <div><span>Ritm 7 zile</span><b>{lei(Math.round(pc.rate7))}<small> bilete/zi</small></b>{wk != null ? <em className={wk >= 0 ? "up" : "dn"}>{signed(Math.round(wk))}% vs săpt. trecută</em> : null}</div>
               <div><span>Necesar pentru țintă</span><b>{pc.rateNeeded == null ? "—" : lei(Math.ceil(pc.rateNeeded))}<small>{pc.rateNeeded == null ? "" : " bilete/zi"}</small></b><em className={onTrack ? "up" : "dn"}>{pc.rateNeeded == null ? (pc.daysLeft ? "țintă atinsă" : "vânzare încheiată") : onTrack ? "pe drumul bun" : "sub ritm"}</em></div>
-              <div><span>Prognoză la eveniment</span><b>{lei(Math.round(pc.projected))}<small>{pc.target ? ` / ${lei(pc.target)}` : ""}</small></b><em>{pc.target ? `${Math.round((pc.projected / pc.target) * 100)}% din țintă` : ""}</em></div>
+              <div title={pc.method === "pickup" ? `După forma vânzărilor la: ${pc.basis.join(", ")}` : "La ritmul ultimei săptămâni"}><span>Prognoză la eveniment</span><b>{lei(Math.round(pc.projected))}<small>{pc.target ? ` / ${lei(pc.target)}` : ""}</small></b><em>{Math.round(pc.high) > Math.round(pc.low) ? `între ${lei(Math.round(pc.low))} și ${lei(Math.round(pc.high))} · ` : ""}{pc.soldOutChance != null ? `sold-out: ${Math.round(pc.soldOutChance * 100)}% din scenarii` : pc.target ? `${Math.round((pc.projected / pc.target) * 100)}% din țintă` : ""}</em></div>
               <div><span>Preț mediu</span><b>{lei2(pc.avgPrice)}<small> {unit(cur)}</small></b><em>{pc.targetLei ? `${Math.round((pc.gross / pc.targetLei) * 100)}% din ținta de ${money(pc.targetLei, cur)}` : `${money(pc.gross, cur)} încasat`}</em></div>
             </div>
             {pc.points.length ? (
@@ -247,7 +247,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             ) : <p className="sub" style={{ padding: "40px 0" }}>Curba apare după primul raport confirmat.</p>}
             <div className="leg">
               <span><i className="dot" style={{ background: "var(--accent)" }} />vândut</span>
-              {fcPath ? <span><i className="dot proj" />prognoză la ritmul ultimei săptămâni</span> : null}
+              {fcPath ? <span><i className="dot proj" />{pc.method === "pickup" ? `prognoză după forma vânzărilor la ${pc.basis.length} evenimente încheiate` : "prognoză la ritmul ultimei săptămâni"}</span> : null}
               {cmp && cmpCurve.length > 1 ? <span><i className="dot" style={{ background: "#8A8194" }} />{cmp.name}, aliniat pe zile până la eveniment</span> : null}
               {moments.length ? <span><i className="dot" style={{ background: "var(--pink)" }} />momente de marketing</span> : null}
             </div>
