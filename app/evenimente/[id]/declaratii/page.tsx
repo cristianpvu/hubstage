@@ -78,14 +78,6 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
           {admin ? <Link className="btn ghost" href={`/evenimente/${event.id}/surse`}>Editează regulile</Link> : null}
         </div>
 
-        {rep.gaps > 0 ? (
-          <div className="panel" style={{ marginBottom: 18, borderColor: "var(--bad)" }}>
-            <h3>{rep.gaps} din {rep.lines.length} declarații nu au încă o regulă verificată</h3>
-            <p className="s">
-              Nu afișăm sume estimate: fiecare cotă e legată de un citat din textul oficial în vigoare. Echipa HubStage le verifică automat pe textul oficial; apar aici imediat ce sunt confirmate.{admin ? <> <Link href={`/evenimente/${event.id}/surse`} style={{ borderBottom: "1px solid var(--accent)" }}>Surse</Link></> : null}
-            </p>
-          </div>
-        ) : null}
 
         <div className="split" aria-label="Împărțirea încasărilor">
           {vat ? <i style={{ flex: vat, background: "var(--pink)" }}>TVA {lei(vat)}</i> : null}
