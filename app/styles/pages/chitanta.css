@@ -1,0 +1,37 @@
+/* Din design/design/chitanta.html, cu selectorii limitați la pagină (.pg-chitanta). */
+.pg-chitanta .lay{display:grid;grid-template-columns:420px 1fr;gap:56px;align-items:start;padding-top:10px}
+.pg-chitanta .rc{background:var(--t);color:#221a28;padding:28px 28px 34px;font-family:"Courier Prime",monospace;position:relative;transform:rotate(-1.5deg);box-shadow:0 40px 80px -30px #000,0 0 0 1px rgba(255,255,255,.05)}
+.pg-chitanta .rc::before,.pg-chitanta .rc::after{content:"";position:absolute;left:0;right:0;height:12px;background:radial-gradient(circle at 6px 0,var(--bg) 6px,transparent 6.5px) 0 0/12px 12px repeat-x}
+.pg-chitanta .rc::before{top:0;transform:rotate(180deg)}
+.pg-chitanta .rc::after{bottom:-1px;background:radial-gradient(circle at 6px 12px,var(--bg) 6px,transparent 6.5px) 0 0/12px 12px repeat-x}
+.pg-chitanta .rc h2{font-family:var(--disp);font-weight:900;font-size:46px;line-height:.9;text-align:center;margin:10px 0 6px}
+.pg-chitanta .rc .ev{text-align:center;font-size:12.5px;color:#6a6170;margin-bottom:16px}
+.pg-chitanta .rc .ln{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.pg-chitanta .rc .ln span:first-child::after{content:"";flex:1}
+.pg-chitanta .rc hr{border:0;border-top:2px dashed #b9b0bf;margin:10px 0}
+.pg-chitanta .rc .art{display:flex;justify-content:space-between;font-weight:700;font-size:17px;background:var(--pink);color:#fff;margin:6px -10px;padding:8px 10px}
+.pg-chitanta .rc .tot{display:flex;justify-content:space-between;font-family:var(--disp);font-weight:900;font-size:34px;margin-top:6px}
+.pg-chitanta .rc .bc{height:40px;margin-top:14px;background:repeating-linear-gradient(90deg,#221a28 0 2px,transparent 2px 4px,#221a28 4px 5px,transparent 5px 8px,#221a28 8px 11px,transparent 11px 12px)}
+.pg-chitanta .rc small{display:block;text-align:center;font-size:11px;color:#6a6170;margin-top:8px}
+.pg-chitanta .r .big{font-size:clamp(80px,8.5vw,136px)}
+.pg-chitanta .r p.lead{color:var(--m);max-width:54ch;margin:6px 0 28px;font-size:15px}
+.pg-chitanta .fm{display:flex;gap:22px;align-items:flex-end;margin-bottom:28px}
+.pg-chitanta .fm figure{display:flex;flex-direction:column;gap:8px}
+.pg-chitanta .fm figcaption{color:var(--m);font-size:12.5px}
+.pg-chitanta .story{width:210px;aspect-ratio:9/16;border-radius:12px;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--accent) 72%,#fff),var(--pink) 45%,color-mix(in srgb,var(--accent) 70%,#000));color:#fff;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+.pg-chitanta .story b{font-family:var(--disp);font-weight:900;font-size:76px;line-height:.82}
+.pg-chitanta .story span{font-size:12.5px;font-weight:600}
+.pg-chitanta .story .seg{display:flex;flex-direction:column;gap:5px}
+.pg-chitanta .story .seg div{display:flex;justify-content:space-between;font-size:11.5px;border-top:1px solid rgba(255,255,255,.35);padding-top:4px}
+.pg-chitanta .post{width:260px;aspect-ratio:1;border-radius:12px;background:var(--s1);border:1px solid var(--l);padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.pg-chitanta .post b{font-family:var(--disp);font-weight:900;font-size:40px;line-height:.9}
+.pg-chitanta .post b em{font-style:normal;color:var(--pink)}
+.pg-chitanta .waffle{display:grid;grid-template-columns:repeat(20,1fr);gap:2.5px}
+.pg-chitanta .waffle i{aspect-ratio:1;border-radius:2px;background:var(--t)}
+.pg-chitanta .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:640px;margin-bottom:24px}
+.pg-chitanta .stats div{border-top:2px solid var(--l);padding-top:10px}
+.pg-chitanta .stats b{font-family:var(--disp);font-weight:900;font-size:36px;line-height:1}
+.pg-chitanta .stats span{display:block;color:var(--m);font-size:12.5px}
+.pg-chitanta .acts{display:flex;gap:10px;flex-wrap:wrap}
+.pg-chitanta .rc .ln.gap span{color:#b4324a}
+.pg-chitanta .toolbar + .lay{padding-top:10px}

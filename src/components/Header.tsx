@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type EventPill = { id: string; name: string; meta: string };
+export type EventPill = { id: string; name: string; meta: string; badges?: { decont?: number; rapoarte?: number } };
 
 // Meniul unui eveniment. „Avize” e ecranul nou față de prototip; restul sunt cele din design.
 const TABS = [
@@ -21,17 +21,20 @@ export function Logo() {
   );
 }
 
-export function Header({ event, active }: { event?: EventPill; active?: string }) {
+export function Header({ event, active, summary }: { event?: EventPill; active?: string; summary?: { title: string; meta: string } }) {
   return (
     <header>
       <Logo />
       <nav>
         {event
-          ? TABS.map(([slug, label]) => (
-              <Link key={slug} href={`/evenimente/${event.id}/${slug}`} className={active === slug ? "on" : undefined}>
-                {label}
-              </Link>
-            ))
+          ? TABS.map(([slug, label]) => {
+              const badge = event.badges?.[slug as "decont" | "rapoarte"];
+              return (
+                <Link key={slug} href={`/evenimente/${event.id}/${slug}`} className={active === slug ? "on" : undefined}>
+                  {label}{badge ? <em>{badge}</em> : null}
+                </Link>
+              );
+            })
           : null}
         <Link href="/surse" className={active === "surse" ? "on" : undefined}>
           Surse
@@ -41,6 +44,12 @@ export function Header({ event, active }: { event?: EventPill; active?: string }
         <Link className="ev" href="/evenimente" title="Schimbă evenimentul">
           <b>{event.name}</b>
           {event.meta}
+          <i>C</i>
+        </Link>
+      ) : summary ? (
+        <Link className="ev" href="/evenimente">
+          <b>{summary.title}</b>
+          {summary.meta}
           <i>C</i>
         </Link>
       ) : null}

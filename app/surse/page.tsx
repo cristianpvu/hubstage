@@ -1,3 +1,5 @@
+import Link from "next/link";
+import "../styles/pages/surse.css";
 import { Header } from "@/components/Header";
 import { getDb } from "@/server/db";
 import { listRules } from "@/server/legal/rules";
@@ -17,8 +19,8 @@ function isStale(consolidatedOn: string | null): boolean {
 
 const STATUS: Record<string, string> = { verificat: "ok", propus: "warn", neverificat: "warn", de_reverificat: "bad" };
 
-export default async function Surse({ searchParams }: { searchParams: Promise<{ eroare?: string }> }) {
-  const { eroare } = await searchParams;
+export default async function Surse({ searchParams }: { searchParams: Promise<{ eroare?: string; f?: string }> }) {
+  const { eroare, f } = await searchParams;
   const db = getDb();
   const sources = db.prepare(
     `SELECT s.id, s.title, s.adapter, s.official_url, v.id version_id, v.fetched_at, v.in_force_from,
@@ -30,27 +32,33 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
   ).all() as SourceView[];
   const rules = listRules();
   const counts = rules.reduce<Record<string, number>>((a, r) => ({ ...a, [r.status]: (a[r.status] ?? 0) + 1 }), {});
+  const filter = f === "verificate" || f === "deverificat" ? f : "toate";
+  const shown = rules.filter((r) => filter === "toate" || (filter === "verificate" ? r.status === "verificat" : r.status !== "verificat"));
+  const synced = sources.filter((x) => x.version_id).length;
+  const stale = sources.filter((x) => x.version_id && isStale(x.in_force_from)).length;
 
   return (
     <>
       <Header active="surse" />
-      <div className="wrap stack">
+      <div className="wrap pg-surse">
         <div className="ph">
           <div>
             <h1>Surse</h1>
-            <p>
-              Tot ce e juridic în HubStage vine de aici: {sources.length} acte oficiale sincronizate cu Portal Legislativ și {rules.length} reguli
-              ({counts.verificat ?? 0} verificate, {counts.propus ?? 0} propuse, {counts.neverificat ?? 0} neverificate, {counts.de_reverificat ?? 0} de reverificat).
-              {hasKey() ? "" : " Lipsește ANTHROPIC_API_KEY: întrebările și propunerile AI sunt oprite."}
-            </p>
+            <p>Tot ce e juridic în HubStage vine de aici: acte oficiale sincronizate cu Portal Legislativ și reguli confirmate de un om pe citatul exact.{hasKey() ? "" : " Lipsește ANTHROPIC_API_KEY: întrebările și propunerile AI sunt oprite."}</p>
           </div>
         </div>
+        <div className="kpis" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
+          <div className="kpi"><span>Acte normative</span><b>{sources.length}</b><em>{synced === sources.length ? "toate sincronizate" : `${sources.length - synced} nesincronizate: rulează legal:sync`}</em></div>
+          <div className={`kpi${stale ? " hot" : ""}`}><span>Consolidări mai vechi de un an</span><b>{stale}</b><em className={stale ? "dn" : undefined}>{stale ? "verifică actele modificatoare" : "toate la zi"}</em></div>
+          <div className="kpi"><span>Reguli verificate</span><b>{counts.verificat ?? 0}<small>/{rules.length}</small></b><em>{counts.propus ?? 0} propuse de AI</em></div>
+          <div className={`kpi${rules.length - (counts.verificat ?? 0) ? " hot" : ""}`}><span>De verificat</span><b>{rules.length - (counts.verificat ?? 0)}</b><em className={rules.length - (counts.verificat ?? 0) ? "dn" : undefined}>{counts.de_reverificat ? `${counts.de_reverificat} de reverificat după o modificare` : "fără ele, calculele arată goluri"}</em></div>
+        </div>
 
-        {eroare ? <div className="panel" style={{ borderColor: "var(--bad)" }}><span className="tag bad">verificare refuzată</span> {eroare}</div> : null}
+        {eroare ? <div className="panel" style={{ borderColor: "var(--bad)", marginBottom: 16 }}><span className="tag bad">verificare refuzată</span> {eroare}</div> : null}
 
         <AskBox />
 
-        <div className="panel" style={{ padding: 0 }}>
+        <div className="panel">
           <div className="ph2"><h3>Acte normative</h3></div>
           <div className="scroll">
             <table className="dt">
@@ -63,7 +71,7 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
                       <div className="sub2">{s.id} · {s.adapter}</div>
                     </td>
                     <td className="l">{s.version_id ? `v${s.version_id}, adusă ${s.fetched_at}` : <span className="gap">nesincronizată</span>}{s.in_force_from ? <div className="sub2">forma consolidată din {s.in_force_from}</div> : null}
-                      {isStale(s.in_force_from) ? <div className="gap">Ultima consolidare pe Portal e din {s.in_force_from}: modificările de după pot lipsi. Verifică actele modificatoare înainte de a confirma reguli pe această sursă.</div> : null}</td>
+                      {s.version_id && isStale(s.in_force_from) ? <div className="gap">Ultima consolidare pe Portal e din {s.in_force_from}: modificările de după pot lipsi. Verifică actele modificatoare înainte de a confirma reguli pe această sursă.</div> : null}</td>
                     <td className="l" style={{ whiteSpace: "normal", maxWidth: 360 }}>
                       {s.last_outcome ? <><span className={`tag ${s.last_outcome === "eroare" ? "bad" : "ok"}`}>{s.last_outcome}</span> <span className="sub2">{s.last_at}</span>{s.last_detail ? <div className="sub2">{s.last_detail}</div> : null}</> : "—"}
                     </td>
@@ -75,39 +83,49 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
           </div>
         </div>
 
-        <div className="panel" style={{ padding: 0 }}>
-          <div className="ph2"><h3>Reguli</h3></div>
-          <div className="stack" style={{ padding: 22 }}>
-            {rules.map((r) => (
-              <div key={r.id} id={r.id} className="panel" style={{ background: "var(--s2)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <div>
-                    <b>{r.label}</b> <span className="sub2">{r.id} · {r.source_id}{r.source_ref ? `, ${r.source_ref}` : ""}</span>
-                    <div className="sub">valoare: <code>{r.value ?? "—"}</code></div>
-                  </div>
-                  <span className={`tag ${STATUS[r.status]}`}>{r.status.replace("_", " ")}</span>
-                </div>
-                {r.quote ? <div className="quote" style={{ marginTop: 10 }}>„{r.quote}”{r.verified_by ? <div className="sub2">verificat de {r.verified_by}, {r.verified_at}</div> : null}</div> : null}
-                {r.note && r.status !== "verificat" ? <p className="sub" style={{ marginTop: 8 }}>{r.note}</p> : null}
-                {r.status !== "verificat" ? (
-                  <div className="grid2" style={{ marginTop: 12 }}>
-                    <form action={proposeAction}>
-                      <input type="hidden" name="id" value={r.id} />
-                      <button className="btn ghost" disabled={!hasKey()}>Caută citatul cu AI</button>
-                    </form>
-                    <form action={verifyAction} className="stack">
-                      <input type="hidden" name="id" value={r.id} />
-                      <textarea name="quote" rows={3} defaultValue={r.quote ?? ""} placeholder="Citatul exact din textul oficial" />
-                      <div style={{ display: "flex", gap: 8 }}>
-                        <input type="text" name="ref" defaultValue={r.source_ref ?? ""} placeholder="art. / alin." />
-                        <input type="text" name="value" defaultValue={r.value ?? ""} placeholder='valoare JSON' />
-                        <input type="text" name="by" placeholder="Numele tău" required />
-                      </div>
-                      <button className="btn">Confirm pe citat</button>
-                    </form>
-                  </div>
-                ) : null}
+        <div className="panel">
+          <div className="ph2">
+            <h3>Reguli</h3>
+            <div className="r">
+              <div className="seg">
+                <Link href="?" className={filter === "toate" ? "on" : undefined}>Toate {rules.length}</Link>
+                <Link href="?f=deverificat" className={filter === "deverificat" ? "on" : undefined}>De verificat {rules.length - (counts.verificat ?? 0)}</Link>
+                <Link href="?f=verificate" className={filter === "verificate" ? "on" : undefined}>Verificate {counts.verificat ?? 0}</Link>
               </div>
+            </div>
+          </div>
+          <div className="rules">
+            {shown.map((r) => (
+              <details key={r.id} id={r.id} className="rule">
+                <summary>
+                  <div><b>{r.label}</b><span className="sub2">{r.id} · {r.source_id}{r.source_ref ? `, ${r.source_ref}` : ""}</span></div>
+                  <code>{r.value ?? "—"}</code>
+                  <span className={`tag ${STATUS[r.status]}`}>{r.status.replace("_", " ")}</span>
+                </summary>
+                <div className="body">
+                  {r.quote ? <div className="quote">„{r.quote}”{r.verified_by ? <div className="sub2">verificat de {r.verified_by}, {r.verified_at}</div> : null}</div> : null}
+                  {r.note && r.status !== "verificat" ? <p className="sub">{r.note}</p> : null}
+                  {r.status !== "verificat" ? (
+                    <div className="grid2">
+                      <form action={proposeAction} className="ai">
+                        <input type="hidden" name="id" value={r.id} />
+                        <p className="sub">AI-ul caută în textul oficial citatul care susține regula. Tu îl confirmi.</p>
+                        <button className="btn ghost" disabled={!hasKey()}>Caută citatul cu AI</button>
+                      </form>
+                      <form action={verifyAction} className="vf">
+                        <input type="hidden" name="id" value={r.id} />
+                        <textarea name="quote" rows={3} defaultValue={r.quote ?? ""} placeholder="Citatul exact din textul oficial" />
+                        <div className="row">
+                          <input type="text" name="ref" defaultValue={r.source_ref ?? ""} placeholder="art. / alin." />
+                          <input type="text" name="value" defaultValue={r.value ?? ""} placeholder="valoare JSON" />
+                          <input type="text" name="by" placeholder="Numele tău" required />
+                        </div>
+                        <button className="btn">Confirm pe citat</button>
+                      </form>
+                    </div>
+                  ) : null}
+                </div>
+              </details>
             ))}
           </div>
         </div>

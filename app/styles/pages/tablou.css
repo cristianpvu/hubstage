@@ -1,0 +1,20 @@
+/* Din design/design/tablou.html, cu selectorii limitați la pagină (.pg-tablou). */
+.pg-tablou .g2{display:grid;grid-template-columns:1.75fr 1fr;gap:16px;margin-bottom:16px}
+.pg-tablou .g3{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.pg-tablou #bars{width:100%;height:290px;display:block}
+.pg-tablou .leg{display:flex;gap:16px;color:var(--m);font-size:12px;margin-top:8px}
+.pg-tablou .hall svg{width:100%;display:block}
+.pg-tablou .hall .stage{margin:2px auto 0;width:46%;text-align:center;font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--d);border-top:2px solid var(--l);padding-top:3px}
+.pg-tablou .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--l)}
+.pg-tablou .cats div{display:grid;grid-template-columns:1fr auto;font-size:12.5px;color:var(--m)}
+.pg-tablou .cats b{color:var(--t);font-weight:600}
+.pg-tablou .cats i{grid-column:1/-1;display:block;height:4px;border-radius:99px;margin-top:5px;background:linear-gradient(90deg,var(--pink) var(--p),var(--l) var(--p))}
+.pg-tablou .todo{display:flex;flex-direction:column}
+.pg-tablou .todo a{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--l)}
+.pg-tablou .todo a:last-child{border-bottom:0}
+.pg-tablou .todo .ic{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:16px;background:var(--s2)}
+.pg-tablou .todo b{font-weight:600;font-size:13.5px;display:block}
+.pg-tablou .todo span{color:var(--m);font-size:12px}
+.pg-tablou .todo .ic.p{background:rgba(255,92,108,.14);color:var(--bad)}
+.pg-tablou .todo .ic.a{background:rgba(255,184,107,.14);color:var(--amb)}
+.pg-tablou .todo .ic.o{background:rgba(95,224,181,.12);color:var(--ok)}

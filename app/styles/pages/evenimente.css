@@ -1,0 +1,32 @@
+/* Din design/design/evenimente.html, cu selectorii limitați la pagină (.pg-evenimente). */
+.pg-evenimente .kpis{grid-template-columns:repeat(4,1fr)}
+.pg-evenimente .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.pg-evenimente .ec{background:var(--s1);border:1px solid var(--l);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s;cursor:pointer;text-align:left;color:inherit;font:inherit;padding:0}
+.pg-evenimente .ec:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent);transform:translateY(-2px)}
+.pg-evenimente .ec:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pg-evenimente .th{position:relative;height:150px;overflow:hidden}
+.pg-evenimente .th .ps{padding:16px}
+.pg-evenimente .th .ps h3{font-size:42px}
+.pg-evenimente .th .ps p{display:none}
+.pg-evenimente .th .ps-block .blk{display:none}
+.pg-evenimente .th .st{position:absolute;top:12px;right:12px;z-index:2}
+.pg-evenimente .th .st .tag{background:rgba(10,8,14,.7);backdrop-filter:blur(6px);color:#fff}
+.pg-evenimente .bd{padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.pg-evenimente .bd h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.pg-evenimente .bd h3 i{width:9px;height:9px;border-radius:3px;background:var(--accent);flex:none}
+.pg-evenimente .bd .mt{color:var(--m);font-size:12.5px;margin-top:-6px}
+.pg-evenimente .bar{height:5px;border-radius:99px;background:var(--l);overflow:hidden}
+.pg-evenimente .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.pg-evenimente .nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pg-evenimente .nums span{display:block;color:var(--d);font-size:11.5px}
+.pg-evenimente .nums b{font-family:var(--disp);font-weight:800;font-size:22px;line-height:1.1}
+.pg-evenimente .ft{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--l2);padding:10px 16px;font-size:12px;color:var(--m)}
+.pg-evenimente .pl{display:flex;gap:4px;align-items:center}
+.pg-evenimente .pl i{width:8px;height:8px;border-radius:50%}
+.pg-evenimente .new{border:1px dashed rgba(255,255,255,.14);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--m);min-height:330px;text-align:center;padding:20px}
+.pg-evenimente .new:hover{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--t)}
+.pg-evenimente .new .plus{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:22px;font-weight:500}
+.pg-evenimente .new b{color:var(--t);font-weight:600;font-size:14px}
+.pg-evenimente .new span{font-size:12.5px;max-width:28ch}
+.pg-evenimente .sw2{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.pg-evenimente .view{display:inline-flex}

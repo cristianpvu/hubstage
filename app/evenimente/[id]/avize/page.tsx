@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Provenance, Gap } from "@/components/Provenance";
 import { requireEvent, pill } from "@/server/events";
@@ -5,11 +6,15 @@ import { permitsFor } from "@/server/permits";
 
 export const dynamic = "force-dynamic";
 
+const KIND: Record<string, string> = { concert: "concert", festival: "festival", teatru: "spectacol de teatru", film: "proiecție", conferinta: "conferință", sport: "eveniment sportiv" };
+
 export default async function Avize({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const event = await requireEvent(id);
   const items = permitsFor(event);
   const confirmed = items.filter((i) => i.status === "obligatoriu").length;
+  const docs = items.reduce((a, p) => a + p.documents.length, 0);
+  const name = (pid: string) => items.find((p) => p.id === pid)?.name ?? pid;
   return (
     <>
       <Header event={pill(event)} active="avize" />
@@ -17,33 +22,43 @@ export default async function Avize({ params }: { params: Promise<{ id: string }
         <div className="ph">
           <div>
             <h1>Avize</h1>
-            <p>
-              {items.length} avize posibile pentru {event.name} ({event.kind}{event.outdoor ? ", în aer liber" : ""}). {confirmed} confirmate pe sursă, {items.length - confirmed} de confirmat.
-            </p>
+            <p>Ce aprobări pot fi necesare pentru {KIND[event.kind] ?? event.kind}{event.outdoor ? " în aer liber" : ""}, în ordinea în care se obțin.</p>
           </div>
         </div>
-        <div className="stack">
-          {items.map((p, i) => (
-            <div key={p.id} className="panel">
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start" }}>
-                <div>
-                  <h3>{i + 1}. {p.name}</h3>
-                  <p className="s">{p.authority}{p.dependsOn.length ? ` · după: ${p.dependsOn.join(", ")}` : ""}</p>
-                </div>
-                <span className={`tag ${p.status === "obligatoriu" ? "ok" : "warn"}`}>{p.status === "obligatoriu" ? "obligatoriu" : "de confirmat"}</span>
-              </div>
-              <div style={{ marginTop: 10 }}>{p.rule.ok ? <Provenance from={p.rule.from} /> : <Gap text={p.rule.gap} />}</div>
-              {p.documents.length ? (
-                <ul className="sub" style={{ marginTop: 10, paddingLeft: 18 }}>
-                  {p.documents.map((d) => <li key={d.nume}>{d.nume}</li>)}
-                </ul>
-              ) : null}
-            </div>
-          ))}
+        <div className="toolbar">
+          <span className="sp" />
+          <Link className="btn ghost" href="/surse">Editează regulile</Link>
         </div>
-        <p className="sub" style={{ marginTop: 14 }}>
-          De construit: termene de depunere, încărcarea documentelor, statusul fiecărui dosar, generarea cererilor tip.
-        </p>
+
+        <div className="kpis" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
+          <div className="kpi"><span>Avize posibile</span><b>{items.length}</b><em>după tipul și locul evenimentului</em></div>
+          <div className="kpi"><span>Confirmate pe sursă</span><b>{confirmed}</b><em>{confirmed ? "obligatorii, cu citat verificat" : "nicio regulă verificată încă"}</em></div>
+          <Link className={`kpi${items.length - confirmed ? " hot" : ""}`} href="/surse"><span>De confirmat</span><b>{items.length - confirmed}</b><em className={items.length - confirmed ? "dn" : undefined}>{items.length - confirmed ? "așteaptă verificarea în Surse" : "toate confirmate"}</em></Link>
+        </div>
+
+        <div className="panel">
+          <div className="ph2"><h3>Pașii, în ordine</h3><div className="r"><span className="tag">{docs} documente</span></div></div>
+          <div className="scroll">
+            <table className="dt">
+              <thead><tr><th className="l">Pas</th><th className="l">Aviz</th><th className="l">După</th><th className="l">Documente</th><th className="l">Regula</th><th className="l">Stare</th></tr></thead>
+              <tbody>
+                {items.map((p, i) => (
+                  <tr key={p.id}>
+                    <td className="l"><b>{i + 1}</b></td>
+                    <td className="l"><b>{p.name}</b><span className="sub2">{p.authority}</span></td>
+                    <td className="l">{p.dependsOn.length ? p.dependsOn.map(name).join(", ") : "—"}</td>
+                    <td className="l" style={{ whiteSpace: "normal", maxWidth: 300 }}>{p.documents.length ? p.documents.map((d) => d.nume).join(", ") : "—"}</td>
+                    <td className="l" style={{ whiteSpace: "normal", maxWidth: 420 }}>{p.rule.ok ? <Provenance from={p.rule.from} /> : <Gap text={p.rule.gap} />}</td>
+                    <td className="l"><span className={`tag ${p.status === "obligatoriu" ? "ok" : "warn"}`}>{p.status === "obligatoriu" ? "obligatoriu" : "de confirmat"}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div className="note" style={{ display: "flex", justifyContent: "space-between", marginTop: 14, color: "var(--m)", fontSize: 13 }}>
+          <span>Termenele de depunere, încărcarea documentelor și cererile tip urmează.</span>
+        </div>
       </div>
     </>
   );

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { getDb, tx } from "./db.ts";
+import { tx } from "./db.ts";
+import { seedDemo } from "./demo.ts";
 
 // Încarcă registrul de surse, regulile și avizele din data/legal/*.json, plus evenimentul demo.
 // Se poate rula oricând: o regulă deja verificată sau propusă NU e suprascrisă (doar eticheta și nota se actualizează),
@@ -51,42 +52,4 @@ export function seed() {
 
     seedDemo(db);
   });
-}
-
-/** Evenimentul demo din prototip (Best of Vienna). Date fictive, marcate ca atare în meta. */
-function seedDemo(db: ReturnType<typeof getDb>) {
-  const platforms = [
-    ["iabilet", "iaBilet", null],
-    ["eventim", "Eventim", "#7CC8FF"],
-    ["entertix", "Entertix", "#FFB86B"],
-    ["roticket", "Roticket", "#5FE0B5"],
-  ];
-  const p = db.prepare("INSERT OR IGNORE INTO platforms (id, name, color) VALUES (?, ?, ?)");
-  for (const [id, name, color] of platforms) p.run(id, name, color);
-
-  const events = [
-    ["best-of-vienna", "Best of Vienna", "Sala Palatului", "București", "2026-12-16T19:30:00", 4000, "#7B5CFF", "concert", 0],
-    ["jazz-in-the-park", "Jazz in the Park", "Parcul Etnografic", "Cluj-Napoca", "2027-06-26T18:00:00", 12000, "#12A877", "festival", 1],
-    ["om-la-luna", "Om la Lună", "Teatrul Național", "Iași", "2027-02-14T19:00:00", 700, "#FF6B1A", "concert", 0],
-  ] as const;
-  const e = db.prepare(
-    `INSERT OR IGNORE INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '{"demo":true}')`,
-  );
-  for (const row of events) e.run(...row);
-
-  const has = db.prepare("SELECT COUNT(*) n FROM sales_reports WHERE event_id = 'best-of-vienna'").get() as { n: number };
-  if (has.n > 0) return;
-  // Totalurile din prototip (Tablou): 3.112 bilete, 762.440 lei, pe patru platforme.
-  const demo: [string, string, number, number, number, number][] = [
-    ["iabilet", "pdf", 1284, 318720, 0.055, 0],
-    ["eventim", "pdf", 902, 226300, 0.065, 0],
-    ["entertix", "xls", 611, 141860, 0.072, 0],
-    ["roticket", "captura", 315, 75560, 0.06, 0],
-  ];
-  const rep = db.prepare("INSERT INTO sales_reports (event_id, platform_id, source_kind, status, extraction) VALUES ('best-of-vienna', ?, ?, 'confirmat', '{\"demo\":true}')");
-  const line = db.prepare("INSERT INTO sales_lines (report_id, event_id, platform_id, category, tickets, gross, commission) VALUES (?, 'best-of-vienna', ?, 'total', ?, ?, ?)");
-  for (const [pl, kind, tickets, gross, rate] of demo) {
-    const id = Number(rep.run(pl, kind).lastInsertRowid);
-    line.run(id, pl, tickets, gross, Math.round(gross * rate * 100) / 100);
-  }
 }

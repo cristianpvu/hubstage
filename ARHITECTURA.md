@@ -70,16 +70,25 @@ Dacă trecem pe Postgres mai târziu: schema e SQL simplu; FTS5 → `tsvector`, 
 
 ```
 app/                         rutele Next.js
-  evenimente/                lista de evenimente
-  evenimente/[id]/tablou     KPI + platforme (parțial)
-  evenimente/[id]/declaratii declarațiile, cu proveniență sau gol (gata ca schelet complet)
-  evenimente/[id]/avize      checklist-ul de avize (schelet)
-  evenimente/[id]/[sectiune] rapoarte / decont / simulator / chitanță: de construit
+  login/                     formularul + animația cu valuri (autentificarea reală: de făcut)
+  evenimente/                lista: KPI, carduri cu afiș, filtre, căutare, tabelul celor trecute
+  evenimente/nou             eveniment nou: culorile extrase din afiș, detalii, categorii, platforme (ciornă)
+  evenimente/[id]/tablou     KPI, vânzări pe zile, harta sălii, platforme, „De rezolvat”, ultimele vânzări
+  evenimente/[id]/rapoarte   încărcare (fișier sau link), verificarea câmpurilor nesigure, confirmă / respinge
+  evenimente/[id]/declaratii împărțirea încasărilor, calendarul termenelor, tabelul cu proveniență sau gol
+  evenimente/[id]/decont     așteptat vs. primit pe platforme, dovada, mailul de reclamație, viramentele
+  evenimente/[id]/simulator  pragul de rentabilitate (client), cu cotele din reguli sau marcat „înainte de taxe”
+  evenimente/[id]/chitanta   bonul pentru fani, story și postare, din reguli (gol dacă nu sunt verificate)
+  evenimente/[id]/avize      pașii, în ordine, cu regula fiecărui aviz
   surse/                     registrul juridic: acte, reguli, verificare, asistent
+  styles/app.css, login.css  stilurile comune din design
+  styles/pages/*.css         CSS-ul fiecărui ecran din prototip, limitat la pagină (.pg-<ecran>)
+  styles/posters.css         afișele generate din culoarea evenimentului
   api/legal/{ask,sync}       API pentru asistent și pentru cron
 src/server/
   db.ts, schema.sql          baza de date (schema se aplică la pornire)
-  seed.ts                    încarcă data/legal/*.json + evenimentul demo
+  seed.ts                    încarcă data/legal/*.json + datele demo
+  demo.ts                    evenimentele, rapoartele și viramentele demo (deterministe, marcate demo)
   ai.ts                      clientul Claude, modelul, fallback-ul
   legal/text.ts              normalizare, hash, tăiere pe articole, verificarea citatelor
   legal/portal-legislativ.ts clientul SOAP pentru legislatie.just.ro
@@ -88,6 +97,10 @@ src/server/
   legal/propose.ts           AI-ul caută citatul pentru o regulă
   legal/ask.ts               asistentul juridic (RAG cu citate verificate)
   calc/declaratii.ts         calculul declarațiilor
+  calc/sales.ts              vânzări pe zile, categorii, rapoarte (doar cele confirmate intră în calcule)
+  calc/decont.ts             așteptat (brut − comisionul din contract) vs. primit, pe virament și platformă
+  calc/termene.ts            termenele declarațiilor, din regulile de tip „termen” (sau gol)
+  calc/bilet.ts              un bilet desfăcut pe taxe, din regulile verificate (Chitanță, Simulator)
   permits.ts, events.ts
 data/legal/                  sources.json, rules.json, permits.json (+ manual/ pentru texte fără API)
 design/                      prototipul static și capturile: REFERINȚA vizuală (servit și la /prototip)
@@ -111,19 +124,23 @@ Modulele se ating doar prin `resolveRule()` și tabelele `sales_*`, deci se pot 
 - [ ] Cron pentru `POST /api/legal/sync` și notificare când o regulă devine `de_reverificat`.
 
 **Persoana B: vânzări, bani, ecranele din design**
-- [ ] Rapoarte: upload (PDF / XLS / captură), extragere cu Claude (structured outputs) în `sales_lines`, câmpurile
-      nesigure în `uncertain`, confirmare de om înainte de `status = confirmat`. Linkul public iaBilet ca sursă automată.
-- [ ] Tablou complet după prototip: vânzări pe zile, harta sălii, „De rezolvat”, ultimele vânzări.
-- [ ] Decont: comisionul din contract vs. cel reținut, diferențele, emailul de reclamație.
-- [ ] Simulator și Chitanță, pe aceleași reguli verificate (nicio cotă scrisă în cod).
-- [ ] Evenimente: „Eveniment nou” cu extragerea culorii din afiș (codul e în `design/design/eveniment-nou.html`).
-- [ ] Login cu animația (`design/design/login.html`, `assets/login.js`) și autentificarea reală.
+- [x] Toate ecranele din design portate în aplicație (design 1), pe datele din bază.
+- [x] Rapoarte: upload (fișierul în `data/uploads/`, raport „de verificat”), confirmare / respingere de om.
+- [ ] Rapoarte: extragerea cu Claude (structured outputs, prin `ai.ts`) în `sales_lines`, câmpurile nesigure în
+      `uncertain`. Linkul public iaBilet ca sursă automată.
+- [x] Decont: comisionul din contract vs. cel reținut, diferențele, emailul de reclamație (deschis în clientul de email).
+- [ ] Decont: introducerea viramentelor primite (acum doar din seed) și a comisioanelor din contract în interfață.
+- [ ] Eveniment nou: salvarea afișului încărcat (acum se folosește doar pentru culori) și pașii 2–4.
+- [ ] Chitanță: exportul imaginilor și linkul public.
+- [ ] Autentificarea reală (login-ul are doar interfața).
 
 **Comun:** orice cifră juridică nouă = o regulă în `data/legal/rules.json`, citită prin `resolveRule()`. Niciodată o
 constantă în cod.
 
 ## Ce e simulat acum
 
-- Evenimentele și vânzările demo (Best of Vienna: 3.112 bilete, 762.440 lei, ca în prototip), marcate `demo` în `meta`.
+- Evenimentele, rapoartele și viramentele demo (`src/server/demo.ts`, 7 evenimente; Best of Vienna: 3.085 bilete și
+  752.590 lei din rapoartele confirmate, plus o captură Roticket de verificat și o diferență de comision la Entertix),
+  marcate `demo` în `meta` / `extraction`.
 - Toate regulile sunt `neverificat`; de aceea Declarații arată doar goluri. E comportamentul corect până la verificare.
 - Autentificarea; numele verificatorului vine din formular.

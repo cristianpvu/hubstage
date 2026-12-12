@@ -1,0 +1,41 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getDb } from "@/server/db";
+
+const Cat = z.object({ name: z.string().trim().min(1), price: z.number().positive(), capacity: z.number().int().nonnegative() });
+const Input = z.object({
+  name: z.string().trim().min(2, "Scrie numele evenimentului."),
+  venue: z.string().trim().max(120).optional(),
+  city: z.string().trim().max(80).optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Alege data evenimentului."),
+  time: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal("")),
+  capacity: z.number().int().positive().optional(),
+  organizer: z.string().trim().max(120).optional(),
+  accent: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  categories: z.array(Cat).max(20),
+  platforms: z.array(z.string()).max(10),
+});
+
+const slug = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "eveniment";
+
+/** Creează evenimentul ca ciornă și deschide tabloul lui. */
+export async function createEvent(raw: unknown): Promise<{ error: string } | void> {
+  const r = Input.safeParse(raw);
+  if (!r.success) return { error: r.error.issues[0]?.message ?? "Verifică câmpurile." };
+  const v = r.data;
+  const db = getDb();
+  const known = new Set((db.prepare("SELECT id FROM platforms").all() as { id: string }[]).map((p) => p.id));
+  let id = slug(v.name);
+  for (let n = 2; db.prepare("SELECT 1 FROM events WHERE id = ?").get(id); n++) id = `${slug(v.name)}-${n}`;
+  const capacity = v.capacity ?? (v.categories.reduce((a, c) => a + c.capacity, 0) || null);
+  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+    id, v.name, v.venue || null, v.city || null, `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(),
+    JSON.stringify({ status: "ciorna", categories: v.categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined }),
+  );
+  revalidatePath("/evenimente");
+  redirect(`/evenimente/${id}/tablou`);
+}

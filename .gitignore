@@ -8,3 +8,4 @@ data/hubstage.db*
 data/cache/
 .DS_Store
 data/legal/manual/test-*.txt
+data/uploads/

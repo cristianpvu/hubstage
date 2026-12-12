@@ -1,0 +1,45 @@
+/* Din design/design/simulator.html, cu selectorii limitați la pagină (.pg-simulator). */
+.pg-simulator .simgrid{display:grid;grid-template-columns:380px 1fr;gap:40px;padding:20px 40px 60px}
+.pg-simulator .ctrl{background:var(--s1);border:1px solid var(--l);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:22px;align-self:start}
+.pg-simulator .ctrl h2{font-family:var(--disp);font-weight:700;font-size:28px;line-height:1}
+.pg-simulator .ctrl p.s{color:var(--m);font-size:13px;margin-top:-14px}
+.pg-simulator .f label{display:flex;justify-content:space-between;font-size:13px;color:var(--m);margin-bottom:8px}
+.pg-simulator .f label b{color:var(--t);font-weight:600}
+.pg-simulator input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;background:var(--l);border-radius:99px;outline:none}
+.pg-simulator input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--t);border:4px solid var(--pink);cursor:pointer}
+.pg-simulator input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pg-simulator .main{display:flex;flex-direction:column;gap:26px}
+.pg-simulator .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:end}
+.pg-simulator .hero h1{font-family:var(--disp);font-weight:900;font-size:clamp(90px,10vw,170px);line-height:.8;letter-spacing:-.01em}
+.pg-simulator .hero h1 small{display:block;font-size:.22em;font-weight:500;color:var(--m);letter-spacing:0;line-height:1.2;margin-top:12px}
+.pg-simulator .hero .side{display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
+.pg-simulator .meter{height:10px;background:var(--l);border-radius:99px;position:relative}
+.pg-simulator .meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--lav),var(--pink));border-radius:99px}
+.pg-simulator .meter b{position:absolute;top:-6px;width:2px;height:22px;background:var(--t)}
+.pg-simulator .kv{display:flex;justify-content:space-between;color:var(--m);font-size:13px}
+.pg-simulator .kv b{color:var(--t)}
+.pg-simulator .chart{background:var(--s1);border:1px solid var(--l);border-radius:12px;padding:22px}
+.pg-simulator .chart h3{font-weight:600;font-size:15px}
+.pg-simulator .chart p{color:var(--m);font-size:13px;margin-bottom:10px}
+.pg-simulator .chart svg{width:100%;height:230px;display:block}
+.pg-simulator .tiers h3{font-weight:600;font-size:15px;margin-bottom:4px}
+.pg-simulator .tiers p{color:var(--m);font-size:13px;margin-bottom:14px}
+.pg-simulator .stubs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pg-simulator .stub{display:grid;grid-template-columns:1fr 70px;background:var(--t);color:var(--bg);border-radius:14px;position:relative;overflow:hidden}
+.pg-simulator .stub .a{padding:16px 18px}
+.pg-simulator .stub .a span{font-size:12px;color:#6a6170;display:block}
+.pg-simulator .stub .a b{font-family:var(--disp);font-weight:900;font-size:44px;line-height:1}
+.pg-simulator .stub .a em{display:block;margin-top:6px;font-style:normal;font-size:12.5px;font-weight:600}
+.pg-simulator .stub .b{border-left:2px dashed #c9c0cf;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:12px;font-weight:700;letter-spacing:.04em;color:#6a6170}
+.pg-simulator .stub::before,.pg-simulator .stub::after{content:"";position:absolute;right:62px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.pg-simulator .stub::before{top:-8px}
+.pg-simulator .stub::after{bottom:-8px}
+.pg-simulator .stub.hot{background:var(--pink);color:#fff}
+.pg-simulator .stub.hot .a span,.pg-simulator .stub.hot .b{color:color-mix(in srgb,var(--accent) 15%,#fff)}
+.pg-simulator .stub.hot .b{border-color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.pg-simulator .fisc{color:var(--m);font-size:13px;margin-top:12px}
+.pg-simulator .fisc b{color:var(--ok);font-weight:600}
+@media (max-width:1000px){.pg-simulator .simgrid,.pg-simulator .hero{grid-template-columns:1fr}
+.pg-simulator .stubs{grid-template-columns:1fr}}
+.pg-simulator .gapnote{border:1px solid color-mix(in srgb,var(--bad) 60%,transparent);border-radius:12px;padding:12px 16px;margin:-6px 0 20px;color:var(--m);font-size:13px}
+.pg-simulator .gapnote a{color:var(--t);border-bottom:1px solid var(--accent);margin-left:4px}

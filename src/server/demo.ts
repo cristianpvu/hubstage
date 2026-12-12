@@ -1,0 +1,286 @@
+import type { DatabaseSync } from "node:sqlite";
+
+// Datele demo din design (design/design/*.html): evenimente, vânzări pe zile și categorii, rapoarte, viramente.
+// Totul e fictiv și marcat `demo` în meta sau în extraction, ca să poată fi șters oricând fără să atingă date reale.
+// Aici NU există nicio cotă legală: comisioanele sunt termeni contractuali cu platformele (date ale evenimentului),
+// iar taxele se calculează doar din regulile verificate (src/server/legal/rules.ts).
+
+export const DEMO_VERSION = 2;
+
+type Cat = { name: string; price: number; capacity: number };
+type Contract = { procent: number; ref: string };
+type PlatformSales = { platform: string; tickets: number; retained: number; kind: "link" | "pdf" | "xls" | "captura" };
+type DemoEvent = {
+  id: string; name: string; venue: string; city: string; starts_at: string; capacity: number; accent: string;
+  kind: string; outdoor: number; status: "vanzare" | "presale" | "inchis" | "decont_deschis"; poster: string; tagline: string;
+  categories: Cat[]; contracts: Record<string, Contract>; sales: PlatformSales[]; from: string; to: string; peak?: string;
+  pendingPlatforms?: string[]; reviewLast?: string;
+};
+
+const EVENTS: DemoEvent[] = [
+  {
+    id: "best-of-vienna", name: "Best of Vienna", venue: "Sala Palatului", city: "București", starts_at: "2026-12-16T19:30:00",
+    capacity: 4000, accent: "#7B5CFF", kind: "concert", outdoor: 0, status: "vanzare", poster: "rings", tagline: "Johann Strauss Ensemble",
+    categories: [
+      { name: "Cat. 1", price: 390, capacity: 600 }, { name: "Cat. 2", price: 290, capacity: 1100 },
+      { name: "Cat. 3", price: 200, capacity: 1600 }, { name: "Balcon", price: 150, capacity: 700 },
+    ],
+    contracts: {
+      iabilet: { procent: 5.5, ref: "contractul nr. 118/2026, art. 4" },
+      eventim: { procent: 6.5, ref: "contractul nr. 2026-0931, art. 7" },
+      entertix: { procent: 6, ref: "contractul nr. 482/2026, art. 5.1" },
+      roticket: { procent: 6, ref: "contractul nr. 77/2026, art. 3" },
+    },
+    sales: [
+      { platform: "iabilet", tickets: 1284, retained: 5.5, kind: "link" },
+      { platform: "eventim", tickets: 902, retained: 6.5, kind: "pdf" },
+      { platform: "entertix", tickets: 611, retained: 7.2, kind: "xls" },
+      { platform: "roticket", tickets: 315, retained: 6, kind: "captura" },
+    ],
+    from: "2026-11-13", to: "2026-12-12", peak: "2026-12-01", pendingPlatforms: ["roticket"], reviewLast: "roticket",
+  },
+  {
+    id: "gala-de-craciun", name: "Gala de Crăciun", venue: "Ateneul Român", city: "București", starts_at: "2026-12-22T19:00:00",
+    capacity: 800, accent: "#F2384A", kind: "concert", outdoor: 0, status: "vanzare", poster: "stars", tagline: "Corul și Orchestra Lyra",
+    categories: [{ name: "Parter", price: 480, capacity: 450 }, { name: "Balcon", price: 360, capacity: 350 }],
+    contracts: {
+      eventim: { procent: 6.5, ref: "contractul nr. 2026-1104, art. 7" },
+      entertix: { procent: 6, ref: "contractul nr. 503/2026, art. 5.1" },
+    },
+    sales: [
+      { platform: "eventim", tickets: 452, retained: 6.5, kind: "pdf" },
+      { platform: "entertix", tickets: 300, retained: 6, kind: "xls" },
+    ],
+    from: "2026-10-20", to: "2026-12-12", peak: "2026-11-28",
+  },
+  {
+    id: "jazz-in-the-park", name: "Jazz in the Park", venue: "Parcul Etnografic", city: "Cluj-Napoca", starts_at: "2027-06-26T18:00:00",
+    capacity: 12000, accent: "#12A877", kind: "festival", outdoor: 1, status: "presale", poster: "sun", tagline: "3 zile · 18 trupe",
+    categories: [{ name: "Abonament 3 zile", price: 290, capacity: 6000 }, { name: "O zi", price: 150, capacity: 6000 }],
+    contracts: {
+      iabilet: { procent: 5.5, ref: "contractul nr. 131/2026, art. 4" },
+      eventim: { procent: 6.5, ref: "contractul nr. 2026-1188, art. 7" },
+      roticket: { procent: 6, ref: "contractul nr. 81/2026, art. 3" },
+    },
+    sales: [
+      { platform: "iabilet", tickets: 1380, retained: 5.5, kind: "link" },
+      { platform: "eventim", tickets: 720, retained: 6.5, kind: "pdf" },
+      { platform: "roticket", tickets: 380, retained: 6, kind: "captura" },
+    ],
+    from: "2026-11-20", to: "2026-12-12", peak: "2026-11-27",
+  },
+  {
+    id: "om-la-luna", name: "Om la Lună", venue: "Teatrul Național", city: "Iași", starts_at: "2027-02-14T19:00:00",
+    capacity: 700, accent: "#FF6B1A", kind: "concert", outdoor: 0, status: "presale", poster: "block", tagline: "Turneul „Acasă”",
+    categories: [{ name: "Parter", price: 150, capacity: 450 }, { name: "Lojă", price: 120, capacity: 250 }],
+    contracts: {
+      iabilet: { procent: 5.5, ref: "contractul nr. 140/2026, art. 4" },
+      entertix: { procent: 6, ref: "contractul nr. 511/2026, art. 5.1" },
+    },
+    sales: [
+      { platform: "iabilet", tickets: 190, retained: 5.5, kind: "link" },
+      { platform: "entertix", tickets: 122, retained: 6, kind: "xls" },
+    ],
+    from: "2026-11-25", to: "2026-12-12",
+  },
+  {
+    id: "nopti-albe", name: "Nopți Albe", venue: "Romexpo, Pavilion B2", city: "București", starts_at: "2027-02-28T22:00:00",
+    capacity: 12000, accent: "#3D6BFF", kind: "concert", outdoor: 0, status: "vanzare", poster: "grid", tagline: "techno · 22:00 – 08:00",
+    categories: [{ name: "Early bird", price: 60, capacity: 3000 }, { name: "General", price: 85, capacity: 9000 }],
+    contracts: {
+      iabilet: { procent: 5.5, ref: "contractul nr. 122/2026, art. 4" },
+      eventim: { procent: 6.5, ref: "contractul nr. 2026-0977, art. 7" },
+      entertix: { procent: 6, ref: "contractul nr. 490/2026, art. 5.1" },
+    },
+    sales: [
+      { platform: "iabilet", tickets: 3420, retained: 5.5, kind: "link" },
+      { platform: "eventim", tickets: 1980, retained: 6.5, kind: "pdf" },
+      { platform: "entertix", tickets: 1250, retained: 7.2, kind: "xls" },
+    ],
+    from: "2026-11-01", to: "2026-12-12", peak: "2026-11-15",
+  },
+  {
+    id: "simfonic-pop", name: "Simfonic Pop", venue: "Sala Palatului", city: "București", starts_at: "2026-10-12T20:00:00",
+    capacity: 4000, accent: "#E0457B", kind: "concert", outdoor: 0, status: "inchis", poster: "rings", tagline: "Orchestra Română de Tineret",
+    categories: [{ name: "Cat. 1", price: 320, capacity: 1500 }, { name: "Cat. 2", price: 220, capacity: 2500 }],
+    contracts: {
+      iabilet: { procent: 5.5, ref: "contractul nr. 087/2026, art. 4" },
+      eventim: { procent: 6.5, ref: "contractul nr. 2026-0611, art. 7" },
+    },
+    sales: [
+      { platform: "iabilet", tickets: 2420, retained: 5.5, kind: "link" },
+      { platform: "eventim", tickets: 1484, retained: 6.5, kind: "pdf" },
+    ],
+    from: "2026-08-20", to: "2026-10-12",
+  },
+  {
+    id: "jazz-toamna", name: "Jazz în Parc · ediția de toamnă", venue: "Grădina Botanică", city: "Cluj-Napoca", starts_at: "2026-10-28T18:00:00",
+    capacity: 2500, accent: "#E8B931", kind: "festival", outdoor: 1, status: "decont_deschis", poster: "sun", tagline: "2 zile · 9 trupe",
+    categories: [{ name: "O zi", price: 80, capacity: 2500 }],
+    contracts: { iabilet: { procent: 5.5, ref: "contractul nr. 101/2026, art. 4" } },
+    sales: [{ platform: "iabilet", tickets: 2340, retained: 5.5, kind: "link" }],
+    from: "2026-09-15", to: "2026-10-28", pendingPlatforms: ["iabilet"],
+  },
+];
+
+// Generator determinist: aceleași date la fiecare inițializare.
+function rng(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const DAY = 86400000;
+const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+const days = (from: string, to: string) => {
+  const out: string[] = [];
+  for (let t = Date.parse(from); t <= Date.parse(to); t += DAY) out.push(iso(t));
+  return out;
+};
+
+/** Împarte `total` în părți întregi proporționale cu `weights` (metoda resturilor celor mai mari). */
+function split(total: number, weights: number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0) || 1;
+  const raw = weights.map((w) => (total * w) / sum);
+  const out = raw.map(Math.floor);
+  let left = total - out.reduce((a, b) => a + b, 0);
+  const order = raw.map((r, i) => [r - Math.floor(r), i] as const).sort((a, b) => b[0] - a[0]);
+  for (let k = 0; left > 0; k = (k + 1) % order.length, left--) out[order[k][1]]++;
+  return out;
+}
+
+const MONTHS = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
+const dShort = (d: string) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+
+export function seedDemo(db: DatabaseSync) {
+  const platforms = [
+    ["iabilet", "iaBilet", null],
+    ["eventim", "Eventim", "#7CC8FF"],
+    ["entertix", "Entertix", "#FFB86B"],
+    ["roticket", "Roticket", "#5FE0B5"],
+  ];
+  const p = db.prepare("INSERT OR IGNORE INTO platforms (id, name, color) VALUES (?, ?, ?)");
+  for (const [id, name, color] of platforms) p.run(id, name, color);
+
+  // Datele demo vechi (versiunea 1: un rând total pe platformă) se înlocuiesc; datele reale nu se ating.
+  const stale = db
+    .prepare("SELECT id FROM events WHERE json_extract(meta,'$.demo') = 1 AND COALESCE(json_extract(meta,'$.demoVersion'),1) < ?")
+    .all(DEMO_VERSION) as { id: string }[];
+  for (const { id } of stale) {
+    db.prepare("DELETE FROM payouts WHERE event_id = ?").run(id);
+    db.prepare("DELETE FROM sales_lines WHERE report_id IN (SELECT id FROM sales_reports WHERE event_id = ? AND json_extract(extraction,'$.demo') = 1)").run(id);
+    db.prepare("DELETE FROM sales_reports WHERE event_id = ? AND json_extract(extraction,'$.demo') = 1").run(id);
+  }
+
+  const insEvent = db.prepare(
+    `INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET meta = excluded.meta WHERE json_extract(events.meta,'$.demo') = 1`,
+  );
+  const hasReports = db.prepare("SELECT COUNT(*) n FROM sales_reports WHERE event_id = ?");
+  for (const e of EVENTS) {
+    const meta = {
+      demo: true, demoVersion: DEMO_VERSION, status: e.status, poster: e.poster, tagline: e.tagline,
+      categories: e.categories, contracts: e.contracts,
+    };
+    insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta));
+    if ((hasReports.get(e.id) as { n: number }).n === 0) seedSales(db, e);
+  }
+}
+
+function seedSales(db: DatabaseSync, e: DemoEvent) {
+  const r = rng(e.id.split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+  const ds = days(e.from, e.to);
+  const peak = e.peak ? ds.indexOf(e.peak) : -1;
+  // Vânzările cresc spre eveniment, cu un vârf în ziua unui anunț.
+  const base = ds.map((_, i) => 1 + (i / ds.length) * 1.6 + r() * 0.6 + (i === peak ? 6 : i === peak + 1 ? 2.6 : i === peak + 2 ? 1.4 : 0));
+
+  const repIns = db.prepare(
+    "INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, received_at, status, extraction) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  );
+  const lineIns = db.prepare(
+    "INSERT INTO sales_lines (report_id, event_id, platform_id, category, unit_price, tickets, gross, commission, sold_on, uncertain) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  );
+  const payIns = db.prepare(
+    "INSERT INTO payouts (event_id, platform_id, report_id, reference, period, due_on, received_on, amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+  );
+
+  const capW = e.categories.map((c) => c.capacity);
+  for (const s of e.sales) {
+    const byCat = split(s.tickets, capW.map((w) => w * (0.9 + r() * 0.2)));
+    const daily = e.categories.map((_, ci) => split(byCat[ci], base.map((b) => b * (0.85 + r() * 0.3))));
+
+    // Rapoartele: iaBilet e un link public (un singur raport, sincronizat); celelalte vin săptămânal.
+    const weeks: string[][] = [];
+    if (s.kind === "link") weeks.push(ds);
+    else for (let i = 0; i < ds.length; i += 7) weeks.push(ds.slice(i, i + 7));
+
+    weeks.forEach((wk, wi) => {
+      const last = wi === weeks.length - 1;
+      const end = wk[wk.length - 1];
+      const received = `${iso(Date.parse(end) + (s.kind === "link" ? 0 : DAY))} ${s.kind === "link" ? "10:42" : "09:" + String(10 + wi * 7).padStart(2, "0")}:00`;
+      const review = last && e.reviewLast === s.platform;
+      const fileName =
+        s.kind === "link" ? "iaBilet · link public"
+        : s.kind === "pdf" ? `Eventim_Settlement_${dShort(end).replace(" ", "")}.pdf`
+        : s.kind === "xls" ? `raport_${s.platform}_${dShort(end).replace(" ", "")}.xlsx`
+        : `${s.platform}_captura_${dShort(end).replace(" ", "")}.png`;
+
+      // Rândurile raportului: pe zi și categorie.
+      const rows: { cat: Cat; day: string; tickets: number }[] = [];
+      e.categories.forEach((cat, ci) => wk.forEach((d) => {
+        const t = daily[ci][ds.indexOf(d)];
+        if (t > 0) rows.push({ cat, day: d, tickets: t });
+      }));
+      const gross = rows.reduce((a, x) => a + x.tickets * x.cat.price, 0);
+      const tickets = rows.reduce((a, x) => a + x.tickets, 0);
+
+      const extraction: Record<string, unknown> = { demo: true, confidence: s.kind === "captura" ? 96 : s.kind === "pdf" ? 97 : s.kind === "xls" ? 99 : 100, rows: rows.length };
+      if (review) {
+        // Captura de verificat: ce a „citit” extragerea, cu două câmpuri nesigure (o categorie și data plății).
+        const per = e.categories.map((c) => ({ c, t: rows.filter((x) => x.cat === c).reduce((a, x) => a + x.tickets, 0) }));
+        const unsure = per[per.length - 1].c.name;
+        const commission = Math.round(gross * s.retained) / 100;
+        extraction.confidence = 78;
+        extraction.source_text = [
+          `EVENIMENT: ${e.name}`, `LOCATIE: ${e.venue}, ${e.city}`, `DATA: [[${e.starts_at.slice(8, 10)}.${e.starts_at.slice(5, 7)}.${e.starts_at.slice(0, 4)} ${e.starts_at.slice(11, 16)}]]`,
+          "------------------------------------",
+          ...per.map(({ c, t }) => `${c === per[per.length - 1].c ? "{{LOJA/BALC}}" : c.name.toUpperCase()} .... ${t} x ${c.price} = [[${(t * c.price).toLocaleString("ro-RO")}]]`),
+          "------------------------------------",
+          `TOTAL BRUT ............ [[${gross.toLocaleString("ro-RO")}]]`,
+          `COMISION ${s.retained}% ........... [[${commission.toLocaleString("ro-RO")}]]`,
+          `DATA PLATII: {{${dShort(e.starts_at.slice(0, 10))} / ${dShort(iso(Date.parse(e.starts_at.slice(0, 10)) + 2 * DAY))}}}`,
+        ];
+        extraction.fields = [
+          { label: "Data evenimentului", value: `${e.starts_at.slice(8, 10)}.${e.starts_at.slice(5, 7)}.${e.starts_at.slice(0, 4)}`, sure: true },
+          ...per.slice(0, -1).map(({ c, t }) => ({ label: c.name, value: `${t} × ${c.price} lei`, sure: true })),
+          { label: `„LOJA/BALC” e ${unsure} la tine?`, value: `${per[per.length - 1].t} × ${per[per.length - 1].c.price} lei`, sure: false, options: [unsure, "Lojă", "Altceva"], choice: unsure },
+          { label: "Comision", value: `${String(s.retained).replace(".", ",")}% · ${commission.toLocaleString("ro-RO")} lei`, sure: true },
+          { label: "Data viramentului", value: dShort(e.starts_at.slice(0, 10)), sure: false },
+        ];
+      }
+
+      const id = Number(
+        repIns.run(e.id, s.platform, s.kind, fileName, received, review ? "de_verificat" : "confirmat", JSON.stringify(extraction)).lastInsertRowid,
+      );
+      for (const x of rows) {
+        const g = x.tickets * x.cat.price;
+        const unsure = review && x.cat === e.categories[e.categories.length - 1] ? ["category"] : [];
+        lineIns.run(id, e.id, s.platform, x.cat.name, x.cat.price, x.tickets, g, Math.round(g * s.retained) / 100, x.day, JSON.stringify(unsure));
+      }
+      if (!tickets) return;
+
+      // Viramentul: banii primiți pentru raportul ăsta (brut minus comisionul reținut efectiv de platformă).
+      const pending = (e.pendingPlatforms ?? []).includes(s.platform);
+      const amount = Math.round((gross - Math.round(gross * s.retained) / 100) * 100) / 100;
+      const ref = s.kind === "pdf" ? `SET-${dShort(end).replace(" ", "")}` : `OP ${String(50000 + Math.floor(r() * 40000))}`;
+      const period = s.kind === "link" ? "toată vânzarea" : `${dShort(wk[0])} – ${dShort(end)}`;
+      const dueOn = pending ? iso(Date.parse(e.starts_at.slice(0, 10)) + 4 * DAY) : iso(Date.parse(end) + 2 * DAY);
+      payIns.run(e.id, s.platform, id, pending ? null : ref, period, dueOn, pending ? null : dueOn, pending ? null : amount);
+    });
+  }
+}

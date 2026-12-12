@@ -1,0 +1,192 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, useTransition } from "react";
+import { createEvent } from "./actions";
+
+const DEF = "#7B5CFF";
+const KIND: Record<string, string> = { iabilet: "link public", eventim: "rapoarte PDF", entertix: "rapoarte XLS", roticket: "capturi" };
+
+const h2r = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const r2h = (c: number[]) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+const lum = (h: string) => { const c = h2r(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contrast = (a: string, b: string) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const sat = (h: string) => { const [r, g, b] = h2r(h).map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx === 0 ? 0 : (mx - mn) / mx; };
+// Culoarea trebuie să se vadă pe fundalul închis și să țină text alb pe butoane.
+const usable = (h: string) => contrast(h, "#120E16") >= 3 && contrast(h, "#FFFFFF") >= 2 && sat(h) > 0.25;
+
+/** Culorile dominante dintr-o imagine (paleta e ordonată după cât din afiș acoperă), plus cea mai vie utilizabilă. */
+function extract(img: HTMLImageElement): string[] {
+  const cv = document.createElement("canvas"), S = 72;
+  cv.width = cv.height = S;
+  const cx = cv.getContext("2d")!;
+  cx.drawImage(img, 0, 0, S, S);
+  const d = cx.getImageData(0, 0, S, S).data;
+  const buckets: Record<string, { n: number; r: number; g: number; b: number }> = {};
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 128) continue;
+    const k = [d[i] >> 4, d[i + 1] >> 4, d[i + 2] >> 4].join(",");
+    const b = (buckets[k] ??= { n: 0, r: 0, g: 0, b: 0 });
+    b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2];
+  }
+  const cols = Object.values(buckets).sort((a, b) => b.n - a.n).map((b) => r2h([b.r / b.n, b.g / b.n, b.b / b.n]));
+  const out: string[] = [];
+  for (const c of cols) {
+    const rc = h2r(c);
+    if (out.every((o) => { const ro = h2r(o); return Math.hypot(rc[0] - ro[0], rc[1] - ro[1], rc[2] - ro[2]) > 60; })) out.push(c);
+    if (out.length === 6) break;
+  }
+  const vivid = cols.slice(0, 200).filter(usable).sort((a, b) => sat(b) - sat(a))[0];
+  if (vivid && !out.includes(vivid)) { out.pop(); out.unshift(vivid); }
+  return out;
+}
+
+type Cat = { name: string; price: string; capacity: string };
+const num = (s: string) => Number(s.replace(/[^\d,]/g, "").replace(",", "."));
+
+export function NewEventForm({ platforms }: { platforms: { id: string; name: string }[] }) {
+  const [poster, setPoster] = useState<string | null>(null);
+  const [palette, setPalette] = useState<string[]>([]);
+  const [accent, setAccent] = useState(DEF);
+  const [hexText, setHexText] = useState(DEF);
+  const [f, setF] = useState({ name: "", venue: "", city: "", date: "", time: "", capacity: "", organizer: "" });
+  const [cats, setCats] = useState<Cat[]>([{ name: "", price: "", capacity: "" }]);
+  const [plats, setPlats] = useState<string[]>(platforms.slice(0, 2).map((p) => p.id));
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, start] = useTransition();
+
+  // Culoarea aleasă se vede imediat în toată pagina; la plecare revine la cea implicită.
+  useEffect(() => { document.documentElement.style.setProperty("--accent", accent); }, [accent]);
+  useEffect(() => () => { document.documentElement.style.removeProperty("--accent"); }, []);
+
+  const pick = (h: string, fromHex = false) => { h = h.toUpperCase(); setAccent(h); if (!fromHex) setHexText(h); };
+  const rec = palette.find(usable) ?? null;
+  const c = contrast(accent, "#120E16"), w = contrast(accent, "#FFFFFF");
+  const filled = [f.name, f.venue, f.city, f.date, f.time, f.capacity, f.organizer].filter(Boolean).length + (cats.some((x) => x.name && x.price) ? 1 : 0) + (plats.length ? 1 : 0);
+  const field = (k: keyof typeof f) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value }) });
+
+  const onFile = (file?: File) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { setPoster(url); const p = extract(img); setPalette(p); pick(p.find(usable) ?? DEF); };
+    img.src = url;
+  };
+
+  const submit = () => {
+    setErr(null);
+    start(async () => {
+      const res = await createEvent({
+        name: f.name, venue: f.venue, city: f.city, date: f.date, time: f.time, organizer: f.organizer, accent,
+        capacity: f.capacity ? num(f.capacity) : undefined,
+        categories: cats.filter((x) => x.name.trim() && num(x.price) > 0).map((x) => ({ name: x.name.trim(), price: num(x.price), capacity: num(x.capacity) || 0 })),
+        platforms: plats,
+      });
+      if (res?.error) setErr(res.error);
+    });
+  };
+
+  return (
+    <>
+      <div className="steps">
+        <a className="on"><b>1</b>Afiș și detalii</a>
+        <a><b>2</b>Platforme de vânzare</a>
+        <a><b>3</b>Prețuri și serii fiscale</a>
+        <a><b>4</b>Taxe și contracte</a>
+      </div>
+
+      <div className="lay">
+        <div>
+          <label className="poster" htmlFor="file" style={{ cursor: "pointer", display: "block" }}>
+            {poster ? <img src={poster} alt="Afișul încărcat" /> : (
+              <div className="empty"><b>Încarcă afișul</b><span>JPG sau PNG. Din el luăm culorile.</span></div>
+            )}
+          </label>
+          <div className="repl">
+            <label className="btn ghost" htmlFor="file">{poster ? "Încarcă alt afiș" : "Alege afișul"}</label>
+            <input id="file" type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+          </div>
+          {palette.length ? (
+            <div className="ai"><i>✓</i><span><b>Am citit culorile din afiș.</b> Am găsit {palette.length} culori; cea recomandată se vede bine pe butoane.</span></div>
+          ) : null}
+        </div>
+
+        <div className="panel">
+          <div className="ph2"><h3>Culoarea evenimentului</h3><div className="r"><button type="button" className="chip" onClick={() => pick(DEF)}>Implicit</button></div></div>
+          {palette.length ? (
+            <>
+              <h4>Găsite în afiș</h4>
+              <div className="pal">
+                {palette.map((col) => (
+                  <button key={col} type="button" style={{ background: col }} title={usable(col) ? col : `${col} · prea deschisă sau prea închisă pentru butoane`}
+                    disabled={!usable(col)} className={[col === rec ? "rec" : "", col === accent ? "on" : ""].join(" ")} aria-label={`Culoarea ${col}`} onClick={() => pick(col)} />
+                ))}
+              </div>
+            </>
+          ) : <h4>Încarcă afișul ca să-ți propunem culori din el.</h4>}
+          <div className="custom" style={palette.length ? undefined : { marginTop: 8 }}>
+            <input type="color" aria-label="Alege o culoare" value={accent.toLowerCase()} onChange={(e) => pick(e.target.value)} />
+            <input className="in hex" aria-label="Cod hex" value={hexText} onChange={(e) => {
+              setHexText(e.target.value);
+              let v = e.target.value.trim(); if (!v.startsWith("#")) v = "#" + v;
+              if (/^#[0-9a-f]{6}$/i.test(v)) pick(v, true);
+            }} />
+            <span className="sub">sau alege tu orice culoare</span>
+          </div>
+          <div className="chk">
+            {c >= 3
+              ? <><span className="tag ok">se vede bine</span><span>Contrast pe fundal {c.toFixed(1)}:1 · text alb pe ea {w.toFixed(1)}:1</span></>
+              : <><span className="tag warn">prea închisă</span><span>Contrast pe fundal doar {c.toFixed(1)}:1. Alege o nuanță mai deschisă.</span></>}
+          </div>
+          <h4 style={{ marginTop: 18 }}>Așa va arăta tabloul evenimentului</h4>
+          <div className="prev">
+            <div className="row"><span className="navl">Tablou</span><span className="sub" style={{ marginRight: "auto" }}>Rapoarte · Declarații</span><span className="btn" style={{ height: 28, fontSize: 12 }}>Importă raport</span></div>
+            <div className="k"><span>Încasat brut</span><b>0 lei</b></div>
+            <div className="bars">{[30, 45, 38, 62, 100, 70, 76].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
+            <div className="stubm"><div><small>{cats[0]?.name || "Early bird"}</small>{cats[0]?.price ? `${num(cats[0].price)} lei` : "180 lei"}</div><span>SERIA A</span></div>
+          </div>
+        </div>
+
+        <div className="panel">
+          <div className="ph2"><h3>Detalii</h3><div className="r"><span className={`tag ${filled >= 7 ? "ok" : ""}`}>{filled} din 9 completate</span></div></div>
+          <div className="form">
+            <div className="f w"><label htmlFor="n">Numele evenimentului</label><input className="in" id="n" {...field("name")} /></div>
+            <div className="f"><label htmlFor="s">Sală</label><input className="in" id="s" {...field("venue")} /></div>
+            <div className="f"><label htmlFor="o">Oraș</label><input className="in" id="o" {...field("city")} /></div>
+            <div className="f"><label htmlFor="d">Data</label><input className="in" id="d" type="date" {...field("date")} /></div>
+            <div className="f"><label htmlFor="h">Ora</label><input className="in" id="h" type="time" {...field("time")} /></div>
+            <div className="f"><label htmlFor="c">Capacitate</label><input className="in" id="c" inputMode="numeric" {...field("capacity")} /></div>
+            <div className="f"><label htmlFor="org">Organizator</label><input className="in" id="org" {...field("organizer")} /></div>
+            <div className="cat">
+              <label style={{ marginBottom: 6 }}>Categorii de bilete</label>
+              {cats.map((x, i) => (
+                <div className="r" key={i}>
+                  <input className="in" placeholder="Categorie" aria-label="Categorie" value={x.name} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} />
+                  <input className="in" placeholder="Preț, lei" aria-label="Preț" inputMode="decimal" value={x.price} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, price: e.target.value } : y)))} />
+                  <input className="in" placeholder="Bilete" aria-label="Număr bilete" inputMode="numeric" value={x.capacity} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, capacity: e.target.value } : y)))} />
+                  <button type="button" className="more" aria-label="Șterge categoria" onClick={() => setCats(cats.length > 1 ? cats.filter((_, j) => j !== i) : [{ name: "", price: "", capacity: "" }])}>×</button>
+                </div>
+              ))}
+              <button type="button" className="addl" onClick={() => setCats([...cats, { name: "", price: "", capacity: "" }])}>+ Adaugă categorie</button>
+            </div>
+            <div className="f w"><label>Unde vinzi biletele</label></div>
+            <div className="plats">
+              {platforms.map((p) => (
+                <label key={p.id} className="pk">
+                  <input type="checkbox" checked={plats.includes(p.id)} onChange={(e) => setPlats(e.target.checked ? [...plats, p.id] : plats.filter((x) => x !== p.id))} />
+                  {p.name}<span>{KIND[p.id] ?? ""}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="bar">
+        <span className="sub" role={err ? "alert" : undefined} style={err ? { color: "var(--bad)" } : undefined}>{err ?? "Evenimentul se salvează ca ciornă. Platformele, contractele și seriile le completezi după."}</span>
+        <Link className="btn ghost" href="/evenimente">Renunță</Link>
+        <button type="button" className="btn" disabled={busy} onClick={submit}>{busy ? "Se salvează…" : "Creează evenimentul"}</button>
+      </div>
+    </>
+  );
+}

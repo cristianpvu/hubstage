@@ -165,3 +165,17 @@ CREATE TABLE IF NOT EXISTS legal_answers (
   model         TEXT,
   usage         TEXT
 );
+
+-- Banii primiți efectiv de la platforme (din extrasul bancar sau din decontul platformei). Decontul compară suma primită
+-- cu ce trebuia primit după comisionul din contract (events.meta.contracts), pe fiecare raport.
+CREATE TABLE IF NOT EXISTS payouts (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  platform_id   TEXT NOT NULL REFERENCES platforms(id),
+  report_id     INTEGER REFERENCES sales_reports(id),
+  reference     TEXT,                          -- OP 88213 / SET-W49
+  period        TEXT,                          -- „1–30 nov”
+  due_on        TEXT,                          -- când trebuia să vină banii
+  received_on   TEXT,                          -- NULL = încă neprimit
+  amount        REAL                           -- suma primită; NULL dacă nu a venit încă
+);

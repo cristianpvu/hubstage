@@ -1,0 +1,25 @@
+/* Afișe generate din culoarea evenimentului (--pa), după cele cinci afișe din design (design/design/assets/afise.js).
+   Un eveniment fără imagine de afiș primește unul dintre aceste motive (meta.poster), în culoarea lui. */
+.ps{--pa:var(--accent);position:absolute;inset:0;padding:22px;display:flex;flex-direction:column;overflow:hidden;color:#fff;font-family:var(--disp)}
+.ps small{font-family:Figtree,sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.06em;opacity:.85;position:relative;text-transform:uppercase}
+.ps h3{font-weight:900;font-size:64px;line-height:.82;margin-top:auto;position:relative;letter-spacing:-.01em}
+.ps p{font-family:Figtree,sans-serif;font-size:12.5px;font-weight:500;margin-top:10px;opacity:.85;position:relative}
+.ps i{position:absolute;display:block}
+.ps-rings{background:radial-gradient(120% 80% at 80% 10%,color-mix(in srgb,var(--pa) 70%,#fff),var(--pa) 35%,color-mix(in srgb,var(--pa) 45%,#000) 75%,color-mix(in srgb,var(--pa) 25%,#000))}
+.ps-rings .r1,.ps-rings .r2,.ps-rings .r3{border-radius:50%;border:1.5px solid rgba(243,238,245,.55);right:-60px;top:-40px}
+.ps-rings .r1{width:220px;height:220px}.ps-rings .r2{width:300px;height:300px;right:-100px;top:-80px;opacity:.6}.ps-rings .r3{width:380px;height:380px;right:-140px;top:-120px;opacity:.35}
+.ps-stars{background:linear-gradient(170deg,var(--pa),color-mix(in srgb,var(--pa) 70%,#000) 60%,color-mix(in srgb,var(--pa) 35%,#000))}
+.ps-stars .s1,.ps-stars .s2,.ps-stars .s3{width:70px;height:70px;background:#FFE9D6;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.ps-stars .s1{right:26px;top:46px}.ps-stars .s2{width:34px;height:34px;right:110px;top:110px;background:#FFB703}.ps-stars .s3{width:22px;height:22px;right:40px;top:150px;opacity:.7}
+.ps-stars h3{color:#FFE9D6}
+.ps-sun{background:var(--pa)}
+.ps-sun .sun{width:170px;height:170px;border-radius:50%;background:#F6E27A;right:-30px;top:40px}
+.ps-sun .stp{inset:auto 0 0 0;height:46%;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--pa) 30%,#000) 0 6px,transparent 6px 14px);opacity:.35}
+.ps-sun h3{color:#FFF8E7}
+.ps-grid{background:color-mix(in srgb,var(--pa) 8%,#03040c)}
+.ps-grid .grid{inset:0;background-image:linear-gradient(color-mix(in srgb,var(--pa) 40%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--pa) 40%,transparent) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(to top,#000 10%,transparent 75%);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 75%)}
+.ps-grid .beam{width:140%;height:120px;left:-20%;top:30%;background:linear-gradient(90deg,transparent,var(--pa),color-mix(in srgb,var(--pa) 30%,#fff),var(--pa),transparent);filter:blur(26px);opacity:.75;transform:rotate(-14deg)}
+.ps-grid h3{color:color-mix(in srgb,var(--pa) 30%,#fff)}
+.ps-block{background:var(--pa);color:color-mix(in srgb,var(--pa) 15%,#000)}
+.ps-block .blk{left:22px;right:22px;top:60px;height:38%;background:color-mix(in srgb,var(--pa) 15%,#000);border-radius:4px}
+.ps-block h3{font-size:70px}

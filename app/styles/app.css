@@ -187,3 +187,8 @@ textarea,input[type=text]{width:100%;background:var(--s2);border:1px solid var(-
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
 .wip{border:1px dashed var(--l);border-radius:12px;padding:28px;color:var(--m)}
 .wip b{color:var(--t)}
+
+/* ── Adăugate pentru aplicație: câmp de căutare real în .search ── */
+.search input{background:none;border:0;outline:none;color:var(--t);font:inherit;font-size:12.5px;width:170px;padding:0}
+.search input::placeholder{color:var(--d)}
+.search:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}

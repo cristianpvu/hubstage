@@ -1,0 +1,75 @@
+/* Din design/design/eveniment-nou.html, cu selectorii limitați la pagină (.pg-eveniment-nou). */
+@property --accent{syntax:'<color>';inherits:true;initial-value:#7B5CFF}
+.pg-eveniment-nou{transition:--accent .5s ease}
+.pg-eveniment-nou{padding-bottom:80px}
+.pg-eveniment-nou .steps{display:flex;gap:6px;margin-bottom:22px}
+.pg-eveniment-nou .steps a{display:flex;align-items:center;gap:10px;height:36px;padding:0 14px 0 6px;border-radius:8px;border:1px solid var(--l);color:var(--m);font-weight:500;font-size:13px}
+.pg-eveniment-nou .steps a b{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.05);color:var(--m)}
+.pg-eveniment-nou .steps a.on{color:var(--t);border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.pg-eveniment-nou .steps a.on b{background:var(--accent);color:#fff}
+.pg-eveniment-nou .steps a.dn b{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pg-eveniment-nou .lay{display:grid;grid-template-columns:340px 1fr 1.15fr;gap:16px;align-items:start}
+.pg-eveniment-nou .poster{position:relative;aspect-ratio:3/4.2;border-radius:12px;overflow:hidden;border:1px solid var(--l);background:#000}
+.pg-eveniment-nou .poster img{width:100%;height:100%;object-fit:cover;display:block}
+.pg-eveniment-nou .poster .ps h3{font-size:72px}
+.pg-eveniment-nou .repl{display:flex;gap:6px;margin-top:10px}
+.pg-eveniment-nou .repl label{flex:1;justify-content:center;cursor:pointer}
+.pg-eveniment-nou .ai{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);font-size:12.5px;color:var(--m)}
+.pg-eveniment-nou .ai b{color:var(--t);font-weight:600}
+.pg-eveniment-nou .ai i{flex:none;width:18px;height:18px;border-radius:5px;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px;font-weight:700;margin-top:1px}
+.pg-eveniment-nou .panel h4{font-size:12.5px;color:var(--m);font-weight:500;margin:4px 0 10px}
+.pg-eveniment-nou .pal{display:grid;grid-template-columns:repeat(6,48px);gap:10px}
+.pg-eveniment-nou .pal button{aspect-ratio:1;border-radius:10px;border:0;cursor:pointer;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.4);transition:transform .12s}
+.pg-eveniment-nou .pal button:hover{transform:translateY(-2px)}
+.pg-eveniment-nou .pal button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #F3EEF5}
+.pg-eveniment-nou .pal button.rec::after{content:"recomandat";position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-size:10.5px;color:var(--m);white-space:nowrap}
+.pg-eveniment-nou .pal button:disabled{cursor:not-allowed;opacity:.35}
+.pg-eveniment-nou .pal button:disabled::before{content:"";position:absolute;left:12%;right:12%;top:50%;height:1.5px;background:#fff;transform:rotate(-40deg)}
+.pg-eveniment-nou .custom{display:flex;align-items:center;gap:8px;margin-top:30px}
+.pg-eveniment-nou .custom input[type=color]{width:40px;height:40px;border:0;border-radius:9px;padding:0;background:none;cursor:pointer}
+.pg-eveniment-nou .custom input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.pg-eveniment-nou .custom input[type=color]::-webkit-color-swatch{border:0;border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.pg-eveniment-nou .in{height:36px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid var(--l);color:var(--t);font:inherit;font-size:13.5px;padding:0 11px;outline:none;width:100%}
+.pg-eveniment-nou .in:focus{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pg-eveniment-nou .hex{width:110px;font-variant-numeric:tabular-nums;text-transform:uppercase}
+.pg-eveniment-nou .chk{font-size:12px;color:var(--m);margin-top:10px;display:flex;gap:6px;align-items:center}
+.pg-eveniment-nou .chk b{font-weight:600}
+.pg-eveniment-nou .prev{margin-top:18px;border:1px solid var(--l);border-radius:10px;padding:14px;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pg-eveniment-nou .prev .k span{display:block;color:var(--m);font-size:11.5px}
+.pg-eveniment-nou .prev .k b{font-family:var(--disp);font-weight:800;font-size:30px;color:var(--accent);line-height:1}
+.pg-eveniment-nou .prev .bars{display:flex;align-items:flex-end;gap:4px;height:46px}
+.pg-eveniment-nou .prev .bars i{flex:1;background:var(--accent);border-radius:2px 2px 0 0;opacity:.9}
+.pg-eveniment-nou .prev .bars i:nth-child(odd){opacity:.55}
+.pg-eveniment-nou .prev .row{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.pg-eveniment-nou .prev .navl{font-size:12.5px;padding-bottom:3px;box-shadow:inset 0 -2px var(--accent)}
+.pg-eveniment-nou .prev .stubm{grid-column:1/-1;display:grid;grid-template-columns:1fr 46px;background:var(--accent);color:#fff;border-radius:8px;overflow:hidden;position:relative}
+.pg-eveniment-nou .prev .stubm div{padding:8px 12px;font-family:var(--disp);font-weight:900;font-size:24px;line-height:1}
+.pg-eveniment-nou .prev .stubm div small{display:block;font-family:Figtree;font-size:11px;font-weight:500;opacity:.85}
+.pg-eveniment-nou .prev .stubm span{border-left:2px dashed color-mix(in srgb,#fff 45%,transparent);writing-mode:vertical-rl;font-size:10px;font-weight:700;display:grid;place-items:center}
+.pg-eveniment-nou .form{display:grid;grid-template-columns:1fr 1fr;gap:12px 12px}
+.pg-eveniment-nou .form .f{display:flex;flex-direction:column;gap:5px}
+.pg-eveniment-nou .form .f.w{grid-column:1/-1}
+.pg-eveniment-nou .form label{font-size:12px;color:var(--m);font-weight:500;display:flex;justify-content:space-between}
+.pg-eveniment-nou .form label em{font-style:normal;color:var(--accent);font-size:11px;font-weight:600}
+.pg-eveniment-nou .cat{grid-column:1/-1}
+.pg-eveniment-nou .cat .r{display:grid;grid-template-columns:1.4fr 1fr 1fr 30px;gap:8px;margin-bottom:6px}
+.pg-eveniment-nou .addl{font-size:12.5px;color:var(--m);font-weight:500}
+.pg-eveniment-nou .addl:hover{color:var(--t)}
+.pg-eveniment-nou .plats{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg-eveniment-nou .pk{display:flex;align-items:center;gap:10px;border:1px solid var(--l);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer}
+.pg-eveniment-nou .pk input{accent-color:var(--accent);width:15px;height:15px}
+.pg-eveniment-nou .pk span{color:var(--d);font-size:11.5px;margin-left:auto}
+.pg-eveniment-nou .pk:has(input:checked){border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.pg-eveniment-nou .bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:10px;padding:0 40px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--l);z-index:5}
+.pg-eveniment-nou .bar .sub{margin-right:auto}
+/* Adăugate pentru aplicație */
+.pg-eveniment-nou .poster .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px;background:repeating-linear-gradient(135deg,var(--s1) 0 10px,var(--bg) 10px 20px);border:1px dashed rgba(255,255,255,.14);border-radius:12px}
+.pg-eveniment-nou .poster .empty b{font-weight:600;font-size:15px}
+.pg-eveniment-nou .poster .empty span{color:var(--m);font-size:12.5px}
+.pg-eveniment-nou .steps a{cursor:default}
+.pg-eveniment-nou button.chip,.pg-eveniment-nou button.more,.pg-eveniment-nou button.addl{font-family:inherit;cursor:pointer}
+.pg-eveniment-nou button.more{background:none;border:0;color:var(--d);font-size:16px}
+.pg-eveniment-nou button.more:hover{color:var(--t)}
+.pg-eveniment-nou button.addl{background:none;border:0;padding:4px 0;text-align:left}
+.pg-eveniment-nou .bar button.btn{border:0;font-family:inherit;cursor:pointer}
+.pg-eveniment-nou .in[type=date],.pg-eveniment-nou .in[type=time]{color-scheme:dark}
