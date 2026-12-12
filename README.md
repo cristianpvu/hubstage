@@ -43,5 +43,6 @@ portul 4200), cu un Node 26 separat în `~/.local/node-hubstage` (Node-ul de sis
 Baza de pe server e cea comună: acolo se confirmă regulile.
 
 - Deploy după `git push`: `./scripts/deploy.sh`
-- Sincronizarea legilor: cron din oră în oră (`scripts/cron-sync.sh`, log în `~/hubstage-sync.log`)
+- Sincronizarea legilor: deocamdată manuală (`npm run legal:sync` pe server, sau butonul din `/surse`). Crontab-ul
+  userului `cristi` e blocat pe server; după deblocare: `17 * * * * /var/www/hubstage/scripts/cron-sync.sh >> ~/hubstage-sync.log 2>&1`
 - Cheia Claude: `ANTHROPIC_API_KEY` în `/var/www/hubstage/.env.local` pe server, apoi `pm2 reload hubstage --update-env`
