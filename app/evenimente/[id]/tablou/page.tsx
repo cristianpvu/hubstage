@@ -198,7 +198,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           <div className="panel hall">
             {venue ? (
               <>
-                <div className="ph2"><h3>{venue.name}, loc cu loc</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
+                <div className="ph2"><h3>{venue.name}</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
                 <svg id="seats" viewBox={viewBox} role="img" aria-label={`Harta sălii ${venue.name}: ${totals.tickets} din ${capacity} locuri vândute`}>
                   {seats.map((p, i) => <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="2.4" style={{ fill: owner[i] ? pcolor(owner[i]!) : "#2E2735" }} />)}
                 </svg>
