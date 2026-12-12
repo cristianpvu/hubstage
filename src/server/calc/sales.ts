@@ -2,7 +2,7 @@ import { getDb, json } from "../db.ts";
 import type { EventRow } from "../events.ts";
 
 // Vânzările unui eveniment, așa cum le cer ecranele din design: pe zile, pe categorii, ultimele rânduri, rapoartele.
-// Contează doar rapoartele confirmate de un om (status = 'confirmat'), la fel ca în declarații.
+// Contează doar rapoartele confirmate (automat sau de organizator) (status = 'confirmat'), la fel ca în declarații.
 
 export type Category = { name: string; price: number; capacity: number };
 export type Contract = { procent: number; ref?: string };

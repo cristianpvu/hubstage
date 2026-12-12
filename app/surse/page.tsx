@@ -45,7 +45,7 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
         <div className="ph">
           <div>
             <h1>Surse</h1>
-            <p>Tot ce e juridic în HubStage vine de aici: acte oficiale sincronizate cu Portal Legislativ și reguli confirmate de un om pe citatul exact.{" "}AI: {providerLabel()}{provider() === "bridge" ? (workersOnline().length ? ` · worker activ: ${workersOnline().join(", ")}` : " · niciun worker conectat (npm run ai:bridge pe laptop)") : ""}.</p>
+            <p>Tot ce e juridic în HubStage vine de aici: acte oficiale sincronizate cu Portal Legislativ și reguli verificate automat pe citatul exact.{" "}AI: {providerLabel()}{provider() === "bridge" ? (workersOnline().length ? ` · worker activ: ${workersOnline().join(", ")}` : " · niciun worker conectat (npm run ai:bridge pe laptop)") : ""}.</p>
           </div>
         </div>
         <div className="kpis" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
@@ -105,7 +105,7 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
                   <span className={`tag ${STATUS[r.status]}`}>{r.status.replace("_", " ")}</span>
                 </summary>
                 <div className="body">
-                  {r.quote ? <div className="quote">„{r.quote}”{r.verified_by ? <div className="sub2">verificat de {r.verified_by}, {r.verified_at}</div> : null}</div> : null}
+                  {r.quote ? <div className="quote">„{r.quote}”{r.verified_by ? <div className="sub2">{r.verified_by === "verificare automată" ? "verificată automat" : `verificat de ${r.verified_by}`}, {r.verified_at}</div> : null}</div> : null}
                   {r.status === "verificat" && r.verified_by === "verificare automată" ? <p className="sub">Verificată automat: citat literal, cifrele scrise în citat, doi cititori independenți de acord, sursă la zi.</p> : null}
                   {r.status !== "verificat" && json<{ motiv?: string }>(r.verification, {}).motiv ? <p className="sub"><b>În coadă:</b> {json<{ motiv?: string }>(r.verification, {}).motiv}</p> : r.note && r.status !== "verificat" ? <p className="sub">{r.note}</p> : null}
                   {r.status !== "verificat" ? (

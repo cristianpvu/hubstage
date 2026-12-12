@@ -79,7 +79,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
           <div className="panel" style={{ marginBottom: 18, borderColor: "var(--bad)" }}>
             <h3>{rep.gaps} din {rep.lines.length} declarații nu au încă o regulă verificată</h3>
             <p className="s">
-              Nu afișăm sume estimate. Fiecare cotă trebuie legată de un citat din textul oficial în vigoare și confirmată de un om, în <Link href="/surse" style={{ borderBottom: "1px solid var(--accent)" }}>Surse</Link>.
+              Nu afișăm sume estimate. Fiecare cotă trebuie legată de un citat din textul oficial în vigoare și verificată automat (citat literal, cifrele scrise în citat, doi cititori independenți de acord), în <Link href="/surse" style={{ borderBottom: "1px solid var(--accent)" }}>Surse</Link>.
             </p>
           </div>
         ) : null}

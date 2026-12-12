@@ -47,6 +47,9 @@ const SPECS: Spec[] = [
   { id: "impozit-spectacole", label: "Impozit pe spectacole", authority: "primăria localității", ruleId: "impozit.spectacole.cota", base: "fara_tva" },
   { id: "credidam", label: "CREDIDAM", authority: "drepturi artiști interpreți", ruleId: "credidam.remuneratie", base: "fara_tva" },
   { id: "upfr", label: "UPFR", authority: "producători de fonograme", ruleId: "upfr.remuneratie", base: "fara_tva" },
+  { id: "timbru-teatral", label: "Timbru teatral", authority: "Ministerul Culturii", ruleId: "timbru.teatral.cota", base: "fara_tva" },
+  { id: "timbru-cinematografic", label: "Timbru cinematografic", authority: "Ministerul Culturii", ruleId: "timbru.cinematografic.cota", base: "fara_tva" },
+  { id: "timbru-divertisment", label: "Timbru de divertisment", authority: "Ministerul Culturii", ruleId: "timbru.divertisment.cota", base: "fara_tva" },
   { id: "crucea-rosie", label: "Crucea Roșie", authority: "timbru pe bilet", ruleId: "crucea-rosie.timbru", base: "bilete" },
 ];
 
