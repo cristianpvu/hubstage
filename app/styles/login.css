@@ -25,3 +25,5 @@
 .login .stage{position:relative;overflow:hidden;background:var(--bg)}
 .login .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @media (max-width:980px){.login{grid-template-columns:1fr;height:auto;overflow:auto}.login .stage{display:none}.login .side{padding:28px;min-height:100vh}}
+.login .err{color:#FF8A96;font-size:13px;margin:-2px 0 0}
+.login .form .btn:disabled{opacity:.7;cursor:progress}

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { listEvents, shortDate } from "@/server/events";
 import { today } from "@/server/legal/rules";
+import { currentUser } from "@/server/session";
+import { AccountMenu } from "./AccountMenu";
 import { EventSwitcher } from "./EventSwitcher";
 
 export type EventPill = { id: string; name: string; meta: string; badges?: { decont?: number; rapoarte?: number } };
@@ -24,7 +26,8 @@ export function Logo() {
   );
 }
 
-export function Header({ event, active }: { event?: EventPill; active?: string }) {
+export async function Header({ event, active }: { event?: EventPill; active?: string }) {
+  const user = await currentUser();
   return (
     <header>
       <Logo />
@@ -45,16 +48,19 @@ export function Header({ event, active }: { event?: EventPill; active?: string }
           </Link>
         ) : null}
       </nav>
-      <EventSwitcher
-        current={event ? { id: event.id, name: event.name, meta: event.meta } : undefined}
-        section={event && active && active !== "surse" ? active : undefined}
-        events={listEvents().map((e) => ({
-          id: e.id, name: e.name, accent: e.accent,
-          where: [e.venue, e.city].filter(Boolean).join(", "),
-          when: `${shortDate(e.starts_at)}${e.starts_at.slice(0, 4) !== today().slice(0, 4) ? ` ${e.starts_at.slice(0, 4)}` : ""}`,
-          past: e.starts_at.slice(0, 10) < today(),
-        }))}
-      />
+      <div className="hd-r">
+        <EventSwitcher
+          current={event ? { id: event.id, name: event.name, meta: event.meta } : undefined}
+          section={event && active && active !== "surse" ? active : undefined}
+          events={listEvents().map((e) => ({
+            id: e.id, name: e.name, accent: e.accent,
+            where: [e.venue, e.city].filter(Boolean).join(", "),
+            when: `${shortDate(e.starts_at)}${e.starts_at.slice(0, 4) !== today().slice(0, 4) ? ` ${e.starts_at.slice(0, 4)}` : ""}`,
+            past: e.starts_at.slice(0, 10) < today(),
+          }))}
+        />
+        {user ? <AccountMenu name={user.name} email={user.email} /> : null}
+      </div>
     </header>
   );
 }

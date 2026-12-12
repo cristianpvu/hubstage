@@ -1,5 +1,6 @@
 "use server";
 
+import { requireUser } from "@/server/session";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
@@ -17,6 +18,7 @@ const MAX = 20 * 1024 * 1024;
  * cât timp raportul e „pending”. Rândurile intră în calcule doar după confirmare.
  */
 export async function uploadReports(eventId: string, form: FormData) {
+  await requireUser();
   const platform = String(form.get("platform") ?? "");
   const link = String(form.get("link") ?? "").trim();
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
@@ -54,6 +56,7 @@ export async function uploadReports(eventId: string, form: FormData) {
 
 /** Omul a verificat raportul: alegerile pentru câmpurile nesigure se salvează, rândurile devin confirmate. */
 export async function confirmReport(eventId: string, reportId: number, form: FormData) {
+  await requireUser();
   tx((db) => {
     const r = db.prepare("SELECT extraction FROM sales_reports WHERE id = ? AND event_id = ?").get(reportId, eventId) as { extraction: string | null } | undefined;
     if (!r) throw new Error("Raportul nu există.");
@@ -80,6 +83,7 @@ export async function confirmReport(eventId: string, reportId: number, form: For
 
 /** Raport respins: rămâne în istoric, dar rândurile lui nu intră în calcule (care citesc doar rapoartele confirmate). */
 export async function rejectReport(eventId: string, reportId: number) {
+  await requireUser();
   getDb().prepare("UPDATE sales_reports SET status = 'respins' WHERE id = ? AND event_id = ?").run(reportId, eventId);
   revalidatePath(`/evenimente/${eventId}`, "layout");
   redirect(`/evenimente/${eventId}/rapoarte`);
@@ -87,6 +91,7 @@ export async function rejectReport(eventId: string, reportId: number) {
 
 /** Reia extragerea unui raport încă neconfirmat (după o eroare sau dacă worker-ul AI era oprit). */
 export async function reextractReport(eventId: string, reportId: number) {
+  await requireUser();
   const db = getDb();
   const r = db.prepare("SELECT status, extraction FROM sales_reports WHERE id = ? AND event_id = ?").get(reportId, eventId) as { status: string; extraction: string | null } | undefined;
   if (!r || r.status !== "de_verificat") throw new Error("Doar rapoartele de verificat se pot extrage din nou.");

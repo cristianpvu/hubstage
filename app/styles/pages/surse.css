@@ -14,7 +14,7 @@
 .pg-surse .grid2{display:grid;grid-template-columns:280px 1fr;gap:16px}
 .pg-surse .ai{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .pg-surse .vf{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.pg-surse .vf .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%}
+.pg-surse .vf .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .pg-surse textarea,.pg-surse input[type=text],.pg-surse .ask input,.pg-surse .ask textarea{width:100%;background:rgba(255,255,255,.035);border:1px solid var(--l);border-radius:8px;color:var(--t);font:inherit;font-size:13.5px;padding:8px 11px;outline:none}
 .pg-surse textarea:focus,.pg-surse input[type=text]:focus{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 .pg-surse button.btn{border:0;font-family:inherit;cursor:pointer}

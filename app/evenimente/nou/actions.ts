@@ -1,5 +1,6 @@
 "use server";
 
+import { requireUser } from "@/server/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";

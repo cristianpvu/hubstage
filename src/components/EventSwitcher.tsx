@@ -5,10 +5,6 @@ import { useEffect, useRef, useState } from "react";
 
 export type SwitcherEvent = { id: string; name: string; accent: string; where: string; when: string; past: boolean };
 
-/**
- * Selectorul din dreapta sus: pe un eveniment arată evenimentul curent; pe listă, „Toate evenimentele”.
- * La click se deschide lista tuturor evenimentelor; alegerea păstrează secțiunea în care ești (Decont → Decont).
- */
 export function EventSwitcher({ current, section, events }: { current?: { id: string; name: string; meta: string }; section?: string; events: SwitcherEvent[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -37,7 +33,6 @@ export function EventSwitcher({ current, section, events }: { current?: { id: st
       <button type="button" className={`ev${open ? " open" : ""}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <b>{current ? current.name : "Toate evenimentele"}</b>
         {current ? current.meta : null}
-        <i>C</i>
       </button>
       {open ? (
         <div className="sw-menu" role="menu">

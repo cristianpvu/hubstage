@@ -70,7 +70,8 @@ Dacă trecem pe Postgres mai târziu: schema e SQL simplu; FTS5 → `tsvector`, 
 
 ```
 app/                         rutele Next.js
-  login/                     formularul + animația cu valuri (autentificarea reală: de făcut)
+  login/, inregistrare/      intrare și creare cont (email + parolă), cu animația cu valuri
+proxy.ts                     trimite la /login cererile fără sesiune; sesiunea se verifică pe server (session.ts)
   evenimente/                lista: KPI, carduri cu afiș, filtre, căutare, tabelul celor trecute
   evenimente/nou             eveniment nou: culorile extrase din afiș, detalii, categorii, platforme (ciornă)
   evenimente/[id]/tablou     KPI, vânzări pe zile, harta sălii, platforme, „De rezolvat”, ultimele vânzări
@@ -100,6 +101,7 @@ src/server/
   calc/sales.ts              vânzări pe zile, categorii, rapoarte (doar cele confirmate intră în calcule)
   calc/decont.ts             așteptat (brut − comisionul din contract) vs. primit, pe virament și platformă
   calc/termene.ts            termenele declarațiilor, din regulile de tip „termen” (sau gol)
+  auth.ts, session.ts        conturi, parole, sesiuni
   calc/bilet.ts              un bilet desfăcut pe taxe, din regulile verificate (Chitanță, Simulator)
   permits.ts, events.ts
 data/legal/                  sources.json, rules.json, permits.json (+ manual/ pentru texte fără API)
@@ -132,7 +134,9 @@ Modulele se ating doar prin `resolveRule()` și tabelele `sales_*`, deci se pot 
 - [ ] Decont: introducerea viramentelor primite (acum doar din seed) și a comisioanelor din contract în interfață.
 - [ ] Eveniment nou: salvarea afișului încărcat (acum se folosește doar pentru culori) și pașii 2–4.
 - [ ] Chitanță: exportul imaginilor și linkul public.
-- [ ] Autentificarea reală (login-ul are doar interfața).
+- [x] Conturi cu email și parolă (scrypt), sesiuni în baza de date, cookie httpOnly; regulile verificate poartă numele
+      utilizatorului logat.
+- [ ] Login cu Google, resetarea parolei.
 
 **Comun:** orice cifră juridică nouă = o regulă în `data/legal/rules.json`, citită prin `resolveRule()`. Niciodată o
 constantă în cod.
@@ -143,4 +147,3 @@ constantă în cod.
   752.590 lei din rapoartele confirmate, plus o captură Roticket de verificat și o diferență de comision la Entertix),
   marcate `demo` în `meta` / `extraction`.
 - Toate regulile sunt `neverificat`; de aceea Declarații arată doar goluri. E comportamentul corect până la verificare.
-- Autentificarea; numele verificatorului vine din formular.

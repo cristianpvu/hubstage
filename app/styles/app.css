@@ -194,20 +194,19 @@ textarea,input[type=text]{width:100%;background:var(--s2);border:1px solid var(-
 .search:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
 
 /* ── Selectorul de evenimente (dreapta sus) ── */
-header .sw{margin-left:auto;position:relative}
-header button.ev{margin-left:0;background:none;font:inherit;font-size:14px;cursor:pointer;color:var(--m)}
+header .hd-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+header .sw{position:relative}
+header button.ev{margin-left:0;background:none;font:inherit;font-size:14px;cursor:pointer;color:var(--m);padding:8px 12px 8px 16px}
 header button.ev:hover,header button.ev.open{background:rgba(255,255,255,.04)}
 header button.ev::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--m);border-bottom:1.5px solid var(--m);transform:rotate(45deg) translateY(-2px);margin:0 4px 0 2px;order:2;transition:transform .15s}
 header button.ev.open::after{transform:rotate(-135deg) translate(-2px,0)}
-header button.ev i{order:3}
 .sw-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:50;width:380px;max-height:min(560px,calc(100vh - 100px));overflow:auto;padding:6px;
   background:#1B1621;border:1px solid var(--l);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4);animation:swin .14s ease-out}
 @keyframes swin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sw-menu{animation:none}}
 .sw-all,.sw-it{display:grid;align-items:center;gap:12px;padding:9px 10px;border-radius:9px;color:var(--t)}
-.sw-all{grid-template-columns:34px 1fr;margin-bottom:4px;background:rgba(255,255,255,.035)}
+.sw-all{grid-template-columns:34px 1fr;margin-bottom:4px}
 .sw-all:hover,.sw-it:hover,.sw-all:focus-visible,.sw-it:focus-visible{background:rgba(255,255,255,.06);outline:none}
-.sw-all.on{box-shadow:inset 2px 0 0 var(--accent)}
 .sw-grid{width:34px;height:34px;border-radius:8px;background:color-mix(in srgb,var(--accent) 16%,transparent);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:9px}
 .sw-grid i{border-radius:2px;background:var(--accent)}
 .sw-all b,.sw-it b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -217,5 +216,18 @@ header button.ev i{order:3}
 .sw-it>span{min-width:0}
 .sw-it>i{width:10px;height:10px;border-radius:3px}
 .sw-it em{font-style:normal;color:var(--m);font-size:12px;font-variant-numeric:tabular-nums}
-.sw-it.on{background:rgba(255,255,255,.05)}
-.sw-it.on em::after{content:"";display:inline-block;width:5px;height:9px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);margin-left:10px;vertical-align:1px}
+.sw-it.on,.sw-all.on{background:rgba(255,255,255,.06)}
+
+header .acct{position:relative}
+header .av{width:38px;height:38px;border-radius:50%;border:1px solid var(--l);background:var(--t);color:var(--bg);display:grid;place-items:center;font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:0}
+header button.av:hover,header button.av.open{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+header button.av:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:50;width:260px;padding:6px;background:#1B1621;border:1px solid var(--l);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.4);animation:swin .14s ease-out}
+@media (prefers-reduced-motion:reduce){.acct-menu{animation:none}}
+.acct-menu .who{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--l);margin-bottom:6px}
+.acct-menu .who span:last-child{min-width:0}
+.acct-menu .who b{display:block;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu .who small{display:block;color:var(--m);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu .av.big{width:38px;height:38px;border-radius:50%;background:var(--t);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
+.acct-menu .out{width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:9px 10px;color:var(--t);font:inherit;font-size:13.5px;cursor:pointer}
+.acct-menu .out:hover,.acct-menu .out:focus-visible{background:rgba(255,92,108,.1);color:#FF8A96;outline:none}

@@ -1,5 +1,6 @@
 "use server";
 
+import { requireUser } from "@/server/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { verifyRule, rejectRule } from "@/server/legal/rules";
@@ -7,11 +8,10 @@ import { proposeRule } from "@/server/legal/propose";
 import { syncSource } from "@/server/legal/sync";
 import { ask, type AskResult } from "@/server/legal/ask";
 
-// TODO(auth): până există autentificare, numele verificatorului vine din formular. În producție, din sesiune.
-
 export async function verifyAction(form: FormData) {
+  const user = await requireUser();
   const id = String(form.get("id"));
-  const r = verifyRule(id, String(form.get("by") ?? ""), {
+  const r = verifyRule(id, user.name, {
     quote: String(form.get("quote") ?? ""),
     sourceRef: String(form.get("ref") ?? "") || undefined,
     value: form.get("value") ? JSON.parse(String(form.get("value"))) : undefined,
@@ -22,16 +22,19 @@ export async function verifyAction(form: FormData) {
 }
 
 export async function rejectAction(form: FormData) {
-  rejectRule(String(form.get("id")), String(form.get("by") || "anonim"), String(form.get("reason") || "respins din Surse"));
+  const user = await requireUser();
+  rejectRule(String(form.get("id")), user.name, String(form.get("reason") || "respins din Surse"));
   revalidatePath("/surse");
 }
 
 export async function proposeAction(form: FormData) {
+  await requireUser();
   await proposeRule(String(form.get("id")));
   revalidatePath("/surse");
 }
 
 export async function syncAction(form: FormData) {
+  await requireUser();
   await syncSource(String(form.get("id")));
   revalidatePath("/surse");
 }

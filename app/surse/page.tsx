@@ -119,7 +119,6 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
                         <div className="row">
                           <input type="text" name="ref" defaultValue={r.source_ref ?? ""} placeholder="art. / alin." />
                           <input type="text" name="value" defaultValue={r.value ?? ""} placeholder="valoare JSON" />
-                          <input type="text" name="by" placeholder="Numele tău" required />
                         </div>
                         <button className="btn">Confirm pe citat</button>
                       </form>
