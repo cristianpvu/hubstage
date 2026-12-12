@@ -41,3 +41,8 @@
 .pg-bani .rates-mini summary span{color:var(--m)}
 .pg-bani .rates-mini summary em{font-style:normal;color:var(--t);font-weight:600}
 .pg-bani .rates-mini .more{margin-left:auto;color:var(--m);font-size:12px}
+.pg-bani .proj-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0 0}
+.pg-bani .proj-strip div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--l);border-radius:12px;padding:12px 14px}
+.pg-bani .proj-strip span{color:var(--m);font-size:11.5px}
+.pg-bani .proj-strip b{font-family:var(--disp);font-size:22px;font-weight:800}
+.pg-bani .proj-strip em{font-style:normal;color:var(--m);font-size:11.5px}

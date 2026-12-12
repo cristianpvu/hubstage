@@ -61,6 +61,8 @@ export type ChannelCash = {
   platformId: string; name: string; color: string | null; own: boolean;
   gross: number; outstanding: number; commission: number; owed: number; received: number; atPlatform: number;
   nextPayout: string | null; payoutRule: string;
+  /** Câte zile ține platforma banii, în medie ponderată cu suma: de la vânzare până la virament (primit sau programat). */
+  holdDays: number | null;
 };
 
 export type CashFlowWeek = { week: string; inflow: number; outflow: number; balance: number; items: string[] };
@@ -89,6 +91,11 @@ export function cash(e: EventRow, now: string): Cash {
   // Viramentele pot fi în altă monedă (a contractului); aici totul e în lei, ca declarațiile, la cursul BNR de azi.
   const ron = (amount: number, cur: string) => { const c = convert(amount, cur, "RON", now); return c.ok ? c.amount : amount; };
 
+  const hold = new Map((db.prepare(
+    `SELECT l.platform_id pid, SUM(l.gross * (julianday(COALESCE(p.received_on, p.due_on)) - julianday(l.sold_on))) / SUM(l.gross) d
+     FROM sales_lines l JOIN payouts p ON p.report_id = l.report_id JOIN sales_reports r ON r.id = l.report_id AND r.status = 'confirmat'
+     WHERE l.event_id = ? AND l.sold_on IS NOT NULL AND COALESCE(p.received_on, p.due_on) IS NOT NULL GROUP BY l.platform_id`,
+  ).all(e.id) as { pid: string; d: number }[]).map((r) => [r.pid, Math.round(r.d)]));
   const channels: ChannelCash[] = rep.platforms.map((p) => {
     const own = kinds.get(p.platformId) === "proprie";
     const outstanding = r2(plans.filter((x) => x.platform_id === p.platformId && x.financer === "organizator" && x.status !== "anulat")
@@ -105,7 +112,7 @@ export function cash(e: EventRow, now: string): Cash {
     if (!own && days == null) missingTerms.push(p.name);
     const final = iso(at(eventDay) + (days ?? 7) * DAY);
     return {
-      platformId: p.platformId, name: p.name, color: p.color, own, gross: p.gross, outstanding, commission, owed, received,
+      platformId: p.platformId, name: p.name, color: p.color, own, gross: p.gross, outstanding, commission, owed, received, holdDays: own ? 0 : hold.get(p.platformId) ?? null,
       atPlatform: own ? 0 : r2(Math.max(0, owed - received)),
       nextPayout: own ? null : pending[0] ?? final,
       payoutRule: own ? "bani direct la tine" : days == null ? "termen de plată necunoscut (presupunem 7 zile după eveniment)" : days === 0 ? "în ziua evenimentului" : `${days} zile după eveniment${c?.avans ? `, avans ${Math.round(c.avans)} lei` : ""}`,

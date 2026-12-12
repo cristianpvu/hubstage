@@ -3,6 +3,7 @@ import "../../../styles/pages/bani.css";
 import { Header } from "@/components/Header";
 import { requireEvent, pill } from "@/server/events";
 import { cash, plansOf } from "@/server/calc/bani";
+import { pace } from "@/server/calc/insights";
 import { metaOf } from "@/server/calc/sales";
 import { today } from "@/server/legal/rules";
 import { dayMonth, lei } from "@/components/format";
@@ -18,6 +19,11 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
   const event = await requireEvent(id);
   const now = today();
   const c = cash(event, now);
+  // Unde ajungi: vânzările estimate la eveniment (aceeași prognoză ca în Tablou), trecute prin aceleași procente.
+  const pc = pace(event, now);
+  const ratio = pc.sold ? pc.projected / pc.sold : 1;
+  const projSold = c.sold * ratio, projFree = c.free + (projSold - c.sold) * (c.sold ? (c.sold - c.commission - c.setAside) / c.sold : 0);
+  const slow = [...c.channels].filter((x) => x.holdDays != null && !x.own).sort((a, b) => (b.holdDays ?? 0) - (a.holdDays ?? 0));
   const m = metaOf(event);
   const late = plansOf(id).filter((p) => p.financer === "organizator" && p.status === "in_curs" && p.schedule.some((s) => !s.paid_on && s.due < now)).slice(0, 8);
 
@@ -82,6 +88,13 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
           {c.free < 0 ? <p className="warnline">Ai în cont mai puțin decât datorezi deja statului și artiștilor. Nu cheltui din banii de bilete până nu vine următorul virament.</p> : null}
         </div>
 
+        {pc.daysLeft > 0 && pc.sold ? (
+          <div className="proj-strip">
+            <div><span>Vânzări estimate la eveniment</span><b>{lei(Math.round(projSold))} lei</b><em>{pc.method === "pickup" ? `după forma vânzărilor la ${pc.basis.length} evenimente încheiate` : "la ritmul ultimei săptămâni"}</em></div>
+            <div><span>Liber de cheltuit după decontul final</span><b style={{ color: projFree >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(projFree))} lei</b><em>după comisioane, taxe și rezervă, la aceleași procente</em></div>
+            {slow.length > 1 ? <div><span>Cine îți ține banii cel mai mult</span><b>{slow[0].name}: {slow[0].holdDays} zile</b><em>față de {slow[slow.length - 1].name}: {slow[slow.length - 1].holdDays} zile · bun de pus pe masă la negocierea contractului</em></div> : null}
+          </div>
+        ) : null}
         <div className="g1">
           <div className="panel">
             <div className="ph2"><h3>Prognoza contului</h3><div className="r"><span className="sub">săptămână cu săptămână, până la 45 de zile după eveniment</span></div></div>
@@ -144,7 +157,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
           <div className="ph2"><h3>Pe canale</h3>{c.missingTerms.length ? <div className="r"><span className="tag warn">termen de plată lipsă: {c.missingTerms.join(", ")}</span></div> : null}</div>
           <div className="scroll">
             <table className="dt">
-              <thead><tr><th className="l">Canal</th><th>Vândut</th><th>La cumpărători</th><th>Comision</th><th>Ți se cuvine</th><th>Primit</th><th>La platformă</th><th className="l">Următorul virament</th><th className="l">Termen de plată (din contract)</th></tr></thead>
+              <thead><tr><th className="l">Canal</th><th>Vândut</th><th>La cumpărători</th><th>Comision</th><th>Ți se cuvine</th><th>Primit</th><th>La platformă</th><th>Ține banii</th><th className="l">Următorul virament</th><th className="l">Termen de plată (din contract)</th></tr></thead>
               <tbody>
                 {c.channels.map((ch) => (
                   <tr key={ch.platformId}>
@@ -155,6 +168,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
                     <td>{lei(Math.round(ch.owed))}</td>
                     <td>{lei(Math.round(ch.received))}</td>
                     <td><b>{ch.own ? "—" : lei(Math.round(ch.atPlatform))}</b></td>
+                    <td>{ch.own ? "0 zile" : ch.holdDays == null ? "—" : `${ch.holdDays} zile`}</td>
                     <td className="l">{ch.nextPayout ? ch.atPlatform > 0 && ch.nextPayout < now ? <span className="tag bad">întârziat din {dayMonth(ch.nextPayout)}</span> : dayMonth(ch.nextPayout) : "—"}</td>
                     <td className="l">
                       {ch.own ? <span className="sub2">{ch.payoutRule}</span> : (
@@ -170,7 +184,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
                 ))}
                 <tr>
                   <td className="l"><b>Total</b></td><td><b>{lei(Math.round(c.sold))}</b></td><td>{lei(Math.round(c.outstanding))}</td><td>{lei(Math.round(c.commission))}</td>
-                  <td>{lei(Math.round(c.collected - c.commission))}</td><td><b>{lei(Math.round(c.inBank))}</b></td><td><b>{lei(Math.round(c.atPlatform))}</b></td><td /><td />
+                  <td>{lei(Math.round(c.collected - c.commission))}</td><td><b>{lei(Math.round(c.inBank))}</b></td><td><b>{lei(Math.round(c.atPlatform))}</b></td><td /><td /><td />
                 </tr>
               </tbody>
             </table>
