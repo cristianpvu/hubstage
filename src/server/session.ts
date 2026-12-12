@@ -33,3 +33,20 @@ export async function endSession(): Promise<void> {
   if (token) deleteSession(token);
   jar.delete(SESSION_COOKIE);
 }
+
+/**
+ * Echipa HubStage (camera de control juridică: surse, reguli, sincronizare). Organizatorii nu văd Surse și nu
+ * declanșează sincronizări: totul rulează automat, iar ei văd doar rezultatul, cu proveniența lui.
+ * HUBSTAGE_ADMINS = emailurile echipei, separate prin virgulă.
+ */
+export function isAdmin(user: { email: string } | null): boolean {
+  if (!user) return false;
+  const admins = (process.env.HUBSTAGE_ADMINS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  return admins.includes(user.email.toLowerCase());
+}
+
+export async function requireAdmin(): Promise<User> {
+  const user = await requireUser();
+  if (!isAdmin(user)) redirect("/evenimente");
+  return user;
+}

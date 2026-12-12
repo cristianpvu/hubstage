@@ -8,17 +8,27 @@
       "rule_id": "isu.aviz.cand",
       "depends_on": [],
       "documents": [
-        { "nume": "Scenariu de securitate la incendiu" },
-        { "nume": "Planul amplasamentului, cu căile de evacuare" }
+        {
+          "nume": "Scenariu de securitate la incendiu"
+        },
+        {
+          "nume": "Planul amplasamentului, cu căile de evacuare"
+        }
       ]
     },
     {
       "id": "primarie",
-      "name": "Acordul / autorizația primăriei pentru desfășurare",
+      "name": "Declarația prealabilă la primărie (adunări publice în aer liber)",
       "authority": "Primăria localității",
       "rule_id": "primarie.acord.cand",
-      "depends_on": ["isu"],
-      "documents": [{ "nume": "Cerere tip a primăriei" }, { "nume": "Dovada avizului ISU" }]
+      "depends_on": [
+        "isu"
+      ],
+      "documents": [
+        {
+          "nume": "Declarația prealabilă (doar dacă evenimentul nu e scutit)"
+        }
+      ]
     },
     {
       "id": "paza",
@@ -26,7 +36,14 @@
       "authority": "Poliția / Jandarmeria",
       "rule_id": "paza.plan.cand",
       "depends_on": [],
-      "documents": [{ "nume": "Contract cu firma de pază licențiată" }, { "nume": "Planul de pază" }]
+      "documents": [
+        {
+          "nume": "Contract cu firma de pază licențiată"
+        },
+        {
+          "nume": "Planul de pază"
+        }
+      ]
     },
     {
       "id": "fiscalizare",
@@ -34,7 +51,11 @@
       "authority": "Compartimentul de impozite și taxe locale",
       "rule_id": "bilete.fiscalizare",
       "depends_on": [],
-      "documents": [{ "nume": "Cerere de înregistrare a seriilor de bilete" }]
+      "documents": [
+        {
+          "nume": "Cerere de înregistrare a seriilor de bilete"
+        }
+      ]
     }
   ]
 }

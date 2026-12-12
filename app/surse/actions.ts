@@ -1,6 +1,6 @@
 "use server";
 
-import { requireUser } from "@/server/session";
+import { requireAdmin as requireUser } from "@/server/session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { verifyRule, rejectRule } from "@/server/legal/rules";

@@ -163,5 +163,44 @@
       "ucmr-ada"
     ],
     "check_every_h": 24
+  },
+  {
+    "id": "norme-timbre-2003",
+    "title": "Normele metodologice privind perceperea, încasarea, utilizarea, evidența și controlul destinației sumelor rezultate din aplicarea timbrelor (Ordinul MC nr. 2.823/2003), forma consolidată",
+    "kind": "norma",
+    "issuer": "Ministerul Culturii și Ministerul Finanțelor",
+    "adapter": "portal_link",
+    "locator": {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/48266",
+      "titlu_referinta": "Normele metodologice privind perceperea, încasarea, utilizarea, evidenţa şi controlul destinaţiei sumelor rezultate din aplicarea timbrului"
+    },
+    "official_url": "https://legislatie.just.ro/Public/DetaliiDocument/48266",
+    "topics": [
+      "timbre",
+      "termene",
+      "beneficiari"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "orda-hotarare-arbitrala-1-2016",
+    "title": "Hotărârea arbitrală nr. 1/2016: Metodologia privind remunerația datorată artiștilor interpreți și producătorilor de fonograme pentru comunicarea publică a fonogramelor în scop ambiental și lucrativ (CREDIDAM, UPFR)",
+    "kind": "metodologie",
+    "issuer": "Oficiul Român pentru Drepturile de Autor",
+    "adapter": "portal_link",
+    "locator": {
+      "url": "https://legislatie.just.ro/Public/DetaliiDocument/176131",
+      "titlu_referinta": "Metodologiei privind remuneraţia datorată artiştilor interpreţi sau executanţi şi producătorilor de fonograme pentru comunicarea publică a fonogramelor",
+      "urmeaza": [
+        "METODOLOGIA"
+      ]
+    },
+    "official_url": "https://legislatie.just.ro/Public/DetaliiDocument/176131",
+    "topics": [
+      "drepturi-autor",
+      "credidam",
+      "upfr"
+    ],
+    "check_every_h": 24
   }
 ]

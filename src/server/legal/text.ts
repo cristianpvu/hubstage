@@ -56,6 +56,9 @@ export function containsQuote(text: string, quote: string): boolean {
 
 export type Chunk = { ref: string; text: string };
 
+/** Crește la orice schimbare în chunkByArticle: sursele existente se reindexează automat (sync.reindexIfNeeded). */
+export const CHUNKER_VERSION = 2;
+
 /**
  * Taie un act pe articole („Articolul 12” / „Art. 12”). Ce e înainte de primul articol devine „preambul”.
  * Un articol foarte lung se împarte pe alineate, ca un citat să trimită la o bucată mică, ușor de verificat de un om.
@@ -82,11 +85,24 @@ export function chunkByArticle(text: string, maxLen = 4000): Chunk[] {
   return out;
 }
 
+/**
+ * Un articol (sau un act fără articole: norme, metodologii) prea lung se împarte pe alineate, apoi, dacă tot e prea
+ * lung, pe bucăți de câteva mii de caractere, la capăt de rând. Niciun text nu se pierde: tot ce e în act trebuie să
+ * poată fi găsit și citat.
+ */
 function splitLong(ref: string, body: string, maxLen: number): Chunk[] {
   if (body.length <= maxLen) return [{ ref, text: body }];
-  const parts = body.split(/\n(?=\(\d+\))/);
-  return parts.map((p) => {
+  const out: Chunk[] = [];
+  for (const p of body.split(/\n(?=\(\d+\))/)) {
     const alin = p.match(/^\((\d+)\)/);
-    return { ref: alin ? `${ref} alin. (${alin[1]})` : ref, text: p.slice(0, maxLen * 2) };
-  });
+    const r = alin ? `${ref} alin. (${alin[1]})` : ref;
+    if (p.length <= maxLen) { out.push({ ref: r, text: p }); continue; }
+    let buf = "", k = 1;
+    for (const line of p.split("\n")) {
+      if (buf && buf.length + line.length + 1 > maxLen) { out.push({ ref: `${r} (partea ${k++})`, text: buf }); buf = ""; }
+      buf = buf ? `${buf}\n${line}` : line;
+    }
+    if (buf) out.push({ ref: k > 1 ? `${r} (partea ${k})` : r, text: buf });
+  }
+  return out;
 }

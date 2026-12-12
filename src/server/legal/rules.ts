@@ -11,7 +11,7 @@ export type RuleRow = {
   valid_from: string | null; valid_to: string | null; note: string | null; verification: string | null; presentation: string | null; updated_at: string;
 };
 
-export type Presentation = { declaratie?: string; autoritate?: string; ordine?: number };
+export type Presentation = { declaratie?: string; autoritate?: string; ordine?: number; eticheta?: string };
 
 /**
  * Taxele (cote și sume fixe) care formează declarații, în ordinea de afișare. Vin din reguli, nu din cod: o taxă
@@ -26,7 +26,7 @@ export function declarationRules(): { declId: string; ruleId: string; label: str
     .map((r) => ({ r, p: json<Presentation>(r.presentation, {}) }))
     .filter(({ p }) => p.declaratie && p.declaratie !== "tva")
     .sort((a, b) => (a.p.ordine ?? 999) - (b.p.ordine ?? 999) || a.r.id.localeCompare(b.r.id))
-    .map(({ r, p }) => ({ declId: p.declaratie!, ruleId: r.id, label: shortLabel(r.label), authority: p.autoritate ?? "" }));
+    .map(({ r, p }) => ({ declId: p.declaratie!, ruleId: r.id, label: p.eticheta ?? shortLabel(r.label), authority: p.autoritate ?? "" }));
 }
 
 /** Regula de termen a unei declarații (kind = termen, aceeași declarație în prezentare). */

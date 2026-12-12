@@ -49,7 +49,7 @@ export default async function Avize({ params }: { params: Promise<{ id: string }
                     <td className="l">{p.dependsOn.length ? p.dependsOn.map(name).join(", ") : "—"}</td>
                     <td className="l" style={{ whiteSpace: "normal", maxWidth: 300 }}>{p.documents.length ? p.documents.map((d) => d.nume).join(", ") : "—"}</td>
                     <td className="l" style={{ whiteSpace: "normal", maxWidth: 420 }}>{p.rule.ok ? <Provenance from={p.rule.from} /> : <Gap text={p.rule.gap} />}</td>
-                    <td className="l"><span className={`tag ${p.status === "obligatoriu" ? "ok" : "warn"}`}>{p.status === "obligatoriu" ? "obligatoriu" : "de confirmat"}</span></td>
+                    <td className="l"><span className={`tag ${p.status === "obligatoriu" ? "warn" : p.status === "nu_e_necesar" ? "ok" : "bad"}`}>{p.status === "obligatoriu" ? "obligatoriu" : p.status === "nu_e_necesar" ? "nu e necesar" : "de confirmat"}</span></td>
                   </tr>
                 ))}
               </tbody>

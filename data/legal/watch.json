@@ -1,19 +1,61 @@
 {
-  "_citeste": "Căutările periodice pe Portal Legislativ (descoperirea, src/server/legal/discover.ts). Fiecare act găsit, nou și neevaluat, e clasificat (AI, validat în cod): dacă privește taxele, timbrele, drepturile de autor, avizele sau biletele la evenimente, devine sursă, iar regulile propuse trec prin verificarea automată înainte de orice calcul. O temă nouă de urmărit se adaugă aici.",
+  "_citeste": "Căutările periodice pe Portal Legislativ (descoperirea, src/server/legal/discover.ts). Fiecare act găsit, nou și neevaluat, e clasificat (AI, validat în cod): dacă privește taxele, timbrele, drepturile de autor, avizele sau biletele la evenimente, devine sursă, iar regulile propuse trec prin verificarea automată înainte de orice calcul. O temă nouă de urmărit se adaugă aici. Căutările se trimit Portalului cu diacriticele lui (ş, ţ cu sedilă), automat.",
   "queries": [
-    { "text": "timbrul muzical", "tema": "timbre" },
-    { "text": "timbrul cultural", "tema": "timbre" },
-    { "titlu": "Legii nr. 35/1994", "tema": "timbre" },
-    { "text": "impozitul pe spectacole", "tema": "impozit local" },
-    { "text": "bilete de intrare spectacole", "tema": "bilete" },
-    { "text": "comunicarea publică a operelor muzicale spectacole", "tema": "drepturi de autor" },
-    { "text": "metodologia remunerație spectacole festivaluri", "tema": "drepturi de autor" },
-    { "text": "remunerație echitabilă artiști interpreți fonograme", "tema": "drepturi de autor" },
-    { "text": "Crucii Roșii timbru bilete", "tema": "timbre" },
-    { "text": "cota redusă TVA bilete", "tema": "TVA" },
-    { "text": "măsuri fiscal-bugetare Codul fiscal", "tema": "TVA și impozite" },
-    { "text": "securitate la incendiu manifestări publice", "tema": "avize" },
-    { "text": "organizarea spectacolelor în aer liber", "tema": "avize" },
-    { "text": "evenimente sportive bilete", "tema": "sport" }
+    {
+      "text": "timbrul muzical",
+      "tema": "timbre"
+    },
+    {
+      "text": "timbrul cultural",
+      "tema": "timbre"
+    },
+    {
+      "titlu": "Legii nr. 35/1994",
+      "tema": "timbre"
+    },
+    {
+      "text": "impozitul pe spectacole",
+      "tema": "impozit local"
+    },
+    {
+      "text": "bilete de intrare spectacole",
+      "tema": "bilete"
+    },
+    {
+      "text": "comunicarea publică a operelor muzicale spectacole",
+      "tema": "drepturi de autor"
+    },
+    {
+      "text": "metodologia remunerație spectacole festivaluri",
+      "tema": "drepturi de autor"
+    },
+    {
+      "text": "remunerație echitabilă artiști interpreți fonograme",
+      "tema": "drepturi de autor"
+    },
+    {
+      "text": "Crucii Roșii timbru bilete",
+      "tema": "timbre"
+    },
+    {
+      "text": "cota redusă TVA bilete",
+      "tema": "TVA"
+    },
+    {
+      "text": "măsuri fiscal-bugetare Codul fiscal",
+      "tema": "TVA și impozite"
+    },
+    {
+      "text": "securitate la incendiu manifestări publice",
+      "tema": "avize"
+    },
+    {
+      "text": "organizarea spectacolelor în aer liber",
+      "tema": "avize"
+    },
+    {
+      "text": "evenimente sportive bilete",
+      "tema": "sport"
+    }
   ]
 }

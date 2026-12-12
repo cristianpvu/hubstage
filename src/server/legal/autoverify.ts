@@ -44,7 +44,9 @@ const VALUE_SHAPE: Record<string, string> = {
     '"procent": z}], "mod_trepte": "pe_transe" dacă fiecare tranșă are cota ei sau "pe_total" dacă întreaga bază ia cota ' +
     'treptei în care cade, plus "baza"}. Valorile în lei ca numere (500000, nu „500.000”).',
   suma_fixa: '{"lei_per_bilet": număr}',
-  termen: '{"zi": număr, "luna": "urmatoare" | "trimestru_urmator" | ...} — termenul de plată / depunere, cum îl scrie legea',
+  termen: '{"zi": număr, "luna": "urmatoare" | "trimestru_urmator" | ...} — termenul de plată / depunere, cum îl scrie legea; ' +
+    'dacă textul are o excepție pentru luna decembrie, adaugă "exceptie_decembrie": {"zi": număr, "luna": "ianuarie"}; ' +
+    'dacă termenul e în zile de la eveniment, {"zile_dupa": număr}',
   cerinta: '{"obligatoriu": true} plus, dacă textul le dă, condițiile (ex. "capacitate_minima": număr)',
   prag: '{"valoare": număr, "unitate": "..."}',
 };
@@ -64,7 +66,7 @@ export type AutoVerifyResult = { ruleId: string; status: "verificat" | "in_coada
 export const numbersIn = (s: string) => new Set(
   (s.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g) ?? []).map((n) => Number(n.replace(/\./g, "").replace(",", "."))),
 );
-const NUMERIC_KEYS = ["procent", "procent_max", "lei_per_bilet", "zi", "valoare", "capacitate_minima"];
+const NUMERIC_KEYS = ["procent", "procent_max", "lei_per_bilet", "zi", "zile_dupa", "valoare", "capacitate_minima"];
 
 function parseValue(s: string): Record<string, unknown> | null {
   try {

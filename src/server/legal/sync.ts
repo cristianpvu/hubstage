@@ -4,6 +4,8 @@ import { getDb, tx, json } from "../db.ts";
 import { fetchAct, fetchConsolidated } from "./portal-legislativ.ts";
 import { chunkByArticle, containsQuote, htmlToText, normalize, sha256 } from "./text.ts";
 import { recordChange } from "./changes.ts";
+import { CHUNKER_VERSION } from "./text.ts";
+import { kvGet, kvSet } from "../kv.ts";
 
 // Sincronizarea cu realitatea: pentru fiecare sursă din registru aducem textul oficial actual, îl comparăm (hash) cu
 // ultima versiune și, dacă s-a schimbat, salvăm versiunea nouă, o reindexăm și verificăm fiecare regulă sprijinită pe
@@ -67,7 +69,13 @@ async function fetchSource(s: SourceRow): Promise<Fetched> {
     }
     case "portal_link": {
       // Act găsit de descoperire: îl aducem după linkul exact de pe Portal (merge și pentru acte fără număr).
-      const page = await fetchConsolidated(String(loc.url));
+      let page = await fetchConsolidated(String(loc.url));
+      // urmeaza: documente legate, după etichetă (ex. hotărârea arbitrală → „METODOLOGIA”, cu tabelele de cote)
+      for (const label of Array.isArray(loc.urmeaza) ? (loc.urmeaza as string[]) : []) {
+        const next = page.refs.find((r) => r.label.toUpperCase() === label.toUpperCase());
+        if (!next) throw new Error(`pagina ${page.url} nu are documentul legat „${label}”`);
+        page = await fetchConsolidated(next.url);
+      }
       if (page.articles < 1 && page.text.length < 500) throw new Error(`pagina ${loc.url} nu conține textul actului`);
       return { text: page.text, inForceFrom: page.consolidatedOn, officialUrl: page.url };
     }
@@ -187,6 +195,7 @@ function recheckRules(sourceId: string, versionId: number, text: string): string
 
 /** Sincronizează sursele scadente (sau toate, cu force). */
 export async function syncDue(force = false): Promise<SyncResult[]> {
+  reindexIfNeeded();
   const db = getDb();
   const due = db
     .prepare(
@@ -198,4 +207,28 @@ export async function syncDue(force = false): Promise<SyncResult[]> {
   const out: SyncResult[] = [];
   for (const { id } of due) out.push(await syncSource(id)); // pe rând: serviciul public nu trebuie încărcat
   return out;
+}
+
+/**
+ * Reindexează versiunile curente când s-a schimbat felul în care tăiem textele (CHUNKER_VERSION), fără să aștepte
+ * ca legea să se schimbe. Rulează la fiecare sincronizare; nu face nimic dacă indexul e deja la zi.
+ */
+export function reindexIfNeeded(force = false): number {
+  if (!force && Number(kvGet("legal.chunker_version") ?? 0) === CHUNKER_VERSION) return 0;
+  const db = getDb();
+  const versions = db.prepare("SELECT id, source_id, text FROM legal_source_versions WHERE is_current = 1").all() as { id: number; source_id: string; text: string }[];
+  tx((db) => {
+    for (const v of versions) {
+      db.prepare("DELETE FROM legal_chunks_fts WHERE source_id = ?").run(v.source_id);
+      db.prepare("DELETE FROM legal_chunks WHERE version_id = ?").run(v.id);
+      const addChunk = db.prepare("INSERT INTO legal_chunks (version_id, source_id, ref, text) VALUES (?, ?, ?, ?)");
+      const addFts = db.prepare("INSERT INTO legal_chunks_fts (text, ref, source_id, chunk_id) VALUES (?, ?, ?, ?)");
+      for (const c of chunkByArticle(v.text)) {
+        const id = Number(addChunk.run(v.id, v.source_id, c.ref, c.text).lastInsertRowid);
+        addFts.run(c.text, c.ref, v.source_id, id);
+      }
+    }
+  });
+  kvSet("legal.chunker_version", String(CHUNKER_VERSION));
+  return versions.length;
 }

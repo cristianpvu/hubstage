@@ -42,7 +42,7 @@ test("taxa: „se adaugă la preț”, bază fără TVA, sumă fixă, domeniu de
   const sport = computeTax({ procent: 1, se_adauga_la_pret: true }, { appliesTo: ["sport"] }, { ...x, eventKind: "concert" });
   assert.ok(sport.ok && sport.amount === 0 && !sport.applies);
   const max = computeTax({ procent_max: 2 }, all, x);
-  assert.ok(!max.ok);
+  assert.ok(max.ok && max.bound && max.amount === 166.94 && /cel mult/.test(max.formula));
 });
 
 test("articolele atinse de un act modificator: din titlu, apoi din text", async () => {
@@ -148,4 +148,11 @@ test("contact: o simplă adresă de contact nu e acceptată ca instrucțiune de 
   const pages = new Map([["https://www.impozitelocale1.ro/contact/", page]]);
   const r = acceptContact({ gasit: true, email: "registratura@primarias1.ro", citat: page, pagina: "https://www.impozitelocale1.ro/contact/" }, pages, "impozitelocale1.ro");
   assert.match(r!, /depunere/);
+});
+
+test("termen cu excepție pentru decembrie (timbrele: 20 ale lunii, decembrie → 31 ianuarie)", async () => {
+  const { dueFrom } = await import("../src/server/filings/plan.ts");
+  const v = { zi: 20, luna: "urmatoare", exceptie_decembrie: { zi: 31, luna: "ianuarie" } };
+  assert.equal(dueFrom(v, "2026-11-10T19:00:00"), "2026-12-20");
+  assert.equal(dueFrom(v, "2026-12-16T19:30:00"), "2027-01-31");
 });
