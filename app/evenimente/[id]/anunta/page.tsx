@@ -7,11 +7,13 @@ import { announceDrafts } from "@/server/announce";
 import { messagesOf } from "@/server/channels";
 import { dateRo } from "@/components/format";
 import { announceAction } from "./actions";
+import { Lansare } from "./Lansare";
+import { today } from "@/server/legal/rules";
 
 export const dynamic = "force-dynamic";
 
 // După crearea evenimentului: anunță platformele, contabilul, sala și partenerii dintr-un singur ecran.
-export default async function Anunta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ trimise?: string; fara?: string; eroare?: string }> }) {
+export default async function Anunta({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ trimise?: string; fara?: string; eroare?: string; ok?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const user = await requireUser();
@@ -21,18 +23,22 @@ export default async function Anunta({ params, searchParams }: { params: Promise
 
   return (
     <>
-      <Header event={pill(event)} />
+      <Header event={pill(event)} active="anunta" />
       <div className="wrap pg-anunta">
         <div className="ph">
           <div>
-            <h1>Anunță pe toată lumea</h1>
-            <p>Mesajele sunt gata scrise. Le poți modifica, debifa sau adăuga adrese; pleacă toate cu un singur buton, de la HubStage, în numele tău.</p>
+            <h1>Lansare</h1>
+            <p>Pune evenimentul live pe toate canalele: verifici ce lipsește, scrii prezentarea o dată, anunți pe toată lumea dintr-un buton și urmărești fiecare canal până se vând bilete.</p>
           </div>
           <div><Link className="btn ghost" href={`/evenimente/${id}/tablou`}>Sari peste, mergi la tablou</Link></div>
         </div>
         {sp.trimise ? <p className="tag ok" style={{ marginBottom: 12 }}>Trimise {sp.trimise} mesaje (simulare){sp.fara ? ` · fără adresă: ${sp.fara}` : ""}</p> : null}
         {sp.eroare ? <p className="tag bad" style={{ marginBottom: 12 }}>{sp.eroare}</p> : null}
+        {sp.ok ? <p className="tag ok" style={{ marginBottom: 12 }}>{sp.ok}</p> : null}
 
+        <Lansare event={event} userId={user.id} now={today()} />
+
+        <div className="ph2" style={{ margin: "22px 0 10px" }}><h3>Anunță pe toată lumea</h3><div className="r"><span className="sub">mesajele sunt gata scrise; pleacă toate cu un singur buton, de la HubStage, în numele tău</span></div></div>
         <form action={announceAction.bind(null, id)}>
           <div className="drafts">
             {drafts.map((d) => (

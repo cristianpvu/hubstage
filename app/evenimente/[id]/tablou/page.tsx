@@ -17,6 +17,8 @@ import { targetAction, momentAction, removeMomentAction, revokeShareAction, week
 import { shareToken, SHARE_SCOPES } from "@/server/public-link";
 import { periodOf, previous, stats } from "@/server/calc/perioade";
 import { PeriodCompare } from "@/components/PeriodCompare";
+import { launchSummary } from "@/server/publicare";
+import { currentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -165,6 +167,11 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   }
   for (const p of dec.platforms.filter((x) => x.status === "fara_contract")) {
     todos.push({ href: `/evenimente/${id}/decont`, ic: "%", tone: "o", title: `${p.name}: lipsește comisionul din contract`, sub: "Fără el nu putem verifica decontul", tag: "contract", tagTone: "" });
+  }
+  // Lansarea: canalele care nu vând încă (cerute, configurate sau respinse).
+  const launch = upcoming ? launchSummary(event, (await currentUser())?.id ?? 0, now) : null;
+  if (launch?.notLive.length) {
+    todos.push({ href: `/evenimente/${id}/anunta#lansare`, ic: String(launch.notLive.length), tone: "a", title: `${launch.notLive.join(", ")}: nu e încă live`, sub: launch.blocking ? `${launch.blocking} lucruri de rezolvat înainte de publicare` : "Pune linkul de bilete când platforma confirmă", tag: "lansare", tagTone: "warn" });
   }
 
   const q = (o: Record<string, string | number | undefined>) => {

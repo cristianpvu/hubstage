@@ -24,10 +24,11 @@
     {
       "id": "anunta",
       "pagina": "/anunta",
-      "titlu": "Anunță pe toată lumea",
-      "text": "După ce creezi un eveniment, ecranul Anunță pe toată lumea are mesajele gata scrise pentru fiecare platformă de ticketing, pentru contabil, pentru sală și pentru parteneri. Le poți modifica, debifa sau completa cu adrese, apoi pleacă toate cu un singur buton, de la HubStage, în numele tău. Mesajul către platforme cere configurarea evenimentului, accesul la rapoarte, comisionul, termenul de plată și o persoană de contact. În modul demo nimic nu pleacă: mesajele se păstrează, marcate simulat.",
+      "titlu": "Lansare: publicarea pe toate canalele",
+      "text": "Lansare (fostul Anunță) te duce de la eveniment creat la bilete în vânzare peste tot. Sus vezi câte canale sunt live și ce blochează publicarea: dată, loc, capacitate, prețuri, comision și termen de plată pe fiecare platformă, cote care nu depășesc capacitatea, descriere și afiș. Pachetul de listare are o singură descriere, scrisă o dată, cu variante pe lungimi și export JSON sau CSV pentru platforme. Fiecare canal are o stare: cerută, configurată, live (cu linkul de bilete) sau respinsă; când trece pe live, HubStage creează automat un link de tracking pentru marketing. Cotele pe canal arată cât s-a vândut din fiecare și sugerează mutarea biletelor de la canalele lente la cele care se termină. Mai jos, mesajele gata scrise către platforme, contabil, sală și parteneri pleacă cu un singur buton.",
       "intrebari": [
-        "Cum anunț toate platformele deodată?"
+        "Cum public evenimentul pe toate platformele?",
+        "Cum împart biletele între platforme?"
       ]
     },
     {
