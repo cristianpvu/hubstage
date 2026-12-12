@@ -6,7 +6,7 @@ import { venuesFile, zoneCapacities } from "./venues.ts";
 // Aici NU există nicio cotă legală: comisioanele sunt termeni contractuali cu platformele (date ale evenimentului),
 // iar taxele se calculează doar din regulile verificate (src/server/legal/rules.ts).
 
-export const DEMO_VERSION = 5;
+export const DEMO_VERSION = 6;
 
 type Cat = { name: string; price: number; capacity: number };
 type Contract = { procent: number; ref: string; moneda?: string };
@@ -22,6 +22,8 @@ type DemoEvent = {
   pendingPlatforms?: string[]; reviewLast?: string;
   /** Momente de marketing (pe graficul de ritm din Tablou) și ținta organizatorului. */
   momente?: { data: string; eticheta: string }[]; tinta?: { bilete?: number; lei?: number };
+  /** Abonamente vândute în rate (câte planuri), pentru ecranul Bani. */
+  installments?: number;
   /** Sala cu loc numerotat: categoriile sunt zonele ei, cu prețul de aici și locurile din hartă. */
   hall?: { id: string; prices: Record<string, number> };
 };
@@ -78,7 +80,7 @@ const EVENTS: DemoEvent[] = [
       { platform: "roticket", tickets: 380, retained: 6, kind: "captura" },
     ],
     from: "2026-11-20", to: "2026-12-12", peak: "2026-11-27",
-    momente: [{ data: "2026-11-26", eticheta: "Anunț line-up" }], tinta: { bilete: 10000, lei: 2200000 },
+    installments: 140, momente: [{ data: "2026-11-26", eticheta: "Anunț line-up" }], tinta: { bilete: 10000, lei: 2200000 },
   },
   {
     id: "om-la-luna", name: "Om la Lună", venue: "TNB, Sala Mare", city: "București", starts_at: "2027-02-14T19:00:00",
@@ -110,7 +112,7 @@ const EVENTS: DemoEvent[] = [
       { platform: "entertix", tickets: 1250, retained: 7.2, kind: "xls" },
     ],
     from: "2026-11-01", to: "2026-12-12", peak: "2026-11-15",
-    momente: [{ data: "2026-11-14", eticheta: "Anunț headliner" }, { data: "2026-12-01", eticheta: "Early bird aproape gata" }],
+    installments: 90, momente: [{ data: "2026-11-14", eticheta: "Anunț headliner" }, { data: "2026-12-01", eticheta: "Early bird aproape gata" }],
   },
   {
     id: "simfonic-pop", name: "Simfonic Pop", venue: "Opera Națională București", city: "București", starts_at: "2026-10-12T20:00:00",
@@ -138,6 +140,34 @@ const EVENTS: DemoEvent[] = [
 ];
 
 // Generator determinist: aceleași date la fiecare inițializare.
+// Termene de plată demo (zile după eveniment), fictive ca restul contractelor demo.
+const PAYOUT_DAYS: Record<string, number> = { iabilet: 10, eventim: 30, entertix: 15, roticket: 14 };
+
+/** Planuri de rate demo: 3 rate lunare; o parte prin BNPL sau rate pe card (încasate integral), restul proprii. */
+function seedInstallments(db: DatabaseSync, e: DemoEvent) {
+  const r = rng(e.id.length * 7919 + (e.installments ?? 0));
+  const ins = db.prepare("INSERT INTO installment_plans (event_id, platform_id, category, financer, order_ref, tickets, total, schedule, status, demo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)");
+  const today = new Date().toISOString().slice(0, 10);
+  const ds = days(e.from, e.to);
+  const top = [...e.categories].sort((a, b) => b.price - a.price)[0];
+  for (let i = 0; i < (e.installments ?? 0); i++) {
+    const s = e.sales[Math.floor(r() * e.sales.length)];
+    const start = ds[Math.floor(r() * ds.length)];
+    const tickets = r() < 0.75 ? 1 : 2;
+    const total = top.price * tickets;
+    const x = r();
+    const financer = x < 0.6 ? "organizator" : x < 0.85 ? "bnpl" : "card";
+    const schedule = [0, 1, 2].map((k) => {
+      const due = new Date(Date.parse(start) + k * 30 * 86400000).toISOString().slice(0, 10);
+      const late = r() < 0.12;
+      return { due, amount: Math.round((total / 3) * 100) / 100, paid_on: due <= today && !late ? due : null };
+    });
+    const overdueLong = schedule.some((q) => !q.paid_on && Date.parse(today) - Date.parse(q.due) > 20 * 86400000);
+    const status = financer !== "organizator" || schedule.every((q) => q.paid_on) ? "achitat" : overdueLong && r() < 0.5 ? "anulat" : "in_curs";
+    ins.run(e.id, s.platform, top.name, financer, `CMD-${e.id.slice(0, 3).toUpperCase()}-${10400 + i}`, tickets, total, JSON.stringify(schedule), status);
+  }
+}
+
 function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
@@ -208,10 +238,12 @@ export function seedDemo(db: DatabaseSync) {
       demo: true, demoVersion: DEMO_VERSION, status: e.status, poster: e.poster, tagline: e.tagline,
       categories: e.categories, ...(e.momente ? { momente: e.momente } : {}), ...(e.tinta ? { tinta: e.tinta } : {}),
       // Adresele demo sunt pe domeniul rezervat .example: nu ajung la nimeni.
-      contracts: Object.fromEntries(Object.entries(e.contracts).map(([pid, c]) => [pid, { ...c, email: `decontari@${pid}.example` }])),
+      contracts: Object.fromEntries(Object.entries(e.contracts).map(([pid, c]) => [pid, { ...c, email: `decontari@${pid}.example`, plata_zile: PAYOUT_DAYS[pid] ?? 14 }])),
+      ...(e.kind === "festival" || e.capacity >= 10000 ? { rezerva_retur: 2 } : {}),
     };
     insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta), v?.id ?? null);
     if ((hasReports.get(e.id) as { n: number }).n === 0) seedSales(db, e);
+    if (e.installments && (db.prepare("SELECT COUNT(*) n FROM installment_plans WHERE event_id = ?").get(e.id) as { n: number }).n === 0) seedInstallments(db, e);
   }
 }
 
@@ -285,11 +317,13 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
       if (!tickets) return;
 
       // Viramentul: banii primiți pentru raportul ăsta (brut minus comisionul reținut efectiv de platformă).
-      const pending = (e.pendingPlatforms ?? []).includes(s.platform);
+      // Linkul public (iaBilet în demo) se decontează după eveniment, ca la majoritatea platformelor: banii stau la platformă.
+      const afterEvent = s.kind === "link" && e.starts_at.slice(0, 10) > new Date().toISOString().slice(0, 10);
+      const pending = afterEvent || (e.pendingPlatforms ?? []).includes(s.platform);
       const amount = Math.round((gross - Math.round(gross * s.retained) / 100) * 100) / 100;
       const ref = s.kind === "pdf" ? `SET-${dShort(end).replace(" ", "")}` : `OP ${String(50000 + Math.floor(r() * 40000))}`;
       const period = s.kind === "link" ? "toată vânzarea" : `${dShort(wk[0])} – ${dShort(end)}`;
-      const dueOn = pending ? iso(Date.parse(e.starts_at.slice(0, 10)) + 4 * DAY) : iso(Date.parse(end) + 2 * DAY);
+      const dueOn = afterEvent ? iso(Date.parse(e.starts_at.slice(0, 10)) + (PAYOUT_DAYS[s.platform] ?? 14) * DAY) : pending ? iso(Date.parse(e.starts_at.slice(0, 10)) + 4 * DAY) : iso(Date.parse(end) + 2 * DAY);
       payIns.run(e.id, s.platform, id, pending ? null : ref, period, dueOn, pending ? null : dueOn, pending ? null : amount, e.contracts[s.platform]?.moneda ?? cur);
     });
   }

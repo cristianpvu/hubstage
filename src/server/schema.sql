@@ -387,3 +387,24 @@ CREATE TABLE IF NOT EXISTS offers (
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (rfq_id, platform_id)
 );
+
+-- ───────────────────────── Bani: rate ─────────────────────────
+
+-- Bilete cumpărate în rate. Contează cine finanțează: în ratele proprii (organizator / platformă) banii vin pe măsură
+-- ce plătește cumpărătorul și riscul de neplată e al organizatorului; prin BNPL (TBI, Mokka…) sau rate pe card,
+-- finanțatorul plătește tot de la început și riscul e al lui. Fără date personale: doar numărul comenzii.
+CREATE TABLE IF NOT EXISTS installment_plans (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  platform_id   TEXT NOT NULL REFERENCES platforms(id),
+  category      TEXT,
+  financer      TEXT NOT NULL DEFAULT 'organizator', -- organizator | bnpl | card
+  order_ref     TEXT,
+  tickets       INTEGER NOT NULL DEFAULT 1,
+  total         REAL NOT NULL,
+  schedule      TEXT NOT NULL DEFAULT '[]',    -- JSON: [{due, amount, paid_on}]
+  status        TEXT NOT NULL DEFAULT 'in_curs', -- in_curs | achitat | anulat
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS installment_event ON installment_plans(event_id);

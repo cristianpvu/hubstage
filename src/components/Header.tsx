@@ -10,6 +10,7 @@ export type EventPill = { id: string; name: string; meta: string; badges?: { dec
 // Meniul unui eveniment; „Surse” apare doar acolo (și pe pagina Surse generală). „Avize” e ecranul nou față de prototip; restul sunt cele din design.
 const TABS = [
   ["tablou", "Tablou"],
+  ["bani", "Bani"],
   ["rapoarte", "Rapoarte"],
   ["canale", "Canale"],
   ["declaratii", "Declarații"],

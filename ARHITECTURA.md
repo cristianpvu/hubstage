@@ -273,3 +273,21 @@ monede) sau se convertesc explicit, la un curs cu zi și sursă, iar cursul folo
   în `data/legal/rules.json`, neverificată până o confirmă ciclul juridic). Până atunci, un eveniment cu vânzări în
   valută are golul pe declarațiile calculate din încasări (cele pe bilet rămân), iar Depunerile nu pleacă.
 - **Chitanță, Simulator:** în moneda evenimentului; sumele fixe pe bilet (în lei, din lege) se arată la cursul de azi.
+
+## Bani (poziția de numerar) și rate
+
+`src/server/calc/bani.ts` răspunde la „câți bani am acum și câți pot cheltui”. Vânzarea nu e bani în cont:
+- **Unde sunt banii:** vândut = în cont + la platforme (nevirați) + la cumpărători (rate) + comisioane.
+  - *În cont* = viramentele confirmate din Decont, avansurile din contract (`meta.contracts[pid].avans`) și vânzarea proprie.
+  - *La platforme* = ce ți se cuvine minus ce ai primit.
+- **Poți cheltui** = în cont − taxele și drepturile încă neplătite (Declarații minus plățile din Depuneri) − rezerva pentru retururi (`meta.rezerva_retur`, în %).
+- **Prognoza contului:** soldul pe săptămâni, până la 45 de zile după eveniment.
+  - Intrări: viramentele programate, decontul final la `plata_zile` după eveniment și ratele ajustate cu rata de neplată observată.
+  - Ieșiri: fiecare declarație la termenul ei.
+  - Arată săptămâna în care contul ar trece pe minus.
+- **Rate** (`installment_plans`):
+  - Contează cine finanțează. La ratele proprii (modelul Untold/iaBilet, Beach Please, Electric Castle) organizatorul primește banii pe măsură ce plătește cumpărătorul și poartă riscul de neplată; biletul se activează doar după ultima rată.
+  - Prin BNPL sau rate pe card, finanțatorul plătește tot de la început.
+  - Ecranul arată ce mai e de încasat, ratele întârziate (cu numărul comenzii, fără date personale), planurile anulate și biletele inactive la intrare.
+- Termenii de plată ai platformelor sunt termeni comerciali din contract, nu reguli legale. Lipsa lor se afișează, nu se presupune în tăcere.
+- Pagina Evenimente arată „Bani acum”, însumat pe toate evenimentele care încă au bani în mișcare.
