@@ -1,0 +1,68 @@
+{
+  "_citeste": "Pachet de obligații pentru o jurisdicție. Valorile NU se scriu aici: fiecare obligație e o regulă neverificată (valoare null) care devine verificată doar prin ciclul juridic, cu citatul literal din sursa oficială. Sursele sunt doar linkuri oficiale deschise efectiv în cercetare; o obligație fără sursă rămâne „în pregătire” până o găsim. 'tip': tva | taxa_locala | drepturi_autor | artisti_straini | raportare | moneda.",
+  "tara": "BG",
+  "nume": "Bulgaria",
+  "moneda": "EUR",
+  "ue": true,
+  "curs": {
+    "banca": "BCE",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+  },
+  "surse": [
+    {
+      "id": "bg-bce-euro",
+      "title": "BCE: Bulgaria adoptă euro",
+      "kind": "pagina",
+      "issuer": "Banca Centrală Europeană",
+      "adapter": "http",
+      "locator": {
+        "url": "https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.en.html"
+      },
+      "official_url": "https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.en.html",
+      "topics": [
+        "moneda"
+      ],
+      "check_every_h": 168
+    }
+  ],
+  "obligatii": [
+    {
+      "id": "bg.tva.bilete",
+      "tip": "tva",
+      "label": "Cota de TVA pentru biletele la spectacole și concerte",
+      "kind": "cota"
+    },
+    {
+      "id": "bg.taxa-locala",
+      "tip": "taxa_locala",
+      "label": "Taxe locale sau pe spectacole aplicate biletelor",
+      "kind": "cerinta"
+    },
+    {
+      "id": "bg.drepturi-autor",
+      "tip": "drepturi_autor",
+      "label": "Licența pentru muzica interpretată și raportarea listei de piese (Musicautor)",
+      "kind": "cerinta"
+    },
+    {
+      "id": "bg.artisti-straini.cota",
+      "tip": "artisti_straini",
+      "label": "Impozitul reținut la sursă din onorariile artiștilor nerezidenți",
+      "kind": "cota"
+    },
+    {
+      "id": "bg.artisti-straini.termen",
+      "tip": "artisti_straini",
+      "label": "Termenul de declarare și plată a impozitului reținut artiștilor nerezidenți",
+      "kind": "termen"
+    },
+    {
+      "id": "bg.moneda",
+      "tip": "moneda",
+      "label": "Moneda oficială a Bulgariei și data trecerii la euro",
+      "kind": "cerinta",
+      "source_id": "bg-bce-euro",
+      "note": "Indiciu din cercetare (de confirmat pe text): pagina BCE despre trecerea Bulgariei la euro (2026)."
+    }
+  ]
+}

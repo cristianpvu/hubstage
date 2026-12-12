@@ -4,6 +4,7 @@ import { tx } from "./db.ts";
 import { seedDemo } from "./demo.ts";
 import { venuesFile, zoneCapacities } from "./venues.ts";
 import { importSnapshot } from "./legal/snapshot.ts";
+import { seedPacks } from "./legal/jurisdictions.ts";
 
 // Încarcă registrul de surse, regulile și avizele din data/legal/*.json, plus evenimentul demo.
 // Se poate rula oricând: o regulă deja verificată sau propusă NU e suprascrisă (doar eticheta și nota se actualizează),
@@ -69,6 +70,9 @@ export function seed() {
     for (const v of venuesFile()) {
       venue.run(v.id, v.name, v.city, zoneCapacities(v.zones).reduce((a, z) => a + z.capacity, 0), JSON.stringify(v.zones));
     }
+
+    // Pachetele de jurisdicție (alte țări, UE, artiștii străini): surse oficiale și obligații, toate neverificate.
+    seedPacks(db);
 
     // Regulile deja verificate (înghețate în repo) intră doar dacă textul oficial e identic și conține citatul.
     importSnapshot(db);

@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS legal_sources (
   topics        TEXT NOT NULL DEFAULT '[]',    -- JSON: ["timbre","declaratii"]
   check_every_h INTEGER NOT NULL DEFAULT 24,
   origin        TEXT,                          -- registru (data/legal) | descoperit (automat, cu link spre actul găsit)
+  jurisdiction  TEXT NOT NULL DEFAULT 'RO',    -- RO | EU | HU | DE … (pachetele din data/legal/jurisdictii)
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -81,6 +82,7 @@ CREATE TABLE IF NOT EXISTS rules (
   note          TEXT,
   verification  TEXT,                          -- JSON: cum a fost verificată (automat: pașii și modelele; manual: cine)
   presentation  TEXT,                          -- JSON: {"declaratie":"timbru-muzical","autoritate":"...","ordine":20}
+  jurisdiction  TEXT NOT NULL DEFAULT 'RO',    -- unde se aplică: RO | EU | HU | DE … (vezi data/legal/jurisdictii)
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -129,7 +131,8 @@ CREATE TABLE IF NOT EXISTS events (
   kind          TEXT NOT NULL DEFAULT 'concert', -- concert | festival | teatru | film | conferinta | sport
   outdoor       INTEGER NOT NULL DEFAULT 0,
   meta          TEXT NOT NULL DEFAULT '{}',
-  venue_id      TEXT REFERENCES venues(id) -- NULL: fără loc numerotat
+  venue_id      TEXT REFERENCES venues(id), -- NULL: fără loc numerotat
+  country       TEXT NOT NULL DEFAULT 'RO'  -- țara în care are loc (ISO): alege pachetul de obligații
 );
 
 CREATE TABLE IF NOT EXISTS platforms (
@@ -508,5 +511,21 @@ CREATE TABLE IF NOT EXISTS campaigns (
   link_id       INTEGER REFERENCES tracking_links(id),
   simulated     INTEGER NOT NULL DEFAULT 1,
   demo          INTEGER NOT NULL DEFAULT 0,
+
+-- ───────────────────────── Internațional: artiști străini ─────────────────────────
+
+-- Artiștii plătiți pentru un eveniment, cu ce trebuie pentru impozitul reținut la sursă: țara de rezidență, dacă e
+-- persoană fizică sau firmă (loan-out), onorariul în moneda contractului și dacă certificatul de rezidență fiscală e
+-- la dosar în ziua plății. Fără date personale în plus: doar numele de scenă / al firmei.
+CREATE TABLE IF NOT EXISTS artist_engagements (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  name          TEXT NOT NULL,
+  country       TEXT NOT NULL,                 -- ISO 3166-1 alpha-2, rezidența fiscală
+  kind          TEXT NOT NULL DEFAULT 'persoana_fizica', -- persoana_fizica | firma
+  fee           REAL NOT NULL,
+  currency      TEXT NOT NULL DEFAULT 'EUR',
+  residence_cert INTEGER NOT NULL DEFAULT 0,
+  paid_on       TEXT,                          -- ziua plății (cursul BNR al zilei); NULL = încă neplătit
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );

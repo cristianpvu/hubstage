@@ -1,0 +1,84 @@
+{
+  "_citeste": "Pachet de obligații pentru o jurisdicție. Valorile NU se scriu aici: fiecare obligație e o regulă neverificată (valoare null) care devine verificată doar prin ciclul juridic, cu citatul literal din sursa oficială. Sursele sunt doar linkuri oficiale deschise efectiv în cercetare; o obligație fără sursă rămâne „în pregătire” până o găsim. 'tip': tva | taxa_locala | drepturi_autor | artisti_straini | raportare | moneda.",
+  "tara": "DE",
+  "nume": "Germania",
+  "moneda": "EUR",
+  "ue": true,
+  "curs": {
+    "banca": "BCE",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+  },
+  "surse": [
+    {
+      "id": "de-bzst-abzugsteuer",
+      "title": "BZSt: cuantumul impozitului reținut la sursă (artiști și sportivi nerezidenți)",
+      "kind": "pagina",
+      "issuer": "Bundeszentralamt für Steuern",
+      "adapter": "http",
+      "locator": {
+        "url": "https://www.bzst.de/DE/Unternehmen/Abzugsteuern/Abzugsteuer/Hoehe_Steuerabzug/hoehe_steuerabzug_node.html"
+      },
+      "official_url": "https://www.bzst.de/DE/Unternehmen/Abzugsteuern/Abzugsteuer/Hoehe_Steuerabzug/hoehe_steuerabzug_node.html",
+      "topics": [
+        "artisti_straini"
+      ],
+      "check_every_h": 168
+    },
+    {
+      "id": "de-gema-tarife",
+      "title": "GEMA: tarife și formulare pentru utilizatorii de muzică",
+      "kind": "pagina",
+      "issuer": "GEMA",
+      "adapter": "http",
+      "locator": {
+        "url": "https://www.gema.de/de/musiknutzer/tarife-formulare"
+      },
+      "official_url": "https://www.gema.de/de/musiknutzer/tarife-formulare",
+      "topics": [
+        "drepturi_autor"
+      ],
+      "check_every_h": 168
+    }
+  ],
+  "obligatii": [
+    {
+      "id": "de.tva.bilete",
+      "tip": "tva",
+      "label": "Cota de TVA pentru biletele la concerte și spectacole",
+      "kind": "cota"
+    },
+    {
+      "id": "de.drepturi-autor",
+      "tip": "drepturi_autor",
+      "label": "Înregistrarea concertului și lista pieselor interpretate (Musikfolge) la GEMA",
+      "kind": "cerinta",
+      "source_id": "de-gema-tarife",
+      "autoritate": "GEMA",
+      "note": "Indiciu din cercetare (de confirmat pe text): tariful U-K pentru concerte de muzică de divertisment; Musikfolgen pentru concerte live, online."
+    },
+    {
+      "id": "de.artisti-straini.cota",
+      "tip": "artisti_straini",
+      "label": "Impozitul reținut la sursă din onorariile artiștilor nerezidenți (plus contribuția de solidaritate)",
+      "kind": "cota",
+      "source_id": "de-bzst-abzugsteuer",
+      "autoritate": "BZSt",
+      "note": "Indiciu din cercetare (de confirmat pe text): cota și contribuția de solidaritate de pe pagina BZSt."
+    },
+    {
+      "id": "de.artisti-straini.prag",
+      "tip": "artisti_straini",
+      "label": "Pragul pe reprezentație sub care nu se reține impozit artiștilor nerezidenți",
+      "kind": "prag",
+      "source_id": "de-bzst-abzugsteuer",
+      "autoritate": "BZSt",
+      "note": "Indiciu din cercetare (de confirmat pe text): pragul pe reprezentație de pe pagina BZSt."
+    },
+    {
+      "id": "de.artisti-straini.termen",
+      "tip": "artisti_straini",
+      "label": "Termenul declarației trimestriale a impozitului reținut (Steueranmeldung la BZSt)",
+      "kind": "termen"
+    }
+  ]
+}

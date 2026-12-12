@@ -5,6 +5,7 @@ import { containsQuote } from "./text.ts";
 import { retrieve } from "./ask.ts";
 import { checkFreshness } from "./freshness.ts";
 import type { RuleRow } from "./rules.ts";
+import { jurisdictionSql } from "./jurisdiction-scope.ts";
 
 // Verificarea automată a unei reguli, în locul confirmării de mână. O regulă intră în calcule doar dacă trec TOȚI pașii:
 //
@@ -55,7 +56,7 @@ const VALUE_SHAPE: Record<string, string> = {
 };
 
 const READER_A =
-  "Ești jurist și citești articole din legislația română în vigoare. Găsești pasajul care stabilește regula cerută și îl " +
+  "Ești jurist și citești articole din legislația în vigoare (a României, a UE sau a altei țări, în limba originală). Găsești pasajul care stabilește regula cerută și îl " +
   "copiezi exact, fără reformulări. Extragi valoarea strict din text: niciun număr care nu e scris acolo. Spui la ce tipuri " +
   "de evenimente se aplică, tot strict după text. Dacă articolele nu stabilesc explicit regula, gasit=false.";
 const READER_B =
@@ -193,7 +194,7 @@ export async function autoVerifyPending(opts: { includeQueued?: boolean } = {}):
   const rows = db.prepare(
     `SELECT r.id, r.status, r.verification, v.id AS current_version FROM rules r
      LEFT JOIN legal_source_versions v ON v.source_id = r.source_id AND v.is_current = 1
-     WHERE r.status IN ('neverificat','propus','de_reverificat') ORDER BY r.id`,
+     WHERE r.status IN ('neverificat','propus','de_reverificat') AND ${jurisdictionSql("r.jurisdiction")} ORDER BY r.id`,
   ).all() as { id: string; status: string; verification: string | null; current_version: number | null }[];
   const ids = rows.filter((r) => {
     if (r.status !== "propus" || opts.includeQueued) return true;

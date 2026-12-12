@@ -74,7 +74,7 @@ function PosterPlaceholder({ name }: { name: string }) {
   );
 }
 
-export function NewEventForm({ platforms, venues }: { platforms: { id: string; name: string }[]; venues: VenueOption[] }) {
+export function NewEventForm({ platforms, venues, countries = [{ code: "RO", name: "România" }] }: { platforms: { id: string; name: string }[]; venues: VenueOption[]; countries?: { code: string; name: string }[] }) {
   const [poster, setPoster] = useState<string | null>(null);
   const [palette, setPalette] = useState<string[]>([]);
   const [accent, setAccent] = useState(DEF);

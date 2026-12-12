@@ -331,3 +331,28 @@ Totul e la noi și nu depinde de niciun serviciu extern (`src/server/marketing.t
   - Lista „lipește aceleași ID-uri în fiecare platformă” e formulată generic: nu inventăm meniurile platformelor.
   - Fragmentul `<head>` pentru site-ul propriu conține doar pixelii configurați.
 - **Demo**: `src/server/marketing-demo.ts` creează 400 de persoane fictive (@example.com), comenzi pe evenimentele demo (unele pe două platforme), linkuri cu clicuri, două segmente și o campanie. Rulează o singură dată, în tranzacția seed-ului.
+
+## Internațional: jurisdicții și artiști străini
+
+Un eveniment are o țară (`events.country`, cod ISO, implicit RO). Obligațiile fiecărei țări vin din pachetele din
+`data/legal/jurisdictii/<cc>.json` (RO, EU, HU, BG, PL, DE, AT, GB, MD): surse oficiale și obligații (TVA pe
+bilete, taxe locale, drepturi de autor, impozitul artiștilor nerezidenți, termene), încărcate de `seedPacks()` ca
+reguli cu `jurisdiction` și `domain = 'international'`. Valorile sunt `null`: o obligație intră în calcule doar
+verificată pe citatul literal din sursa oficială, ca orice regulă. Sursele din pachete sunt doar linkurile oficiale
+deschise efectiv în cercetare; o obligație fără sursă arată „în pregătire” până o găsim.
+
+- **Ciclul juridic** (`jurisdiction-scope.ts`) sincronizează și verifică doar RO plus țările activate
+  (`kv legal.jurisdictii`), cu UE dacă vreuna e stat membru. O țară se activează din ecranul Internațional
+  („Pregătește acum”, `prepareJurisdiction`). Cu `HUBSTAGE_LEGAL_CYCLE=off` sau AI-ul în pauză, cererea doar se
+  programează pentru următoarea rulare.
+- **Eveniment în altă țară:** Declarațiile românești sunt goale (`report.country`), iar Depunerile românești nu se
+  generează. Obligațiile țării și regulile UE apar în Internațional.
+- **Artiști străini** (`artist_engagements`, `calc/artisti-straini.ts`):
+  - Impozitul reținut la sursă se calculează în țara spectacolului.
+  - În România, regula depinde de certificatul de rezidență (prezent în ziua plății) și de forma artistului:
+    `ro.artisti-straini.pf` / `.firma` / `.fara-certificat`. Altundeva: `<cc>.artisti-straini.cota`, plus pragul pe
+    reprezentație, dacă țara are unul.
+  - Onorariul în valută trece în moneda țării la cursul BNR din ziua plății (`fx.ts`). Pentru alte țări cursul e
+    încrucișat prin leu și marcat ca orientativ.
+  - Declarația impozitului reținut intră în planul de depuneri (`artisti-straini.impozit`): la contabil (D100)
+    în România, la autoritatea țării în rest.
