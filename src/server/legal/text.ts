@@ -48,9 +48,13 @@ export function sha256(s: string): string {
  * apară literal și să aibă cel puțin 12 caractere (o bucată scurtă nu dovedește nimic).
  */
 export function containsQuote(text: string, quote: string): boolean {
+  return quoteIn(comparable(text), quote);
+}
+
+/** Ca containsQuote, pe un text deja trecut prin comparable() (o lege lungă se normalizează o singură dată). */
+export function quoteIn(hay: string, quote: string): boolean {
   const parts = quote.split(/\s*(?:\[\s*(?:\.\.\.|…)\s*\]|\(\s*(?:\.\.\.|…)\s*\))\s*/).map(comparable).filter(Boolean);
   if (!parts.length) return false;
-  const hay = comparable(text);
   return parts.every((q) => q.length >= 12 && hay.includes(q));
 }
 

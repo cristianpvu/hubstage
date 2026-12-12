@@ -1,5 +1,19 @@
 import { getDb, json } from "../db.ts";
-import { containsQuote } from "./text.ts";
+import { comparable, containsQuote, quoteIn } from "./text.ts";
+
+// Textul unei versiuni de lege nu se mai schimbă după ce e salvat (o modificare = versiune nouă), așa că forma lui
+// normalizată se calculează o singură dată pe proces. Fără asta, fiecare citire de regulă normaliza din nou tot actul.
+const hayCache = new Map<number, string>();
+function hayOf(versionId: number): string {
+  let hay = hayCache.get(versionId);
+  if (hay === undefined) {
+    const row = getDb().prepare("SELECT text FROM legal_source_versions WHERE id = ?").get(versionId) as { text: string } | undefined;
+    hay = comparable(row?.text ?? "");
+    if (hayCache.size > 64) hayCache.clear();
+    hayCache.set(versionId, hay);
+  }
+  return hay;
+}
 
 // Regulile sunt date, nu cod: cote, termene, cerințe. Orice calcul cere o regulă prin resolveRule() și primește fie
 // valoarea împreună cu sursa ei, fie un gol cu motivul. Nu există valori implicite ascunse în cod.
@@ -69,14 +83,14 @@ export function resolveRule<T = Record<string, unknown>>(id: string, on: string 
 
   const src = db
     .prepare(
-      `SELECT s.title, s.official_url, v.id AS version_id, v.text FROM legal_sources s
+      `SELECT s.title, s.official_url, v.id AS version_id FROM legal_sources s
        JOIN legal_source_versions v ON v.source_id = s.id AND v.is_current = 1 WHERE s.id = ?`,
     )
-    .get(r.source_id) as { title: string; official_url: string | null; version_id: number; text: string } | undefined;
+    .get(r.source_id) as { title: string; official_url: string | null; version_id: number } | undefined;
   if (!src) return fail("sursa nu a fost încă sincronizată");
   if (src.version_id !== r.verified_on_version) return fail("a fost verificată pe o versiune mai veche a sursei");
   // Verificarea finală, la fiecare citire: citatul trebuie să existe literal în textul în vigoare.
-  if (!containsQuote(src.text, r.quote)) return fail("citatul nu se mai găsește în textul în vigoare");
+  if (!quoteIn(hayOf(src.version_id), r.quote)) return fail("citatul nu se mai găsește în textul în vigoare");
 
   const value = json<T | null>(r.value, null);
   if (value === null) return fail("nu are valoare completată");

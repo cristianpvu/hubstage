@@ -35,14 +35,18 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
   const drafts = upcoming.filter((e) => metaOf(e).status === "ciorna");
   const f = sp.f === "trecute" || sp.f === "toate" || sp.f === "ciorne" ? sp.f : "viitoare";
   const pool = f === "trecute" ? past : f === "toate" ? [...upcoming, ...past] : f === "ciorne" ? drafts : upcoming;
-  const shown = pool.map(summary);
+  // Fiecare eveniment se calculează o singură dată, oricâte liste îl folosesc.
+  const memo = new Map<string, ReturnType<typeof summary>>();
+  const sum = (e: EventRow) => { let s = memo.get(e.id); if (!s) { s = summary(e); memo.set(e.id, s); } return s; };
+  const shown = pool.map(sum);
 
-  const up = upcoming.map(summary);
+  const up = upcoming.map(sum);
   const gross = up.reduce((a, s) => a + s.rep.totals.gross, 0);
   const tickets = up.reduce((a, s) => a + s.rep.totals.tickets, 0);
   const capacity = up.reduce((a, s) => a + (s.e.capacity ?? 0), 0);
-  const recover = up.reduce((a, s) => a + s.dec.toRecover, 0) + past.map(summary).reduce((a, s) => a + s.dec.toRecover, 0);
-  const diffEvents = [...up, ...past.map(summary)].filter((s) => s.dec.toRecover > 0);
+  const pastS = past.map(sum);
+  const recover = up.reduce((a, s) => a + s.dec.toRecover, 0) + pastS.reduce((a, s) => a + s.dec.toRecover, 0);
+  const diffEvents = [...up, ...pastS].filter((s) => s.dec.toRecover > 0);
   // Încasările zilnice din ultimele 30 de zile, toate evenimentele viitoare la un loc (merge la fel cu 3 sau 300 de evenimente).
   const trend = dailyTotals(upcoming.map((e) => e.id), now, 30);
   const TW = 600, TH = 64;
