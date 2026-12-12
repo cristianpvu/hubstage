@@ -1,0 +1,13 @@
+# Rulează ciclul juridic din oră în oră. Fiecare sursă are propriul interval (check_every_h); descoperirea
+# rulează o dată pe zi. Persistent: dacă serverul a fost oprit, ciclul ratat rulează la pornire.
+[Unit]
+Description=HubStage: ciclul juridic, din oră în oră
+
+[Timer]
+OnCalendar=*-*-* *:17:00
+RandomizedDelaySec=300
+Persistent=true
+Unit=hubstage-legal.service
+
+[Install]
+WantedBy=timers.target

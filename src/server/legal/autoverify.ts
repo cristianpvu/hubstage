@@ -39,7 +39,10 @@ const VALUE_SHAPE: Record<string, string> = {
   cota:
     '{"procent": număr} plus, după text: "se_adauga_la_pret": true dacă legea spune că se adaugă la preț; "baza": "pret_bilet" ' +
     'dacă se aplică la prețul biletului, "incasari_fara_tva" dacă la încasări fără TVA. Dacă legea dă doar o cotă maximă ' +
-    '(„de până la”), folosește {"procent_max": număr} în loc de "procent".',
+    '(„de până la”), folosește {"procent_max": număr} în loc de "procent". Dacă cota depinde de tranșe ale bazei (un tabel ' +
+    'cu „până la X lei: a%, între X și Y: b%”), folosește {"trepte": [{"pana_la": X, "procent": a}, ..., {"pana_la": null, ' +
+    '"procent": z}], "mod_trepte": "pe_transe" dacă fiecare tranșă are cota ei sau "pe_total" dacă întreaga bază ia cota ' +
+    'treptei în care cade, plus "baza"}. Valorile în lei ca numere (500000, nu „500.000”).',
   suma_fixa: '{"lei_per_bilet": număr}',
   termen: '{"zi": număr, "luna": "urmatoare" | "trimestru_urmator" | ...} — termenul de plată / depunere, cum îl scrie legea',
   cerinta: '{"obligatoriu": true} plus, dacă textul le dă, condițiile (ex. "capacitate_minima": număr)',
@@ -57,7 +60,10 @@ const READER_B =
 
 export type AutoVerifyResult = { ruleId: string; status: "verificat" | "in_coada" | "sarit"; reason: string };
 
-const numbersIn = (s: string) => new Set((s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => Number(n.replace(",", "."))));
+// Numerele din text, în formatul românesc: „500.000” = 500000, „6,5” = 6.5.
+export const numbersIn = (s: string) => new Set(
+  (s.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g) ?? []).map((n) => Number(n.replace(/\./g, "").replace(",", "."))),
+);
 const NUMERIC_KEYS = ["procent", "procent_max", "lei_per_bilet", "zi", "valoare", "capacitate_minima"];
 
 function parseValue(s: string): Record<string, unknown> | null {
@@ -70,7 +76,15 @@ function parseValue(s: string): Record<string, unknown> | null {
 }
 
 /** Cele două citiri spun același lucru? Comparăm cifrele, „se adaugă la preț” și domeniul. */
+const tiersKey = (v: Record<string, unknown>) => JSON.stringify(
+  ((v.trepte as { pana_la: number | null; procent: number }[] | undefined) ?? [])
+    .map((t) => [t.pana_la == null ? null : Number(t.pana_la), Number(t.procent)])
+    .sort((x, y) => (x[0] ?? Infinity) - (y[0] ?? Infinity)),
+);
+
 export function agree(a: Record<string, unknown>, b: Record<string, unknown>, da: string[], db: string[]): string | null {
+  if (tiersKey(a) !== tiersKey(b)) return `treptele diferă: ${tiersKey(a)} vs ${tiersKey(b)}`;
+  if ((a.trepte || b.trepte) && a.mod_trepte !== b.mod_trepte) return `modul treptelor: ${a.mod_trepte ?? "—"} vs ${b.mod_trepte ?? "—"}`;
   for (const k of NUMERIC_KEYS) {
     if ((a[k] ?? null) !== (b[k] ?? null) && Number(a[k]) !== Number(b[k])) return `${k}: ${a[k] ?? "—"} vs ${b[k] ?? "—"}`;
   }
@@ -83,6 +97,10 @@ export function agree(a: Record<string, unknown>, b: Record<string, unknown>, da
 /** Fiecare număr din valoare trebuie să fie scris în citat. */
 export function numbersBackedByQuote(value: Record<string, unknown>, quote: string): string | null {
   const inQuote = numbersIn(quote);
+  for (const t of (value.trepte as { pana_la: number | null; procent: number }[] | undefined) ?? []) {
+    if (t.pana_la != null && !inQuote.has(Number(t.pana_la))) return `pragul ${t.pana_la} nu apare în citat`;
+    if (!inQuote.has(Number(t.procent))) return `cota ${t.procent}% nu apare în citat`;
+  }
   for (const k of NUMERIC_KEYS) {
     if (value[k] == null) continue;
     if (!inQuote.has(Number(value[k]))) return `${k} = ${value[k]} nu apare în citat`;

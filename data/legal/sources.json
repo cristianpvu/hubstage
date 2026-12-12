@@ -140,5 +140,28 @@
       "sport"
     ],
     "check_every_h": 24
+  },
+  {
+    "id": "orda-decizia-46-2020",
+    "title": "Decizia ORDA nr. 46/2020: Metodologia privind comunicarea publică a operelor muzicale în spectacole și festivaluri (UCMR-ADA)",
+    "kind": "metodologie",
+    "issuer": "Oficiul Român pentru Drepturile de Autor",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "DECIZIE",
+      "numar": 46,
+      "an": 2020,
+      "titlu_contine": "Metodologiei privind comunicarea publică a operelor muzicale",
+      "urmeaza": [
+        "PROTOCOL",
+        "METODOLOGIE"
+      ]
+    },
+    "official_url": null,
+    "topics": [
+      "drepturi-autor",
+      "ucmr-ada"
+    ],
+    "check_every_h": 24
   }
 ]

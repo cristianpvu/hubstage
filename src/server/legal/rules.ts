@@ -8,8 +8,34 @@ export type RuleRow = {
   id: string; domain: string; label: string; kind: string; value: string | null; applies_when: string;
   source_id: string | null; source_ref: string | null; quote: string | null; verified_on_version: number | null;
   status: "neverificat" | "propus" | "verificat" | "de_reverificat"; verified_by: string | null; verified_at: string | null;
-  valid_from: string | null; valid_to: string | null; note: string | null; verification: string | null; updated_at: string;
+  valid_from: string | null; valid_to: string | null; note: string | null; verification: string | null; presentation: string | null; updated_at: string;
 };
+
+export type Presentation = { declaratie?: string; autoritate?: string; ordine?: number };
+
+/**
+ * Taxele (cote și sume fixe) care formează declarații, în ordinea de afișare. Vin din reguli, nu din cod: o taxă
+ * nouă (adăugată în registru sau descoperită automat) apare singură în Declarații, Chitanță și Simulator.
+ * TVA-ul are calcul propriu (baza fără TVA), deci nu e în listă.
+ */
+export function declarationRules(): { declId: string; ruleId: string; label: string; authority: string }[] {
+  const rows = getDb().prepare(
+    "SELECT id, label, presentation FROM rules WHERE domain = 'declaratii' AND kind IN ('cota','suma_fixa') AND presentation IS NOT NULL",
+  ).all() as { id: string; label: string; presentation: string }[];
+  return rows
+    .map((r) => ({ r, p: json<Presentation>(r.presentation, {}) }))
+    .filter(({ p }) => p.declaratie && p.declaratie !== "tva")
+    .sort((a, b) => (a.p.ordine ?? 999) - (b.p.ordine ?? 999) || a.r.id.localeCompare(b.r.id))
+    .map(({ r, p }) => ({ declId: p.declaratie!, ruleId: r.id, label: shortLabel(r.label), authority: p.autoritate ?? "" }));
+}
+
+/** Regula de termen a unei declarații (kind = termen, aceeași declarație în prezentare). */
+export function deadlineRuleFor(declId: string): string | null {
+  const rows = getDb().prepare("SELECT id, presentation FROM rules WHERE kind = 'termen' AND presentation IS NOT NULL").all() as { id: string; presentation: string }[];
+  return rows.find((r) => json<Presentation>(r.presentation, {}).declaratie === declId)?.id ?? null;
+}
+
+const shortLabel = (l: string) => l.replace(/^Remunerația\s+/i, "").replace(/\s*\(.*\)\s*$/, "").replace(/^Timbrul/, "Timbru");
 
 export type Provenance = {
   ruleId: string; label: string; sourceId: string; sourceTitle: string; sourceRef: string | null;

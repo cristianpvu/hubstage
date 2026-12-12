@@ -1,4 +1,4 @@
-import { appliesTo, resolveRule, today } from "../legal/rules.ts";
+import { appliesTo, declarationRules, resolveRule, today } from "../legal/rules.ts";
 import { computeTax, type TaxValue } from "./taxe.ts";
 
 // Ce se întâmplă cu un bilet de un anumit preț: TVA, drepturi și timbre (din regulile verificate), comisionul
@@ -9,16 +9,8 @@ export type TicketPart =
   | { id: string; label: string; ok: true; amount: number; pct: number | null; kind: "tva" | "drept" | "fix" }
   | { id: string; label: string; ok: false; gap: string; ruleId: string };
 
-const PARTS = [
-  { id: "ucmr-ada", label: "UCMR-ADA", ruleId: "ucmr-ada.remuneratie" },
-  { id: "timbru-muzical", label: "Timbru muzical", ruleId: "timbru.muzical.cota" },
-  { id: "impozit-spectacole", label: "Impozit spectacole", ruleId: "impozit.spectacole.cota" },
-  { id: "credidam", label: "CREDIDAM", ruleId: "credidam.remuneratie" },
-  { id: "upfr", label: "UPFR", ruleId: "upfr.remuneratie" },
-  { id: "timbru-teatral", label: "Timbru teatral", ruleId: "timbru.teatral.cota" },
-  { id: "timbru-cinematografic", label: "Timbru cinematografic", ruleId: "timbru.cinematografic.cota" },
-  { id: "timbru-divertisment", label: "Timbru divertisment", ruleId: "timbru.divertisment.cota" },
-];
+// Taxele de pe bilet vin din reguli (aceeași listă ca în Declarații).
+const taxParts = () => declarationRules().map((d) => ({ id: d.declId, label: d.label, ruleId: d.ruleId }));
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -28,7 +20,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
  */
 export function ticketRates(on: string = today(), eventKind?: string) {
   const vat = resolveRule<{ procent: number }>("tva.bilete.cota", on);
-  const rates = [...PARTS, { id: "crucea-rosie", label: "Crucea Roșie", ruleId: "crucea-rosie.timbru" }].flatMap((p) => {
+  const rates = taxParts().flatMap((p) => {
     const r = resolveRule<TaxValue>(p.ruleId, on);
     if (!r.ok) return [{ ...p, pct: null as number | null, perTicket: null as number | null, mode: null as string | null, gap: r.gap as string | null }];
     if (!appliesTo(r.from, eventKind)) return [];
@@ -46,7 +38,7 @@ export function ticketBreakdown(price: number, commissionPct: number, on: string
   const parts: TicketPart[] = [vat.ok
     ? { id: "tva", label: `TVA ${vat.value.procent}%`, ok: true, amount: round2(price - (base as number)), pct: vat.value.procent, kind: "tva" }
     : { id: "tva", label: "TVA", ok: false, gap: vat.gap, ruleId: "tva.bilete.cota" }];
-  for (const p of [...PARTS, { id: "crucea-rosie", label: "Crucea Roșie", ruleId: "crucea-rosie.timbru" }]) {
+  for (const p of taxParts()) {
     const r = resolveRule<TaxValue>(p.ruleId, on);
     if (!r.ok) { parts.push({ id: p.id, label: p.label, ok: false, gap: r.gap, ruleId: p.ruleId }); continue; }
     const tax = computeTax(r.value, r.from, { gross: price, tickets: 1, vatBase: base, eventKind });

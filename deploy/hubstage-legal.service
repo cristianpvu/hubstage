@@ -1,0 +1,23 @@
+# Ciclul juridic HubStage: sincronizare cu Portal Legislativ, modificări neconsolidate, descoperire,
+# verificare automată, audit. Pornit de hubstage-legal.timer. Log: journalctl -u hubstage-legal
+[Unit]
+Description=HubStage: ciclul juridic (sincronizare și verificare)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=cristi
+WorkingDirectory=/var/www/hubstage
+EnvironmentFile=/var/www/hubstage/.env.local
+Environment=PATH=/home/cristi/.local/node-hubstage/bin:/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+ExecStart=/home/cristi/.local/node-hubstage/bin/node /var/www/hubstage/node_modules/tsx/dist/cli.mjs scripts/legal-cycle.ts
+# Un ciclu cu descoperire și verificare poate dura; după o oră e sigur blocat.
+TimeoutStartSec=3600
+Nice=10
+# Izolare: doar directorul aplicației e scriibil.
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/hubstage/data
+PrivateTmp=true

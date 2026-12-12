@@ -44,3 +44,74 @@ test("taxa: „se adaugă la preț”, bază fără TVA, sumă fixă, domeniu de
   const max = computeTax({ procent_max: 2 }, all, x);
   assert.ok(!max.ok);
 });
+
+test("articolele atinse de un act modificator: din titlu, apoi din text", async () => {
+  const { articlesInTitle, articlesFromText, ruleArticle } = await import("../src/server/legal/freshness.ts");
+  assert.deepEqual(articlesInTitle("LEGE nr. 213 din 12 noiembrie 2026 pentru modificarea art. 8 alin. (5) din Legea nr. 227/2015 privind Codul fiscal"), [8]);
+  assert.equal(articlesInTitle("ORDONANȚĂ DE URGENȚĂ nr. 90 din 2025 privind unele măsuri fiscal-bugetare"), null);
+  const text = "Articolul IX. Legea nr. 139/1995 a Societății Naționale de Cruce Roșie se modifică după cum urmează: 1. La articolul 20, alineatul (1) va avea următorul cuprins: ...";
+  assert.deepEqual(articlesFromText(text, 139, 1995), [20]);
+  assert.equal(ruleArticle("art. 20 alin. (1)"), 20);
+});
+
+test("descoperire: clasificarea AI e validată în cod înainte să intre ceva în sistem", async () => {
+  const { validateClassification } = await import("../src/server/legal/discover.ts");
+  const base = { relevant: true, categorie: "timbru" as const, motiv: "m", modifica_sursa: "legea-35-1994", autoritate: "", reguli: [] as never[] };
+  const reg = (id: string) => ({ id, label: "x", kind: "cota" as const, domain: "declaratii" as const, note: "" });
+  const v = validateClassification({ ...base, reguli: [reg("timbru.cultural.cota"), reg("Timbru Nou"), reg("timbru.muzical.cota")] as never }, new Set(["timbru.muzical.cota"]), new Set(["legea-35-1994"]));
+  assert.deepEqual(v.ok.reguli.map((r) => r.id), ["timbru.cultural.cota"]);
+  assert.equal(v.dropped.length, 2);
+  const other = validateClassification({ ...base, categorie: "altul" as const, reguli: [reg("a.b")] as never }, new Set(), new Set());
+  assert.equal(other.ok.relevant, false);
+  assert.deepEqual(other.ok.reguli, []);
+  const unknownSource = validateClassification({ ...base, modifica_sursa: "lege-inventata" }, new Set(), new Set(["legea-35-1994"]));
+  assert.equal(unknownSource.ok.modifica_sursa, "");
+});
+
+test("sincronizare: textul trunchiat nu înlocuiește legea; diferența pe articole", async () => {
+  const { plausible, articleDiff } = await import("../src/server/legal/sync.ts");
+  const law = (n: number, change = "") => Array.from({ length: n }, (_, i) => `Articolul ${i + 1}\nText ${i + 1}${i === 2 ? change : ""} ${"x".repeat(400)}`).join("\n");
+  assert.equal(plausible(law(20), law(20, " modificat")), null);
+  assert.match(plausible(law(20), law(5))!, /5 articole față de 20/);
+  const d = articleDiff(law(10), law(11, " modificat"));
+  assert.deepEqual(d.changed, ["art. 3"]);
+  assert.deepEqual(d.added, ["art. 11"]);
+});
+
+test("blocajul ciclului: un singur deținător; expiră dacă procesul moare", async () => {
+  const { acquireLock } = await import("../src/server/kv.ts");
+  const rel = acquireLock("test-lock", "a", 60_000);
+  assert.ok(rel);
+  assert.equal(acquireLock("test-lock", "b", 60_000), null);
+  rel!();
+  assert.ok(acquireLock("test-lock", "b", 1));
+  await new Promise((r) => setTimeout(r, 5));
+  assert.ok(acquireLock("test-lock", "c", 60_000), "blocajul expirat poate fi preluat");
+});
+
+test("taxe din date: o regulă nouă de declarație apare în listă fără cod", async () => {
+  const { getDb } = await import("../src/server/db.ts");
+  const { declarationRules, deadlineRuleFor } = await import("../src/server/legal/rules.ts");
+  getDb().prepare(`INSERT OR REPLACE INTO rules (id, domain, label, kind, presentation) VALUES ('timbru.nou.cota','declaratii','Timbrul nou','cota','{"declaratie":"timbru-nou","autoritate":"X","ordine":5}')`).run();
+  getDb().prepare(`INSERT OR REPLACE INTO rules (id, domain, label, kind, presentation) VALUES ('timbru.nou.termen','declaratii','Termen timbru nou','termen','{"declaratie":"timbru-nou"}')`).run();
+  const d = declarationRules();
+  assert.equal(d[0].declId, "timbru-nou");
+  assert.equal(d[0].label, "Timbru nou");
+  assert.equal(deadlineRuleFor("timbru-nou"), "timbru.nou.termen");
+});
+
+test("cote pe trepte: pe tranșe vs pe total; numerele românești în citat", async () => {
+  const { tieredAmount, computeTax } = await import("../src/server/calc/taxe.ts");
+  const { numbersIn, numbersBackedByQuote, agree } = await import("../src/server/legal/autoverify.ts");
+  const tiers = [{ pana_la: 500000, procent: 7 }, { pana_la: 2000000, procent: 6.5 }, { pana_la: null, procent: 6 }];
+  assert.equal(tieredAmount(600000, tiers, "pe_transe").amount, 41500); // 500.000×7% + 100.000×6,5%
+  assert.equal(tieredAmount(600000, tiers, "pe_total").amount, 39000);  // 600.000×6,5%
+  assert.ok(numbersIn("suma până la 500.000 lei | 7% | b) 6,5%").has(500000));
+  assert.ok(numbersIn("6,5%").has(6.5));
+  const q = "a) | suma până la 500.000 lei | 7% | b) | suma între 500.001-2.000.000 lei | 6,5% | peste 2.000.000 | 6%";
+  assert.equal(numbersBackedByQuote({ trepte: tiers, mod_trepte: "pe_transe" }, q), null);
+  assert.match(numbersBackedByQuote({ trepte: [{ pana_la: 400000, procent: 7 }] }, q)!, /400000/);
+  assert.match(agree({ trepte: tiers, mod_trepte: "pe_transe" }, { trepte: tiers, mod_trepte: "pe_total" }, [], [])!, /modul/);
+  const r = computeTax({ trepte: tiers, mod_trepte: "pe_transe" }, { appliesTo: [] }, { gross: 0, tickets: 0, vatBase: 600000 });
+  assert.ok(r.ok && r.amount === 41500);
+});

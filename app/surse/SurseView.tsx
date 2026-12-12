@@ -6,7 +6,8 @@ import { listRules } from "@/server/legal/rules";
 import { aiAvailable, provider, providerLabel } from "@/server/ai";
 import { workersOnline } from "@/server/ai-bridge";
 import { AskBox } from "./AskBox";
-import { verifyAction, proposeAction, syncAction, autoVerifyAllAction } from "./actions";
+import { verifyAction, proposeAction, syncAction, autoVerifyAllAction, runCycleAction } from "./actions";
+import { CyclePanel } from "./CyclePanel";
 
 type SourceView = { id: string; title: string; adapter: string; official_url: string | null; version_id: number | null; fetched_at: string | null; in_force_from: string | null; last_outcome: string | null; last_detail: string | null; last_at: string | null };
 
@@ -54,6 +55,8 @@ export function SurseView({ eroare, f, event }: { eroare?: string; f?: string; e
         </div>
 
         {eroare ? <div className="panel" style={{ borderColor: "var(--bad)", marginBottom: 16 }}><span className="tag bad">verificare refuzată</span> {eroare}</div> : null}
+
+        <CyclePanel runAction={runCycleAction} back={base} />
 
         <AskBox />
 

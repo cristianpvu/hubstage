@@ -63,3 +63,12 @@ export async function autoVerifyAllAction(form: FormData) {
   void autoVerifyPending().then(() => refresh(back));
   redirect(`${back}?verificare=pornita`);
 }
+
+/** Pornește ciclul juridic complet în fundal (același ca timerul de pe server): sincronizare cu toate sursele. */
+export async function runCycleAction(form: FormData) {
+  await requireUser();
+  const back = backTo(form);
+  const { runCycle } = await import("@/server/legal/cycle");
+  void runCycle({ forceSync: true }).then(() => refresh(back));
+  redirect(`${back}?ciclu=pornit`);
+}

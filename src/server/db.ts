@@ -19,6 +19,8 @@ export function getDb(): DatabaseSync {
   db.exec(readFileSync(path.join(process.cwd(), "src", "server", "schema.sql"), "utf8"));
   // Coloane adăugate după prima versiune a schemei (CREATE TABLE IF NOT EXISTS nu le adaugă pe bazele existente).
   ensureColumn(db, "rules", "verification", "TEXT");
+  ensureColumn(db, "rules", "presentation", "TEXT");
+  ensureColumn(db, "legal_sources", "origin", "TEXT");
   return db;
 }
 

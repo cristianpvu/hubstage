@@ -1,14 +1,9 @@
-import { resolveRule, today, type Provenance } from "../legal/rules.ts";
+import { deadlineRuleFor, resolveRule, today, type Provenance } from "../legal/rules.ts";
 import type { EventRow } from "../events.ts";
 
 // Termenele declarațiilor, din regulile de tip „termen”. O declarație fără regulă de termen verificată nu primește o
-// dată: apare cu golul. Aici e doar legătura declarație → regulă; ziua și luna vin din regulă.
+// dată: apare cu golul. Legătura declarație → regulă de termen vine din prezentarea regulilor (fără cod).
 
-const TERMEN_RULE: Record<string, string> = {
-  tva: "tva.declaratie.termen",
-  "impozit-spectacole": "impozit.spectacole.termen",
-  "timbru-muzical": "timbru.muzical.termen",
-};
 
 export type Deadline =
   | { declId: string; ok: true; date: string; from: Provenance }
@@ -24,7 +19,7 @@ function dateFrom(value: { zi?: number; luna?: string }, e: EventRow): string | 
 }
 
 export function deadlineFor(declId: string, e: EventRow, on: string = today()): Deadline {
-  const ruleId = TERMEN_RULE[declId];
+  const ruleId = deadlineRuleFor(declId);
   if (!ruleId) return { declId, ok: false, gap: "nu există încă o regulă de termen pentru această declarație", ruleId: null };
   const r = resolveRule<{ zi?: number; luna?: string }>(ruleId, on);
   if (!r.ok) return { declId, ok: false, gap: r.gap, ruleId };

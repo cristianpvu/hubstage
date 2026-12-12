@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS legal_sources (
   official_url  TEXT,                          -- link pe care orice om îl poate deschide ca să verifice
   topics        TEXT NOT NULL DEFAULT '[]',    -- JSON: ["timbre","declaratii"]
   check_every_h INTEGER NOT NULL DEFAULT 24,
+  origin        TEXT,                          -- registru (data/legal) | descoperit (automat, cu link spre actul găsit)
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -79,6 +80,7 @@ CREATE TABLE IF NOT EXISTS rules (
   valid_to      TEXT,
   note          TEXT,
   verification  TEXT,                          -- JSON: cum a fost verificată (automat: pașii și modelele; manual: cine)
+  presentation  TEXT,                          -- JSON: {"declaratie":"timbru-muzical","autoritate":"...","ordine":20}
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -223,3 +225,43 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at    TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+
+-- ───────────────────────── Ciclul juridic (sincronizare, descoperire, jurnal) ─────────────────────────
+
+-- Jurnalul schimbărilor juridice, în limbaj de om: ce s-a schimbat, unde, ce efect are. Apare în /surse.
+CREATE TABLE IF NOT EXISTS legal_changes (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  at            TEXT NOT NULL DEFAULT (datetime('now')),
+  kind          TEXT NOT NULL,                 -- text_schimbat | modificare_neconsolidata | sursa_noua | regula_noua
+                                               -- | regula_verificata | regula_scoasa | sincronizare_suspecta | eroare
+  source_id     TEXT,
+  rule_id       TEXT,
+  summary       TEXT NOT NULL,
+  detail        TEXT                           -- JSON
+);
+CREATE INDEX IF NOT EXISTS legal_changes_at ON legal_changes (at);
+
+-- Acte găsite de descoperire pe Portal Legislativ și ce am decis despre ele (ca să nu le reevaluăm la nesfârșit).
+CREATE TABLE IF NOT EXISTS discovered_acts (
+  link          TEXT PRIMARY KEY,              -- LinkHtml de pe Portal
+  tip           TEXT, numar TEXT, an INTEGER, titlu TEXT, data_vigoare TEXT,
+  query         TEXT,                          -- căutarea care l-a găsit
+  status        TEXT NOT NULL,                 -- relevant | irelevant | inregistrat | eroare
+  reason        TEXT,
+  source_id     TEXT,                          -- sursa creată, dacă a fost înregistrat
+  evaluated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Blocaje pentru joburi (un singur ciclu juridic odată, chiar dacă pornesc două procese).
+CREATE TABLE IF NOT EXISTS job_locks (
+  name          TEXT PRIMARY KEY,
+  holder        TEXT NOT NULL,
+  until         TEXT NOT NULL
+);
+
+-- Valori simple ale sistemului (ultimul ciclu, ultima descoperire ...).
+CREATE TABLE IF NOT EXISTS kv (
+  key           TEXT PRIMARY KEY,
+  value         TEXT NOT NULL,
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);

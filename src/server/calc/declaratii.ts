@@ -1,5 +1,5 @@
 import { getDb } from "../db.ts";
-import { resolveRule, today, type Provenance } from "../legal/rules.ts";
+import { declarationRules, resolveRule, today, type Provenance } from "../legal/rules.ts";
 import { computeTax, type TaxValue } from "./taxe.ts";
 
 // Calculul declarațiilor pentru un eveniment, din vânzările confirmate de pe toate platformele.
@@ -38,20 +38,18 @@ export function platformTotals(eventId: string): PlatformTotals[] {
     .all(eventId) as PlatformTotals[];
 }
 
-type Spec = { id: string; label: string; authority: string; ruleId: string; base: "fara_tva" | "bilete" };
+// Ce declarații se calculează vine din reguli (declarationRules): o taxă nouă, verificată, apare aici fără cod.
 
-// Ce declarații se calculează. Cota și baza vin din reguli; aici e doar lista și autoritatea căreia i se depune.
-const SPECS: Spec[] = [
-  { id: "ucmr-ada", label: "UCMR-ADA", authority: "drepturi de autor", ruleId: "ucmr-ada.remuneratie", base: "fara_tva" },
-  { id: "timbru-muzical", label: "Timbru muzical", authority: "Ministerul Culturii", ruleId: "timbru.muzical.cota", base: "fara_tva" },
-  { id: "impozit-spectacole", label: "Impozit pe spectacole", authority: "primăria localității", ruleId: "impozit.spectacole.cota", base: "fara_tva" },
-  { id: "credidam", label: "CREDIDAM", authority: "drepturi artiști interpreți", ruleId: "credidam.remuneratie", base: "fara_tva" },
-  { id: "upfr", label: "UPFR", authority: "producători de fonograme", ruleId: "upfr.remuneratie", base: "fara_tva" },
-  { id: "timbru-teatral", label: "Timbru teatral", authority: "Ministerul Culturii", ruleId: "timbru.teatral.cota", base: "fara_tva" },
-  { id: "timbru-cinematografic", label: "Timbru cinematografic", authority: "Ministerul Culturii", ruleId: "timbru.cinematografic.cota", base: "fara_tva" },
-  { id: "timbru-divertisment", label: "Timbru de divertisment", authority: "Ministerul Culturii", ruleId: "timbru.divertisment.cota", base: "fara_tva" },
-  { id: "crucea-rosie", label: "Crucea Roșie", authority: "timbru pe bilet", ruleId: "crucea-rosie.timbru", base: "bilete" },
-];
+type Candidate = DeclarationLine & { applies?: boolean };
+function pickPerDeclaration(all: Candidate[]): DeclarationLine[] {
+  const out = new Map<string, Candidate>();
+  for (const l of all) {
+    const cur = out.get(l.id);
+    const score = (c: Candidate) => (c.ok && c.applies ? 3 : !c.ok ? 2 : 1);
+    if (!cur || score(l) > score(cur)) out.set(l.id, l);
+  }
+  return [...out.values()].map(({ applies: _a, ...l }) => l as DeclarationLine);
+}
 
 export function computeDeclarations(eventId: string, on: string = today()): DeclarationsReport {
   const platforms = platformTotals(eventId);
@@ -66,13 +64,16 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
     : { ok: false as const, gap: `TVA: ${vat.gap}` };
 
   const kind = (getDb().prepare("SELECT kind FROM events WHERE id = ?").get(eventId) as { kind: string } | undefined)?.kind;
-  const lines: DeclarationLine[] = SPECS.map((s) => {
+  // O declarație poate avea câte o regulă pe tip de eveniment (ex. UCMR-ADA: spectacol / festival): păstrăm, pentru
+  // fiecare declarație, regula care se aplică evenimentului; dacă niciuna nu se aplică, prima (care spune „nu se aplică”).
+  const lines: DeclarationLine[] = pickPerDeclaration(declarationRules().map((s) => {
+    const base = { id: s.declId, label: s.label, authority: s.authority };
     const r = resolveRule<TaxValue>(s.ruleId, on);
-    if (!r.ok) return { id: s.id, label: s.label, authority: s.authority, ok: false, gap: r.gap, ruleId: s.ruleId };
+    if (!r.ok) return { ...base, ok: false, gap: r.gap, ruleId: s.ruleId };
     const tax = computeTax(r.value, r.from, { gross: totals.gross, tickets: totals.tickets, vatBase: vatBase.ok ? vatBase.value : null, eventKind: kind });
-    if (!tax.ok) return { id: s.id, label: s.label, authority: s.authority, ok: false, gap: tax.gap, ruleId: s.ruleId };
-    return { id: s.id, label: s.label, authority: s.authority, ok: true, amount: tax.amount, formula: tax.formula, byPlatform: share(tax.amount), from: r.from };
-  });
+    if (!tax.ok) return { ...base, ok: false, gap: tax.gap, ruleId: s.ruleId };
+    return { ...base, ok: true, amount: tax.amount, formula: tax.formula, byPlatform: share(tax.amount), from: r.from, applies: tax.applies };
+  }));
 
   if (vat.ok && vatBase.ok) {
     const amount = round2(totals.gross - vatBase.value);

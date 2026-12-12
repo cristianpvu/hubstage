@@ -11,7 +11,7 @@ const read = (f: string) => JSON.parse(readFileSync(path.resolve("data/legal", f
 
 export function seed() {
   const sources = read("sources.json") as Record<string, unknown>[];
-  const { rules } = read("rules.json") as { rules: Record<string, unknown>[] };
+  const { rules, retrase = [] } = read("rules.json") as { rules: Record<string, unknown>[]; retrase?: string[] };
   const { permits } = read("permits.json") as { permits: Record<string, unknown>[] };
 
   tx((db) => {
@@ -28,17 +28,26 @@ export function seed() {
     }
 
     const rule = db.prepare(
-      `INSERT INTO rules (id, domain, label, kind, value, applies_when, source_id, source_ref, note)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO rules (id, domain, label, kind, value, applies_when, source_id, source_ref, note, presentation)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET label = excluded.label, note = excluded.note, domain = excluded.domain,
+         presentation = COALESCE(excluded.presentation, rules.presentation),
          kind = CASE WHEN rules.status = 'verificat' THEN rules.kind ELSE excluded.kind END,
-         value = CASE WHEN rules.status = 'neverificat' THEN excluded.value ELSE rules.value END,
-         source_id = CASE WHEN rules.status = 'neverificat' THEN excluded.source_id ELSE rules.source_id END,
-         source_ref = CASE WHEN rules.status = 'neverificat' THEN excluded.source_ref ELSE rules.source_ref END`,
+         value = CASE WHEN rules.status <> 'verificat' THEN excluded.value ELSE rules.value END,
+         source_id = CASE WHEN rules.status <> 'verificat' THEN excluded.source_id ELSE rules.source_id END,
+         source_ref = CASE WHEN rules.status <> 'verificat' THEN excluded.source_ref ELSE rules.source_ref END`,
     );
     for (const r of rules) {
       rule.run(String(r.id), String(r.domain), String(r.label), String(r.kind), r.value == null ? null : JSON.stringify(r.value),
-        JSON.stringify(r.applies_when ?? {}), (r.source_id as string) ?? null, (r.source_ref as string) ?? null, (r.note as string) ?? null);
+        JSON.stringify(r.applies_when ?? {}), (r.source_id as string) ?? null, (r.source_ref as string) ?? null, (r.note as string) ?? null,
+        r.presentation ? JSON.stringify(r.presentation) : null);
+    }
+
+    // Reguli înlocuite (ex. UCMR-ADA împărțită pe spectacol / festival): ies din registru și din calcule.
+    for (const id of retrase) {
+      db.prepare("DELETE FROM rule_events WHERE rule_id = ?").run(id);
+      db.prepare("UPDATE permit_types SET rule_id = NULL WHERE rule_id = ?").run(id);
+      db.prepare("DELETE FROM rules WHERE id = ?").run(id);
     }
 
     const permit = db.prepare(

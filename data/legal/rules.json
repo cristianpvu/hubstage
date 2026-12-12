@@ -1,5 +1,8 @@
 {
-  "_citeste": "Toate regulile pornesc 'neverificat'. Valorile de aici sunt ipotezele din prototip (README-ul de design), NU fapte: nu intră în niciun calcul până nu sunt legate de un citat din textul oficial sincronizat și confirmate de un om (ecranul Surse, sau npm run legal:propose). Câmpul 'note' spune ce trebuie verificat.",
+  "_citeste": "Regulile pornesc 'neverificat' și intră în calcule doar după verificarea automată (src/server/legal/autoverify.ts): citat literal, cifrele scrise în citat, doi cititori independenți de acord, sursă la zi. Valorile de aici sunt ipoteze, nu fapte. 'presentation' leagă regula de o declarație (Declarații, Chitanță, Simulator, termene): o taxă nouă se adaugă doar aici, fără cod.",
+  "retrase": [
+    "ucmr-ada.remuneratie"
+  ],
   "rules": [
     {
       "id": "tva.bilete.cota",
@@ -12,7 +15,12 @@
       },
       "source_id": "legea-227-2015",
       "source_ref": null,
-      "note": "Art. 291 alin. (1): cota standard. Biletele la spectacole nu mai apar printre cotele reduse (art. 291 alin. (2)-(3)), deci li se aplică cota standard."
+      "note": "Art. 291 alin. (1): cota standard. Biletele la spectacole nu mai apar printre cotele reduse (art. 291 alin. (2)-(3)), deci li se aplică cota standard.",
+      "presentation": {
+        "declaratie": "tva",
+        "autoritate": "ANAF · D300, prin contabil",
+        "ordine": 90
+      }
     },
     {
       "id": "tva.declaratie.termen",
@@ -25,7 +33,10 @@
       },
       "source_id": "legea-227-2015",
       "source_ref": null,
-      "note": "Termenul de depunere a decontului de TVA."
+      "note": "Termenul de depunere a decontului de TVA.",
+      "presentation": {
+        "declaratie": "tva"
+      }
     },
     {
       "id": "impozit.spectacole.cota",
@@ -39,7 +50,12 @@
       },
       "source_id": "legea-227-2015",
       "source_ref": null,
-      "note": "Titlul IX (impozite și taxe locale), capitolul despre impozitul pe spectacole: cota maximă din lege; cota efectivă o stabilește consiliul local, deci depinde de localitate. Presa (2026) menționează cote diferite pentru bilete electronice: de verificat."
+      "note": "Titlul IX (impozite și taxe locale), capitolul despre impozitul pe spectacole: cota maximă din lege; cota efectivă o stabilește consiliul local, deci depinde de localitate. Presa (2026) menționează cote diferite pentru bilete electronice: de verificat.",
+      "presentation": {
+        "declaratie": "impozit-spectacole",
+        "autoritate": "primăria localității",
+        "ordine": 30
+      }
     },
     {
       "id": "impozit.spectacole.termen",
@@ -52,7 +68,10 @@
       },
       "source_id": "legea-227-2015",
       "source_ref": null,
-      "note": "Termen lunar de plată și de depunere a declarației la compartimentul de impozite și taxe locale."
+      "note": "Termen lunar de plată și de depunere a declarației la compartimentul de impozite și taxe locale.",
+      "presentation": {
+        "declaratie": "impozit-spectacole"
+      }
     },
     {
       "id": "timbru.muzical.cota",
@@ -65,7 +84,12 @@
       },
       "source_id": "legea-35-1994",
       "source_ref": null,
-      "note": "Prototipul folosește 5% (Selly, nov. 2026: 5%). Alte surse de presă dau 2%. O OUG din mai 2026 propune modificări: de verificat forma în vigoare și baza de calcul (cu / fără TVA)."
+      "note": "Prototipul folosește 5% (Selly, nov. 2026: 5%). Alte surse de presă dau 2%. O OUG din mai 2026 propune modificări: de verificat forma în vigoare și baza de calcul (cu / fără TVA).",
+      "presentation": {
+        "declaratie": "timbru-muzical",
+        "autoritate": "Ministerul Culturii (organizațiile de creatori)",
+        "ordine": 20
+      }
     },
     {
       "id": "timbru.muzical.termen",
@@ -75,7 +99,10 @@
       "value": null,
       "source_id": "legea-35-1994",
       "source_ref": null,
-      "note": "Prototipul afișează 25 ale lunii; nu știm încă de unde vine. De găsit în lege sau în normele de aplicare."
+      "note": "Prototipul afișează 25 ale lunii; nu știm încă de unde vine. De găsit în lege sau în normele de aplicare.",
+      "presentation": {
+        "declaratie": "timbru-muzical"
+      }
     },
     {
       "id": "timbru.teatral.cota",
@@ -85,7 +112,12 @@
       "value": null,
       "source_id": "legea-35-1994",
       "source_ref": null,
-      "note": "Legea 35/1994, art. 1: timbrul teatral, procent din prețul biletului, adăugat la preț; de verificat domeniul (spectacole de teatru)."
+      "note": "Legea 35/1994, art. 1: timbrul teatral, procent din prețul biletului, adăugat la preț; de verificat domeniul (spectacole de teatru).",
+      "presentation": {
+        "declaratie": "timbru-teatral",
+        "autoritate": "Ministerul Culturii (organizațiile de creatori)",
+        "ordine": 21
+      }
     },
     {
       "id": "timbru.cinematografic.cota",
@@ -95,7 +127,12 @@
       "value": null,
       "source_id": "legea-35-1994",
       "source_ref": null,
-      "note": "Legea 35/1994, art. 1: timbrul cinematografic, procent din prețul biletului, adăugat la preț; de verificat domeniul (proiecții de film)."
+      "note": "Legea 35/1994, art. 1: timbrul cinematografic, procent din prețul biletului, adăugat la preț; de verificat domeniul (proiecții de film).",
+      "presentation": {
+        "declaratie": "timbru-cinematografic",
+        "autoritate": "Ministerul Culturii (organizațiile de creatori)",
+        "ordine": 22
+      }
     },
     {
       "id": "timbru.divertisment.cota",
@@ -105,7 +142,12 @@
       "value": null,
       "source_id": "legea-35-1994",
       "source_ref": null,
-      "note": "Legea 35/1994, art. 1: timbrul de divertisment, procent din prețul biletului; asistentul l-a găsit pentru spectacole artistico-sportive. De verificat domeniul."
+      "note": "Legea 35/1994, art. 1: timbrul de divertisment, procent din prețul biletului; asistentul l-a găsit pentru spectacole artistico-sportive. De verificat domeniul.",
+      "presentation": {
+        "declaratie": "timbru-divertisment",
+        "autoritate": "Ministerul Culturii (organizațiile de creatori)",
+        "ordine": 23
+      }
     },
     {
       "id": "crucea-rosie.timbru",
@@ -118,20 +160,42 @@
       },
       "source_id": "legea-139-1995",
       "source_ref": null,
-      "note": "Ipoteza inițială (1 leu pe bilet) era greșită: forma în vigoare (OUG 90/2025) dă un procent adăugat la prețul de vânzare. De verificat domeniul (evenimente sportive?)."
+      "note": "Ipoteza inițială (1 leu pe bilet) era greșită: forma în vigoare (OUG 90/2025) dă un procent adăugat la prețul de vânzare. De verificat domeniul (evenimente sportive?).",
+      "presentation": {
+        "declaratie": "crucea-rosie",
+        "autoritate": "Societatea Națională de Cruce Roșie",
+        "ordine": 60
+      }
     },
     {
-      "id": "ucmr-ada.remuneratie",
       "domain": "declaratii",
-      "label": "Remunerația UCMR-ADA (drepturi de autor muzică)",
       "kind": "cota",
-      "value": {
-        "procent": 7,
-        "baza": "incasari_fara_tva"
-      },
-      "source_id": "legea-8-1996",
+      "value": null,
+      "source_id": "orda-decizia-46-2020",
       "source_ref": null,
-      "note": "Legea stabilește principiul gestiunii colective; cota concretă vine din metodologia negociată și publicată în Monitorul Oficial (decizie ORDA). Trebuie adăugată metodologia ca sursă separată (adaptor 'manual' sau 'http')."
+      "id": "ucmr-ada.spectacol",
+      "label": "Remunerația UCMR-ADA pentru spectacole muzicale (rândul „Spectacol”, nu festivaluri sau cluburi)",
+      "note": "Metodologia UCMR-ADA (Decizia ORDA 46/2020), tabelul de remunerații: rândul „Spectacol”, cu cote pe tranșe ale bazei de calcul; separat, concertele în cluburi. Domeniu: concerte, teatru muzical.",
+      "presentation": {
+        "declaratie": "ucmr-ada",
+        "autoritate": "UCMR-ADA · drepturi de autor",
+        "ordine": 10
+      }
+    },
+    {
+      "domain": "declaratii",
+      "kind": "cota",
+      "value": null,
+      "source_id": "orda-decizia-46-2020",
+      "source_ref": null,
+      "id": "ucmr-ada.festival",
+      "label": "Remunerația UCMR-ADA pentru festivaluri",
+      "note": "Metodologia UCMR-ADA (Decizia ORDA 46/2020), tabelul de remunerații: rândul „Festival”, cu cote pe tranșe ale bazei de calcul. Domeniu: festivaluri.",
+      "presentation": {
+        "declaratie": "ucmr-ada",
+        "autoritate": "UCMR-ADA · drepturi de autor",
+        "ordine": 11
+      }
     },
     {
       "id": "credidam.remuneratie",
@@ -144,7 +208,12 @@
       },
       "source_id": "legea-8-1996",
       "source_ref": null,
-      "note": "Cota vine din metodologia publicată în Monitorul Oficial, nu din lege. De adăugat metodologia ca sursă."
+      "note": "Cota vine din metodologia publicată în Monitorul Oficial, nu din lege. De adăugat metodologia ca sursă.",
+      "presentation": {
+        "declaratie": "credidam",
+        "autoritate": "CREDIDAM · artiști interpreți",
+        "ordine": 40
+      }
     },
     {
       "id": "upfr.remuneratie",
@@ -157,7 +226,12 @@
       },
       "source_id": "legea-8-1996",
       "source_ref": null,
-      "note": "Ca la CREDIDAM: din metodologia publicată, de adăugat ca sursă."
+      "note": "Ca la CREDIDAM: din metodologia publicată, de adăugat ca sursă.",
+      "presentation": {
+        "declaratie": "upfr",
+        "autoritate": "UPFR · producători de fonograme",
+        "ordine": 50
+      }
     },
     {
       "id": "bilete.fiscalizare",

@@ -1,8 +1,9 @@
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { getDb, tx, json } from "../db.ts";
-import { fetchAct } from "./portal-legislativ.ts";
+import { fetchAct, fetchConsolidated } from "./portal-legislativ.ts";
 import { chunkByArticle, containsQuote, htmlToText, normalize, sha256 } from "./text.ts";
+import { recordChange } from "./changes.ts";
 
 // Sincronizarea cu realitatea: pentru fiecare sursă din registru aducem textul oficial actual, îl comparăm (hash) cu
 // ultima versiune și, dacă s-a schimbat, salvăm versiunea nouă, o reindexăm și verificăm fiecare regulă sprijinită pe
@@ -11,15 +12,64 @@ import { chunkByArticle, containsQuote, htmlToText, normalize, sha256 } from "./
 type SourceRow = { id: string; title: string; adapter: string; locator: string; check_every_h: number };
 type Fetched = { text: string; inForceFrom?: string; officialUrl?: string };
 
-export type SyncResult = { source: string; outcome: "neschimbat" | "schimbat" | "nou" | "eroare"; detail?: string };
+export type SyncResult = { source: string; outcome: "neschimbat" | "schimbat" | "nou" | "eroare" | "suspect"; detail?: string };
+
+// Portalul răspunde uneori lent sau cu 5xx: reîncercăm de 3 ori, cu pauze crescânde. O eroare de identificare
+// (alt număr de acte decât 1) nu se reîncearcă: nu e trecătoare.
+async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+      if (e instanceof Error && /acte potrivite|nu conține articole|adaptor necunoscut|lipsește/.test(e.message)) throw e;
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 2000 * 3 ** i));
+    }
+  }
+  throw last;
+}
+
+const articleSet = (text: string) => new Set(chunkByArticle(text).map((c) => c.ref.split(" alin.")[0]).filter((r) => r !== "preambul"));
+
+/** Diferența pe articole între două versiuni: ce s-a schimbat, ce a apărut, ce a dispărut. */
+export function articleDiff(oldText: string, newText: string) {
+  const byRef = (text: string) => {
+    const m = new Map<string, string>();
+    for (const c of chunkByArticle(text)) { const ref = c.ref.split(" alin.")[0]; m.set(ref, (m.get(ref) ?? "") + c.text); }
+    return m;
+  };
+  const a = byRef(oldText), b = byRef(newText);
+  const changed = [...b.keys()].filter((k) => a.has(k) && a.get(k) !== b.get(k) && k !== "preambul");
+  const added = [...b.keys()].filter((k) => !a.has(k));
+  const removed = [...a.keys()].filter((k) => !b.has(k));
+  return { changed, added, removed };
+}
+
+/**
+ * Textul nou e plauzibil față de cel vechi? Un text cu mult mai puține articole sau mult mai scurt e aproape sigur
+ * o citire stricată (pagina Portalului s-a schimbat, a venit trunchiată), nu o lege nouă: nu îl salvăm.
+ */
+export function plausible(oldText: string, newText: string): string | null {
+  const oa = articleSet(oldText).size, na = articleSet(newText).size;
+  if (oa >= 5 && na < oa * 0.7) return `textul nou are ${na} articole față de ${oa}`;
+  if (oldText.length > 5000 && newText.length < oldText.length * 0.6) return `textul nou are ${newText.length} caractere față de ${oldText.length}`;
+  return null;
+}
 
 async function fetchSource(s: SourceRow): Promise<Fetched> {
   const loc = json<Record<string, unknown>>(s.locator, {});
   switch (s.adapter) {
     case "portal_legislativ": {
-      const act = await fetchAct({ tip: String(loc.tip), numar: Number(loc.numar), an: Number(loc.an), urmeazaActulAprobat: loc.urmeaza_actul_aprobat === true });
+      const act = await fetchAct({ tip: String(loc.tip), numar: Number(loc.numar), an: Number(loc.an), urmeazaActulAprobat: loc.urmeaza_actul_aprobat === true, titluContine: typeof loc.titlu_contine === "string" ? loc.titlu_contine : undefined, urmeaza: Array.isArray(loc.urmeaza) ? (loc.urmeaza as string[]) : undefined });
       // inForceFrom = data consolidării oficiale pe care o avem (forma „la zi” a Portalului).
       return { text: act.text, inForceFrom: act.consolidatedOn ?? (act.dataVigoare || undefined), officialUrl: act.url };
+    }
+    case "portal_link": {
+      // Act găsit de descoperire: îl aducem după linkul exact de pe Portal (merge și pentru acte fără număr).
+      const page = await fetchConsolidated(String(loc.url));
+      if (page.articles < 1 && page.text.length < 500) throw new Error(`pagina ${loc.url} nu conține textul actului`);
+      return { text: page.text, inForceFrom: page.consolidatedOn, officialUrl: page.url };
     }
     case "http": {
       const res = await fetch(String(loc.url), { signal: AbortSignal.timeout(30_000) });
@@ -44,7 +94,7 @@ export async function syncSource(sourceId: string): Promise<SyncResult> {
 
   let fetched: Fetched;
   try {
-    fetched = await fetchSource(s);
+    fetched = await withRetry(() => fetchSource(s));
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e);
     db.prepare("INSERT INTO legal_sync_runs (source_id, outcome, detail) VALUES (?, 'eroare', ?)").run(s.id, detail);
@@ -63,8 +113,8 @@ export async function syncSource(sourceId: string): Promise<SyncResult> {
   }
   const hash = sha256(text);
   const current = db
-    .prepare("SELECT id, content_hash FROM legal_source_versions WHERE source_id = ? AND is_current = 1")
-    .get(s.id) as { id: number; content_hash: string } | undefined;
+    .prepare("SELECT id, content_hash, text FROM legal_source_versions WHERE source_id = ? AND is_current = 1")
+    .get(s.id) as { id: number; content_hash: string; text: string } | undefined;
 
   if (current?.content_hash === hash) {
     // Același text, dar data consolidării e metadată și se poate corecta fără versiune nouă.
@@ -72,6 +122,17 @@ export async function syncSource(sourceId: string): Promise<SyncResult> {
     db.prepare("INSERT INTO legal_sync_runs (source_id, outcome, version_id) VALUES (?, 'neschimbat', ?)").run(s.id, current.id);
     return { source: s.id, outcome: "neschimbat" };
   }
+
+  if (current) {
+    const bad = plausible(current.text, text);
+    if (bad) {
+      const detail = `text suspect (${bad}); păstrăm versiunea curentă`;
+      db.prepare("INSERT INTO legal_sync_runs (source_id, outcome, detail, version_id) VALUES (?, 'suspect', ?, ?)").run(s.id, detail, current.id);
+      recordChange("sincronizare_suspecta", `${s.title}: ${detail}`, { sourceId: s.id });
+      return { source: s.id, outcome: "suspect", detail };
+    }
+  }
+  const diff = current ? articleDiff(current.text, text) : null;
 
   return tx((db) => {
     db.prepare("UPDATE legal_source_versions SET is_current = 0 WHERE source_id = ?").run(s.id);
@@ -91,7 +152,9 @@ export async function syncSource(sourceId: string): Promise<SyncResult> {
 
     const changes = recheckRules(s.id, versionId, text);
     const outcome = current ? "schimbat" : "nou";
-    const detail = current ? `versiune nouă; ${changes}` : "prima versiune";
+    const what = diff ? [diff.changed.length && `modificate: ${diff.changed.slice(0, 12).join(", ")}${diff.changed.length > 12 ? "…" : ""}`, diff.added.length && `noi: ${diff.added.slice(0, 8).join(", ")}`, diff.removed.length && `eliminate: ${diff.removed.slice(0, 8).join(", ")}`].filter(Boolean).join("; ") : "";
+    const detail = current ? `versiune nouă (${what || "doar formă"}); ${changes}` : "prima versiune";
+    if (current) recordChange("text_schimbat", `${s.title}: textul oficial s-a schimbat (${what || "modificări de formă"}). ${changes}.`, { sourceId: s.id, detail: diff });
     db.prepare("INSERT INTO legal_sync_runs (source_id, outcome, detail, version_id) VALUES (?, ?, ?, ?)").run(s.id, outcome, detail, versionId);
     return { source: s.id, outcome, detail } as SyncResult;
   });
@@ -115,6 +178,7 @@ function recheckRules(sourceId: string, versionId: number, text: string): string
       db.prepare("UPDATE rules SET status = 'de_reverificat', updated_at = datetime('now') WHERE id = ?").run(r.id);
       db.prepare("INSERT INTO rule_events (rule_id, actor, action, detail) VALUES (?, 'sync', 'invalidat', ?)")
         .run(r.id, `sursa ${sourceId} s-a schimbat și citatul nu se mai găsește; regula iese din calcule`);
+      recordChange("regula_scoasa", `Regula „${r.id}” a ieșit din calcule: legea s-a schimbat și citatul nu se mai găsește. Se reverifică automat.`, { sourceId, ruleId: r.id });
       invalid++;
     }
   }

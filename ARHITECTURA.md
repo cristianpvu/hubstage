@@ -147,3 +147,37 @@ constantă în cod.
   752.590 lei din rapoartele confirmate, plus o captură Roticket de verificat și o diferență de comision la Entertix),
   marcate `demo` în `meta` / `extraction`.
 - Toate regulile sunt `neverificat`; de aceea Declarații arată doar goluri. E comportamentul corect până la verificare.
+
+## Ciclul juridic: cum rămân datele la zi
+
+Rulează din oră în oră (timer systemd: `deploy/hubstage-legal.timer`, instalat cu `sudo bash deploy/install-legal-timer.sh`;
+manual: `npm run legal:cycle`, sau butonul din `/surse`). Un singur ciclu odată (blocaj în bază). Pașii, în `src/server/legal/cycle.ts`:
+
+1. **Sincronizare** (`sync.ts`): fiecare sursă scadentă e adusă din forma consolidată oficială a Portalului Legislativ.
+   Cererile spre Portal trec printr-o coadă cu pauză minimă și reîncercări la 429/5xx (`politeFetch`). Un text nou care
+   are mult mai puține articole sau e mult mai scurt e respins ca citire stricată. Diferențele pe articole ajung în jurnal.
+2. **Modificări neconsolidate** (`freshness.ts`): pentru fiecare sursă căutăm actele care o modifică, intrate în vigoare
+   după ultima consolidare; articolele atinse se citesc din titlu sau din text. Regulile de pe ele ies din calcule până
+   la consolidare. Actele cu intrare în vigoare viitoare sunt doar semnalate. Deciziile CCR: dispozitivul, citit automat.
+3. **Descoperire** (`discover.ts`, o dată pe zi): căutările din `data/legal/watch.json`; actele noi sunt clasificate de AI
+   și validate în cod; cele relevante devin surse, iar obligațiile lor devin reguli neverificate.
+4. **Verificare automată** (`autoverify.ts`): doi cititori independenți, citate literale, cifre scrise în citat (format
+   românesc), acord pe valoare, trepte, domeniu; sursă la zi. Ce nu trece rămâne în coada echipei, cu motivul.
+5. **Audit**: fiecare regulă verificată e recitită exact cum o citesc calculele; orice abatere o scoate din calcule.
+
+Jurnalul „Ce s-a schimbat” (`legal_changes`) și starea ultimului ciclu se văd în `/surse`.
+
+**Taxe noi fără cod.** Declarațiile, Chitanța, Simulatorul și termenele citesc lista din reguli (`presentation.declaratie`).
+O taxă nouă (adăugată în `data/legal/rules.json` sau descoperită automat) apare peste tot după verificare. Valorile
+acceptate (`calc/taxe.ts`): procent (pe bază fără TVA / preț bilet / adăugat la preț), sumă fixă pe bilet, cote pe trepte
+(pe tranșe sau pe total), domeniu de aplicare pe tip de eveniment; mai multe reguli pe aceeași declarație (ex. UCMR-ADA
+spectacol / festival) → se alege cea care se aplică evenimentului.
+
+**Surse cu structură specială** (în `data/legal/sources.json`, câmpul `locator`): `urmeaza_actul_aprobat` (legea care doar
+aprobă un cod), `urmeaza: ["PROTOCOL","METODOLOGIE"]` (lanț de documente legate, ex. metodologiile ORDA), `titlu_contine`
+(când același tip, număr și an au mai multe acte, ex. două „DECIZIE nr. 46/2020”). Actele descoperite folosesc adaptorul
+`portal_link` (linkul exact de pe Portal).
+
+Limite cunoscute: hotărârile consiliilor locale (cota efectivă a impozitului pe spectacole) nu sunt pe Portal; un act
+„omnibus” care nu numește legea în titlu e prins doar de descoperire (pe cuvinte-cheie); când doi cititori nu sunt de
+acord (ex. UCMR-ADA spectacol: intră și teatrul?), regula rămâne în coadă: e o ambiguitate reală, nu o eroare.
