@@ -34,3 +34,10 @@
 .pg-bani .reserve label{display:flex;align-items:center;gap:8px;color:var(--m)}
 @media (max-width:900px){.pg-bani .g2b{grid-template-columns:1fr}.pg-bani .where-leg{grid-template-columns:1fr 1fr}}
 .pg-bani .btn.sm{padding:5px 10px;font-size:12px}
+.pg-bani .g1{margin:16px 0}
+.pg-bani .rates-mini{margin-bottom:16px;padding:12px 18px}
+.pg-bani .rates-mini summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap;cursor:pointer;list-style:none;font-size:13px}
+.pg-bani .rates-mini summary::-webkit-details-marker{display:none}
+.pg-bani .rates-mini summary span{color:var(--m)}
+.pg-bani .rates-mini summary em{font-style:normal;color:var(--t);font-weight:600}
+.pg-bani .rates-mini .more{margin-left:auto;color:var(--m);font-size:12px}

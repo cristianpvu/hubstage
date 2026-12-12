@@ -11,7 +11,6 @@ import { payoutTermsAction, reserveAction } from "./actions";
 export const dynamic = "force-dynamic";
 
 // Bani: răspunsul la „câți bani am acum și câți pot cheltui”. Vânzarea ≠ bani în cont.
-const FIN: Record<string, string> = { organizator: "rate proprii", bnpl: "BNPL (TBI, Mokka…)", card: "rate pe card" };
 
 export default async function Bani({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ eroare?: string }> }) {
   const { id } = await params;
@@ -83,7 +82,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
           {c.free < 0 ? <p className="warnline">Ai în cont mai puțin decât datorezi deja statului și artiștilor. Nu cheltui din banii de bilete până nu vine următorul virament.</p> : null}
         </div>
 
-        <div className="g2b">
+        <div className="g1">
           <div className="panel">
             <div className="ph2"><h3>Prognoza contului</h3><div className="r"><span className="sub">săptămână cu săptămână, până la 45 de zile după eveniment</span></div></div>
             {flow.length ? (
@@ -113,47 +112,34 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
             </p>
           </div>
 
-          <div className="panel">
-            <div className="ph2"><h3>Rate</h3><div className="r"><span className="tag">{c.rates.plans} planuri</span></div></div>
-            {c.rates.plans ? (
-              <>
-                <div className="rk">
-                  <div><span>Mai ai de încasat</span><b>{lei(Math.round(c.rates.outstanding))}<small> lei</small></b></div>
-                  <div className={c.rates.overdue ? "hot" : ""}><span>Întârziate</span><b>{c.rates.overdue}<small> · {lei(Math.round(c.rates.overdueAmount))} lei</small></b></div>
-                  <div><span>Anulate (neplată)</span><b>{c.rates.defaulted}<small> din {c.rates.plans}</small></b></div>
-                  <div className={c.rates.toBlock ? "hot" : ""}><span>Bilete inactive la intrare</span><b>{c.rates.toBlock}</b></div>
-                </div>
-                <table className="dt" style={{ marginTop: 12 }}>
-                  <thead><tr><th className="l">Cine finanțează</th><th>Planuri</th><th>Valoare</th><th>De încasat</th></tr></thead>
-                  <tbody>
-                    {Object.entries(c.rates.byFinancer).map(([k, v]) => (
-                      <tr key={k}><td className="l">{FIN[k] ?? k}</td><td>{v.plans}</td><td>{lei(Math.round(v.total))}</td><td>{k === "organizator" ? lei(Math.round(v.outstanding)) : <span className="sub2">încasat integral</span>}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="sub" style={{ marginTop: 8 }}>
-                  Prin BNPL sau rate pe card primești tot prețul de la început, iar riscul de neplată e al finanțatorului. La ratele proprii banii vin
-                  pe măsură ce plătește cumpărătorul, iar biletul se activează doar după ultima rată.
-                </p>
-                {late.length ? (
-                  <>
-                    <h4 className="h4">Rate întârziate</h4>
-                    <table className="dt">
-                      <thead><tr><th className="l">Comanda</th><th className="l">Scadentă</th><th>Sumă</th><th>Întârziere</th></tr></thead>
-                      <tbody>
-                        {late.map((p) => {
-                          const s = p.schedule.find((x) => !x.paid_on && x.due < now)!;
-                          return <tr key={p.id}><td className="l">{p.order_ref}<span className="sub2">{p.category}</span></td><td className="l">{dayMonth(s.due)}</td><td>{lei(Math.round(s.amount))} lei</td><td><span className="tag warn">{Math.round((Date.parse(now) - Date.parse(s.due)) / 86400000)} zile</span></td></tr>;
-                        })}
-                      </tbody>
-                    </table>
-                  </>
-                ) : null}
-              </>
-            ) : <p className="sub">Niciun bilet vândut în rate. Dacă vinzi în rate, ele apar aici din rapoartele platformelor.</p>}
-          </div>
         </div>
-
+        {c.rates.byFinancer.organizator ? (
+          <details className="panel rates-mini">
+            <summary>
+              <b>Rate proprii</b>
+              <span>de încasat <em>{lei(Math.round(c.rates.outstanding))} lei</em></span>
+              {c.rates.overdue ? <span className="tag warn">{c.rates.overdue} întârziate · {lei(Math.round(c.rates.overdueAmount))} lei</span> : null}
+              {c.rates.toBlock ? <span className="tag">{c.rates.toBlock} bilete inactive la intrare până la ultima rată</span> : null}
+              {c.rates.defaulted ? <span className="sub2">{c.rates.defaulted} anulate pentru neplată</span> : null}
+              <span className="more">detalii</span>
+            </summary>
+            <p className="sub" style={{ margin: "8px 0" }}>
+              Ratele prin BNPL sau pe card ({Object.entries(c.rates.byFinancer).filter(([k]) => k !== "organizator").reduce((a, [, v]) => a + v.plans, 0)} planuri) sunt încasate integral: riscul e al finanțatorului.
+              Aici sunt doar ratele plătite direct ție, lună de lună.
+            </p>
+            {late.length ? (
+              <table className="dt">
+                <thead><tr><th className="l">Comanda</th><th className="l">Scadentă</th><th>Sumă</th><th>Întârziere</th></tr></thead>
+                <tbody>
+                  {late.map((p) => {
+                    const s = p.schedule.find((x) => !x.paid_on && x.due < now)!;
+                    return <tr key={p.id}><td className="l">{p.order_ref}<span className="sub2">{p.category}</span></td><td className="l">{dayMonth(s.due)}</td><td>{lei(Math.round(s.amount))} lei</td><td><span className="tag warn">{Math.round((Date.parse(now) - Date.parse(s.due)) / 86400000)} zile</span></td></tr>;
+                  })}
+                </tbody>
+              </table>
+            ) : null}
+          </details>
+        ) : null}
         <div className="panel" id="termeni">
           <div className="ph2"><h3>Pe canale</h3>{c.missingTerms.length ? <div className="r"><span className="tag warn">termen de plată lipsă: {c.missingTerms.join(", ")}</span></div> : null}</div>
           <div className="scroll">

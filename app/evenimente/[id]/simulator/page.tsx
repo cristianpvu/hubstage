@@ -6,11 +6,17 @@ import { eventCurrency, metaOf } from "@/server/calc/sales";
 import { rateOn } from "@/server/fx";
 import { today } from "@/server/legal/rules";
 import { Sim } from "./Sim";
+import { Lege } from "./Lege";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
-export default async function Simulator({ params }: { params: Promise<{ id: string }> }) {
+export default async function Simulator({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
+  const sp = await searchParams;
+  // Abonamentele bifate vin ca abx=… (repetat); le trecem în ab=a|b.
+  if (sp.abx) sp.ab = (Array.isArray(sp.abx) ? sp.abx : [sp.abx]).join("|");
+  const mode = sp.mod === "lege" ? "lege" : "prag";
   const event = await requireEvent(id);
   const meta = metaOf(event);
   const R = ticketRates(undefined, event.kind);
@@ -28,13 +34,19 @@ export default async function Simulator({ params }: { params: Promise<{ id: stri
     <>
       <Header event={pill(event)} active="simulator" />
       <div className="pg-simulator">
-        <Sim
+        <div className="sim-modes">
+          <div className="seg">
+            <Link href="?" className={mode === "prag" ? "on" : undefined}>Prag de rentabilitate</Link>
+            <Link href="?mod=lege" className={mode === "lege" ? "on" : undefined}>Dacă se schimbă legea</Link>
+          </div>
+        </div>
+        {mode === "lege" ? <Lege event={event} sp={sp} /> : <Sim
           rates={{ vat: R.vat, rates: R.rates.map(({ id, label, pct, perTicket, mode }) => ({ id, label, pct, perTicket: perTicket == null || cur === "RON" ? perTicket : ronPerUnit ? perTicket / ronPerUnit : null, mode })) }}
           defaults={{ price: cur === "RON" ? Math.round(avg / 10) * 10 : Math.round(avg), capacity: event.capacity ?? 1000, commission: Math.round(com * 2) / 2 }}
           gaps={[...gaps, ...(cur !== "RON" && !ronPerUnit ? [`cursul BNR pentru ${cur}`] : [])]}
           currency={cur}
           ronPerUnit={ronPerUnit ?? 1}
-        />
+        />}
       </div>
     </>
   );
