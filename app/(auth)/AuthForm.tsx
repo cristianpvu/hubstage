@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { login, signup, type FormState } from "@/server/actions/auth";
+import { demoLogin, login, signup, type FormState } from "@/server/actions/auth";
 
-export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: string }) {
+export function AuthForm({ mode, next, demo }: { mode: "login" | "signup"; next?: string; demo?: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(mode === "login" ? login : signup, {});
   const isLogin = mode === "login";
   return (
@@ -30,6 +30,12 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
       <button className="btn" type="submit" disabled={pending}>
         {pending ? (isLogin ? "Se verifică…" : "Se creează contul…") : isLogin ? "Intră în cont" : "Creează cont"}
       </button>
+      {demo ? (
+        <>
+          <div className="or">sau</div>
+          <button className="btn ghost" type="submit" formAction={demoLogin} formNoValidate disabled={pending}>Vezi demo</button>
+        </>
+      ) : null}
       <p className="sm">
         {isLogin ? <>Nu ai cont? <Link href="/inregistrare">Creează un cont</Link></> : <>Ai deja cont? <Link href="/login">Intră în cont</Link></>}
       </p>

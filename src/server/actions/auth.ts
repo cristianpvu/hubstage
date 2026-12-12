@@ -2,7 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authenticate, createUser } from "@/server/auth";
+import { randomBytes } from "node:crypto";
+import { authenticate, createUser, normalizeEmail } from "@/server/auth";
+import { getDb } from "@/server/db";
+import { demoMode } from "@/server/demo-mode";
 import { endSession, startSession } from "@/server/session";
 
 export type FormState = { error?: string; values?: { name?: string; email?: string } };
@@ -46,4 +49,20 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
 export async function logout(): Promise<void> {
   await endSession();
   redirect("/login");
+}
+
+/** Contul de test din care se vede demo-ul. HUBSTAGE_DEMO_EMAIL îl schimbă; HUBSTAGE_DEMO=0 oprește intrarea fără parolă. */
+const demoEmail = () => normalizeEmail(process.env.HUBSTAGE_DEMO_EMAIL || "marian@gmail.com");
+
+/** „Vezi demo”: intră direct în contul de test (în aplicație sunt doar date de test). Dacă nu există, îl creăm cu o parolă aleatoare. */
+export async function demoLogin(): Promise<void> {
+  if (!demoMode()) redirect("/login");
+  const email = demoEmail();
+  let row = getDb().prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: number } | undefined;
+  if (!row) {
+    const u = await createUser({ name: "Cont demo", email, password: randomBytes(24).toString("base64url") });
+    row = u ? { id: u.id } : (getDb().prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: number });
+  }
+  await startSession(row.id);
+  redirect("/evenimente");
 }
