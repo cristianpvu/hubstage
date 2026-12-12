@@ -34,7 +34,7 @@ const dateRo = (iso: string) => new Date(iso).toLocaleDateString("ro-RO", { day:
 /** Termenul dintr-o regulă verificată: {zi, luna: "urmatoare"} sau {zile_dupa: n} (de la eveniment). */
 // Calcul pe dată calendaristică (an, lună, zi din textul datei), fără fus orar: „16 decembrie + 25 de zile” e
 // 10 ianuarie oriunde rulează serverul.
-export function dueFrom(value: { zi?: number; luna?: string; zile_dupa?: number; zile?: number; zile_lucratoare_dupa?: number; periodicitate?: string; exceptie_decembrie?: { zi: number; luna?: string } }, eventDate: string): string | null {
+export function dueFrom(value: { zi?: number | string; luna?: string; an?: string; zile_dupa?: number; zile?: number; zile_lucratoare_dupa?: number; periodicitate?: string; exceptie_decembrie?: { zi: number; luna?: string } }, eventDate: string): string | null {
   const [y, m, d] = eventDate.slice(0, 10).split("-").map(Number);
   if (typeof value.zile_lucratoare_dupa === "number") {
     // Zile lucrătoare: sărim sâmbăta și duminica (sărbătorile legale nu sunt încă în calcul: termenul poate ieși cu o zi mai devreme, deci în siguranță).
@@ -50,6 +50,14 @@ export function dueFrom(value: { zi?: number; luna?: string; zile_dupa?: number;
     const n = (value.zile_dupa ?? value.zile)!;
     return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
   }
+  // „Ultima zi a lunii februarie a anului următor” (ex. declarația informativă 207): o lună numită, din anul următor.
+  const MONTHS = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
+  const named = value.luna ? MONTHS.indexOf(value.luna) : -1;
+  if (named >= 0 && value.an === "urmator") {
+    return value.zi === "ultima" ? new Date(Date.UTC(y + 1, named + 1, 0)).toISOString().slice(0, 10)
+      : typeof value.zi === "number" ? new Date(Date.UTC(y + 1, named, value.zi)).toISOString().slice(0, 10) : null;
+  }
+  if (value.zi === "ultima" && value.luna?.startsWith("urmatoare")) return new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
   if (typeof value.zi === "number" && value.luna?.startsWith("urmatoare")) {
     return new Date(Date.UTC(y, m, value.zi)).toISOString().slice(0, 10);
   }
