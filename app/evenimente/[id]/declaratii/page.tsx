@@ -72,14 +72,14 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
             <Link href="?f=lipsa" className={filter === "lipsa" ? "on" : undefined}>Fără regulă verificată {rep.gaps}</Link>
           </div>
           <span className="sp" />
-          <Link className="btn ghost" href="/surse">Editează regulile</Link>
+          <Link className="btn ghost" href={`/evenimente/${event.id}/surse`}>Editează regulile</Link>
         </div>
 
         {rep.gaps > 0 ? (
           <div className="panel" style={{ marginBottom: 18, borderColor: "var(--bad)" }}>
             <h3>{rep.gaps} din {rep.lines.length} declarații nu au încă o regulă verificată</h3>
             <p className="s">
-              Nu afișăm sume estimate. Fiecare cotă trebuie legată de un citat din textul oficial în vigoare și verificată automat (citat literal, cifrele scrise în citat, doi cititori independenți de acord), în <Link href="/surse" style={{ borderBottom: "1px solid var(--accent)" }}>Surse</Link>.
+              Nu afișăm sume estimate. Fiecare cotă trebuie legată de un citat din textul oficial în vigoare și verificată automat (citat literal, cifrele scrise în citat, doi cititori independenți de acord), în <Link href={`/evenimente/${event.id}/surse`} style={{ borderBottom: "1px solid var(--accent)" }}>Surse</Link>.
             </p>
           </div>
         ) : null}
@@ -153,7 +153,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
         </div>
         <div className="note">
           <span>Calculate pe {dateRo(rep.computedOn)}, din regulile verificate în vigoare la această dată. Generarea documentelor și pachetul ZIP urmează.</span>
-          <Link href="/surse">Editează regulile de calcul</Link>
+          <Link href={`/evenimente/${event.id}/surse`}>Editează regulile de calcul</Link>
         </div>
       </div>
     </>

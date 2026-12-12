@@ -8,6 +8,16 @@ import { proposeRule } from "@/server/legal/propose";
 import { syncSource } from "@/server/legal/sync";
 import { ask, type AskResult } from "@/server/legal/ask";
 
+function backTo(form: FormData): string {
+  const back = String(form.get("back") ?? "");
+  return /^\/(evenimente\/[\w-]+\/)?surse$/.test(back) ? back : "/surse";
+}
+
+function refresh(back: string) {
+  revalidatePath("/surse");
+  if (back !== "/surse") revalidatePath(back);
+}
+
 export async function verifyAction(form: FormData) {
   const user = await requireUser();
   const id = String(form.get("id"));
@@ -16,27 +26,28 @@ export async function verifyAction(form: FormData) {
     sourceRef: String(form.get("ref") ?? "") || undefined,
     value: form.get("value") ? JSON.parse(String(form.get("value"))) : undefined,
   });
-  revalidatePath("/surse");
+  const back = backTo(form);
+  refresh(back);
   // Un refuz se arată pe pagină, lângă regulă; nu se pierde în tăcere.
-  redirect(r.ok ? `/surse#${id}` : `/surse?eroare=${encodeURIComponent(`${id}: ${r.error}`)}#${id}`);
+  redirect(r.ok ? `${back}#${id}` : `${back}?eroare=${encodeURIComponent(`${id}: ${r.error}`)}#${id}`);
 }
 
 export async function rejectAction(form: FormData) {
   const user = await requireUser();
   rejectRule(String(form.get("id")), user.name, String(form.get("reason") || "respins din Surse"));
-  revalidatePath("/surse");
+  refresh(backTo(form));
 }
 
 export async function proposeAction(form: FormData) {
   await requireUser();
   await proposeRule(String(form.get("id")));
-  revalidatePath("/surse");
+  refresh(backTo(form));
 }
 
 export async function syncAction(form: FormData) {
   await requireUser();
   await syncSource(String(form.get("id")));
-  revalidatePath("/surse");
+  refresh(backTo(form));
 }
 
 export async function askAction(question: string): Promise<AskResult> {
@@ -45,9 +56,10 @@ export async function askAction(question: string): Promise<AskResult> {
 }
 
 /** Pornește verificarea automată a tuturor regulilor neverificate, în fundal (durează câteva minute). */
-export async function autoVerifyAllAction() {
+export async function autoVerifyAllAction(form: FormData) {
   await requireUser();
+  const back = backTo(form);
   const { autoVerifyPending } = await import("@/server/legal/autoverify");
-  void autoVerifyPending().then(() => revalidatePath("/surse"));
-  redirect("/surse?verificare=pornita");
+  void autoVerifyPending().then(() => refresh(back));
+  redirect(`${back}?verificare=pornita`);
 }

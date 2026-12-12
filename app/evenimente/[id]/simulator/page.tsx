@@ -26,6 +26,7 @@ export default async function Simulator({ params }: { params: Promise<{ id: stri
           rates={{ vat: R.vat, rates: R.rates.map(({ id, label, pct, perTicket, mode }) => ({ id, label, pct, perTicket, mode })) }}
           defaults={{ price: Math.round(avg / 10) * 10, capacity: event.capacity ?? 1000, commission: Math.round(com * 2) / 2 }}
           gaps={gaps}
+          rulesHref={`/evenimente/${event.id}/surse`}
         />
       </div>
     </>

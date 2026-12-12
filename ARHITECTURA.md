@@ -81,7 +81,7 @@ proxy.ts                     trimite la /login cererile fără sesiune; sesiunea
   evenimente/[id]/simulator  pragul de rentabilitate (client), cu cotele din reguli sau marcat „înainte de taxe”
   evenimente/[id]/chitanta   bonul pentru fani, story și postare, din reguli (gol dacă nu sunt verificate)
   evenimente/[id]/avize      pașii, în ordine, cu regula fiecărui aviz
-  surse/                     registrul juridic: acte, reguli, verificare, asistent
+  surse/                     registrul juridic: acte, reguli, verificare, asistent; tot el apare și în meniul unui eveniment (evenimente/[id]/surse)
   styles/app.css, login.css  stilurile comune din design
   styles/pages/*.css         CSS-ul fiecărui ecran din prototip, limitat la pagină (.pg-<ecran>)
   styles/posters.css         afișele generate din culoarea evenimentului

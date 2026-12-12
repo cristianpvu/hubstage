@@ -23,7 +23,7 @@ const dec2 = (n: number) => n.toFixed(2).replace(".", ",");
  * Pragul de rentabilitate. Cotele vin de pe server, din regulile verificate (ticketRates). Dacă lipsește vreuna,
  * nu calculăm „net după taxe”: arătăm pragul doar înainte de taxe, marcat ca atare, plus ce lipsește.
  */
-export function Sim({ rates, defaults, gaps }: { rates: Rates; defaults: { price: number; capacity: number; commission: number }; gaps: string[] }) {
+export function Sim({ rates, defaults, gaps, rulesHref }: { rates: Rates; defaults: { price: number; capacity: number; commission: number }; gaps: string[]; rulesHref: string }) {
   const [v, setV] = useState({ art: 240000, sala: 110000, mkt: 45000, pret: defaults.price, cap: defaults.capacity, com: defaults.commission });
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: Number(e.target.value) });
 
@@ -72,7 +72,7 @@ export function Sim({ rates, defaults, gaps }: { rates: Rates; defaults: { price
         </div>
         {!known ? (
           <div className="gapnote">
-            Taxele nu intră încă în calcul: {gaps.join(", ")} nu au regulă verificată. Pragul real va fi mai mare. <a href="/surse">Verifică regulile în Surse</a>
+            Taxele nu intră încă în calcul: {gaps.join(", ")} nu au regulă verificată. Pragul real va fi mai mare. <a href={rulesHref}>Verifică regulile în Surse</a>
           </div>
         ) : null}
 

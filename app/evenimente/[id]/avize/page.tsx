@@ -27,13 +27,13 @@ export default async function Avize({ params }: { params: Promise<{ id: string }
         </div>
         <div className="toolbar">
           <span className="sp" />
-          <Link className="btn ghost" href="/surse">Editează regulile</Link>
+          <Link className="btn ghost" href={`/evenimente/${event.id}/surse`}>Editează regulile</Link>
         </div>
 
         <div className="kpis" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
           <div className="kpi"><span>Avize posibile</span><b>{items.length}</b><em>după tipul și locul evenimentului</em></div>
           <div className="kpi"><span>Confirmate pe sursă</span><b>{confirmed}</b><em>{confirmed ? "obligatorii, cu citat verificat" : "nicio regulă verificată încă"}</em></div>
-          <Link className={`kpi${items.length - confirmed ? " hot" : ""}`} href="/surse"><span>De confirmat</span><b>{items.length - confirmed}</b><em className={items.length - confirmed ? "dn" : undefined}>{items.length - confirmed ? "așteaptă verificarea în Surse" : "toate confirmate"}</em></Link>
+          <Link className={`kpi${items.length - confirmed ? " hot" : ""}`} href={`/evenimente/${event.id}/surse`}><span>De confirmat</span><b>{items.length - confirmed}</b><em className={items.length - confirmed ? "dn" : undefined}>{items.length - confirmed ? "așteaptă verificarea în Surse" : "toate confirmate"}</em></Link>
         </div>
 
         <div className="panel">
