@@ -114,8 +114,9 @@ export async function autoVerifyRule(ruleId: string): Promise<AutoVerifyResult> 
   const event = (action: string, detail: string) =>
     db.prepare("INSERT INTO rule_events (rule_id, actor, action, detail) VALUES (?, 'automat', ?, ?)").run(ruleId, action, detail);
   const queue = (reason: string, verification: unknown): AutoVerifyResult => {
+    const versiune = r?.source_id ? (db.prepare("SELECT id FROM legal_source_versions WHERE source_id = ? AND is_current = 1").get(r.source_id) as { id: number } | undefined)?.id ?? null : null;
     db.prepare("UPDATE rules SET status = CASE WHEN status = 'verificat' THEN status ELSE 'propus' END, verification = ?, updated_at = datetime('now') WHERE id = ?")
-      .run(JSON.stringify({ rezultat: "in_coada", motiv: reason, la: new Date().toISOString(), ...(verification as object) }), ruleId);
+      .run(JSON.stringify({ rezultat: "in_coada", motiv: reason, la: new Date().toISOString(), versiune, ...(verification as object) }), ruleId);
     event("in_coada", reason);
     return { ruleId, status: "in_coada", reason };
   };
@@ -173,9 +174,26 @@ export async function autoVerifyRule(ruleId: string): Promise<AutoVerifyResult> 
   return { ruleId, status: "verificat", reason: `${a.articol}${scope.length ? ` · doar ${scope.join(", ")}` : ""}` };
 }
 
-/** Toate regulile neverificate / propuse / de reverificat, pe rând. */
-export async function autoVerifyPending(): Promise<AutoVerifyResult[]> {
-  const ids = (getDb().prepare("SELECT id FROM rules WHERE status IN ('neverificat','propus','de_reverificat') ORDER BY id").all() as { id: string }[]).map((r) => r.id);
+const RETRY_QUEUED_MS = 24 * 3600 * 1000;
+
+/**
+ * Regulile de verificat: toate cele neverificate și de reverificat; cele deja în coadă doar dacă sursa lor s-a schimbat
+ * de la ultima încercare sau a trecut o zi (altfel ciclul orar ar cere aceleași citiri AI din nou, degeaba).
+ */
+export async function autoVerifyPending(opts: { includeQueued?: boolean } = {}): Promise<AutoVerifyResult[]> {
+  const db = getDb();
+  const rows = db.prepare(
+    `SELECT r.id, r.status, r.verification, v.id AS current_version FROM rules r
+     LEFT JOIN legal_source_versions v ON v.source_id = r.source_id AND v.is_current = 1
+     WHERE r.status IN ('neverificat','propus','de_reverificat') ORDER BY r.id`,
+  ).all() as { id: string; status: string; verification: string | null; current_version: number | null }[];
+  const ids = rows.filter((r) => {
+    if (r.status !== "propus" || opts.includeQueued) return true;
+    const v = r.verification ? (JSON.parse(r.verification) as { la?: string; versiune?: number | null }) : {};
+    const sourceChanged = v.versiune == null || v.versiune !== r.current_version;
+    const old = !v.la || Date.now() - new Date(v.la).getTime() > RETRY_QUEUED_MS;
+    return sourceChanged || old;
+  }).map((r) => r.id);
   const out: AutoVerifyResult[] = [];
   for (const id of ids) {
     try {

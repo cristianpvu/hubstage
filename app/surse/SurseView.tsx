@@ -8,6 +8,7 @@ import { workersOnline } from "@/server/ai-bridge";
 import { AskBox } from "./AskBox";
 import { verifyAction, proposeAction, syncAction, autoVerifyAllAction, runCycleAction } from "./actions";
 import { CyclePanel } from "./CyclePanel";
+import { lastCycle } from "@/server/legal/cycle";
 
 type SourceView = { id: string; title: string; adapter: string; official_url: string | null; version_id: number | null; fetched_at: string | null; in_force_from: string | null; last_outcome: string | null; last_detail: string | null; last_at: string | null };
 
@@ -35,7 +36,8 @@ export function SurseView({ eroare, f, event }: { eroare?: string; f?: string; e
   const filter = f === "verificate" || f === "deverificat" ? f : "toate";
   const shown = rules.filter((r) => filter === "toate" || (filter === "verificate" ? r.status === "verificat" : r.status !== "verificat"));
   const synced = sources.filter((x) => x.version_id).length;
-  const stale = sources.filter((x) => x.version_id && isStale(x.in_force_from)).length;
+  const cycle = lastCycle();
+  const pendingAmend = cycle?.amendments.length ?? 0;
 
   return (
     <>
@@ -49,7 +51,7 @@ export function SurseView({ eroare, f, event }: { eroare?: string; f?: string; e
         </div>
         <div className="kpis" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
           <div className="kpi"><span>Acte normative</span><b>{sources.length}</b><em>{synced === sources.length ? "toate sincronizate" : `${sources.length - synced} nesincronizate: rulează legal:sync`}</em></div>
-          <div className={`kpi${stale ? " hot" : ""}`}><span>Consolidări mai vechi de un an</span><b>{stale}</b><em className={stale ? "dn" : undefined}>{stale ? "verifică actele modificatoare" : "toate la zi"}</em></div>
+          <div className={`kpi${pendingAmend ? " hot" : ""}`}><span>Modificări încă neconsolidate</span><b>{pendingAmend}</b><em className={pendingAmend ? "dn" : undefined}>{pendingAmend ? "regulile atinse stau în afara calculelor" : cycle ? "verificat automat la fiecare ciclu" : "se verifică la primul ciclu"}</em></div>
           <div className="kpi"><span>Reguli verificate</span><b>{counts.verificat ?? 0}<small>/{rules.length}</small></b><em>{counts.propus ?? 0} propuse de AI</em></div>
           <div className={`kpi${rules.length - (counts.verificat ?? 0) ? " hot" : ""}`}><span>De verificat</span><b>{rules.length - (counts.verificat ?? 0)}</b><em className={rules.length - (counts.verificat ?? 0) ? "dn" : undefined}>{counts.de_reverificat ? `${counts.de_reverificat} de reverificat după o modificare` : "fără ele, calculele arată goluri"}</em></div>
         </div>
@@ -73,7 +75,7 @@ export function SurseView({ eroare, f, event }: { eroare?: string; f?: string; e
                       <div className="sub2">{s.id} · {s.adapter}</div>
                     </td>
                     <td className="l">{s.version_id ? `v${s.version_id}, adusă ${s.fetched_at}` : <span className="gap">nesincronizată</span>}{s.in_force_from ? <div className="sub2">forma consolidată din {s.in_force_from}</div> : null}
-                      {s.version_id && isStale(s.in_force_from) ? <div className="gap">Ultima consolidare pe Portal e din {s.in_force_from}: modificările de după pot lipsi. Verifică actele modificatoare înainte de a confirma reguli pe această sursă.</div> : null}</td>
+                      {(() => { const a = cycle?.amendments.find((x) => x.source === s.id); return a ? <div className="gap">{a.detail}</div> : s.version_id && isStale(s.in_force_from) && cycle ? <div className="sub2">Consolidare veche, dar verificată automat: niciun act modificator în vigoare după ea.</div> : null; })()}</td>
                     <td className="l" style={{ whiteSpace: "normal", maxWidth: 360 }}>
                       {s.last_outcome ? <><span className={`tag ${s.last_outcome === "eroare" ? "bad" : "ok"}`}>{s.last_outcome}</span> <span className="sub2">{s.last_at}</span>{s.last_detail ? <div className="sub2">{s.last_detail}</div> : null}</> : "—"}
                     </td>

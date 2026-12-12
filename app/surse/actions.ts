@@ -69,6 +69,6 @@ export async function runCycleAction(form: FormData) {
   await requireUser();
   const back = backTo(form);
   const { runCycle } = await import("@/server/legal/cycle");
-  void runCycle({ forceSync: true }).then(() => refresh(back));
+  void runCycle({ forceSync: true, retryQueued: true }).then(() => refresh(back));
   redirect(`${back}?ciclu=pornit`);
 }

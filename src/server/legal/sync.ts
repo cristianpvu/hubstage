@@ -178,7 +178,7 @@ function recheckRules(sourceId: string, versionId: number, text: string): string
       db.prepare("UPDATE rules SET status = 'de_reverificat', updated_at = datetime('now') WHERE id = ?").run(r.id);
       db.prepare("INSERT INTO rule_events (rule_id, actor, action, detail) VALUES (?, 'sync', 'invalidat', ?)")
         .run(r.id, `sursa ${sourceId} s-a schimbat și citatul nu se mai găsește; regula iese din calcule`);
-      recordChange("regula_scoasa", `Regula „${r.id}” a ieșit din calcule: legea s-a schimbat și citatul nu se mai găsește. Se reverifică automat.`, { sourceId, ruleId: r.id });
+      if (r.status === "verificat") recordChange("regula_scoasa", `Regula „${r.id}” a ieșit din calcule: legea s-a schimbat și citatul nu se mai găsește. Se reverifică automat.`, { sourceId, ruleId: r.id });
       invalid++;
     }
   }

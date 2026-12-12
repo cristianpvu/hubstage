@@ -30,7 +30,7 @@ export type CycleSummary = {
 
 const DISCOVERY_EVERY_MS = 24 * 3600 * 1000;
 
-export async function runCycle(opts: { forceSync?: boolean; forceDiscovery?: boolean } = {}): Promise<CycleSummary | { locked: true }> {
+export async function runCycle(opts: { forceSync?: boolean; forceDiscovery?: boolean; retryQueued?: boolean } = {}): Promise<CycleSummary | { locked: true }> {
   const holder = `${hostname()}-${process.pid}`;
   const release = acquireLock("legal-cycle", holder, 90 * 60 * 1000);
   if (!release) return { locked: true };
@@ -50,7 +50,7 @@ export async function runCycle(opts: { forceSync?: boolean; forceDiscovery?: boo
       kvSet("legal.last_discovery", String(Date.now()));
     }
 
-    if (aiAvailable()) summary.verification = await autoVerifyPending();
+    if (aiAvailable()) summary.verification = await autoVerifyPending({ includeQueued: opts.retryQueued });
     summary.audit = audit();
   } catch (e) {
     summary.ok = false;
