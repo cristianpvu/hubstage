@@ -65,7 +65,8 @@ function PosterPlaceholder({ name }: { name: string }) {
   );
 }
 
-export function NewEventForm({ platforms, venues }: { platforms: { id: string; name: string }[]; venues: VenueOption[] }) {
+export function NewEventForm({ platforms, venues, countries = [{ code: "RO", name: "România" }] }: { platforms: { id: string; name: string }[]; venues: VenueOption[]; countries?: { code: string; name: string }[] }) {
+  const [country, setCountry] = useState("RO");
   const [poster, setPoster] = useState<string | null>(null);
   const [palette, setPalette] = useState<string[]>([]);
   const [accent, setAccent] = useState(DEF);
@@ -123,6 +124,7 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
         categories: cats.filter((x) => x.name.trim() && num(x.price) > 0).map((x) => ({ name: x.name.trim(), price: num(x.price), capacity: num(x.capacity) || 0 })),
         platforms: plats,
         currency,
+        country,
         extra: extra.split(",").map((s) => s.trim()).filter(Boolean),
         own,
       });
@@ -209,6 +211,12 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
             <div className="f"><label htmlFor="h">Ora</label><input className="in" id="h" type="time" {...field("time")} /></div>
             <div className="f"><label htmlFor="c">Capacitate</label>{open ? <input className="in" id="c" inputMode="numeric" {...field("capacity")} /> : <input className="in" id="c" value={venue ? venue.capacity.toLocaleString("ro-RO") : ""} readOnly tabIndex={-1} />}</div>
             <div className="f"><label htmlFor="org">Organizator</label><input className="in" id="org" {...field("organizer")} /></div>
+            <div className="f">
+              <label htmlFor="tara">Țara</label>
+              <select className="in" id="tara" value={country} onChange={(e) => setCountry(e.target.value)}>
+                {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+              </select>
+            </div>
             <div className="f">
               <label htmlFor="cur">Moneda</label>
               <select className="in" id="cur" value={currency} onChange={(e) => setCurrency(e.target.value)}>

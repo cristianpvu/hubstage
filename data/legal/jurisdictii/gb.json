@@ -1,0 +1,86 @@
+{
+  "_citeste": "Pachet de obligații pentru o jurisdicție. Valorile NU se scriu aici: fiecare obligație e o regulă neverificată (valoare null) care devine verificată doar prin ciclul juridic, cu citatul literal din sursa oficială. Sursele sunt doar linkuri oficiale deschise efectiv în cercetare; o obligație fără sursă rămâne „în pregătire” până o găsim. 'tip': tva | taxa_locala | drepturi_autor | artisti_straini | raportare | moneda.",
+  "tara": "GB",
+  "nume": "Regatul Unit",
+  "moneda": "GBP",
+  "ue": false,
+  "curs": {
+    "banca": "BNR (curs încrucișat)",
+    "url": "https://curs.bnr.ro/nbrfxrates.xml"
+  },
+  "surse": [
+    {
+      "id": "uk-feu",
+      "title": "HMRC: impozitul pe plățile către artiști străini (Foreign Entertainers Unit)",
+      "kind": "pagina",
+      "issuer": "HM Revenue & Customs",
+      "adapter": "http",
+      "locator": {
+        "url": "https://www.gov.uk/guidance/pay-tax-on-payments-to-foreign-performers"
+      },
+      "official_url": "https://www.gov.uk/guidance/pay-tax-on-payments-to-foreign-performers",
+      "topics": [
+        "artisti_straini"
+      ],
+      "check_every_h": 168
+    },
+    {
+      "id": "uk-vat-70147",
+      "title": "HMRC: TVA la biletele pentru evenimente culturale (VAT Notice 701/47)",
+      "kind": "pagina",
+      "issuer": "HM Revenue & Customs",
+      "adapter": "http",
+      "locator": {
+        "url": "https://www.gov.uk/guidance/admission-charges-to-cultural-events-vat-notice-70147"
+      },
+      "official_url": "https://www.gov.uk/guidance/admission-charges-to-cultural-events-vat-notice-70147",
+      "topics": [
+        "tva"
+      ],
+      "check_every_h": 168
+    }
+  ],
+  "obligatii": [
+    {
+      "id": "gb.tva.bilete",
+      "tip": "tva",
+      "label": "Cota de TVA pentru biletele la concerte și spectacole",
+      "kind": "cota",
+      "source_id": "uk-vat-70147",
+      "autoritate": "HMRC"
+    },
+    {
+      "id": "gb.tva.scutire-culturala",
+      "tip": "tva",
+      "label": "Scutirea de TVA pentru spectacolele culturale ale organismelor eligibile",
+      "kind": "cerinta",
+      "source_id": "uk-vat-70147",
+      "autoritate": "HMRC",
+      "note": "Indiciu din cercetare (de confirmat pe text): secțiunile 3–4 din VAT Notice 701/47; scutirea se pierde la parteneriate cu împărțirea profitului cu un promotor comercial."
+    },
+    {
+      "id": "gb.drepturi-autor",
+      "tip": "drepturi_autor",
+      "label": "Licența pentru muzica interpretată live și raportarea listei de piese (PRS for Music)",
+      "kind": "cerinta"
+    },
+    {
+      "id": "gb.artisti-straini.cota",
+      "tip": "artisti_straini",
+      "label": "Impozitul reținut din plățile către artiștii străini (cota de bază)",
+      "kind": "cota",
+      "source_id": "uk-feu",
+      "autoritate": "HMRC · Foreign Entertainers Unit",
+      "note": "Indiciu din cercetare (de confirmat pe text): cota de bază, când plățile depășesc alocația personală."
+    },
+    {
+      "id": "gb.artisti-straini.termen",
+      "tip": "artisti_straini",
+      "label": "Termenul raportului trimestrial FEU1 și al plății impozitului reținut",
+      "kind": "termen",
+      "source_id": "uk-feu",
+      "autoritate": "HMRC · FEU1",
+      "note": "Indiciu din cercetare (de confirmat pe text): în 14 zile de la sfârșitul fiecărui trimestru (14 iulie, 14 octombrie, 14 ianuarie, 19 aprilie)."
+    }
+  ]
+}

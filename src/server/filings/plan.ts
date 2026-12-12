@@ -7,6 +7,7 @@ import { contactFor, countyOf } from "../contacts.ts";
 import { organizationOf, type Organization } from "../company.ts";
 import { renderDoc, type DocSpec } from "./pdf.ts";
 import type { EventRow } from "../events.ts";
+import { planWithholding } from "../calc/artisti-straini.ts";
 
 // Planul de depuneri al unui eveniment: pentru fiecare obligație din data/legal/depuneri.json pregătim tot ce se poate
 // pregăti automat (documentele completate, destinatarul verificat, termenul, suma) și spunem exact ce lipsește.
@@ -85,6 +86,11 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     const per = o.cand === "lunar" ? period : "";
     const existing = db.prepare("SELECT * FROM filings WHERE event_id = ? AND obligation = ? AND period = ?").get(eventId, o.id, per) as FilingRow | undefined;
     if (existing && ["trimis", "confirmat"].includes(existing.status)) continue;
+    // Eveniment în altă țară: depunerile românești nu se aplică (obligațiile de acolo sunt în Internațional).
+    if ((e.country || "RO").toUpperCase() !== "RO") {
+      if (existing) db.prepare("DELETE FROM filings WHERE id = ?").run(existing.id);
+      continue;
+    }
     // Documentele deja semnate nu se regenerează (s-ar pierde semnătura): depunerea rămâne cum a semnat-o organizatorul.
     if (existing && json<FilingDoc[]>(existing.documents, []).some((d) => d.semnatura === "simulata" || d.semnatura === "calificata_aplicata")) continue;
     const missing: string[] = [];
@@ -159,6 +165,8 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     ).run(eventId, o.id, per, status, o.canal, recipient, institutionId, subject, body,
       JSON.stringify([...docs, ...uploads]), JSON.stringify(missing), due);
   }
+  // Impozitul reținut artiștilor nerezidenți (România sau țara evenimentului).
+  planWithholding(e, actingUserId);
   return db.prepare("SELECT * FROM filings WHERE event_id = ? ORDER BY due_on IS NULL, due_on, id").all(eventId) as FilingRow[];
 }
 

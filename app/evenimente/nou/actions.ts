@@ -25,6 +25,7 @@ const Input = z.object({
   currency: z.enum(CURRENCIES).default("RON"),
   extra: z.array(z.string().trim().min(2).max(60)).max(10).optional(),
   own: z.boolean().optional(),
+  country: z.string().regex(/^[A-Z]{2}$/).default("RO"),
 });
 
 const slug = (s: string) =>
@@ -46,10 +47,10 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
     ? zoneCapacities(hall.zones).map((z) => ({ ...z, price: v.categories.find((c) => c.name === z.name)?.price })).filter((c): c is typeof c & { price: number } => c.price !== undefined)
     : v.categories;
   const capacity = hall ? hall.capacity : v.capacity ?? (v.categories.reduce((a, c) => a + c.capacity, 0) || null);
-  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, meta, venue_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
+  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, meta, venue_id, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
     id, v.name, hall?.name ?? (v.venue || null), hall?.city ?? (v.city || null), `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(),
     JSON.stringify({ status: "ciorna", categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined, currency: v.currency === "RON" ? undefined : v.currency }),
-    hall?.id ?? null,
+    hall?.id ?? null, v.country,
   );
   // Platformele pe care nu le avem în catalog și vânzarea proprie devin canale ale evenimentului (doar numele ajunge).
   for (const name of v.extra ?? []) addChannel(id, user.id, { name });

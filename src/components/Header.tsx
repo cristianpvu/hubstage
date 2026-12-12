@@ -20,6 +20,7 @@ const TABS = [
   ["artisti", "Artiști"],
   ["avize", "Avize"],
   ["depuneri", "Depuneri"],
+  ["international", "Internațional"],
 ] as const;
 
 export function Logo() {

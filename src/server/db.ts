@@ -33,6 +33,10 @@ export function getDb(): DatabaseSync {
   ensureColumn(db, "platforms", "email", "TEXT");
   ensureColumn(db, "sales_lines", "currency", "TEXT NOT NULL DEFAULT 'RON'");
   ensureColumn(db, "payouts", "currency", "TEXT NOT NULL DEFAULT 'RON'");
+  // Internațional: jurisdicția regulilor și a surselor, țara evenimentului.
+  ensureColumn(db, "rules", "jurisdiction", "TEXT NOT NULL DEFAULT 'RO'");
+  ensureColumn(db, "legal_sources", "jurisdiction", "TEXT NOT NULL DEFAULT 'RO'");
+  ensureColumn(db, "events", "country", "TEXT NOT NULL DEFAULT 'RO'");
   return db;
 }
 

@@ -39,6 +39,8 @@ export type DeclarationsReport = {
   profile: { firma: string | null; cui: string | null; formaJuridica: string | null; platitorTva: boolean | null; tipEveniment: string | null };
   lines: DeclarationLine[];
   dueTotal: number;      // suma declarațiilor calculabile
+  /** Țara evenimentului. În afara României declarațiile românești nu se aplică (lista e goală); obligațiile țării sunt în Internațional. */
+  country: string;
   gaps: number;          // câte declarații nu se pot calcula încă
 };
 
@@ -119,9 +121,9 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
 
   const vat = resolveRule<{ procent: number; inclus_in_pret?: boolean }>("tva.bilete.cota", on);
   const ev = getDb().prepare(
-    `SELECT e.kind, o.denumire, o.cui, o.platitor_tva, json_extract(o.anaf_raw, '$.date_generale.forma_juridica') AS forma
+    `SELECT e.kind, e.country, o.denumire, o.cui, o.platitor_tva, json_extract(o.anaf_raw, '$.date_generale.forma_juridica') AS forma
      FROM events e LEFT JOIN organizations o ON o.user_id = e.owner_id WHERE e.id = ?`,
-  ).get(eventId) as { kind: string; denumire: string | null; cui: string | null; platitor_tva: number | null; forma: string | null } | undefined;
+  ).get(eventId) as { kind: string; country: string | null; denumire: string | null; cui: string | null; platitor_tva: number | null; forma: string | null } | undefined;
   const profile = {
     firma: ev?.denumire ?? null, cui: ev?.cui ?? null, formaJuridica: ev?.forma || null,
     platitorTva: ev?.platitor_tva == null ? null : ev.platitor_tva === 1, tipEveniment: ev?.kind ?? null,
@@ -164,6 +166,9 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
     lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: false, gap: vat.ok ? "" : vat.gap, ruleId: "tva.bilete.cota" });
   }
 
+  // Eveniment în altă țară: taxele românești pe bilete nu se aplică; obligațiile de acolo vin din pachetul țării.
+  const country = (ev?.country || "RO").toUpperCase();
+  if (country !== "RO") lines.length = 0;
   const dueTotal = round2(lines.reduce((a, l) => a + (l.ok ? l.amount : 0), 0));
-  return { eventId, computedOn: on, totals, platforms, fx, fxGap, vatBase, profile, lines, dueTotal, gaps: lines.filter((l) => !l.ok).length };
+  return { eventId, computedOn: on, totals, platforms, fx, fxGap, vatBase, profile, lines, dueTotal, gaps: lines.filter((l) => !l.ok).length, country };
 }

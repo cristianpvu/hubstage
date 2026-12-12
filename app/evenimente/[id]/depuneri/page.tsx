@@ -83,7 +83,7 @@ export default async function Depuneri({ params, searchParams }: { params: Promi
               <div key={f.id} id={`o-${f.obligation}`} className="panel filing">
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "flex-start" }}>
                   <div>
-                    <h3>{o?.nume ?? f.obligation}{f.period ? ` · ${f.period}` : ""}</h3>
+                    <h3>{o?.nume ?? f.subject ?? f.obligation}{f.period ? ` · ${f.period}` : ""}</h3>
                     <p className="s">
                       {CANAL[f.channel ?? ""] ?? f.channel}{f.recipient ? ` · ${f.recipient}` : ""} · termen: {dateRo(f.due_on)}
                     </p>

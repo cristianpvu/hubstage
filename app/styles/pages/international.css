@@ -1,0 +1,13 @@
+/* Internațional: evenimente în altă țară (obligațiile țării) și artiștii străini (impozitul reținut la sursă). */
+.pg-international section{margin-bottom:18px}
+.pg-international .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pg-international input[type=date],.pg-international select{background:var(--s2);border:1px solid var(--l);border-radius:8px;color:var(--t);font:inherit;padding:7px 10px;height:34px}
+.pg-international input[type=text]{height:34px;padding:7px 10px}
+.pg-international .w80{width:80px!important}.pg-international .w120{width:120px!important}.pg-international .w220{width:220px!important}
+.pg-international .chk{display:inline-flex;gap:6px;align-items:center;background:var(--s2);border:1px solid var(--l);border-radius:99px;padding:5px 12px;font-size:13px}
+.pg-international .chk input{accent-color:var(--pink)}
+.pg-international .ob td:first-child{max-width:420px}
+.pg-international .src{font-size:12px;color:var(--m)}
+.pg-international .src a{color:var(--m);text-decoration:underline}
+.pg-international .mini-btn{background:none;border:0;color:var(--m);cursor:pointer;font:inherit;font-size:12px;text-decoration:underline;padding:0}
+@media (max-width:700px){.pg-international .w220{width:100%!important}}
