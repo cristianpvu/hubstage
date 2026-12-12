@@ -1,200 +1,213 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import "../../../styles/pages/rapoarte.css";
 import { Header } from "@/components/Header";
 import { Pager } from "@/components/Pager";
 import { requireEvent, pill } from "@/server/events";
 import { decont } from "@/server/calc/decont";
-import { allPlatforms, extractionOf, reports, type ReportRow } from "@/server/calc/sales";
-import { dayMonth, lei } from "@/components/format";
+import { allPlatforms, extractionOf, reports, reportState, type ReportRow, type ReportState } from "@/server/calc/sales";
+import { dayMonth, lei, num1 } from "@/components/format";
 import { today } from "@/server/legal/rules";
-import { DropForm } from "./DropForm";
+import { AddReport } from "./AddReport";
+import { ReportSearch } from "./ReportSearch";
 import { confirmReport, reextractReport, rejectReport, uploadReports } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 const TY: Record<string, string> = { link: "LINK", pdf: "PDF", xls: "XLS", captura: "PNG" };
-const KIND: Record<string, string> = { link: "link public", pdf: "PDF", xls: "Excel", captura: "captură de ecran" };
-const PAGE = 10;
+const PAGE = 12;
+const FILTERS = [
+  ["toate", "Toate"],
+  ["adaugate", "Adăugate"],
+  ["rezolvat", "De rezolvat"],
+  ["diferente", "Cu diferențe"],
+] as const;
+type Filter = (typeof FILTERS)[number][0];
+type Item = { r: ReportRow; s: ReportState };
 
-/** Textul sursă cu marcaje: [[sigur]] și {{nesigur}}. */
-function Marked({ line }: { line: string }) {
-  const parts = line.split(/(\[\[.*?\]\]|\{\{.*?\}\})/g);
-  return <>{parts.map((p, i) => p.startsWith("[[") ? <span key={i} className="hl">{p.slice(2, -2)}</span> : p.startsWith("{{") ? <span key={i} className="hl w">{p.slice(2, -2)}</span> : p)}</>;
-}
+const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-export default async function Rapoarte({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ f?: string; raport?: string; q?: string; p?: string }> }) {
+export default async function Rapoarte({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ f?: string; pl?: string; q?: string; p?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const event = await requireEvent(id);
   const platforms = allPlatforms();
-  const pl = (pid: string) => platforms.find((p) => p.id === pid);
-  const color = (pid: string) => pl(pid)?.color ?? "var(--accent)";
-  const all = reports({ eventId: id });
-  const dec = decont(event);
-  // „cu diferențe”: rapoartele pe care decontul le-a găsit cu comision greșit
-  const badReports = new Set(dec.payouts.filter((p) => (p.diff ?? 0) < -0.5 && p.reportId).map((p) => p.reportId));
-  const isBad = (r: ReportRow) => badReports.has(r.id);
-  const review = all.filter((r) => r.status === "de_verificat");
-  const f = sp.f === "verificat" || sp.f === "diferente" ? sp.f : "toate";
-  const q = (sp.q ?? "").trim().toLowerCase();
-  const filtered = all.filter((r) => (f === "toate" || (f === "verificat" ? r.status === "de_verificat" : isBad(r))) && (!q || (r.file_path ?? "").toLowerCase().includes(q)));
-  const page = Math.max(1, Number(sp.p) || 1);
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
-  const rows = filtered.slice((page - 1) * PAGE, page * PAGE);
+  const pname = (pid: string) => platforms.find((p) => p.id === pid)?.name ?? pid;
+  const pcolor = (pid: string) => platforms.find((p) => p.id === pid)?.color ?? event.accent;
 
-  const sel = all.find((r) => String(r.id) === sp.raport) ?? review[0] ?? null;
-  const ex = sel ? extractionOf(sel) : null;
-  const pending = !!(ex as { pending?: boolean } | null)?.pending;
-  const recent = [...new Map([...all].reverse().map((r) => [r.platform_id, r])).values()].sort((a, b) => b.received_at.localeCompare(a.received_at) || b.id - a.id).slice(0, 4);
-  if (sel && !recent.some((r) => r.id === sel.id)) recent.unshift(sel);
-  const now = today();
-  const when = (iso: string) => (iso.slice(0, 10) === now ? `azi, ${iso.slice(11, 16)}` : dayMonth(iso));
-  const title = (r: ReportRow) => (r.source_kind === "link" ? `${pl(r.platform_id)?.name} · link public` : r.file_path ?? `raport #${r.id}`);
+  const lost = new Map<number, number>();
+  for (const p of decont(event).payouts) if (p.reportId && (p.diff ?? 0) < -0.5) lost.set(p.reportId, (lost.get(p.reportId) ?? 0) + (p.diff ?? 0));
+
+  const all: Item[] = reports({ eventId: id }).map((r) => ({ r, s: reportState(r) })).filter((x) => x.s !== "respins");
+  const matches: Record<Filter, (x: Item) => boolean> = {
+    toate: () => true,
+    adaugate: (x) => x.s === "adaugat",
+    rezolvat: (x) => x.s === "intrebare" || x.s === "problema" || x.s === "citire",
+    diferente: (x) => lost.has(x.r.id),
+  };
+  const f: Filter = FILTERS.some(([k]) => k === sp.f) ? (sp.f as Filter) : "toate";
+  const plat = platforms.some((p) => p.id === sp.pl) ? sp.pl : undefined;
+  const q = norm((sp.q ?? "").trim());
+  const used = platforms.filter((p) => all.some((x) => x.r.platform_id === p.id));
+
+  const filtered = all.filter((x) => matches[f](x) && (!plat || x.r.platform_id === plat) && (!q || norm(`${x.r.file_path ?? ""} ${pname(x.r.platform_id)}`).includes(q)));
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+  const page = Math.min(pages, Math.max(1, Number(sp.p) || 1));
+  const shown = filtered.slice((page - 1) * PAGE, page * PAGE);
+
   const lnk = (o: Record<string, string | number | undefined>) => {
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries({ f: f === "toate" ? undefined : f, q: sp.q, ...o })) if (v !== undefined && v !== "") u.set(k, String(v));
+    for (const [k, v] of Object.entries({ f: f === "toate" ? undefined : f, pl: plat, q: sp.q, ...o })) if (v !== undefined && v !== "") u.set(k, String(v));
     return `?${u}`;
   };
 
-  // diferența dintre totalul citit și suma rândurilor, dacă extragerea a dat un total
-  const totalLine = ex?.source_text?.find((l) => l.startsWith("TOTAL BRUT"));
-  const readTotal = totalLine ? Number(totalLine.match(/\[\[([\d.]+)\]\]/)?.[1].replace(/\./g, "")) : null;
+  const now = today();
+  const yesterday = new Date(Date.parse(now) - 86400000).toISOString().slice(0, 10);
+  const dayLabel = (iso: string) => (iso.slice(0, 10) === now ? "Azi" : iso.slice(0, 10) === yesterday ? "Ieri" : `${dayMonth(iso)}${iso.slice(0, 4) !== now.slice(0, 4) ? ` ${iso.slice(0, 4)}` : ""}`);
+  const groups: { label: string; items: Item[] }[] = [];
+  for (const x of shown) {
+    const label = x.s === "citire" ? "Acum" : dayLabel(x.r.received_at);
+    const g = groups.at(-1);
+    if (g?.label === label) g.items.push(x); else groups.push({ label, items: [x] });
+  }
+
+  const title = (r: ReportRow) => (r.source_kind === "link" ? `${pname(r.platform_id)} · link public` : r.file_path ?? `raport #${r.id}`);
+  const time = (r: ReportRow) => r.received_at.slice(11, 16);
+
+  const row = ({ r, s }: Item) => {
+    const ex = extractionOf(r) as ReturnType<typeof extractionOf> & { cumulative?: boolean; reads?: number; pending?: boolean };
+    const ty = <span className="ty" style={{ background: pcolor(r.platform_id) }}>{TY[r.source_kind] ?? "DOC"}</span>;
+
+    if (s === "citire") {
+      const second = /a doua/.test(ex.note ?? "");
+      return (
+        <article className="it live">
+          {ty}
+          <div className="t"><b>{title(r)}</b><div>{second ? "Prima citire nu s-a adunat. O citim încă o dată, cu atenție la fiecare cifră." : "Citim raportul și îl verificăm."}</div></div>
+          <div className="steps">
+            <span className="on">Citit</span><i className={second ? "on" : "run"} />
+            <span className={second ? "on" : undefined}>Verificat</span><i className={second ? "run" : undefined} />
+            <span>Adăugat</span>
+          </div>
+        </article>
+      );
+    }
+
+    if (s === "intrebare") {
+      const fields = ex.fields ?? [];
+      const i = fields.findIndex((x) => !x.sure && x.options?.length);
+      const fl = fields[i];
+      const raw = fl.label.match(/„(.+?)”/)?.[1] ?? fl.label;
+      return (
+        <form className="it ask" action={confirmReport.bind(null, id, r.id)}>
+          {ty}
+          <div className="t">
+            <b>{title(r)}</b>
+            <div>Categoria „{raw}” ({fl.value}) nu există la tine. Cu ce o potrivim? Ținem minte pentru rapoartele următoare.</div>
+            <div className="opts">
+              {fl.options!.map((o) => <button key={o} name={`choice_${i}`} value={o} className={o === fl.choice ? "rec" : undefined}>{o}</button>)}
+            </div>
+          </div>
+          <div className="acts"><button className="ghost" formAction={rejectReport.bind(null, id, r.id)}>Șterge</button></div>
+        </form>
+      );
+    }
+
+    if (s === "problema") {
+      const why = ex.pending
+        ? ex.note ?? "Raportul nu s-a putut citi."
+        : (ex.fields ?? []).filter((x) => !x.sure).map((x) => `${x.label}: ${x.value}`).join(" · ") || "Raportul nu se adună.";
+      return (
+        <form className="it bad">
+          {ty}
+          <div className="t"><b>{title(r)}</b><div><span className="why">{why}</span>{ex.reads === 2 ? " L-am citit de două ori." : ""}</div></div>
+          <div className="acts">
+            <button className="ghost" formAction={rejectReport.bind(null, id, r.id)}>Șterge</button>
+            <button formAction={reextractReport.bind(null, id, r.id)}>Citește din nou</button>
+          </div>
+        </form>
+      );
+    }
+
+    const loss = lost.get(r.id);
+    const rate = r.gross && r.commission ? (r.commission / r.gross) * 100 : null;
+    const old = s === "inlocuit";
+    const plus = ex.cumulative || old ? "" : "+";
+    const sub = old
+      ? `${time(r)} · înlocuit de un raport cumulat mai nou`
+      : [r.source_kind === "link" ? `sincronizat la ${time(r)}` : time(r), `${lei(r.rows)} ${r.rows === 1 ? "rând" : "rânduri"}`, ex.cumulative ? "cumulat de la începutul vânzării" : null, ex.reads === 2 ? "citit de două ori" : null].filter(Boolean).join(" · ");
+    return (
+      <article className={`it${loss ? " flag" : ""}${old ? " old" : ""}`}>
+        {ty}
+        <div className="t"><b>{title(r)}</b><div>{sub}</div></div>
+        {old ? <span /> : (
+          <div className="chk">
+            <span>total</span>
+            <span>prețuri</span>
+            {loss ? <span className="w">comision {rate != null ? `${num1(rate)}% · ` : ""}−{lei(-loss)} lei</span> : rate != null ? <span>comision {num1(rate)}%</span> : null}
+          </div>
+        )}
+        {loss ? <Link className="go" href={`/evenimente/${id}/decont`}>Vezi în Decont</Link> : (
+          <div className="sum"><b>{plus}{lei(r.tickets)}</b><div>bilete · {plus}{lei(r.gross)} lei</div></div>
+        )}
+      </article>
+    );
+  };
 
   return (
     <>
-      {all.some((r) => (extractionOf(r) as { pending?: boolean }).pending && /coad|citește/.test(extractionOf(r).note ?? "")) ? <meta httpEquiv="refresh" content="4" /> : null}
+      {all.some((x) => x.s === "citire") ? <meta httpEquiv="refresh" content="4" /> : null}
       <Header event={pill(event)} active="rapoarte" />
       <div className="wrap pg-rapoarte">
-        <div className="ph"><div><h1>Rapoarte</h1><p>Orice format: PDF, Excel, captură de ecran sau link. Le citim noi; tu confirmi ce nu e sigur.</p></div></div>
+        <AddReport action={uploadReports.bind(null, id)} platforms={platforms.map((p) => ({ id: p.id, name: p.name, color: p.color ?? event.accent }))} />
+
         <div className="toolbar">
           <div className="seg">
-            <Link href={lnk({ f: undefined, p: undefined })} className={f === "toate" ? "on" : undefined}>Toate {all.length}</Link>
-            <Link href={lnk({ f: "verificat", p: undefined })} className={f === "verificat" ? "on" : undefined}>De verificat {review.length}</Link>
-            <Link href={lnk({ f: "diferente", p: undefined })} className={f === "diferente" ? "on" : undefined}>Cu diferențe {all.filter(isBad).length}</Link>
+            {FILTERS.map(([k, label]) => {
+              const n = all.filter(matches[k]).length;
+              return (
+                <Link key={k} href={lnk({ f: k === "toate" ? undefined : k, p: undefined })} scroll={false} className={f === k ? "on" : undefined}>
+                  {label}{n ? <em className={k === "rezolvat" ? "w" : k === "diferente" ? "b" : undefined}>{n}</em> : null}
+                </Link>
+              );
+            })}
           </div>
+          {used.length > 1 ? (
+            <div className="plats">
+              {used.map((p) => (
+                <Link key={p.id} href={lnk({ pl: plat === p.id ? undefined : p.id, p: undefined })} scroll={false} className={plat === p.id ? "on" : undefined} style={{ ["--c" as string]: pcolor(p.id) }}>
+                  <i />{p.name}
+                </Link>
+              ))}
+            </div>
+          ) : null}
           <span className="sp" />
-          <form className="search" role="search">
-            {f !== "toate" ? <input type="hidden" name="f" value={f} /> : null}
-            <input name="q" defaultValue={sp.q ?? ""} placeholder="Caută fișier" aria-label="Caută fișier" />
-          </form>
+          <ReportSearch />
         </div>
 
-        <div className="lay">
-          <div>
-            <DropForm action={uploadReports.bind(null, id)} platforms={platforms.map(({ id, name }) => ({ id, name }))} />
-            <div className="files">
-              {recent.map((r) => {
-                const on = sel?.id === r.id;
-                const e = extractionOf(r);
-                const rv = r.status === "de_verificat";
-                return (
-                  <Link key={r.id} href={lnk({ raport: r.id })} className={`file${on ? " on" : ""}`}>
-                    <span className="ty" style={{ background: color(r.platform_id) }}>{TY[r.source_kind] ?? "DOC"}</span>
-                    <div>
-                      <b>{title(r)}</b>
-                      <span>{rv ? ((e as { pending?: boolean }).pending ? "așteaptă extragerea" : `${r.unsure || (e.fields ?? []).filter((x) => !x.sure).length} câmpuri de confirmat`) : `${KIND[r.source_kind] ?? r.source_kind} · ${lei(r.rows)} rânduri · ${when(r.received_at)}`}</span>
-                      {rv && !(e as { pending?: boolean }).pending ? <div className="prog"><i /></div> : null}
-                    </div>
-                    {rv ? <span className="tag warn">verifică</span> : isBad(r) ? <span className="tag bad">comision</span> : <span className="tag ok">{lei(r.tickets)}</span>}
-                  </Link>
-                );
-              })}
-            </div>
+        {groups.length ? (
+          <div className="feed">
+            {groups.map((g) => (
+              <section key={g.label}>
+                <h4 className="day">{g.label}</h4>
+                {g.items.map((x) => <Fragment key={x.r.id}>{row(x)}</Fragment>)}
+              </section>
+            ))}
           </div>
-
-          {sel && ex ? (
-            <form className="panel" action={confirmReport.bind(null, id, sel.id)}>
-              <h3>{sel.status === "de_verificat" ? `Ce am citit din ${KIND[sel.source_kind] === "captură de ecran" ? "captura" : "raportul"} ${pl(sel.platform_id)?.name}` : `${title(sel)}`}</h3>
-              <p className="s">
-                {pending ? `${ex.note ?? "Raportul așteaptă extragerea."} Nimic nu intră în vânzări până nu confirmi.`
-                  : ex.source_text ? "În stânga e documentul tău, în dreapta ce a înțeles AI-ul. Câmpurile portocalii au nevoie de un ochi omenesc."
-                  : `${lei(sel.rows)} rânduri, ${lei(sel.tickets)} bilete, ${lei(sel.gross)} lei brut${ex.confidence ? `, încredere ${ex.confidence}%` : ""}.`}
-              </p>
-              {ex.source_text || ex.fields ? (
-                <div className="ext" style={{ marginTop: 16 }}>
-                  {ex.source_text ? (
-                    <div className="src" data-title={`${pl(sel.platform_id)?.name} · ${KIND[sel.source_kind] ?? sel.source_kind}`}>
-                      {ex.source_text.map((l, i) => <div key={i}><Marked line={l} /></div>)}
-                    </div>
-                  ) : <div />}
-                  <div className="fields">
-                    {(ex.fields ?? []).map((fl, i) => (
-                      <div key={i} className={`fld${fl.sure ? "" : " w"}`}>
-                        {fl.options ? (
-                          <div>
-                            <span>{fl.label}</span>
-                            <div className="choice">
-                              {fl.options.map((o) => <label key={o}><input type="radio" name={`choice_${i}`} value={o} defaultChecked={(fl.choice ?? fl.options![0]) === o} />{o}</label>)}
-                            </div>
-                          </div>
-                        ) : <span>{fl.label}</span>}
-                        <b>{fl.value}</b>
-                        <span className="c">{fl.sure ? "sigur" : "nesigur"}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-              <div className="bar">
-                <span className="sub">
-                  {readTotal != null && Math.abs(readTotal - sel.gross) > 0.5
-                    ? `Totalul din document (${lei(readTotal)}) diferă cu ${lei(Math.abs(readTotal - sel.gross))} lei de rânduri.`
-                    : sel.status === "de_verificat" ? (pending ? "Poți respinge raportul dacă l-ai încărcat greșit." : `${lei(sel.rows)} rânduri, ${lei(sel.tickets)} bilete, ${lei(sel.gross)} lei.`)
-                    : sel.status === "confirmat" ? `Confirmat. Intră în tablou, declarații și decont.` : "Respins. Nu intră în calcule."}
-                </span>
-                {sel.status === "de_verificat" ? (
-                  <div className="acts">
-                    <button className="btn ghost" formAction={rejectReport.bind(null, id, sel.id)}>Respinge</button>
-                    {!pending ? <button className="btn" type="submit">Confirmă și adaugă</button> : null}
-                    {sel.status === "de_verificat" ? <button className="btn ghost" type="submit" formAction={reextractReport.bind(null, id, sel.id)}>Citește din nou</button> : null}
-                  </div>
-                ) : null}
-              </div>
-            </form>
-          ) : (
-            <div className="panel">
-              <h3>Niciun raport de verificat</h3>
-              <p className="s">Când încarci un raport, aici vezi documentul alături de ce am citit din el și confirmi câmpurile nesigure.</p>
-            </div>
-          )}
-        </div>
-
-        <div className="panel" style={{ marginTop: 16 }}>
-          <div className="ph2"><h3>Toate rapoartele importate</h3></div>
-          <div className="scroll">
-            <table className="dt">
-              <thead><tr><th className="l">Fișier</th><th className="l">Platformă</th><th className="l s">Importat</th><th>Rânduri</th><th>Bilete</th><th>Brut</th><th>Încredere</th><th className="l">Stare</th></tr></thead>
-              <tbody>
-                {rows.map((r) => {
-                  const e = extractionOf(r);
-                  const conf = e.confidence ?? null;
-                  return (
-                    <tr key={r.id} className={sel?.id === r.id ? "sel" : undefined}>
-                      <td><Link href={lnk({ raport: r.id, p: page > 1 ? page : undefined })}>{title(r)}</Link></td>
-                      <td className="l"><i className="dot" style={{ background: color(r.platform_id) }} />{pl(r.platform_id)?.name}</td>
-                      <td className="l">{when(r.received_at)}</td>
-                      <td>{lei(r.rows)}</td>
-                      <td>{lei(r.tickets)}</td>
-                      <td>{lei(r.gross)}</td>
-                      <td>{conf == null ? "—" : <><span className="mini"><i style={{ width: `${conf}%`, background: conf < 90 ? "var(--amb)" : "var(--ok)" }} /></span>{conf}%</>}</td>
-                      <td className="l">
-                        {r.status === "de_verificat" ? <span className="tag warn">de verificat</span>
-                          : r.status === "respins" ? <span className="tag">respins</span>
-                          : isBad(r) ? <span className="tag bad">comision</span>
-                          : r.source_kind === "link" ? <span className="tag ok">sincronizat</span>
-                          : <span className="tag ok">corect</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        ) : (
+          <div className="empty">
+            <b>{all.length ? "Niciun raport nu se potrivește." : "Niciun raport încă."}</b>
+            <span>{all.length ? "Schimbă filtrul sau caută altceva." : "Adaugă primul raport mai sus. Restul îl facem noi."}</span>
+            {all.length ? <Link href="?" scroll={false}>Arată toate rapoartele</Link> : null}
           </div>
+        )}
+
+        {filtered.length ? (
           <div className="pager">
-            <span>{filtered.length ? `${(page - 1) * PAGE + 1}–${Math.min(filtered.length, page * PAGE)} din ${filtered.length} de rapoarte` : "Niciun raport"}</span>
+            <span>{(page - 1) * PAGE + 1}–{Math.min(filtered.length, page * PAGE)} din {lei(filtered.length)} {filtered.length === 1 ? "raport" : "rapoarte"}</span>
             <Pager page={page} pages={pages} href={(p) => lnk({ p })} />
           </div>
-        </div>
+        ) : null}
       </div>
     </>
   );

@@ -98,6 +98,7 @@ async function findStored(r: ReportRow, stored: string | undefined): Promise<str
   return path.join(dir, match);
 }
 
+export const normName = (s: string) => norm(s);
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const near = (a: number, b: number, tol = 0.5) => Math.abs(a - b) <= tol;
 const pct = (n: number) => `${n.toLocaleString("ro-RO", { maximumFractionDigits: 2 })}%`;
@@ -138,8 +139,9 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
   const fields: NonNullable<Extraction["fields"]> = [];
   const lines: CheckedLine[] = read.linii.map((l) => {
     const uncertain: string[] = [];
-    const cat = cats.find((c) => c.name === l.categorie_eveniment);
-    if (!cat || !nameMatches(l.categorie_raport, cat.name)) uncertain.push("category");
+    const alias = meta.aliases?.[norm(l.categorie_raport)];
+    const cat = cats.find((c) => c.name === (alias ?? l.categorie_eveniment));
+    if (!cat || (!alias && !nameMatches(l.categorie_raport, cat.name))) uncertain.push("category");
     else if (!near(cat.price, l.pret_unitar, 0.01)) uncertain.push("category", "unit_price");
     if (!near(l.pret_unitar * l.bilete, l.valoare_bruta)) uncertain.push("gross");
     return {
@@ -229,20 +231,34 @@ export async function extractReport(reportId: number): Promise<void> {
 
   try {
     const { docs, files } = await loadInput(r, prev.stored);
-    const read = await structured(
+    const readOnce = (extra = "") => structured(
       SYSTEM, docs,
       `Raport încărcat pentru evenimentul „${event.name}” (${event.venue ?? ""}, ${event.starts_at.slice(0, 10)}), platforma aleasă: ${platform.name}.\n` +
         `Categoriile evenimentului: ${(meta.categories ?? []).map((c) => `${c.name} (${c.price} lei)`).join(", ") || "necunoscute"}.\n` +
-        "Transcrie raportul în structura cerută.",
+        `Transcrie raportul în structura cerută.${extra}`,
       ReportRead, files,
     );
+    let read = await readOnce();
     if (!read) return void setNote("Răspunsul AI nu a avut structura cerută. Încearcă din nou.", true);
     if (!read.linii.length) return void setNote(`Nu am găsit rânduri de vânzare în raport.${read.observatii ? ` ${read.observatii}` : ""}`, true);
 
-    const c = check(read, event, meta, r.platform_id, platform.name);
+    // O categorie nouă e o întrebare pentru organizator; orice altă nepotrivire (totaluri, valori, eveniment)
+    // înseamnă probabil o citire greșită, așa că raportul se citește încă o dată și se păstrează citirea care se adună.
+    let c = check(read, event, meta, r.platform_id, platform.name);
+    const misread = (x: typeof c) => x.blocking.some((b) => !b.startsWith("Categoria"));
+    let reads = 1;
+    if (misread(c)) {
+      setNote("Citim raportul a doua oară…", true);
+      reads = 2;
+      const again = await readOnce("\nE a doua citire: prima nu s-a adunat. Verifică fiecare cifră; suma rândurilor trebuie să dea totalul scris în raport.");
+      if (again?.linii.length) {
+        const c2 = check(again, event, meta, r.platform_id, platform.name);
+        if (c2.blocking.length < c.blocking.length) { read = again; c = c2; }
+      }
+    }
     const auto = c.blocking.length === 0;
-    const extraction: Extraction & { stored?: string; cumulative?: boolean; auto?: unknown } = {
-      stored: prev.stored, confidence: c.confidence, rows: c.lines.length, source_text: read.text_sursa.slice(0, 40),
+    const extraction: Extraction & { stored?: string; cumulative?: boolean; auto?: unknown; reads?: number } = {
+      stored: prev.stored, confidence: c.confidence, reads, rows: c.lines.length, source_text: read.text_sursa.slice(0, 40),
       note: read.observatii || undefined, fields: c.fields, cumulative: read.cumulativ,
       auto: auto ? { confirmat: new Date().toISOString(), motiv: "toate verificările au trecut" } : { asteapta: c.blocking },
     };

@@ -6,8 +6,8 @@ import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb, json, tx } from "@/server/db";
-import type { Extraction } from "@/server/calc/sales";
-import { extractReport, replacePrevious } from "@/server/ingest/extract";
+import type { EventMeta, Extraction } from "@/server/calc/sales";
+import { extractReport, normName, replacePrevious } from "@/server/ingest/extract";
 
 const KIND: Record<string, string> = { pdf: "pdf", xls: "xls", xlsx: "xls", csv: "xls", png: "captura", jpg: "captura", jpeg: "captura", webp: "captura", heic: "captura" };
 const MAX = 20 * 1024 * 1024;
@@ -51,10 +51,10 @@ export async function uploadReports(eventId: string, form: FormData) {
   // În fundal, pe rând (puntea / API-ul nu trebuie încărcate cu zece cereri deodată).
   void (async () => { for (const id of created) await extractReport(id); })();
   revalidatePath(`/evenimente/${eventId}`, "layout");
-  redirect(`/evenimente/${eventId}/rapoarte?raport=${last}`);
+  redirect(`/evenimente/${eventId}/rapoarte`);
 }
 
-/** Omul a verificat raportul: alegerile pentru câmpurile nesigure se salvează, rândurile devin confirmate. */
+/** Organizatorul a ales categoria pentru un raport cu o categorie nouă: rândurile intră în vânzări, alegerea se ține minte. */
 export async function confirmReport(eventId: string, reportId: number, form: FormData) {
   await requireUser();
   tx((db) => {
@@ -70,8 +70,13 @@ export async function confirmReport(eventId: string, reportId: number, form: For
       }
       return { ...f, sure: true };
     });
-    const cats = (json<{ categories?: { name: string }[] }>((db.prepare("SELECT meta FROM events WHERE id = ?").get(eventId) as { meta: string }).meta, {}).categories ?? []).map((c) => c.name);
+    const meta = json<EventMeta>((db.prepare("SELECT meta FROM events WHERE id = ?").get(eventId) as { meta: string }).meta, {});
+    const cats = (meta.categories ?? []).map((c) => c.name);
     if (category && cats.includes(category)) {
+      // Alegerea se ține minte: aceeași categorie din rapoartele următoare se potrivește singură.
+      const raw = db.prepare("SELECT DISTINCT category FROM sales_lines WHERE report_id = ? AND uncertain LIKE '%category%'").all(reportId) as { category: string }[];
+      const aliases = { ...meta.aliases, ...Object.fromEntries(raw.filter((x) => !cats.includes(x.category)).map((x) => [normName(x.category), category])) };
+      db.prepare("UPDATE events SET meta = ? WHERE id = ?").run(JSON.stringify({ ...meta, aliases }), eventId);
       db.prepare("UPDATE sales_lines SET category = ? WHERE report_id = ? AND uncertain LIKE '%category%'").run(category, reportId);
     }
     db.prepare("UPDATE sales_lines SET uncertain = '[]' WHERE report_id = ?").run(reportId);
@@ -82,7 +87,7 @@ export async function confirmReport(eventId: string, reportId: number, form: For
   redirect(`/evenimente/${eventId}/rapoarte`);
 }
 
-/** Raport respins: rămâne în istoric, dar rândurile lui nu intră în calcule (care citesc doar rapoartele confirmate). */
+/** Raport șters din flux: rămâne în bază ca „respins”, dar rândurile lui nu intră în calcule (care citesc doar rapoartele confirmate). */
 export async function rejectReport(eventId: string, reportId: number) {
   await requireUser();
   getDb().prepare("UPDATE sales_reports SET status = 'respins' WHERE id = ? AND event_id = ?").run(reportId, eventId);
@@ -99,5 +104,5 @@ export async function reextractReport(eventId: string, reportId: number) {
   db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify({ ...json<object>(r.extraction, {}), pending: true, note: "În coadă pentru extragere…" }), reportId);
   void extractReport(reportId);
   revalidatePath(`/evenimente/${eventId}`, "layout");
-  redirect(`/evenimente/${eventId}/rapoarte?raport=${reportId}`);
+  redirect(`/evenimente/${eventId}/rapoarte`);
 }

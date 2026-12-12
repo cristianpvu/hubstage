@@ -85,3 +85,21 @@ test("AI-ul pune „LOJA/BALC” la Balcon din cauza prețului: tot ajunge la om
   assert.deepEqual(r.lines[0].uncertain, ["category"]);
   assert.deepEqual(r.fields.find((f) => f.label.startsWith("Categoria"))!.options, ["Balcon"]);
 });
+
+test("o categorie potrivită o dată de organizator se potrivește singură data viitoare", () => {
+  const read = { ...base, platforma: "roticket", linii: [line("LOJA/BALC", "", 150, 4)], total_bilete: 4, total_brut: 600, total_comision: 36 };
+  assert.equal(check(read, ev, meta, "roticket", "Roticket").blocking.length, 1);
+  const r = check(read, ev, { ...meta, aliases: { "loja balc": "Balcon" } }, "roticket", "Roticket");
+  assert.deepEqual(r.blocking, []);
+  assert.equal(r.lines[0].category, "Balcon");
+});
+
+test("starea unui raport în flux: întrebare doar pentru alegeri, problemă pentru orice altă nepotrivire", async () => {
+  const { reportState } = await import("../src/server/calc/sales.ts");
+  const ex = (o: object) => JSON.stringify(o);
+  assert.equal(reportState({ status: "confirmat", extraction: ex({}) }), "adaugat");
+  assert.equal(reportState({ status: "de_verificat", extraction: ex({ pending: true, note: "Se citește raportul…" }) }), "citire");
+  assert.equal(reportState({ status: "de_verificat", extraction: ex({ pending: true, note: "AI-ul e oprit (AI_PROVIDER)." }) }), "problema");
+  assert.equal(reportState({ status: "de_verificat", extraction: ex({ fields: [{ label: "Categoria „X”", value: "", sure: false, options: ["Balcon"] }] }) }), "intrebare");
+  assert.equal(reportState({ status: "de_verificat", extraction: ex({ fields: [{ label: "Total", value: "", sure: false }] }) }), "problema");
+});

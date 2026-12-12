@@ -32,7 +32,7 @@ când se schimbă datele pe care au fost luate).
         ├─► permits          (avize „obligatoriu” doar pe regulă verificată; altfel „de confirmat”)
         └─► (simulator, chitanță, decont: aceleași reguli)
 
- rapoarte platforme (PDF/XLS/captură/link) ─► extragere ─► sales_lines (confirmate de om) ─► tablou, declarații, decont
+ rapoarte platforme (PDF/XLS/captură/link) ─► extragere + verificări (a doua citire dacă nu se adună) ─► sales_lines ─► tablou, declarații, decont
 ```
 
 ### Straturile de siguranță la partea juridică
@@ -75,7 +75,8 @@ proxy.ts                     trimite la /login cererile fără sesiune; sesiunea
   evenimente/                lista: KPI, carduri cu afiș, filtre, căutare, tabelul celor trecute
   evenimente/nou             eveniment nou: culorile extrase din afiș, detalii, categorii, platforme (ciornă)
   evenimente/[id]/tablou     KPI, vânzări pe zile, harta sălii, platforme, „De rezolvat”, ultimele vânzări
-  evenimente/[id]/rapoarte   încărcare (fișier sau link), verificarea câmpurilor nesigure, confirmă / respinge
+  evenimente/[id]/rapoarte   adaugă (fișiere, captură lipită, link), flux pe zile cu filtre, căutare și paginare;
+                             organizatorul răspunde doar la o categorie nouă (ținută minte în meta.aliases)
   evenimente/[id]/declaratii împărțirea încasărilor, calendarul termenelor, tabelul cu proveniență sau gol
   evenimente/[id]/decont     așteptat vs. primit pe platforme, dovada, mailul de reclamație, viramentele
   evenimente/[id]/simulator  pragul de rentabilitate (client), cu cotele din reguli sau marcat „înainte de taxe”
@@ -144,8 +145,8 @@ constantă în cod.
 
 ## Ce e simulat acum
 
-- Evenimentele, rapoartele și viramentele demo (`src/server/demo.ts`, 7 evenimente; Best of Vienna: 3.085 bilete și
-  752.590 lei din rapoartele confirmate, plus o captură Roticket de verificat și o diferență de comision la Entertix),
+- Evenimentele, rapoartele și viramentele demo (`src/server/demo.ts`, 7 evenimente; Best of Vienna: 3.084 bilete și
+  700.600 lei din rapoartele confirmate, plus o captură Roticket cu o categorie nouă de potrivit și o diferență de comision la Entertix),
   marcate `demo` în `meta` / `extraction`.
 - Toate regulile sunt `neverificat`; de aceea Declarații arată doar goluri. E comportamentul corect până la verificare.
 

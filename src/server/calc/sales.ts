@@ -9,6 +9,8 @@ export type Contract = { procent: number; ref?: string };
 export type EventMeta = {
   demo?: boolean; status?: "vanzare" | "presale" | "inchis" | "decont_deschis" | "ciorna"; poster?: string; tagline?: string;
   categories?: Category[]; contracts?: Record<string, Contract>; platforms?: string[]; organizer?: string;
+  /** Categorii din rapoarte potrivite o dată de organizator: numele din raport (normalizat) → categoria evenimentului. */
+  aliases?: Record<string, string>;
 };
 
 export const metaOf = (e: EventRow) => json<EventMeta>(e.meta, {});
@@ -72,7 +74,7 @@ export function latestLines(eventId: string, limit: number, offset: number): { r
 
 export type ReportRow = {
   id: number; event_id: string; event_name: string; platform_id: string; source_kind: string; file_path: string | null;
-  received_at: string; status: string; extraction: string | null; rows: number; tickets: number; gross: number; unsure: number;
+  received_at: string; status: string; extraction: string | null; rows: number; tickets: number; gross: number; commission: number; unsure: number;
 };
 
 export function reports(filter: { eventId?: string; status?: string } = {}): ReportRow[] {
@@ -83,7 +85,7 @@ export function reports(filter: { eventId?: string; status?: string } = {}): Rep
   return getDb()
     .prepare(
       `SELECT r.id, r.event_id, e.name event_name, r.platform_id, r.source_kind, r.file_path, r.received_at, r.status, r.extraction,
-              COUNT(l.id) rows, COALESCE(SUM(l.tickets),0) tickets, COALESCE(SUM(l.gross),0) gross,
+              COUNT(l.id) rows, COALESCE(SUM(l.tickets),0) tickets, COALESCE(SUM(l.gross),0) gross, COALESCE(SUM(l.commission),0) commission,
               COALESCE(SUM(CASE WHEN l.uncertain <> '[]' THEN 1 ELSE 0 END),0) unsure
        FROM sales_reports r JOIN events e ON e.id = r.event_id LEFT JOIN sales_lines l ON l.report_id = r.id
        ${where.length ? "WHERE " + where.join(" AND ") : ""}
@@ -104,6 +106,21 @@ export type Extraction = {
   fields?: { label: string; value: string; sure: boolean; options?: string[]; choice?: string }[];
 };
 export const extractionOf = (r: Pick<ReportRow, "extraction">) => json<Extraction>(r.extraction, {});
+
+/**
+ * Unde e un raport în flux: se citește, a intrat în vânzări, așteaptă o singură alegere (o categorie nouă),
+ * nu se adună (sau nu s-a putut citi), a fost înlocuit de un raport cumulat mai nou, ori a fost șters.
+ */
+export type ReportState = "citire" | "adaugat" | "intrebare" | "problema" | "inlocuit" | "respins";
+export function reportState(r: Pick<ReportRow, "status" | "extraction">): ReportState {
+  const ex = json<Extraction & { pending?: boolean }>(r.extraction, {});
+  if (r.status === "respins") return "respins";
+  if (r.status === "inlocuit") return "inlocuit";
+  if (r.status === "confirmat") return "adaugat";
+  if (ex.pending) return /coad|citește|citim/i.test(ex.note ?? "") ? "citire" : "problema";
+  const unsure = (ex.fields ?? []).filter((f) => !f.sure);
+  return unsure.length && unsure.every((f) => f.options?.length) ? "intrebare" : "problema";
+}
 
 /** Brutul pe zi, adunat pe mai multe evenimente, pe ultimele `days` zile până la `to` inclusiv (zilele fără vânzări = 0). */
 export function dailyTotals(eventIds: string[], to: string, days = 30): { day: string; gross: number }[] {

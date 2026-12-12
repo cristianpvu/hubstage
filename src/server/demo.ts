@@ -6,7 +6,7 @@ import { venuesFile, zoneCapacities } from "./venues.ts";
 // Aici NU există nicio cotă legală: comisioanele sunt termeni contractuali cu platformele (date ale evenimentului),
 // iar taxele se calculează doar din regulile verificate (src/server/legal/rules.ts).
 
-export const DEMO_VERSION = 3;
+export const DEMO_VERSION = 4;
 
 type Cat = { name: string; price: number; capacity: number };
 type Contract = { procent: number; ref: string };
@@ -252,26 +252,11 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
 
       const extraction: Record<string, unknown> = { demo: true, confidence: s.kind === "captura" ? 96 : s.kind === "pdf" ? 97 : s.kind === "xls" ? 99 : 100, rows: rows.length };
       if (review) {
-        // Captura de verificat: ce a „citit” extragerea, cu două câmpuri nesigure (o categorie și data plății).
-        const per = e.categories.map((c) => ({ c, t: rows.filter((x) => x.cat === c).reduce((a, x) => a + x.tickets, 0) }));
-        const unsure = per[per.length - 1].c.name;
-        const commission = Math.round(gross * s.retained) / 100;
-        extraction.confidence = 78;
-        extraction.source_text = [
-          `EVENIMENT: ${e.name}`, `LOCATIE: ${e.venue}, ${e.city}`, `DATA: [[${e.starts_at.slice(8, 10)}.${e.starts_at.slice(5, 7)}.${e.starts_at.slice(0, 4)} ${e.starts_at.slice(11, 16)}]]`,
-          "------------------------------------",
-          ...per.map(({ c, t }) => `${c === per[per.length - 1].c ? "{{LOJA/BALC}}" : c.name.toUpperCase()} .... ${t} x ${c.price} = [[${(t * c.price).toLocaleString("ro-RO")}]]`),
-          "------------------------------------",
-          `TOTAL BRUT ............ [[${gross.toLocaleString("ro-RO")}]]`,
-          `COMISION ${s.retained}% ........... [[${commission.toLocaleString("ro-RO")}]]`,
-          `DATA PLATII: {{${dShort(e.starts_at.slice(0, 10))} / ${dShort(iso(Date.parse(e.starts_at.slice(0, 10)) + 2 * DAY))}}}`,
-        ];
+        // Captura cu o categorie nouă: „LOJA/BALC” nu se potrivește singură cu nicio categorie a evenimentului.
+        const lastCat = e.categories[e.categories.length - 1];
+        const t = rows.filter((x) => x.cat === lastCat).reduce((a, x) => a + x.tickets, 0);
         extraction.fields = [
-          { label: "Data evenimentului", value: `${e.starts_at.slice(8, 10)}.${e.starts_at.slice(5, 7)}.${e.starts_at.slice(0, 4)}`, sure: true },
-          ...per.slice(0, -1).map(({ c, t }) => ({ label: c.name, value: `${t} × ${c.price} lei`, sure: true })),
-          { label: `„LOJA/BALC” e ${unsure} la tine?`, value: `${per[per.length - 1].t} × ${per[per.length - 1].c.price} lei`, sure: false, options: [unsure, "Lojă", "Altceva"], choice: unsure },
-          { label: "Comision", value: `${String(s.retained).replace(".", ",")}% · ${commission.toLocaleString("ro-RO")} lei`, sure: true },
-          { label: "Data viramentului", value: dShort(e.starts_at.slice(0, 10)), sure: false },
+          { label: "Categoria „LOJA/BALC”", value: `${t} × ${lastCat.price} lei`, sure: false, options: e.categories.map((c) => c.name), choice: lastCat.name },
         ];
       }
 
@@ -281,7 +266,7 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
       for (const x of rows) {
         const g = x.tickets * x.cat.price;
         const unsure = review && x.cat === e.categories[e.categories.length - 1] ? ["category"] : [];
-        lineIns.run(id, e.id, s.platform, x.cat.name, x.cat.price, x.tickets, g, Math.round(g * s.retained) / 100, x.day, JSON.stringify(unsure));
+        lineIns.run(id, e.id, s.platform, unsure.length ? "LOJA/BALC" : x.cat.name, x.cat.price, x.tickets, g, Math.round(g * s.retained) / 100, x.day, JSON.stringify(unsure));
       }
       if (!tickets) return;
 

@@ -5,7 +5,7 @@ import { Pager } from "@/components/Pager";
 import { requireEvent, pill } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { decont } from "@/server/calc/decont";
-import { allPlatforms, categorySales, dailySeries, lastReportByPlatform, latestLines, reports, soldByCategoryPlatform } from "@/server/calc/sales";
+import { allPlatforms, categorySales, dailySeries, lastReportByPlatform, latestLines, reports, reportState, soldByCategoryPlatform } from "@/server/calc/sales";
 import { getVenue, seatsOf } from "@/server/venues";
 import { daysBetween, dayMonth, lei, lei2, num1, signed } from "@/components/format";
 import { today } from "@/server/legal/rules";
@@ -109,7 +109,8 @@ export default async function Tablou({ params, searchParams }: { params: Promise
     todos.push({ href: `/evenimente/${id}/decont`, ic: "!", tone: "p", title: `${p.name} a reținut ${lei(-p.diff)} lei în plus`, sub: "Mailul de reclamație e gata scris", tag: "decont", tagTone: "bad" });
   }
   for (const r of toReview) {
-    todos.push({ href: `/evenimente/${id}/rapoarte?raport=${r.id}`, ic: String(r.unsure || "?"), tone: "a", title: `${pname(r.platform_id)}: raport de verificat`, sub: r.unsure ? `${r.unsure} rânduri cu câmpuri nesigure` : "Confirmă rândurile extrase", tag: "raport", tagTone: "warn" });
+    const ask = reportState(r) === "intrebare";
+    todos.push({ href: `/evenimente/${id}/rapoarte?f=rezolvat`, ic: ask ? "?" : "!", tone: "a", title: `${pname(r.platform_id)}: ${ask ? "o categorie nouă de potrivit" : "raportul nu se adună"}`, sub: ask ? "Alegi o dată, ținem minte pentru data viitoare" : "Îl citim din nou sau ceri altul de la platformă", tag: "raport", tagTone: "warn" });
   }
   if (rep.gaps) {
     todos.push({ href: `/evenimente/${event.id}/surse`, ic: String(rep.gaps), tone: "a", title: `${rep.gaps} declarații fără regulă verificată`, sub: "Confirmă cotele pe citatul oficial, în Surse", tag: "declarații", tagTone: "warn" });
