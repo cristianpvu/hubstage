@@ -7,148 +7,143 @@ import { requireEvent, pill } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { deadlineFor } from "@/server/calc/termene";
 import { today } from "@/server/legal/rules";
-import { dateRo, daysBetween, dayMonth, lei, lei2 } from "@/components/format";
+import { daysBetween, dayMonth, lei, lei2 } from "@/components/format";
 
 export const dynamic = "force-dynamic";
 
-const DAY = 86400000;
-const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+const MONTHS = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
+const SHORT = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
+const iso = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+const shiftMonth = (ym: string, by: number) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + by, 1)).toISOString().slice(0, 7);
 
-export default async function Declaratii({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ f?: string }> }) {
+export default async function Declaratii({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ m?: string }> }) {
   const { id } = await params;
-  const { f } = await searchParams;
+  const { m } = await searchParams;
   const event = await requireEvent(id);
   const admin = isAdmin(await currentUser());
   const rep = computeDeclarations(id);
   const now = today();
-  const deadlines = Object.fromEntries(rep.lines.map((l) => [l.id, deadlineFor(l.id, event)]));
-  const filter = f === "calculate" || f === "lipsa" ? f : "toate";
-  const shown = rep.lines.filter((l) => filter === "toate" || (filter === "calculate" ? l.ok : !l.ok));
-  const ok = rep.lines.filter((l) => l.ok);
+  const eventDay = event.starts_at.slice(0, 10);
 
-  // Împărțirea încasărilor: doar ce e cunoscut; restul e marcat ca „de completat”.
-  const tva = rep.lines.find((l) => l.id === "tva");
-  const vat = tva?.ok ? tva.amount : null;
-  const rights = ok.filter((l) => l.id !== "tva").reduce((a, l) => a + (l.ok ? l.amount : 0), 0);
-  const commission = rep.totals.commission;
-  const remaining = rep.gaps === 0 ? rep.totals.gross - rep.dueTotal - commission : null;
-  const unknown = rep.gaps ? Math.max(0, rep.totals.gross - (vat ?? 0) - rights - commission) : 0;
+  const items = rep.lines.map((l) => ({
+    l, d: deadlineFor(l.id, event), na: l.ok && l.formula.startsWith("nu se aplică"),
+  }));
+  const dated = items.flatMap((x) => (!x.na && x.d.ok ? [{ ...x, date: x.d.date }] : []));
+  const order = (x: (typeof items)[number]) => (x.na ? "9" : x.d.ok ? `0${x.d.date}` : "5");
+  const list = [...items].sort((a, b) => order(a).localeCompare(order(b)));
 
-  // Calendar: de azi până după ultimul termen cunoscut (sau 8 săptămâni).
-  const known = rep.lines.flatMap((l) => { const d = deadlines[l.id]; return d.ok ? [{ label: l.label, date: d.date }] : []; });
-  // Termen cerut doar pentru declarațiile care se aplică evenimentului (nu și pentru „nu se aplică (concert)”).
-  const missing = rep.lines.filter((l) => !deadlines[l.id].ok && !(l.ok && l.formula.startsWith("nu se aplică"))).map((l) => l.label);
-  const startT = Date.parse(now) - 11 * DAY;
-  const lastT = Math.max(Date.parse(event.starts_at.slice(0, 10)), ...known.map((k) => Date.parse(k.date)), Date.parse(now) + 45 * DAY) + 3 * DAY;
-  const span = lastT - startT;
-  const x = (d: string) => ((Date.parse(d) - startT) / span) * 100;
-  const ticks: string[] = [];
-  for (let t = startT; t <= lastT; t += 7 * DAY) ticks.push(iso(t));
-  const byDate = new Map<string, string[]>();
-  for (const k of known) byDate.set(k.date, [...(byDate.get(k.date) ?? []), k.label]);
-  const pins = [
-    { date: event.starts_at.slice(0, 10), label: `${dayMonth(event.starts_at)} · evenimentul`, cls: "show" },
-    ...[...byDate.entries()].map(([date, labels]) => ({
-      date, label: `${labels.join(", ")} · ${dayMonth(date)}`,
-      cls: daysBetween(now, date) >= 0 && daysBetween(now, date) <= 8 ? "hot" : "ok",
-    })),
-  ].sort((a, b) => a.date.localeCompare(b.date));
+  const upcoming = dated.filter((x) => x.date >= now).sort((a, b) => a.date.localeCompare(b.date));
+  const next = upcoming[0];
+  const nextAll = next ? upcoming.filter((x) => x.date === next.date) : [];
+  const after = upcoming.filter((x) => next && x.date !== next.date).slice(0, 3);
+
+  // Luna afișată: cea cerută, altfel luna următorului termen, altfel luna evenimentului.
+  const ym = m && /^\d{4}-\d{2}$/.test(m) ? m : (next?.date ?? eventDay).slice(0, 7);
+  const y = Number(ym.slice(0, 4)), mo = Number(ym.slice(5, 7)) - 1;
+  const lead = (new Date(Date.UTC(y, mo, 1)).getUTCDay() + 6) % 7;
+  const len = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+  const cells = Array.from({ length: Math.ceil((lead + len) / 7) * 7 }, (_, i) => iso(y, mo, i - lead + 1));
+  const byDay = new Map<string, typeof dated>();
+  for (const x of dated) byDay.set(x.date, [...(byDay.get(x.date) ?? []), x]);
+
+  const inDays = (d: string) => daysBetween(now, d);
+  const toEvent = inDays(eventDay);
+  const zile = (n: number) => (Math.abs(n) === 1 ? "zi" : "zile");
 
   return (
     <>
       <Header event={pill(event)} active="declaratii" />
       <div className="wrap pg-declaratii">
-        <div className="ph">
-          <div>
-            <h1>Declarații</h1>
-            <p>{rep.lines.length} declarații pentru {event.name}, calculate din vânzările confirmate de pe toate platformele.</p>
-          </div>
-          <div style={{ textAlign: "right" }}>
-            <span className="sub">{rep.gaps ? "De plătit, doar ce se poate calcula" : "De plătit în total"}</span>
-            <div className="big" style={{ fontSize: 56, color: "var(--pink)" }}>{rep.dueTotal || !rep.gaps ? `${lei(rep.dueTotal)} lei` : "—"}</div>
-          </div>
-        </div>
-        <div className="toolbar">
-          <div className="seg">
-            <Link href="?" className={filter === "toate" ? "on" : undefined}>Toate {rep.lines.length}</Link>
-            <Link href="?f=calculate" className={filter === "calculate" ? "on" : undefined}>Calculate {ok.length}</Link>
-            <Link href="?f=lipsa" className={filter === "lipsa" ? "on" : undefined}>Fără regulă verificată {rep.gaps}</Link>
-          </div>
-          <span className="sp" />
-          {admin ? <Link className="btn ghost" href={`/evenimente/${event.id}/surse`}>Editează regulile</Link> : null}
-        </div>
+        <div className="hero">
+          <section className="next">
+            <div className="ring" aria-hidden="true" />
+            {next ? (
+              <>
+                <span className="k">Următorul termen</span>
+                <div className="days">{inDays(next.date)}<small>{zile(inDays(next.date))}</small></div>
+                <h2>{nextAll.map((x) => x.l.label).join(", ")}</h2>
+                <p>{dayMonth(next.date)}{nextAll.every((x) => x.l.ok) ? ` · ${lei(Math.round(nextAll.reduce((a, x) => a + (x.l.ok ? x.l.amount : 0), 0)))} lei, din toate platformele` : ""}</p>
+              </>
+            ) : (
+              <>
+                <span className="k">{toEvent >= 0 ? "Până la eveniment" : "De la eveniment"}</span>
+                <div className="days">{Math.abs(toEvent)}<small>{zile(toEvent)}</small></div>
+                <h2>{event.name}</h2>
+                <p>{dayMonth(eventDay)}{event.venue ? ` · ${event.venue}` : ""}</p>
+              </>
+            )}
+            {after.length ? <div className="then">{after.map((x) => <span key={x.l.id} className="tag">{x.l.label}, {dayMonth(x.date)}</span>)}</div> : null}
+          </section>
 
-
-        <div className="split" aria-label="Împărțirea încasărilor">
-          {vat ? <i style={{ flex: vat, background: "var(--pink)" }}>TVA {lei(vat)}</i> : null}
-          {rights ? <i style={{ flex: rights, background: "var(--lav)" }}>Drepturi și timbre {lei(rights)}</i> : null}
-          {commission ? <i style={{ flex: commission, background: "var(--amb)" }}>Comisioane {lei(commission)}</i> : null}
-          {remaining != null ? <i style={{ flex: remaining, background: "var(--t)" }}>Rămân la tine {lei(remaining)} lei</i> : null}
-          {unknown ? <i className="unk" style={{ flex: unknown }}>Taxe de completat și ce rămâne la tine: {lei(unknown)} lei</i> : null}
-        </div>
-        <div className="splitleg">
-          <span>Din {lei(rep.totals.gross)} lei încasați</span>
-          <span>{remaining != null && rep.totals.gross ? `${Math.round((rep.dueTotal / rep.totals.gross) * 100)}% merg la stat și la organisme de gestiune colectivă` : "Ponderea taxelor apare după verificarea regulilor"}</span>
-        </div>
-
-        <div className="panel tl">
-          <h3>Calendar</h3>
-          <div className="track">
-            <div className="line" />
-            <div className="today" style={{ left: `${x(now)}%` }}><span>azi</span></div>
-            {pins.map((p, i) => (
-              <div key={p.date + i} className={`pin ${p.cls}${x(p.date) > 85 ? " r" : ""}`} style={{ left: `${x(p.date)}%`, ["--y" as string]: i % 2 ? "92px" : "56px" }}>
-                <b>{p.label}</b><s /><i />
+          <section className="panel month">
+            <div className="mh">
+              <div className="nav">
+                <Link href={`?m=${shiftMonth(ym, -1)}`} scroll={false} aria-label="Luna trecută">‹</Link>
+                <b>{MONTHS[mo]}{y !== Number(now.slice(0, 4)) ? ` ${y}` : ""}</b>
+                <Link href={`?m=${shiftMonth(ym, 1)}`} scroll={false} aria-label="Luna următoare">›</Link>
               </div>
-            ))}
-            {ticks.map((t) => <span key={t} className="tick" style={{ left: `${x(t)}%` }}>{dayMonth(t)}</span>)}
-          </div>
+              <span className="due">De plătit{rep.gaps && rep.dueTotal ? ", ce se poate calcula" : ""} <b>{rep.dueTotal ? `${lei(Math.round(rep.dueTotal))} lei` : "—"}</b></span>
+            </div>
+            <div className="cal">
+              {["L", "Ma", "Mi", "J", "V", "S", "D"].map((d) => <span key={d} className="dn">{d}</span>)}
+              {cells.map((d) => {
+                const dl = byDay.get(d) ?? [];
+                const cls = ["c", d.slice(0, 7) === ym ? "cur" : "", d === now ? "today" : "", d === eventDay ? "ev" : ""].filter(Boolean).join(" ");
+                return (
+                  <div key={d} className={cls} title={dl.length ? dl.map((x) => x.l.label).join(", ") : undefined}>
+                    {Number(d.slice(8, 10))}
+                    {d === eventDay ? <em>evenimentul</em> : null}
+                    {dl.length ? <div className="dl">{dl.map((x) => <i key={x.l.id} />)}</div> : null}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
-        {missing.length ? <p className="sub" style={{ margin: "-12px 0 22px" }}>Fără termen verificat încă: {missing.join(", ")}.</p> : null}
 
-        <div className="panel">
-          <div className="ph2"><h3>Toate declarațiile</h3></div>
-          <div className="scroll">
-            <table className="dt">
-              <thead>
-                <tr>
-                  <th className="l">Instituție</th><th className="l">Calcul și sursă</th><th>Sumă (lei)</th><th className="l s">Termen</th>
-                  {rep.platforms.map((p) => <th key={p.platformId}>{p.name}</th>)}<th className="l">Stare</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((l) => {
-                  const d = deadlines[l.id];
-                  const left = d.ok ? daysBetween(now, d.date) : null;
-                  return (
-                    <tr key={l.id} className={l.ok && left != null && left >= 0 && left <= 8 ? "sel" : undefined}>
-                      <td className="l"><b>{l.label}</b><span className="sub2">{l.authority}</span></td>
-                      <td className="l" style={{ maxWidth: 480, whiteSpace: "normal" }}>
-                        {l.ok ? <><div style={{ color: "var(--m)" }}>{l.formula}</div><Provenance from={l.from} /></> : <Gap text={l.gap} />}
-                      </td>
-                      <td>{l.ok ? <b>{lei2(l.amount)}</b> : "—"}</td>
-                      <td className="l">{d.ok ? dateRo(d.date) : <span className="sub2" title={d.gap}>fără regulă</span>}</td>
-                      {rep.platforms.map((p) => <td key={p.platformId}>{l.ok ? lei(l.byPlatform[p.platformId] ?? 0) : "—"}</td>)}
-                      <td className="l">
-                        {!l.ok ? <Link className="tag warn" href={`/surse#${l.ruleId}`}>de verificat</Link>
-                          : left != null && left >= 0 && left <= 8 ? <span className="tag bad">în {left} {left === 1 ? "zi" : "zile"}</span>
-                          : left != null && left < 0 ? <span className="tag">termen trecut</span>
-                          : <span className="tag ok">calculat</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
-                <tr>
-                  <td className="l"><b>Total</b></td><td /><td><b>{lei2(shown.reduce((a, l) => a + (l.ok ? l.amount : 0), 0))}</b></td><td />
-                  {rep.platforms.map((p) => <td key={p.platformId}>{lei(shown.reduce((a, l) => a + (l.ok ? l.byPlatform[p.platformId] ?? 0 : 0), 0))}</td>)}<td />
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div className="sec">
+          <h3>Toate declarațiile, în ordinea termenelor</h3>
+          <span className="sub">
+            {rep.lines.length} declarații · {lei(rep.totals.tickets)} bilete · {lei(rep.totals.gross)} lei încasați
+            {admin ? <> · <Link href={`/evenimente/${event.id}/surse`}>Editează regulile</Link></> : null}
+          </span>
         </div>
-        <div className="note">
-          <span>Calculate pe {dateRo(rep.computedOn)}, din regulile verificate în vigoare la această dată. Generarea documentelor și pachetul ZIP urmează.</span>
-          {admin ? <Link href={`/evenimente/${event.id}/surse`}>Editează regulile de calcul</Link> : null}
+        <div className="list">
+          {list.map(({ l, d, na }) => {
+            const left = d.ok ? inDays(d.date) : null;
+            return (
+              <details key={l.id} className={`it${na ? " na" : ""}`}>
+                <summary>
+                  <div className="date">
+                    {d.ok && !na ? <><b>{Number(d.date.slice(8, 10))}</b><span>{SHORT[Number(d.date.slice(5, 7)) - 1]}</span></> : <b className="none">—</b>}
+                  </div>
+                  <div className="what">
+                    <h4>{l.label}</h4>
+                    <p>{na && l.ok ? l.formula : l.authority}</p>
+                  </div>
+                  <div className="amt">
+                    {na ? <span className="tag">nu se aplică</span>
+                      : !l.ok ? <span className="tag">în verificare</span>
+                      : <><b>{lei(Math.round(l.amount))}</b><span>{left != null && left >= 0 && left <= 8 ? <em>în {left} {zile(left)}</em> : "lei"}</span></>}
+                  </div>
+                </summary>
+                <div className="more">
+                  {l.ok ? (
+                    <>
+                      {!na ? <p className="f">{l.formula} = <b>{lei2(l.amount)} lei</b></p> : null}
+                      {!na && rep.platforms.length ? (
+                        <div className="pls">
+                          {rep.platforms.map((p) => <span key={p.platformId}><i style={{ background: p.color ?? event.accent }} />{p.name} <b>{lei(l.byPlatform[p.platformId] ?? 0)}</b></span>)}
+                        </div>
+                      ) : null}
+                      <Provenance from={l.from} />
+                    </>
+                  ) : <Gap text={l.gap} />}
+                  {!d.ok && !na ? <Gap text={`termen: ${d.gap}`} /> : null}
+                </div>
+              </details>
+            );
+          })}
         </div>
       </div>
     </>
