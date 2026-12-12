@@ -126,6 +126,11 @@ async function loop(slot: number) {
       const error = (e as Error).message;
       await post({ id: job.id, ok: false, error });
       console.error(`[${slot}] job #${job.id} eșuat: ${error}`);
+      // Limita abonamentului: nu mai luăm joburi un timp (serverul oprește și el cererile AI până la resetare).
+      if (/session limit|usage limit/i.test(error)) {
+        console.error(`[${slot}] limita abonamentului Claude Code; pauză 15 minute (sau te loghezi pe alt cont și repornești worker-ul)`);
+        await sleep(15 * 60 * 1000);
+      }
     }
   }
 }

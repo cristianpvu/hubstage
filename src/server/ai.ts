@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { runOnBridge } from "./ai-bridge.ts";
+import { runOnBridge, aiPausedUntilTs } from "./ai-bridge.ts";
 
 // Stratul AI al aplicației. Restul codului cere doar două lucruri, indiferent cine răspunde:
 //   citedAnswer()  răspuns cu citate exacte din documentele date (asistentul juridic)
@@ -35,12 +35,19 @@ export function provider(): Provider {
   return process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN ? "api" : "off";
 }
 
+/** Când abonamentul Claude Code și-a atins limita, AI-ul e considerat indisponibil până la resetare. */
+export function aiPausedUntil(): number | null {
+  return provider() === "bridge" ? aiPausedUntilTs() : null;
+}
+
 export function aiAvailable(): boolean {
-  return provider() !== "off";
+  return provider() !== "off" && !aiPausedUntil();
 }
 
 export function providerLabel(): string {
-  return { api: "Claude API", bridge: "Claude Code (punte)", off: "AI oprit" }[provider()];
+  const paused = aiPausedUntil();
+  const base = { api: "Claude API", bridge: "Claude Code (punte)", off: "AI oprit" }[provider()];
+  return paused ? `${base} · limita abonamentului atinsă, se reia după ${new Date(paused).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}` : base;
 }
 
 // ───────────── API ─────────────

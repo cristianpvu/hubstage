@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { getDb } from "./db.ts";
-import { aiAvailable, structured } from "./ai.ts";
+import { aiAvailable, aiPausedUntil, structured } from "./ai.ts";
 import { politeFetch } from "./legal/portal-legislativ.ts";
 import { containsQuote, htmlToText, normalize } from "./legal/text.ts";
 import { recordChange } from "./legal/changes.ts";
@@ -91,13 +91,18 @@ export async function refreshContact(inst: Institution): Promise<{ id: string; s
     return save("eroare", e instanceof Error ? e.message : String(e));
   }
 
-  const f = await structured(
+  let f;
+  try {
+    f = await structured(
     "Citești pagini oficiale ale unei instituții publice din România și găsești adresa de email indicată pentru un anumit scop. " +
       "Copiezi exact pasajul de pe pagină în care apare adresa. Nu deduci adrese; dacă paginile nu o indică explicit, gasit=false.",
     [...pages].map(([url, text]) => ({ title: url, text })),
     `Instituția: ${inst.nume}. Caut: ${inst.cauta}.`,
     Found,
   );
+  } catch (e) {
+    return save("eroare", e instanceof Error ? e.message : String(e));
+  }
   if (!f) return save("eroare", "răspuns fără structura cerută");
   const why = acceptContact(f, pages, inst.domeniu);
   if (why) return save("negasit", why, f);
@@ -110,7 +115,11 @@ export async function refreshContact(inst: Institution): Promise<{ id: string; s
 
 export async function refreshContacts(ids?: string[]) {
   const out = [];
-  for (const inst of institutions().filter((i) => !ids?.length || ids.includes(i.id))) out.push(await refreshContact(inst));
+  for (const inst of institutions().filter((i) => !ids?.length || ids.includes(i.id))) {
+    out.push(await refreshContact(inst));
+    // Abonamentul AI și-a atins limita: ne oprim aici, restul se reia la următorul ciclu (nu ardem cereri degeaba).
+    if (aiPausedUntil()) break;
+  }
   return out;
 }
 

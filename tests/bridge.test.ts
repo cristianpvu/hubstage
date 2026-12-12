@@ -67,3 +67,16 @@ test("punte: fără worker, cererea expiră cu mesaj clar", async () => {
   assert.equal(res.outcome, "eroare");
   assert.match(res.message ?? "", /niciun worker/);
 });
+
+test("punte: limita abonamentului oprește cererile AI până la ora de resetare", async () => {
+  const { pauseAi, aiPausedUntilTs } = await import("../src/server/ai-bridge.ts");
+  const { aiAvailable } = await import("../src/server/ai.ts");
+  pauseAi("Claude Code: You've hit your session limit · resets 11:59pm (Europe/Bucharest)");
+  assert.ok(aiPausedUntilTs());
+  assert.equal(aiAvailable(), false);
+  const res = await ask("cota timbrului muzical");
+  assert.equal(res.outcome, "fara_cheie");
+  const { kvSet } = await import("../src/server/kv.ts");
+  kvSet("ai.paused_until", "0");
+  assert.equal(aiAvailable(), true);
+});

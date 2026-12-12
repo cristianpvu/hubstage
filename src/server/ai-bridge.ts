@@ -1,4 +1,5 @@
 import { getDb, json } from "./db.ts";
+import { kvGet, kvSet } from "./kv.ts";
 
 // Coada pentru puntea AI. Serverul pune un job și așteaptă; worker-ul de pe laptop îl revendică, îl rezolvă cu
 // Claude Code și scrie rezultatul. Totul trece prin SQLite, deci merge și când cererea și worker-ul ajung în procese
@@ -15,6 +16,8 @@ const timeoutMs = () => Number(process.env.AI_BRIDGE_TIMEOUT_MS || 240_000);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function runOnBridge(kind: string, request: BridgeRequest): Promise<BridgeOutcome> {
+  const paused = aiPausedUntilTs();
+  if (paused) throw new Error(`punte: limita abonamentului AI e atinsă; cererile se reiau după ${new Date(paused).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}`);
   const db = getDb();
   const id = Number(db.prepare("INSERT INTO ai_jobs (kind, request) VALUES (?, ?)").run(kind, JSON.stringify(request)).lastInsertRowid);
   const deadline = Date.now() + timeoutMs();
@@ -23,7 +26,12 @@ export async function runOnBridge(kind: string, request: BridgeRequest): Promise
       | { status: string; result: string | null; error: string | null; model: string | null; usage: string | null }
       | undefined;
     if (row?.status === "done") return { data: json(row.result, null), model: row.model ?? undefined, usage: json(row.usage, undefined) };
-    if (row?.status === "error") throw new Error(`punte: ${row.error ?? "eroare în worker"}`);
+    if (row?.status === "error") {
+      const err = row.error ?? "eroare în worker";
+      // Limita abonamentului Claude Code: oprim toate cererile AI până la resetare (worker-ul trimite ora, dacă o știe).
+      if (/session limit|usage limit|rate limit|limita abonamentului/i.test(err)) pauseAi(err);
+      throw new Error(`punte: ${err}`);
+    }
     await sleep(400);
   }
   const st = db.prepare("SELECT status FROM ai_jobs WHERE id = ?").get(id) as { status: string };
@@ -71,4 +79,24 @@ export function markWorkerSeen(worker: string) {
 }
 export function workersOnline(withinSeconds = 60): string[] {
   return (getDb().prepare("SELECT worker FROM ai_workers WHERE last_seen > datetime('now', ?) ORDER BY worker").all(`-${withinSeconds} seconds`) as { worker: string }[]).map((r) => r.worker);
+}
+
+/** Oprește cererile AI până la ora de resetare din mesaj („resets 7:30pm”) sau, dacă nu o găsim, 30 de minute. */
+export function pauseAi(message: string) {
+  let until = Date.now() + 30 * 60 * 1000;
+  const m = message.match(/resets\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+  if (m) {
+    let h = Number(m[1]) % 12 + (m[3]?.toLowerCase() === "pm" ? 12 : 0);
+    if (!m[3] && Number(m[1]) > 12) h = Number(m[1]);
+    const d = new Date(); d.setHours(h, Number(m[2] ?? 0), 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+    until = d.getTime();
+  }
+  kvSet("ai.paused_until", String(until));
+  kvSet("ai.paused_reason", message.slice(0, 300));
+}
+
+export function aiPausedUntilTs(): number | null {
+  const v = Number(kvGet("ai.paused_until") ?? 0);
+  return v > Date.now() ? v : null;
 }
