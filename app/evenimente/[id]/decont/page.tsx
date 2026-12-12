@@ -129,7 +129,6 @@ export default async function Decont({ params, searchParams }: { params: Promise
                 <div className="doc d2"><i /><i /><i /><i /><i /></div>
                 <div className="doc d3"><i /><i /><i /></div>
                 <svg className="seal" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" /><path d="M19 33l9 9 18-19" /></svg>
-                {Array.from({ length: 14 }, (_, i) => <span key={i} className={`cf c${i}`} />)}
               </div>
               <h3>Ura! Totul e în regulă.</h3>
               <p>Fiecare platformă a reținut exact cât scrie în contract. Nu ai nimic de reclamat.</p>
