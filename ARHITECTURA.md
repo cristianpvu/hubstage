@@ -356,3 +356,19 @@ deschise efectiv în cercetare; o obligație fără sursă arată „în pregăt
     încrucișat prin leu și marcat ca orientativ.
   - Declarația impozitului reținut intră în planul de depuneri (`artisti-straini.impozit`): la contabil (D100)
     în România, la autoritatea țării în rest.
+
+## Buget, scenarii legislative, asistent
+
+- **Buget** (`src/server/calc/buget.ts`, tab Buget):
+  - Profitul pe trei coloane: acum, la eveniment (prognoza din `insights.pace`) și la sală plină.
+  - Intră singure: încasările, comisioanele, taxele (Declarații) și bugetele de reclamă (`tracking_links.spend`). Pe scenarii, taxele și comisioanele păstrează ponderea de acum.
+  - Organizatorul adaugă costurile și alte venituri (`meta.buget`) și deal-ul cu artistul (fix / procent din încasările nete / garanție sau procent).
+  - Pragul de rentabilitate se calculează pe datele reale. Decontul cu artistul se generează ca PDF (`/buget/decont-artist`).
+  - Costurile neplătite și restul de plată către artist scad din „Poți cheltui” (Bani).
+- **Dacă se schimbă legea** (`/simulator`, deschis din Declarații și Buget):
+  - Scenariile sunt date (`data/legal/scenarii.json`): înlocuiesc valoarea unor reguli doar în calcul (`computeDeclarations(…, scenario)`).
+  - Nu ating regulile verificate, declarațiile sau depunerile.
+- **Asistentul** (`src/server/asistent.ts`, butonul din colț, pe orice pagină):
+  - **„Despre pagina asta”:** din ghid (`data/ajutor/ghid.json`), fără AI.
+  - **Întrebări despre platformă:** răspuns din ghid, cu citate verificate literal.
+  - **Întrebări de lege și birocrație:** întâi, instant, regulile verificate potrivite (valoare, articol, citat, link oficial), apoi răspunsul din textele oficiale prin `legal/ask.ts`, cu fiecare citat verificat literal. Fără sursă, răspunsul e „nu găsesc”.
