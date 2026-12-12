@@ -33,3 +33,33 @@
 .pg-evenimente .toolbar .search{height:34px;box-sizing:border-box}
 .pg-evenimente .search input{width:200px}
 .pg-evenimente [hidden]{display:none!important}
+
+/* Rezumatul de deasupra cardurilor: o singură bandă, cifre mari, culorile evenimentelor */
+.pg-evenimente .sum{display:grid;grid-template-columns:1.7fr 1fr 1fr 1.1fr;margin:4px 0 26px;border:1px solid var(--l);border-radius:16px;overflow:hidden;
+  background:radial-gradient(700px 220px at 0% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 70%),var(--s1)}
+.pg-evenimente .sum .c{padding:20px 22px 20px;display:flex;flex-direction:column;gap:8px;min-width:0;border-left:1px solid var(--l)}
+.pg-evenimente .sum .c:first-child{border-left:0}
+.pg-evenimente .sum .lb{color:var(--m);font-size:12.5px;font-weight:500}
+.pg-evenimente .sum .big{font-family:var(--disp);font-weight:900;font-size:58px;line-height:.86;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pg-evenimente .sum .money .big{font-size:76px}
+.pg-evenimente .sum .big small{display:inline;font-family:var(--disp);font-size:22px;font-weight:600;color:var(--m);margin-left:4px;letter-spacing:0}
+.pg-evenimente .sum .nt{color:var(--m);font-size:12.5px;margin-top:auto}
+.pg-evenimente .sum .meter{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:10px}
+.pg-evenimente .sum .meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent))}
+.pg-evenimente .sum .c.bad{background:linear-gradient(160deg,rgba(255,92,108,.13),transparent 65%)}
+.pg-evenimente .sum .c.bad .big{color:var(--bad)}
+.pg-evenimente .sum .rec{display:flex;flex-direction:column;gap:2px;margin-top:auto}
+.pg-evenimente .sum .rec a{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 8px;margin:0 -8px;border-radius:6px;color:var(--m)}
+.pg-evenimente .sum .rec a:hover{background:rgba(255,92,108,.08);color:var(--t)}
+.pg-evenimente .sum .rec a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-evenimente .sum .rec em{font-style:normal;color:#FF8A96;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:1200px){.pg-evenimente .sum{grid-template-columns:1fr 1fr}.pg-evenimente .sum .c:nth-child(3){border-left:0}.pg-evenimente .sum .c:nth-child(n+3){border-top:1px solid var(--l)}}
+@media (max-width:700px){.pg-evenimente .sum{grid-template-columns:1fr}.pg-evenimente .sum .c{border-left:0;border-top:1px solid var(--l)}.pg-evenimente .sum .c:first-child{border-top:0}.pg-evenimente .sum .money .big{font-size:60px}}
+.pg-evenimente .sum .trend{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.pg-evenimente .sum .trend svg{width:100%;height:64px;display:block}
+.pg-evenimente .sum .tl{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--m);flex-wrap:wrap}
+.pg-evenimente .sum .tl b{color:var(--t);font-weight:600}
+.pg-evenimente .sum .tl em{font-style:normal;margin-left:8px;font-weight:600}
+.pg-evenimente .sum .tl em.up{color:var(--ok)}
+.pg-evenimente .sum .tl em.dn{color:#FF8A96}
+.pg-evenimente .sum .rec .more{font-size:12px;color:var(--d);padding:4px 0 0}

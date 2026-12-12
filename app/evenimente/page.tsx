@@ -6,7 +6,7 @@ import { listEvents, type EventRow } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { decont } from "@/server/calc/decont";
 import { deadlineFor } from "@/server/calc/termene";
-import { metaOf } from "@/server/calc/sales";
+import { dailyTotals, metaOf } from "@/server/calc/sales";
 import { getDb } from "@/server/db";
 import { today } from "@/server/legal/rules";
 import { dateRo, daysBetween, dayMonth, lei } from "@/components/format";
@@ -43,7 +43,13 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
   const capacity = up.reduce((a, s) => a + (s.e.capacity ?? 0), 0);
   const recover = up.reduce((a, s) => a + s.dec.toRecover, 0) + past.map(summary).reduce((a, s) => a + s.dec.toRecover, 0);
   const diffEvents = [...up, ...past.map(summary)].filter((s) => s.dec.toRecover > 0);
-  const diffCount = diffEvents.reduce((a, s) => a + s.dec.diffs, 0);
+  // Încasările zilnice din ultimele 30 de zile, toate evenimentele viitoare la un loc (merge la fel cu 3 sau 300 de evenimente).
+  const trend = dailyTotals(upcoming.map((e) => e.id), now, 30);
+  const TW = 600, TH = 64;
+  const tmax = Math.max(1, ...trend.map((t) => t.gross));
+  const line = trend.map((t, i) => `${i ? "L" : "M"}${((i / (trend.length - 1)) * TW).toFixed(1)},${(TH - 4 - (t.gross / tmax) * (TH - 8)).toFixed(1)}`).join(" ");
+  const week = trend.slice(-7).reduce((a, t) => a + t.gross, 0);
+  const prevWeek = trend.slice(-14, -7).reduce((a, t) => a + t.gross, 0);
 
   // Termene în următoarele 14 zile: doar cele care vin din reguli verificate.
   const dl = up.flatMap((s) => s.rep.lines.map((l) => ({ l, d: deadlineFor(l.id, s.e) })));
@@ -59,7 +65,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <Header active="evenimente" summary={{ title: "Toate evenimentele", meta: `${upcoming.length} active` }} />
+      <Header active="evenimente" />
       <div className="wrap pg-evenimente">
         <div className="ph">
           <div>
@@ -67,6 +73,47 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
             <p>{upcoming.length} în vânzare sau presale{drafts.length ? `, ${drafts.length} ${drafts.length === 1 ? "ciornă" : "ciorne"}` : ""}. Alege un eveniment ca să-i deschizi tabloul.</p>
           </div>
         </div>
+        <section className="sum" aria-label="Rezumat">
+          <div className="c money">
+            <span className="lb">Încasat din evenimentele viitoare</span>
+            <b className="big">{lei(gross)}<small>lei</small></b>
+            <div className="trend">
+              <svg viewBox={`0 0 ${TW} ${TH}`} preserveAspectRatio="none" role="img" aria-label={`Încasări zilnice, ultimele ${trend.length} zile`}>
+                <defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: "var(--accent)" }} stopOpacity=".45" /><stop offset="1" style={{ stopColor: "var(--accent)" }} stopOpacity="0" /></linearGradient></defs>
+                <path d={`${line} L${TW},${TH} L0,${TH} Z`} fill="url(#tg)" />
+                <path d={line} fill="none" style={{ stroke: "var(--accent)" }} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+              </svg>
+              <div className="tl">
+                <span>Ultimele {trend.length} de zile</span>
+                <span><b>{lei(week)} lei</b> în ultimele 7 zile{prevWeek ? <em className={week >= prevWeek ? "up" : "dn"}>{week >= prevWeek ? "+" : "−"}{Math.abs(Math.round(((week - prevWeek) / prevWeek) * 100))}% față de săptămâna dinainte</em> : null}</span>
+              </div>
+            </div>
+          </div>
+          <div className="c">
+            <span className="lb">Bilete vândute</span>
+            <b className="big">{lei(tickets)}<small>/{lei(capacity)}</small></b>
+            <div className="meter"><i style={{ width: `${capacity ? Math.min(100, (tickets / capacity) * 100) : 0}%` }} /></div>
+            <p className="nt">{capacity ? `${Math.round((tickets / capacity) * 100)}% din locurile puse în vânzare` : "fără capacitate"}</p>
+          </div>
+          <div className="c">
+            <span className="lb">Termene în următoarele 14 zile</span>
+            <b className="big">{unknown && !soon.length ? "—" : soon.length}</b>
+            <p className="nt">{unknown && !soon.length ? `${unknown} termene așteaptă reguli verificate` : soon[0]?.d.ok ? `Cel mai apropiat: ${soon[0].l.label}, ${dayMonth(soon[0].d.date)}` : "Niciun termen apropiat"}</p>
+          </div>
+          <div className={`c${recover > 0 ? " bad" : ""}`}>
+            <span className="lb">De recuperat de la platforme</span>
+            <b className="big">{lei(recover)}<small>lei</small></b>
+            {diffEvents.length ? (
+              <div className="rec">
+                {[...diffEvents].sort((a, b) => b.dec.toRecover - a.dec.toRecover).slice(0, 3).map((s) => (
+                  <Link key={s.e.id} href={`/evenimente/${s.e.id}/decont`}><span>{s.e.name}</span><em>{lei(s.dec.toRecover)} lei</em></Link>
+                ))}
+                {diffEvents.length > 3 ? <span className="more">și încă {diffEvents.length - 3} {diffEvents.length - 3 === 1 ? "eveniment" : "evenimente"}</span> : null}
+              </div>
+            ) : <p className="nt">Deconturile sunt corecte.</p>}
+          </div>
+        </section>
+
         <div className="toolbar">
           <div className="seg">
             <Link href={link({ f: undefined })} className={f === "viitoare" ? "on" : undefined}>Viitoare {upcoming.length}</Link>
@@ -77,17 +124,6 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           <span className="sp" />
           <LiveSearch initial={sp.q ?? ""} />
           <Link className="btn" href="/evenimente/nou">Adaugă eveniment</Link>
-        </div>
-
-        <div className="kpis">
-          <div className="kpi"><span>Încasat, evenimentele active</span><b>{lei(gross)}<small>lei</small></b><em>din rapoartele confirmate</em></div>
-          <div className="kpi"><span>Bilete vândute</span><b>{lei(tickets)}</b><em>din {lei(capacity)} puse în vânzare</em></div>
-          {unknown && !soon.length ? (
-            <Link className="kpi" href="/surse"><span>Termene în următoarele 14 zile</span><b>—</b><em>{unknown} termene așteaptă reguli verificate</em></Link>
-          ) : (
-            <div className="kpi"><span>Termene în următoarele 14 zile</span><b>{soon.length}</b><em>{soon[0]?.d.ok ? `cel mai apropiat: ${soon[0].l.label}, ${dayMonth(soon[0].d.date)}` : "niciun termen apropiat"}</em></div>
-          )}
-          <div className={`kpi${recover > 0 ? " hot" : ""}`}><span>De recuperat de la platforme</span><b>{lei(recover)}<small>lei</small></b><em className={recover > 0 ? "dn" : undefined}>{recover > 0 ? `${diffCount} ${diffCount === 1 ? "diferență" : "diferențe"} la ${diffEvents.length} ${diffEvents.length === 1 ? "eveniment" : "evenimente"}` : "deconturi corecte"}</em></div>
         </div>
 
         <div className="grid" id="grid">

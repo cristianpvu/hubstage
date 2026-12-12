@@ -104,3 +104,19 @@ export type Extraction = {
   fields?: { label: string; value: string; sure: boolean; options?: string[]; choice?: string }[];
 };
 export const extractionOf = (r: Pick<ReportRow, "extraction">) => json<Extraction>(r.extraction, {});
+
+/** Brutul pe zi, adunat pe mai multe evenimente, pe ultimele `days` zile până la `to` inclusiv (zilele fără vânzări = 0). */
+export function dailyTotals(eventIds: string[], to: string, days = 30): { day: string; gross: number }[] {
+  const out: { day: string; gross: number }[] = [];
+  const end = Date.parse(to.slice(0, 10));
+  for (let i = days - 1; i >= 0; i--) out.push({ day: new Date(end - i * 86400000).toISOString().slice(0, 10), gross: 0 });
+  if (!eventIds.length) return out;
+  const rows = getDb()
+    .prepare(
+      `SELECT l.sold_on day, SUM(l.gross) gross FROM sales_lines l ${CONFIRMED}
+       WHERE l.event_id IN (${eventIds.map(() => "?").join(",")}) AND l.sold_on BETWEEN ? AND ? GROUP BY day`,
+    )
+    .all(...eventIds, out[0].day, out[out.length - 1].day) as { day: string; gross: number }[];
+  for (const r of rows) { const o = out.find((x) => x.day === r.day); if (o) o.gross = r.gross; }
+  return out;
+}

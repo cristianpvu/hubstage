@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { listEvents, shortDate } from "@/server/events";
+import { today } from "@/server/legal/rules";
+import { EventSwitcher } from "./EventSwitcher";
 
 export type EventPill = { id: string; name: string; meta: string; badges?: { decont?: number; rapoarte?: number } };
 
@@ -21,7 +24,7 @@ export function Logo() {
   );
 }
 
-export function Header({ event, active, summary }: { event?: EventPill; active?: string; summary?: { title: string; meta: string } }) {
+export function Header({ event, active }: { event?: EventPill; active?: string }) {
   return (
     <header>
       <Logo />
@@ -42,19 +45,16 @@ export function Header({ event, active, summary }: { event?: EventPill; active?:
           </Link>
         ) : null}
       </nav>
-      {event ? (
-        <Link className="ev" href="/evenimente" title="Schimbă evenimentul">
-          <b>{event.name}</b>
-          {event.meta}
-          <i>C</i>
-        </Link>
-      ) : summary ? (
-        <Link className="ev" href="/evenimente">
-          <b>{summary.title}</b>
-          {summary.meta}
-          <i>C</i>
-        </Link>
-      ) : null}
+      <EventSwitcher
+        current={event ? { id: event.id, name: event.name, meta: event.meta } : undefined}
+        section={event && active && active !== "surse" ? active : undefined}
+        events={listEvents().map((e) => ({
+          id: e.id, name: e.name, accent: e.accent,
+          where: [e.venue, e.city].filter(Boolean).join(", "),
+          when: `${shortDate(e.starts_at)}${e.starts_at.slice(0, 4) !== today().slice(0, 4) ? ` ${e.starts_at.slice(0, 4)}` : ""}`,
+          past: e.starts_at.slice(0, 10) < today(),
+        }))}
+      />
     </header>
   );
 }
