@@ -206,7 +206,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
               </>
             ) : (
               <>
-                <div className="ph2"><h3>Cum se umple</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
+                <div className="ph2"><h3>Bilete</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
                 {capacity ? (
                   <>
                     <div className="fill-head">
