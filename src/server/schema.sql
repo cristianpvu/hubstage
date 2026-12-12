@@ -408,3 +408,105 @@ CREATE TABLE IF NOT EXISTS installment_plans (
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS installment_event ON installment_plans(event_id);
+
+-- ───────────────────────── Marketing: public, campanii, tracking ─────────────────────────
+
+-- Publicul organizatorului, adunat din exporturile de cumpărători ale tuturor platformelor. Un contact = un email
+-- (normalizat) per organizator; owner_id 0 = date demo vizibile tuturor. Newsletterele pleacă doar către cei cu
+-- consimțământ. În modul demo nu pleacă nimic (simulated = 1).
+CREATE TABLE IF NOT EXISTS contacts (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  email         TEXT NOT NULL,
+  first_name    TEXT, last_name TEXT, phone TEXT, city TEXT,
+  consent       INTEGER NOT NULL DEFAULT 0,
+  consent_source TEXT,                         -- de unde vine consimțământul (platforma / importul)
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (owner_id, email)
+);
+
+-- Comenzile unui contact: pe ce eveniment, prin ce platformă, cât, de unde a venit (utm / cod promo).
+CREATE TABLE IF NOT EXISTS contact_orders (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  contact_id    INTEGER NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  platform_id   TEXT,
+  order_ref     TEXT,
+  category      TEXT,
+  tickets       INTEGER NOT NULL DEFAULT 1,
+  amount        REAL NOT NULL DEFAULT 0,
+  currency      TEXT NOT NULL DEFAULT 'RON',
+  ordered_on    TEXT,
+  utm_source    TEXT, utm_medium TEXT, utm_campaign TEXT, promo_code TEXT,
+  import_id     INTEGER,
+  demo          INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS contact_orders_event ON contact_orders(event_id);
+CREATE INDEX IF NOT EXISTS contact_orders_contact ON contact_orders(contact_id);
+
+-- Un import de cumpărători: fișierul (ca text), maparea coloanelor (automată, corectabilă) și rezultatul.
+CREATE TABLE IF NOT EXISTS audience_imports (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  platform_id   TEXT,
+  file_name     TEXT,
+  raw           TEXT,                          -- conținutul, până la confirmare; golit după import
+  mapping       TEXT NOT NULL DEFAULT '{}',    -- JSON: câmp → indexul coloanei
+  status        TEXT NOT NULL DEFAULT 'previzualizare', -- previzualizare | importat
+  result        TEXT,                          -- JSON: {randuri, noi, existente, comenzi, sarite}
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS segments (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  name          TEXT NOT NULL,
+  filters       TEXT NOT NULL DEFAULT '{}',
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Linkuri de tracking HubStage: /l/<cod> → pagina de bilete (orice platformă), cu UTM adăugate; numărăm clicurile.
+CREATE TABLE IF NOT EXISTS tracking_links (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  event_id      TEXT REFERENCES events(id),
+  code          TEXT NOT NULL UNIQUE,
+  label         TEXT NOT NULL,
+  target        TEXT NOT NULL,
+  utm_source    TEXT, utm_medium TEXT, utm_campaign TEXT,
+  spend         REAL,                          -- bugetul cheltuit pe sursa asta (introdus de organizator)
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Un clic: când și de pe ce site a venit. Fără IP, fără identificatori de persoană.
+CREATE TABLE IF NOT EXISTS link_clicks (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  link_id       INTEGER NOT NULL REFERENCES tracking_links(id) ON DELETE CASCADE,
+  at            TEXT NOT NULL DEFAULT (datetime('now')),
+  referrer_host TEXT
+);
+CREATE INDEX IF NOT EXISTS link_clicks_link ON link_clicks(link_id);
+
+-- Campanii (newslettere): către un segment, doar contactele cu consimțământ; trimiterea e simulată în demo.
+CREATE TABLE IF NOT EXISTS campaigns (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  event_id      TEXT REFERENCES events(id),
+  subject       TEXT NOT NULL,
+  body          TEXT NOT NULL,
+  filters       TEXT NOT NULL DEFAULT '{}',    -- segmentul, așa cum era la trimitere
+  segment_name  TEXT,
+  status        TEXT NOT NULL DEFAULT 'ciorna', -- ciorna | programata | trimisa
+  scheduled_for TEXT,
+  sent_at       TEXT,
+  recipients    INTEGER NOT NULL DEFAULT 0,
+  excluded      INTEGER NOT NULL DEFAULT 0,    -- din segment, dar fără consimțământ
+  link_id       INTEGER REFERENCES tracking_links(id),
+  simulated     INTEGER NOT NULL DEFAULT 1,
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
