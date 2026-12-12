@@ -115,3 +115,14 @@ test("cote pe trepte: pe tranșe vs pe total; numerele românești în citat", a
   const r = computeTax({ trepte: tiers, mod_trepte: "pe_transe" }, { appliesTo: [] }, { gross: 0, tickets: 0, vatBase: 600000 });
   assert.ok(r.ok && r.amount === 41500);
 });
+
+test("contactele instituțiilor: acceptate doar de pe domeniul oficial, cu pasaj literal despre depunere", async () => {
+  const { acceptContact } = await import("../src/server/contacts.ts");
+  const page = "Documentațiile se depun exclusiv în format electronic, semnate cu semnătură electronică calificată, la adresa de e-mail: avizare.isubh@rdsor.ro. Petiții: petitii@igsu.ro";
+  const pages = new Map([["https://isubh.igsu.ro/avizare-autorizare", page]]);
+  const ok = { gasit: true, email: "avizare.isubh@rdsor.ro", citat: "se depun exclusiv în format electronic, semnate cu semnătură electronică calificată, la adresa de e-mail: avizare.isubh@rdsor.ro", pagina: "https://isubh.igsu.ro/avizare-autorizare" };
+  assert.equal(acceptContact(ok, pages, "igsu.ro"), null);
+  assert.match(acceptContact({ ...ok, email: "alt@rdsor.ro" }, pages, "igsu.ro")!, /nu apare pe pagină/);
+  assert.match(acceptContact({ ...ok, pagina: "https://evil.example.com/x" }, pages, "igsu.ro")!, /domeniul oficial/);
+  assert.match(acceptContact({ ...ok, citat: "Documentele se trimit urgent la avizare.isubh@rdsor.ro" }, pages, "igsu.ro")!, /literal/);
+});

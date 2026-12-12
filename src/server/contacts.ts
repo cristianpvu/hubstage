@@ -1,0 +1,125 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { z } from "zod";
+import { getDb } from "./db.ts";
+import { aiAvailable, structured } from "./ai.ts";
+import { politeFetch } from "./legal/portal-legislativ.ts";
+import { containsQuote, htmlToText, normalize } from "./legal/text.ts";
+import { recordChange } from "./legal/changes.ts";
+
+// Contactele instituțiilor (unde se depune un aviz ISU, o declarație UCMR-ADA, un decont de impozit pe spectacole),
+// cu același principiu ca regulile: nimic scris de mână, totul citit de pe pagina oficială și verificat în cod.
+//   1. citim paginile oficiale ale instituției (data/institutii/institutii.json) + legăturile lor despre depunere;
+//   2. AI-ul spune care e adresa de depunere și pasajul care o arată;
+//   3. codul acceptă doar dacă: pagina e pe domeniul oficial, pasajul apare literal pe pagină, emailul apare literal în
+//      pasaj, iar pasajul vorbește despre depunere / transmitere. Altfel contactul rămâne „negăsit”, cu motivul.
+
+export type Institution = { id: string; tip: string; nume: string; judete: string[]; localitati?: string[]; domeniu: string; pagini: string[]; scop: string; cauta: string };
+
+const read = (f: string) => JSON.parse(readFileSync(path.resolve("data/institutii", f), "utf8"));
+export const institutions = (): Institution[] => read("institutii.json").institutii;
+export const countyOf = (city: string | null): string | null => (city ? read("localitati.json").localitati[city] ?? null : null);
+
+const Found = z.object({
+  gasit: z.boolean(),
+  email: z.string().describe("adresa de email exactă; gol dacă nu există"),
+  citat: z.string().describe("pasajul copiat exact de pe pagină care arată că la această adresă se depun / transmit documentele"),
+  pagina: z.string().describe("URL-ul paginii pe care e pasajul, din lista dată"),
+});
+
+const DEPUNERE = /depun|transmit|trimi|înregistr|inregistr|registratur|avizar|autorizar|declara|cereri|solicit|documenta|e-mail|email|corespondență|corespondenta/i;
+const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+async function pageText(url: string): Promise<{ text: string; links: { url: string; label: string }[] }> {
+  const res = await politeFetch(url, {}, 30_000, 2);
+  if (!res.ok) throw new Error(`HTTP ${res.status} la ${url}`);
+  const html = await res.text();
+  const links = [...html.matchAll(/<a\s[^>]*href="([^"#]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+    .map((m) => ({ url: new URL(m[1], url).toString(), label: htmlToText(m[2]).replace(/\s+/g, " ").trim() }));
+  // emailurile ascunse anti-spam („[at]”) le aducem la forma normală, ca să le putem verifica literal
+  return { text: normalize(htmlToText(html)).replace(/\s*\[\s*at\s*\]\s*/gi, "@").replace(/\s*\[\s*dot\s*\]\s*/gi, "."), links };
+}
+
+/** Verificarea în cod a unui contact propus. Exportată pentru teste. */
+export function acceptContact(f: z.infer<typeof Found>, pages: Map<string, string>, domeniu: string): string | null {
+  if (!f.gasit) return "pagina nu arată o adresă de depunere";
+  if (!EMAIL.test(f.email)) return `„${f.email}” nu e o adresă de email validă`;
+  let host: string;
+  try { host = new URL(f.pagina).hostname; } catch { return "pagina indicată nu e un URL"; }
+  if (!(host === domeniu || host.endsWith(`.${domeniu}`))) return `pagina ${host} nu e pe domeniul oficial ${domeniu}`;
+  const text = pages.get(f.pagina);
+  if (!text) return "pagina indicată nu e printre cele citite";
+  if (!containsQuote(text, f.citat)) return "pasajul nu apare literal pe pagină";
+  // Emailul trebuie să fie în pasaj sau foarte aproape de el pe aceeași pagină (ex. instrucțiunea într-un paragraf,
+  // adresa în următorul): legătura dintre adresă și instrucțiunea de depunere rămâne dovedită pe pagina oficială.
+  const hay = normalize(text).toLowerCase().replace(/\s+/g, " ");
+  const qPos = hay.indexOf(normalize(f.citat).toLowerCase().replace(/\s+/g, " ").slice(0, 60));
+  const eMail = f.email.toLowerCase();
+  const inQuote = normalize(f.citat).toLowerCase().includes(eMail);
+  if (!inQuote) {
+    if (!hay.includes(eMail)) return "emailul nu apare pe pagină";
+    const near = [...hay.matchAll(new RegExp(eMail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))].some((m) => Math.abs(m.index! - qPos) <= 600 + f.citat.length);
+    if (!near) return "emailul nu e lângă pasajul despre depunere";
+  }
+  if (!DEPUNERE.test(f.citat)) return "pasajul nu vorbește despre depunere sau transmitere";
+  return null;
+}
+
+export async function refreshContact(inst: Institution): Promise<{ id: string; status: string; email?: string; detail: string }> {
+  const db = getDb();
+  const save = (status: string, detail: string, f?: z.infer<typeof Found>) => {
+    db.prepare(`INSERT OR REPLACE INTO institution_contacts (institution_id, scop, email, page_url, quote, status, detail, checked_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'))`)
+      .run(inst.id, inst.scop, status === "verificat" ? f!.email : null, f?.pagina ?? null, status === "verificat" ? f!.citat : null, status, detail);
+    return { id: inst.id, status, email: status === "verificat" ? f!.email : undefined, detail };
+  };
+  if (!aiAvailable()) return save("eroare", "AI oprit");
+
+  const pages = new Map<string, string>();
+  try {
+    for (const u of inst.pagini) {
+      const p = await pageText(u);
+      pages.set(u, p.text.slice(0, 30_000));
+      // un nivel de legături de pe același domeniu, despre depunere (ex. „Depunere online a documentațiilor”)
+      for (const l of p.links.filter((l) => new URL(l.url).hostname.endsWith(inst.domeniu) && /depun|electronic|online|contact|registratur|formular|avizare|autorizare|documenta|cereri|digitaliz/i.test(`${l.label} ${new URL(l.url).pathname}`) && l.url !== u).slice(0, 8)) {
+        if (pages.has(l.url)) continue;
+        try { pages.set(l.url, (await pageText(l.url)).text.slice(0, 30_000)); } catch { /* o legătură moartă nu oprește restul */ }
+      }
+    }
+  } catch (e) {
+    return save("eroare", e instanceof Error ? e.message : String(e));
+  }
+
+  const f = await structured(
+    "Citești pagini oficiale ale unei instituții publice din România și găsești adresa de email indicată pentru un anumit scop. " +
+      "Copiezi exact pasajul de pe pagină în care apare adresa. Nu deduci adrese; dacă paginile nu o indică explicit, gasit=false.",
+    [...pages].map(([url, text]) => ({ title: url, text })),
+    `Instituția: ${inst.nume}. Caut: ${inst.cauta}.`,
+    Found,
+  );
+  if (!f) return save("eroare", "răspuns fără structura cerută");
+  const why = acceptContact(f, pages, inst.domeniu);
+  if (why) return save("negasit", why, f);
+
+  const prev = db.prepare("SELECT email FROM institution_contacts WHERE institution_id = ? AND scop = ?").get(inst.id, inst.scop) as { email: string | null } | undefined;
+  const r = save("verificat", `de pe ${f.pagina}`, f);
+  if (prev?.email && prev.email !== f.email) recordChange("text_schimbat", `${inst.nume}: adresa de depunere s-a schimbat (${prev.email} → ${f.email}), conform paginii oficiale.`);
+  return r;
+}
+
+export async function refreshContacts(ids?: string[]) {
+  const out = [];
+  for (const inst of institutions().filter((i) => !ids?.length || ids.includes(i.id))) out.push(await refreshContact(inst));
+  return out;
+}
+
+/** Contactul verificat al instituției competente pentru un tip, într-un județ / localitate. */
+export function contactFor(tip: string, county: string | null, locality?: string | null) {
+  const db = getDb();
+  const inst = institutions().find((i) => i.tip === tip && (i.judete.includes("*") || (county && i.judete.includes(county))) && (!i.localitati || (locality && i.localitati.includes(locality))));
+  if (!inst) return { inst: null, contact: null, gap: `nu avem încă instituția ${tip} pentru ${locality ?? county ?? "localitatea evenimentului"}` };
+  const contact = db.prepare("SELECT * FROM institution_contacts WHERE institution_id = ? AND scop = ?").get(inst.id, inst.scop) as
+    { email: string | null; page_url: string | null; quote: string | null; status: string; detail: string } | undefined;
+  if (!contact || contact.status !== "verificat") return { inst, contact: null, gap: `adresa de depunere a ${inst.nume} nu e încă verificată${contact ? `: ${contact.detail}` : ""}` };
+  return { inst, contact, gap: null };
+}

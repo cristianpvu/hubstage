@@ -275,3 +275,40 @@ CREATE TABLE IF NOT EXISTS kv (
   value         TEXT NOT NULL,
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ───────────────────────── Instituții și depuneri ─────────────────────────
+
+-- Contactele instituțiilor, citite de pe paginile lor oficiale și verificate (email literal, pasaj despre depunere).
+CREATE TABLE IF NOT EXISTS institution_contacts (
+  institution_id TEXT NOT NULL,
+  scop          TEXT NOT NULL,                 -- depunere_avize | depunere_declaratii
+  email         TEXT,
+  page_url      TEXT,
+  quote         TEXT,                          -- pasajul de pe pagina oficială care spune că acolo se depune
+  status        TEXT NOT NULL,                 -- verificat | negasit | eroare
+  detail        TEXT,
+  checked_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (institution_id, scop)
+);
+
+-- Depunerile unui eveniment: ce se trimite, cui, pe ce canal, în ce stare. Nimic nu pleacă fără aprobare.
+CREATE TABLE IF NOT EXISTS filings (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  obligation    TEXT NOT NULL,                 -- id din data/legal/depuneri.json
+  period        TEXT,                          -- ex. 2026-12 pentru deconturi lunare
+  status        TEXT NOT NULL DEFAULT 'pregatit', -- lipsa_date | pregatit | aprobat | trimis | confirmat | eroare
+  channel       TEXT,                          -- email | portal | contabil | plata
+  recipient     TEXT,                          -- emailul instituției (din institution_contacts, verificat)
+  institution_id TEXT,
+  subject       TEXT,
+  body          TEXT,
+  documents     TEXT NOT NULL DEFAULT '[]',    -- JSON: [{nume, cale, semnatura_ceruta}]
+  missing       TEXT NOT NULL DEFAULT '[]',    -- JSON: ce lipsește ca să poată fi trimis (date, semnătură, contact)
+  due_on        TEXT,
+  approved_by   TEXT, approved_at TEXT,
+  sent_at       TEXT, message_id TEXT, error TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (event_id, obligation, period)
+);

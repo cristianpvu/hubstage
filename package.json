@@ -16,18 +16,24 @@
     "samples": "tsx scripts/make-samples.ts",
     "try:extract": "tsx scripts/try-extract.ts",
     "legal:autoverify": "tsx scripts/legal-autoverify.ts",
-    "legal:cycle": "tsx scripts/legal-cycle.ts"
+    "legal:cycle": "tsx scripts/legal-cycle.ts",
+    "contacts": "tsx scripts/contacts.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "dejavu-fonts-ttf": "^2.37.3",
     "exceljs": "^4.4.0",
     "next": "^16.5.1",
+    "nodemailer": "^10.6.6",
+    "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",

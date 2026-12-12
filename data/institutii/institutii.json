@@ -1,0 +1,697 @@
+{
+  "_citeste": "Instituțiile la care se depun declarații și cereri. Contactele NU se scriu de mână: ciclul le citește de pe paginile oficiale (domeniul din 'domeniu') și le acceptă doar dacă emailul apare literal pe pagină, într-un pasaj despre depunere (src/server/contacts.ts). O instituție nouă = o intrare aici.",
+  "institutii": [
+    {
+      "id": "isu-ab",
+      "tip": "isu",
+      "nume": "ISU Alba",
+      "judete": [
+        "ab"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuab.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-ar",
+      "tip": "isu",
+      "nume": "ISU Arad",
+      "judete": [
+        "ar"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuar.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-ag",
+      "tip": "isu",
+      "nume": "ISU Argeș",
+      "judete": [
+        "ag"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuag.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-bc",
+      "tip": "isu",
+      "nume": "ISU Bacău",
+      "judete": [
+        "bc"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isubc.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-bh",
+      "tip": "isu",
+      "nume": "ISU Bihor",
+      "judete": [
+        "bh"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isubh.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-bn",
+      "tip": "isu",
+      "nume": "ISU Bistrița-Năsăud",
+      "judete": [
+        "bn"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isubn.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-bt",
+      "tip": "isu",
+      "nume": "ISU Botoșani",
+      "judete": [
+        "bt"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isubt.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-bv",
+      "tip": "isu",
+      "nume": "ISU Brașov",
+      "judete": [
+        "bv"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isubv.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-br",
+      "tip": "isu",
+      "nume": "ISU Brăila",
+      "judete": [
+        "br"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isubr.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-bz",
+      "tip": "isu",
+      "nume": "ISU Buzău",
+      "judete": [
+        "bz"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isubz.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-cs",
+      "tip": "isu",
+      "nume": "ISU Caraș-Severin",
+      "judete": [
+        "cs"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isucs.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-cl",
+      "tip": "isu",
+      "nume": "ISU Călărași",
+      "judete": [
+        "cl"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isucl.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-cj",
+      "tip": "isu",
+      "nume": "ISU Cluj",
+      "judete": [
+        "cj"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isucj.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-ct",
+      "tip": "isu",
+      "nume": "ISU Constanța",
+      "judete": [
+        "ct"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuct.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-cv",
+      "tip": "isu",
+      "nume": "ISU Covasna",
+      "judete": [
+        "cv"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isucv.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-db",
+      "tip": "isu",
+      "nume": "ISU Dâmbovița",
+      "judete": [
+        "db"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isudb.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-dj",
+      "tip": "isu",
+      "nume": "ISU Dolj",
+      "judete": [
+        "dj"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isudj.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-gl",
+      "tip": "isu",
+      "nume": "ISU Galați",
+      "judete": [
+        "gl"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isugl.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-gr",
+      "tip": "isu",
+      "nume": "ISU Giurgiu",
+      "judete": [
+        "gr"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isugr.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-gj",
+      "tip": "isu",
+      "nume": "ISU Gorj",
+      "judete": [
+        "gj"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isugj.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-hr",
+      "tip": "isu",
+      "nume": "ISU Harghita",
+      "judete": [
+        "hr"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuhr.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-hd",
+      "tip": "isu",
+      "nume": "ISU Hunedoara",
+      "judete": [
+        "hd"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuhd.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-il",
+      "tip": "isu",
+      "nume": "ISU Ialomița",
+      "judete": [
+        "il"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuil.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-is",
+      "tip": "isu",
+      "nume": "ISU Iași",
+      "judete": [
+        "is"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuis.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-mm",
+      "tip": "isu",
+      "nume": "ISU Maramureș",
+      "judete": [
+        "mm"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isumm.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-mh",
+      "tip": "isu",
+      "nume": "ISU Mehedinți",
+      "judete": [
+        "mh"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isumh.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-ms",
+      "tip": "isu",
+      "nume": "ISU Mureș",
+      "judete": [
+        "ms"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isums.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-nt",
+      "tip": "isu",
+      "nume": "ISU Neamț",
+      "judete": [
+        "nt"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isunt.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-ot",
+      "tip": "isu",
+      "nume": "ISU Olt",
+      "judete": [
+        "ot"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuot.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-ph",
+      "tip": "isu",
+      "nume": "ISU Prahova",
+      "judete": [
+        "ph"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuph.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-sm",
+      "tip": "isu",
+      "nume": "ISU Satu Mare",
+      "judete": [
+        "sm"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isusm.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-sj",
+      "tip": "isu",
+      "nume": "ISU Sălaj",
+      "judete": [
+        "sj"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isusj.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-sb",
+      "tip": "isu",
+      "nume": "ISU Sibiu",
+      "judete": [
+        "sb"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isusb.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-sv",
+      "tip": "isu",
+      "nume": "ISU Suceava",
+      "judete": [
+        "sv"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isusv.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-tr",
+      "tip": "isu",
+      "nume": "ISU Teleorman",
+      "judete": [
+        "tr"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isutr.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-tm",
+      "tip": "isu",
+      "nume": "ISU Timiș",
+      "judete": [
+        "tm"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isutm.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-tl",
+      "tip": "isu",
+      "nume": "ISU Tulcea",
+      "judete": [
+        "tl"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isutl.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-vs",
+      "tip": "isu",
+      "nume": "ISU Vaslui",
+      "judete": [
+        "vs"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuvs.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-vl",
+      "tip": "isu",
+      "nume": "ISU Vâlcea",
+      "judete": [
+        "vl"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuvl.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-vn",
+      "tip": "isu",
+      "nume": "ISU Vrancea",
+      "judete": [
+        "vn"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isuvn.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "isu-bif",
+      "tip": "isu",
+      "nume": "ISU București și Ilfov",
+      "judete": [
+        "b",
+        "if"
+      ],
+      "domeniu": "igsu.ro",
+      "pagini": [
+        "https://isubif.igsu.ro/avizare-autorizare"
+      ],
+      "scop": "depunere_avize",
+      "cauta": "adresa de email la care se depun electronic documentațiile de avizare / autorizare de securitate la incendiu"
+    },
+    {
+      "id": "ucmr-ada",
+      "tip": "ucmr-ada",
+      "nume": "UCMR-ADA",
+      "judete": [
+        "*"
+      ],
+      "domeniu": "ucmr-ada.ro",
+      "pagini": [
+        "https://ucmr-ada.ro/utilizatori/organizatori-de-spectacole/",
+        "https://ucmr-ada.ro/contact/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email la care organizatorii de spectacole trimit cererea de autorizare și raportul de calcul"
+    },
+    {
+      "id": "ditl-b1",
+      "tip": "ditl",
+      "nume": "Direcția de impozite și taxe locale Sector 1",
+      "judete": [
+        "b"
+      ],
+      "localitati": [
+        "București Sector 1"
+      ],
+      "domeniu": "impozitelocale1.ro",
+      "pagini": [
+        "https://www.impozitelocale1.ro/contact/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+    },
+    {
+      "id": "ditl-b2",
+      "tip": "ditl",
+      "nume": "Direcția de impozite și taxe locale Sector 2",
+      "judete": [
+        "b"
+      ],
+      "localitati": [
+        "București Sector 2"
+      ],
+      "domeniu": "impozitelocale2.ro",
+      "pagini": [
+        "https://www.impozitelocale2.ro/contact/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+    },
+    {
+      "id": "ditl-b3",
+      "tip": "ditl",
+      "nume": "Direcția de impozite și taxe locale Sector 3",
+      "judete": [
+        "b"
+      ],
+      "localitati": [
+        "București Sector 3"
+      ],
+      "domeniu": "ditl3.ro",
+      "pagini": [
+        "https://www.ditl3.ro/contact.aspx"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+    },
+    {
+      "id": "ditl-b4",
+      "tip": "ditl",
+      "nume": "Direcția de impozite și taxe locale Sector 4",
+      "judete": [
+        "b"
+      ],
+      "localitati": [
+        "București Sector 4"
+      ],
+      "domeniu": "ditl4.ro",
+      "pagini": [
+        "https://www.ditl4.ro/contact"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+    },
+    {
+      "id": "ditl-b5",
+      "tip": "ditl",
+      "nume": "Direcția de impozite și taxe locale Sector 5",
+      "judete": [
+        "b"
+      ],
+      "localitati": [
+        "București Sector 5"
+      ],
+      "domeniu": "ditl5.ro",
+      "pagini": [
+        "https://ditl5.ro/contact/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+    },
+    {
+      "id": "ditl-b6",
+      "tip": "ditl",
+      "nume": "Direcția de impozite și taxe locale Sector 6",
+      "judete": [
+        "b"
+      ],
+      "localitati": [
+        "București Sector 6"
+      ],
+      "domeniu": "taxelocale6.ro",
+      "pagini": [
+        "https://taxelocale6.ro/impozite_taxe_primariesector6/contact"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+    }
+  ]
+}
