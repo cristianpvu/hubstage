@@ -1,0 +1,143 @@
+[
+  {
+    "id": "legea-227-2015",
+    "title": "Legea nr. 227/2015 privind Codul fiscal",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 227,
+      "an": 2015
+    },
+    "official_url": null,
+    "topics": [
+      "tva",
+      "impozit-spectacole"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-35-1994",
+    "title": "Legea nr. 35/1994 privind timbrul literar, cinematografic, teatral, muzical, folcloric, al artelor plastice, al arhitecturii și de divertisment",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 35,
+      "an": 1994
+    },
+    "official_url": null,
+    "topics": [
+      "timbre"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-8-1996",
+    "title": "Legea nr. 8/1996 privind dreptul de autor și drepturile conexe",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 8,
+      "an": 1996
+    },
+    "official_url": null,
+    "topics": [
+      "drepturi-autor"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-139-1995",
+    "title": "Legea nr. 139/1995 a Societății Naționale de Cruce Roșie din România",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 139,
+      "an": 1995
+    },
+    "official_url": null,
+    "topics": [
+      "timbre"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-307-2006",
+    "title": "Legea nr. 307/2006 privind apărarea împotriva incendiilor",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 307,
+      "an": 2006
+    },
+    "official_url": null,
+    "topics": [
+      "avize",
+      "isu"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-60-1991",
+    "title": "Legea nr. 60/1991 privind organizarea și desfășurarea adunărilor publice",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 60,
+      "an": 1991
+    },
+    "official_url": null,
+    "topics": [
+      "avize",
+      "primarie"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-333-2003",
+    "title": "Legea nr. 333/2003 privind paza obiectivelor, bunurilor, valorilor și protecția persoanelor",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 333,
+      "an": 2003
+    },
+    "official_url": null,
+    "topics": [
+      "avize",
+      "paza"
+    ],
+    "check_every_h": 24
+  },
+  {
+    "id": "legea-4-2008",
+    "title": "Legea nr. 4/2008 privind prevenirea și combaterea violenței cu ocazia competițiilor și a jocurilor sportive",
+    "kind": "lege",
+    "issuer": "Parlamentul României",
+    "adapter": "portal_legislativ",
+    "locator": {
+      "tip": "LEGE",
+      "numar": 4,
+      "an": 2008
+    },
+    "official_url": null,
+    "topics": [
+      "avize",
+      "sport"
+    ],
+    "check_every_h": 24
+  }
+]

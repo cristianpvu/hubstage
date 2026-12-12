@@ -1,0 +1,100 @@
+import { getDb, json } from "../db.ts";
+import { containsQuote } from "./text.ts";
+
+// Regulile sunt date, nu cod: cote, termene, cerințe. Orice calcul cere o regulă prin resolveRule() și primește fie
+// valoarea împreună cu sursa ei, fie un gol cu motivul. Nu există valori implicite ascunse în cod.
+
+export type RuleRow = {
+  id: string; domain: string; label: string; kind: string; value: string | null; applies_when: string;
+  source_id: string | null; source_ref: string | null; quote: string | null; verified_on_version: number | null;
+  status: "neverificat" | "propus" | "verificat" | "de_reverificat"; verified_by: string | null; verified_at: string | null;
+  valid_from: string | null; valid_to: string | null; note: string | null; updated_at: string;
+};
+
+export type Provenance = {
+  ruleId: string; label: string; sourceId: string; sourceTitle: string; sourceRef: string | null;
+  officialUrl: string | null; quote: string; verifiedBy: string; verifiedAt: string; versionId: number;
+};
+
+export type Resolved<T> = { ok: true; value: T; from: Provenance } | { ok: false; ruleId: string; label: string; gap: string };
+
+/** Valoarea unei reguli, doar dacă e verificată pe versiunea curentă a sursei și e în vigoare la data cerută. */
+export function resolveRule<T = Record<string, unknown>>(id: string, on: string = today()): Resolved<T> {
+  const db = getDb();
+  const r = db.prepare("SELECT * FROM rules WHERE id = ?").get(id) as RuleRow | undefined;
+  if (!r) return { ok: false, ruleId: id, label: id, gap: "regula nu există în registru" };
+  const fail = (gap: string): Resolved<T> => ({ ok: false, ruleId: id, label: r.label, gap });
+
+  if (r.status === "neverificat") return fail("nu e încă legată de un citat oficial verificat de un om");
+  if (r.status === "propus") return fail("are un citat propus, care așteaptă verificarea unui om");
+  if (r.status === "de_reverificat") return fail("sursa s-a modificat după verificare; trebuie reverificată");
+  if (!r.source_id || !r.quote || !r.verified_on_version || !r.verified_by || !r.verified_at) {
+    return fail("e marcată verificată, dar îi lipsește sursa, citatul sau verificatorul");
+  }
+  if (r.valid_from && on < r.valid_from) return fail(`intră în vigoare abia pe ${r.valid_from}`);
+  if (r.valid_to && on > r.valid_to) return fail(`nu mai e în vigoare din ${r.valid_to}`);
+
+  const src = db
+    .prepare(
+      `SELECT s.title, s.official_url, v.id AS version_id, v.text FROM legal_sources s
+       JOIN legal_source_versions v ON v.source_id = s.id AND v.is_current = 1 WHERE s.id = ?`,
+    )
+    .get(r.source_id) as { title: string; official_url: string | null; version_id: number; text: string } | undefined;
+  if (!src) return fail("sursa nu a fost încă sincronizată");
+  if (src.version_id !== r.verified_on_version) return fail("a fost verificată pe o versiune mai veche a sursei");
+  // Verificarea finală, la fiecare citire: citatul trebuie să existe literal în textul în vigoare.
+  if (!containsQuote(src.text, r.quote)) return fail("citatul nu se mai găsește în textul în vigoare");
+
+  const value = json<T | null>(r.value, null);
+  if (value === null) return fail("nu are valoare completată");
+  return {
+    ok: true,
+    value,
+    from: {
+      ruleId: r.id, label: r.label, sourceId: r.source_id, sourceTitle: src.title, sourceRef: r.source_ref,
+      officialUrl: src.official_url, quote: r.quote, verifiedBy: r.verified_by, verifiedAt: r.verified_at, versionId: src.version_id,
+    },
+  };
+}
+
+/**
+ * Un om confirmă o regulă. Se acceptă doar dacă citatul există literal în versiunea curentă a sursei: verificarea nu
+ * poate fi făcută „din memorie”, nici de un om, nici de AI.
+ */
+export function verifyRule(id: string, by: string, input: { quote: string; sourceRef?: string; value?: unknown }): { ok: true } | { ok: false; error: string } {
+  const db = getDb();
+  const r = db.prepare("SELECT * FROM rules WHERE id = ?").get(id) as RuleRow | undefined;
+  if (!r) return { ok: false, error: "regula nu există" };
+  if (!r.source_id) return { ok: false, error: "regula nu are sursă" };
+  const v = db
+    .prepare("SELECT id, text FROM legal_source_versions WHERE source_id = ? AND is_current = 1")
+    .get(r.source_id) as { id: number; text: string } | undefined;
+  if (!v) return { ok: false, error: "sursa nu a fost sincronizată; rulează întâi sincronizarea" };
+  if (!containsQuote(v.text, input.quote)) return { ok: false, error: "citatul nu apare literal în textul oficial curent" };
+  if (!by.trim()) return { ok: false, error: "verificarea are nevoie de numele celui care verifică" };
+
+  db.prepare(
+    `UPDATE rules SET status = 'verificat', quote = ?, source_ref = COALESCE(?, source_ref), value = COALESCE(?, value),
+       verified_on_version = ?, verified_by = ?, verified_at = datetime('now'), updated_at = datetime('now') WHERE id = ?`,
+  ).run(input.quote, input.sourceRef ?? null, input.value === undefined ? null : JSON.stringify(input.value), v.id, by, id);
+  db.prepare("INSERT INTO rule_events (rule_id, actor, action, detail) VALUES (?, ?, 'verificat', ?)")
+    .run(id, by, `pe versiunea ${v.id}: "${input.quote.slice(0, 160)}"`);
+  return { ok: true };
+}
+
+export function rejectRule(id: string, by: string, reason: string) {
+  const db = getDb();
+  db.prepare("UPDATE rules SET status = 'neverificat', quote = NULL, verified_on_version = NULL, updated_at = datetime('now') WHERE id = ?").run(id);
+  db.prepare("INSERT INTO rule_events (rule_id, actor, action, detail) VALUES (?, ?, 'respins', ?)").run(id, by, reason);
+}
+
+export function listRules(domain?: string): RuleRow[] {
+  const db = getDb();
+  return (domain
+    ? db.prepare("SELECT * FROM rules WHERE domain = ? ORDER BY id").all(domain)
+    : db.prepare("SELECT * FROM rules ORDER BY domain, id").all()) as RuleRow[];
+}
+
+export function today(): string {
+  return new Date().toISOString().slice(0, 10);
+}

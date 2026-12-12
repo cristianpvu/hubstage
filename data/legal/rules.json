@@ -1,0 +1,145 @@
+{
+  "_citeste": "Toate regulile pornesc 'neverificat'. Valorile de aici sunt ipotezele din prototip (README-ul de design), NU fapte: nu intră în niciun calcul până nu sunt legate de un citat din textul oficial sincronizat și confirmate de un om (ecranul Surse, sau npm run legal:propose). Câmpul 'note' spune ce trebuie verificat.",
+  "rules": [
+    {
+      "id": "tva.bilete.cota",
+      "domain": "declaratii",
+      "label": "TVA pe biletele de spectacol",
+      "kind": "cota",
+      "value": { "procent": 21, "inclus_in_pret": true },
+      "source_id": "legea-227-2015",
+      "source_ref": null,
+      "note": "Cota standard și eventualele cote reduse pentru bilete la spectacole (art. 291). De verificat dacă există cotă redusă pentru anumite tipuri de spectacole."
+    },
+    {
+      "id": "tva.declaratie.termen",
+      "domain": "declaratii",
+      "label": "Termenul decontului de TVA (D300)",
+      "kind": "termen",
+      "value": { "zi": 25, "luna": "urmatoare_perioadei" },
+      "source_id": "legea-227-2015",
+      "source_ref": null,
+      "note": "Termenul de depunere a decontului de TVA."
+    },
+    {
+      "id": "impozit.spectacole.cota",
+      "domain": "declaratii",
+      "label": "Impozitul pe spectacole",
+      "kind": "cota",
+      "value": { "procent_max": 2, "baza": "incasari_fara_tva", "stabilit_de": "consiliul_local" },
+      "source_id": "legea-227-2015",
+      "source_ref": null,
+      "note": "Titlul IX (impozite și taxe locale), capitolul despre impozitul pe spectacole: cota maximă din lege; cota efectivă o stabilește consiliul local, deci depinde de localitate. Presa (2026) menționează cote diferite pentru bilete electronice: de verificat."
+    },
+    {
+      "id": "impozit.spectacole.termen",
+      "domain": "declaratii",
+      "label": "Termenul de plată și declarare a impozitului pe spectacole",
+      "kind": "termen",
+      "value": { "zi": 10, "luna": "urmatoare" },
+      "source_id": "legea-227-2015",
+      "source_ref": null,
+      "note": "Termen lunar de plată și de depunere a declarației la compartimentul de impozite și taxe locale."
+    },
+    {
+      "id": "timbru.muzical.cota",
+      "domain": "declaratii",
+      "label": "Timbrul muzical",
+      "kind": "cota",
+      "value": { "procent": 5, "baza": "pret_bilet" },
+      "source_id": "legea-35-1994",
+      "source_ref": null,
+      "note": "Prototipul folosește 5% (Selly, nov. 2026: 5%). Alte surse de presă dau 2%. O OUG din mai 2026 propune modificări: de verificat forma în vigoare și baza de calcul (cu / fără TVA)."
+    },
+    {
+      "id": "timbru.muzical.termen",
+      "domain": "declaratii",
+      "label": "Termenul de virare a timbrului muzical",
+      "kind": "termen",
+      "value": null,
+      "source_id": "legea-35-1994",
+      "source_ref": null,
+      "note": "Prototipul afișează 25 ale lunii; nu știm încă de unde vine. De găsit în lege sau în normele de aplicare."
+    },
+    {
+      "id": "crucea-rosie.timbru",
+      "domain": "declaratii",
+      "label": "Timbrul Crucii Roșii",
+      "kind": "suma_fixa",
+      "value": { "lei_per_bilet": 1 },
+      "source_id": "legea-139-1995",
+      "source_ref": null,
+      "note": "Prototipul folosește 1 leu pe bilet. De verificat suma, baza și termenul în lege."
+    },
+    {
+      "id": "ucmr-ada.remuneratie",
+      "domain": "declaratii",
+      "label": "Remunerația UCMR-ADA (drepturi de autor muzică)",
+      "kind": "cota",
+      "value": { "procent": 7, "baza": "incasari_fara_tva" },
+      "source_id": "legea-8-1996",
+      "source_ref": null,
+      "note": "Legea stabilește principiul gestiunii colective; cota concretă vine din metodologia negociată și publicată în Monitorul Oficial (decizie ORDA). Trebuie adăugată metodologia ca sursă separată (adaptor 'manual' sau 'http')."
+    },
+    {
+      "id": "credidam.remuneratie",
+      "domain": "declaratii",
+      "label": "Remunerația CREDIDAM (artiști interpreți)",
+      "kind": "cota",
+      "value": { "procent": 1.5, "baza": "incasari_fara_tva" },
+      "source_id": "legea-8-1996",
+      "source_ref": null,
+      "note": "Cota vine din metodologia publicată în Monitorul Oficial, nu din lege. De adăugat metodologia ca sursă."
+    },
+    {
+      "id": "upfr.remuneratie",
+      "domain": "declaratii",
+      "label": "Remunerația UPFR (producători de fonograme)",
+      "kind": "cota",
+      "value": { "procent": 1.5, "baza": "incasari_fara_tva" },
+      "source_id": "legea-8-1996",
+      "source_ref": null,
+      "note": "Ca la CREDIDAM: din metodologia publicată, de adăugat ca sursă."
+    },
+    {
+      "id": "bilete.fiscalizare",
+      "domain": "fiscalizare",
+      "label": "Înregistrarea (vizarea) biletelor la primărie",
+      "kind": "cerinta",
+      "value": { "cand": "inainte_de_vanzare", "unde": "compartimentul_impozite_taxe_locale" },
+      "source_id": "legea-227-2015",
+      "source_ref": null,
+      "note": "Biletele se înregistrează la autoritatea locală unde are loc spectacolul (din experiența Eventbook: un preț nou cere o serie nouă). De găsit articolul și normele."
+    },
+    {
+      "id": "isu.aviz.cand",
+      "domain": "avize",
+      "label": "Când e obligatoriu avizul / autorizația ISU",
+      "kind": "cerinta",
+      "value": null,
+      "source_id": "legea-307-2006",
+      "source_ref": null,
+      "note": "Criteriile (capacitate, tip de spațiu, construcții provizorii) sunt în hotărârea de guvern care listează categoriile de construcții și amenajări ce se supun avizării; de adăugat ca sursă. ARTmania 2026 a fost anulat din cauza noilor reguli de siguranță."
+    },
+    {
+      "id": "primarie.acord.cand",
+      "domain": "avize",
+      "label": "Acordul primăriei pentru evenimente în spațiul public",
+      "kind": "cerinta",
+      "value": null,
+      "source_id": "legea-60-1991",
+      "source_ref": null,
+      "note": "Legea 60/1991 privește adunările publice; spectacolele în aer liber au de obicei regulamente locale (HCL). De verificat ce se aplică și adăugat HCL-urile orașelor țintă ca surse."
+    },
+    {
+      "id": "paza.plan.cand",
+      "domain": "avize",
+      "label": "Planul de pază și ordine (Poliție / Jandarmerie)",
+      "kind": "cerinta",
+      "value": null,
+      "source_id": "legea-333-2003",
+      "source_ref": null,
+      "note": "De verificat obligațiile organizatorului și pragurile (număr de participanți)."
+    }
+  ]
+}

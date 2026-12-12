@@ -1,0 +1,90 @@
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+// Testele rulează pe o bază temporară și pe o sursă „manual” scrisă de test, ca să nu depindă de rețea.
+const dir = mkdtempSync(path.join(tmpdir(), "hubstage-"));
+process.env.HUBSTAGE_DB = path.join(dir, "test.db");
+
+const { getDb } = await import("../src/server/db.ts");
+const { seed } = await import("../src/server/seed.ts");
+const { syncSource } = await import("../src/server/legal/sync.ts");
+const { resolveRule, verifyRule } = await import("../src/server/legal/rules.ts");
+const { containsQuote, chunkByArticle, normalize } = await import("../src/server/legal/text.ts");
+const { computeDeclarations } = await import("../src/server/calc/declaratii.ts");
+const { retrieve } = await import("../src/server/legal/ask.ts");
+
+const manualDir = path.resolve("data/legal/manual");
+const LAW_V1 = `Lege de test privind timbrul
+Articolul 1
+(1) Timbrul muzical se aplică asupra prețului biletelor de intrare la spectacolele muzicale.
+(2) Cota timbrului muzical este de 5% din prețul biletului.
+Articolul 2
+Sumele se virează până la data de 25 a lunii următoare celei în care au fost încasate.
+${"Text de umplutură pentru lungime. ".repeat(10)}`;
+
+before(() => {
+  seed();
+  mkdirSync(manualDir, { recursive: true });
+  writeFileSync(path.join(manualDir, "test-timbru.txt"), LAW_V1);
+  const db = getDb();
+  db.prepare(`INSERT OR REPLACE INTO legal_sources (id, title, kind, adapter, locator) VALUES ('test-timbru', 'Lege de test', 'lege', 'manual', '{}')`).run();
+  db.prepare(`UPDATE rules SET source_id = 'test-timbru' WHERE id = 'timbru.muzical.cota'`).run();
+});
+
+test("normalizarea: sedilă vs virgulă și spații nu strică un citat corect", () => {
+  assert.ok(containsQuote("Cota  timbrului este de 5%,\n plătită lunar", "cota timbrului este de 5%"));
+  assert.equal(normalize("ţară şi ştiinţă"), "țară și știință");
+  assert.ok(!containsQuote("Cota este de 5%", "Cota este de 2%"));
+  assert.ok(!containsQuote("orice text", "scurt"), "citatele prea scurte nu dovedesc nimic");
+});
+
+test("tăierea pe articole păstrează referința", () => {
+  const refs = chunkByArticle(LAW_V1).map((c) => c.ref);
+  assert.deepEqual(refs, ["preambul", "art. 1", "art. 2"]);
+});
+
+test("o regulă neverificată nu intră în calcule", () => {
+  const r = resolveRule("timbru.muzical.cota");
+  assert.equal(r.ok, false);
+});
+
+test("verificarea cere un citat care există literal în sursa sincronizată", async () => {
+  assert.equal((await syncSource("test-timbru")).outcome, "nou");
+  const bad = verifyRule("timbru.muzical.cota", "test", { quote: "Cota timbrului muzical este de 2% din prețul biletului." });
+  assert.equal(bad.ok, false);
+  const good = verifyRule("timbru.muzical.cota", "test", { quote: "Cota timbrului muzical este de 5% din prețul biletului.", sourceRef: "art. 1 alin. (2)", value: { procent: 5 } });
+  assert.equal(good.ok, true);
+  const r = resolveRule<{ procent: number }>("timbru.muzical.cota");
+  assert.ok(r.ok && r.value.procent === 5 && r.from.sourceRef === "art. 1 alin. (2)");
+});
+
+test("căutarea găsește articolul, fără diacritice în întrebare", () => {
+  const hits = retrieve("ce cota are timbrul muzical");
+  assert.ok(hits.some((h) => h.source_id === "test-timbru" && h.ref.startsWith("art. 1")));
+});
+
+test("legea se schimbă fără să atingă citatul: regula rămâne valabilă", async () => {
+  writeFileSync(path.join(manualDir, "test-timbru.txt"), LAW_V1 + "\nArticolul 3\nO dispoziție nouă, fără legătură.");
+  assert.equal((await syncSource("test-timbru")).outcome, "schimbat");
+  assert.equal(resolveRule("timbru.muzical.cota").ok, true);
+});
+
+test("legea schimbă cota: regula iese imediat din calcule", async () => {
+  writeFileSync(path.join(manualDir, "test-timbru.txt"), LAW_V1.replace("este de 5%", "este de 2%"));
+  assert.equal((await syncSource("test-timbru")).outcome, "schimbat");
+  const r = resolveRule("timbru.muzical.cota");
+  assert.equal(r.ok, false);
+  assert.match((r as { gap: string }).gap, /reverificat/);
+});
+
+test("declarațiile fără reguli verificate apar ca goluri, nu ca sume estimate", () => {
+  const rep = computeDeclarations("best-of-vienna");
+  assert.equal(rep.totals.tickets, 3112);
+  assert.equal(rep.totals.gross, 762440);
+  assert.equal(rep.dueTotal, 0);
+  assert.equal(rep.gaps, rep.lines.length);
+  for (const l of rep.lines) assert.equal(l.ok, false);
+});

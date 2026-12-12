@@ -1,0 +1,40 @@
+{
+  "_citeste": "Graful avizelor. Ordinea (depends_on) și documentele sunt ipoteze de lucru până când regula din rule_id e verificată pe sursă. Pe ecranul Avize, un aviz a cărui regulă nu e verificată apare cu eticheta 'de confirmat', nu ca obligație.",
+  "permits": [
+    {
+      "id": "isu",
+      "name": "Aviz / autorizație de securitate la incendiu",
+      "authority": "ISU (Inspectoratul pentru Situații de Urgență) județean",
+      "rule_id": "isu.aviz.cand",
+      "depends_on": [],
+      "documents": [
+        { "nume": "Scenariu de securitate la incendiu" },
+        { "nume": "Planul amplasamentului, cu căile de evacuare" }
+      ]
+    },
+    {
+      "id": "primarie",
+      "name": "Acordul / autorizația primăriei pentru desfășurare",
+      "authority": "Primăria localității",
+      "rule_id": "primarie.acord.cand",
+      "depends_on": ["isu"],
+      "documents": [{ "nume": "Cerere tip a primăriei" }, { "nume": "Dovada avizului ISU" }]
+    },
+    {
+      "id": "paza",
+      "name": "Plan de pază și ordine publică",
+      "authority": "Poliția / Jandarmeria",
+      "rule_id": "paza.plan.cand",
+      "depends_on": [],
+      "documents": [{ "nume": "Contract cu firma de pază licențiată" }, { "nume": "Planul de pază" }]
+    },
+    {
+      "id": "fiscalizare",
+      "name": "Înregistrarea biletelor",
+      "authority": "Compartimentul de impozite și taxe locale",
+      "rule_id": "bilete.fiscalizare",
+      "depends_on": [],
+      "documents": [{ "nume": "Cerere de înregistrare a seriilor de bilete" }]
+    }
+  ]
+}

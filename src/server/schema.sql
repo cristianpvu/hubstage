@@ -1,0 +1,167 @@
+-- HubStage: schema SQLite (node:sqlite, FTS5).
+-- Principiul de bază, pentru tot ce e juridic: nicio cifră, termen sau cerință nu ajunge la organizator fără o sursă
+-- oficială, o versiune a acelei surse și un om care a verificat-o. Ce nu are asta apare ca gol vizibil, cu motivul.
+
+-- ───────────────────────── Surse oficiale ─────────────────────────
+
+-- Registrul surselor: actele normative și paginile oficiale pe care ne bazăm (Portal Legislativ, ANAF, ORDA, ISU ...).
+CREATE TABLE IF NOT EXISTS legal_sources (
+  id            TEXT PRIMARY KEY,              -- ex. "legea-35-1994"
+  title         TEXT NOT NULL,                 -- "Legea nr. 35/1994 privind timbrul literar, cinematografic ..."
+  kind          TEXT NOT NULL,                 -- lege | oug | og | hg | ordin | metodologie | pagina
+  issuer        TEXT,                          -- Parlamentul, Guvernul, ORDA, ANAF ...
+  adapter       TEXT NOT NULL,                 -- cum o aducem: portal_legislativ | http | manual
+  locator       TEXT NOT NULL,                 -- JSON: {"tip":"LEGE","numar":35,"an":1994} sau {"url":"..."}
+  official_url  TEXT,                          -- link pe care orice om îl poate deschide ca să verifice
+  topics        TEXT NOT NULL DEFAULT '[]',    -- JSON: ["timbre","declaratii"]
+  check_every_h INTEGER NOT NULL DEFAULT 24,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Fiecare text adus de la sursă. Un text nou se salvează doar dacă diferă (hash), deci tabelul e istoricul modificărilor.
+CREATE TABLE IF NOT EXISTS legal_source_versions (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  source_id     TEXT NOT NULL REFERENCES legal_sources(id),
+  content_hash  TEXT NOT NULL,                 -- sha256 pe textul normalizat
+  text          TEXT NOT NULL,                 -- textul consolidat, normalizat (spații, diacritice ș/ț corecte)
+  in_force_from TEXT,                          -- DataVigoare de la Portal Legislativ, dacă există
+  fetched_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  is_current    INTEGER NOT NULL DEFAULT 1,
+  UNIQUE (source_id, content_hash)
+);
+
+-- Textul tăiat pe articole, pentru căutare și citare exactă.
+CREATE TABLE IF NOT EXISTS legal_chunks (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  version_id    INTEGER NOT NULL REFERENCES legal_source_versions(id),
+  source_id     TEXT NOT NULL,
+  ref           TEXT NOT NULL,                 -- "art. 481" / "art. 1 alin. (2)" / "§3"
+  text          TEXT NOT NULL
+);
+CREATE VIRTUAL TABLE IF NOT EXISTS legal_chunks_fts USING fts5(
+  text, ref UNINDEXED, source_id UNINDEXED, chunk_id UNINDEXED,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
+-- Jurnalul sincronizărilor: ce s-a verificat, când, ce a ieșit. Pe ecranul „Surse” se vede tot.
+CREATE TABLE IF NOT EXISTS legal_sync_runs (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  source_id     TEXT NOT NULL,
+  started_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  outcome       TEXT NOT NULL,                 -- neschimbat | schimbat | nou | eroare
+  detail        TEXT,                          -- mesajul de eroare sau rezumatul schimbării
+  version_id    INTEGER
+);
+
+-- ───────────────────────── Reguli (date, nu cod) ─────────────────────────
+
+-- O regulă = un fapt juridic folosit în calcule sau în checklist-uri: o cotă, un termen, o cerință.
+-- Calculele citesc DOAR reguli cu status 'verificat' a căror sursă n-a mai fost modificată de la verificare.
+CREATE TABLE IF NOT EXISTS rules (
+  id            TEXT PRIMARY KEY,              -- ex. "timbru.muzical.cota"
+  domain        TEXT NOT NULL,                 -- declaratii | avize | fiscalizare | consumator
+  label         TEXT NOT NULL,                 -- "Timbrul muzical"
+  kind          TEXT NOT NULL,                 -- cota | suma_fixa | termen | cerinta | prag
+  value         TEXT,                          -- JSON: {"procent":5,"baza":"fara_tva"} / {"zi":25,"luna":"urmatoare"}
+  applies_when  TEXT NOT NULL DEFAULT '{}',    -- JSON: condiții (tip eveniment, capacitate, în aer liber ...)
+  source_id     TEXT REFERENCES legal_sources(id),
+  source_ref    TEXT,                          -- "art. 3 alin. (1) lit. d)"
+  quote         TEXT,                          -- citatul EXACT din sursă pe care se sprijină valoarea
+  verified_on_version INTEGER REFERENCES legal_source_versions(id),
+  status        TEXT NOT NULL DEFAULT 'neverificat',
+                -- neverificat: scrisă de noi, încă nelegată de un citat
+                -- propus:      AI-ul a găsit un citat care se potrivește literal; așteaptă un om
+                -- verificat:   un om a confirmat valoarea pe citat, pe versiunea curentă a sursei
+                -- de_reverificat: sursa s-a schimbat după verificare; regula iese din calcule până la o nouă verificare
+  verified_by   TEXT,
+  verified_at   TEXT,
+  valid_from    TEXT,
+  valid_to      TEXT,
+  note          TEXT,
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS rule_events (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  rule_id       TEXT NOT NULL REFERENCES rules(id),
+  at            TEXT NOT NULL DEFAULT (datetime('now')),
+  actor         TEXT NOT NULL,                 -- "sync", "ai", sau numele omului
+  action        TEXT NOT NULL,                 -- propus | verificat | respins | invalidat | editat
+  detail        TEXT
+);
+
+-- ───────────────────────── Avize ─────────────────────────
+
+-- Avizele / autorizațiile ca graf: ce trebuie, de la cine, în ce ordine, cu ce documente.
+CREATE TABLE IF NOT EXISTS permit_types (
+  id            TEXT PRIMARY KEY,              -- ex. "isu.aviz-securitate-incendiu"
+  name          TEXT NOT NULL,
+  authority     TEXT NOT NULL,                 -- ISU, primăria, IPJ / Jandarmeria, DSP ...
+  rule_id       TEXT REFERENCES rules(id),     -- regula care spune CÂND e obligatoriu (cu sursa ei)
+  depends_on    TEXT NOT NULL DEFAULT '[]',    -- JSON: alte permit_types care trebuie obținute înainte
+  documents     TEXT NOT NULL DEFAULT '[]',    -- JSON: [{"nume":"...","rule_id":"..."}]
+  lead_days     INTEGER,                       -- cu câte zile înainte se depune (tot dintr-o regulă, când există)
+  lead_rule_id  TEXT REFERENCES rules(id)
+);
+
+-- ───────────────────────── Evenimente și vânzări ─────────────────────────
+
+CREATE TABLE IF NOT EXISTS events (
+  id            TEXT PRIMARY KEY,
+  name          TEXT NOT NULL,
+  venue         TEXT,
+  city          TEXT,
+  starts_at     TEXT NOT NULL,
+  capacity      INTEGER,
+  accent        TEXT NOT NULL DEFAULT '#7B5CFF',
+  kind          TEXT NOT NULL DEFAULT 'concert', -- concert | festival | teatru | film | conferinta | sport
+  outdoor       INTEGER NOT NULL DEFAULT 0,
+  meta          TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS platforms (
+  id            TEXT PRIMARY KEY,              -- iabilet | eventim | entertix | roticket
+  name          TEXT NOT NULL,
+  color         TEXT
+);
+
+-- Un raport încărcat (PDF / XLS / captură / link public). Rândurile extrase păstrează legătura cu el.
+CREATE TABLE IF NOT EXISTS sales_reports (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  platform_id   TEXT NOT NULL REFERENCES platforms(id),
+  source_kind   TEXT NOT NULL,                 -- pdf | xls | captura | link
+  file_path     TEXT,
+  received_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  status        TEXT NOT NULL DEFAULT 'de_verificat', -- de_verificat | confirmat | respins
+  extraction    TEXT                           -- JSON: ce a extras AI-ul + câmpurile nesigure
+);
+
+CREATE TABLE IF NOT EXISTS sales_lines (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  report_id     INTEGER NOT NULL REFERENCES sales_reports(id),
+  event_id      TEXT NOT NULL,
+  platform_id   TEXT NOT NULL,
+  category      TEXT,
+  unit_price    REAL,
+  tickets       INTEGER NOT NULL,
+  gross         REAL NOT NULL,
+  commission    REAL,
+  sold_on       TEXT,
+  uncertain     TEXT NOT NULL DEFAULT '[]'     -- JSON: câmpurile pe care extragerea nu e sigură
+);
+
+-- ───────────────────────── Asistentul juridic ─────────────────────────
+
+-- Fiecare întrebare și răspuns, cu citatele și rezultatul verificării lor. Răspunsurile nu se șterg.
+CREATE TABLE IF NOT EXISTS legal_answers (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  asked_at      TEXT NOT NULL DEFAULT (datetime('now')),
+  question      TEXT NOT NULL,
+  event_id      TEXT,
+  answer        TEXT,
+  citations     TEXT NOT NULL DEFAULT '[]',    -- JSON: [{chunk_id, ref, source_id, cited_text, ok}]
+  outcome       TEXT NOT NULL,                 -- raspuns | fara_surse | citat_invalid | eroare | fara_cheie
+  model         TEXT,
+  usage         TEXT
+);

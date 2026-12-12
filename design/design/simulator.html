@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HubStage: Simulator</title>
+<script src="assets/brand.js" defer></script>
+<script src="assets/accent.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#7B5CFF;--bg:#120E16;--s1:#1B1621;--l:#2E2735;--t:#F3EEF5;--m:#9C92A6;--d:#635A6C;--pink:var(--accent);--lav:#7CC8FF;--ok:#5FE0B5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 500px at 70% -10%,color-mix(in srgb,var(--accent) 14%,#120E16) 0,transparent 60%),var(--bg);color:var(--t);font-family:Figtree,sans-serif;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;min-height:100vh}
+a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;gap:26px;padding:18px 40px}
+.logo{font-family:"Big Shoulders Display";font-weight:900;font-size:26px;letter-spacing:.01em}
+header nav{display:flex;gap:20px;color:var(--m)}
+header nav a{padding-bottom:4px}header nav a.on{color:var(--t);box-shadow:inset 0 -2px var(--pink)}header nav a em{font-style:normal;font-size:11px;font-weight:700;background:var(--pink);color:#fff;border-radius:99px;padding:0 6px;margin-left:4px;vertical-align:1px}header .ev{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--m);border:1px solid var(--l);border-radius:99px;padding:6px 8px 6px 16px}header .ev b{color:var(--t);font-weight:600}header .ev i{width:26px;height:26px;border-radius:50%;background:var(--t);color:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px}
+header .ev{margin-left:auto;color:var(--m)}
+.wrap{display:grid;grid-template-columns:380px 1fr;gap:40px;padding:20px 40px 60px}
+.ctrl{background:var(--s1);border:1px solid var(--l);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:22px;align-self:start}
+.ctrl h2{font-family:"Big Shoulders Display";font-weight:700;font-size:28px;line-height:1}
+.ctrl p.s{color:var(--m);font-size:13px;margin-top:-14px}
+.f label{display:flex;justify-content:space-between;font-size:13px;color:var(--m);margin-bottom:8px}
+.f label b{color:var(--t);font-weight:600}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;background:var(--l);border-radius:99px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--t);border:4px solid var(--pink);cursor:pointer}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+.main{display:flex;flex-direction:column;gap:26px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:end}
+.hero h1{font-family:"Big Shoulders Display";font-weight:900;font-size:clamp(90px,10vw,170px);line-height:.8;letter-spacing:-.01em}
+.hero h1 small{display:block;font-size:.22em;font-weight:500;color:var(--m);letter-spacing:0;line-height:1.2;margin-top:12px}
+.hero .side{display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
+.meter{height:10px;background:var(--l);border-radius:99px;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--lav),var(--pink));border-radius:99px}
+.meter b{position:absolute;top:-6px;width:2px;height:22px;background:var(--t)}
+.kv{display:flex;justify-content:space-between;color:var(--m);font-size:13px}
+.kv b{color:var(--t)}
+.chart{background:var(--s1);border:1px solid var(--l);border-radius:12px;padding:22px}
+.chart h3{font-weight:600;font-size:15px}
+.chart p{color:var(--m);font-size:13px;margin-bottom:10px}
+.chart svg{width:100%;height:230px;display:block}
+.tiers h3{font-weight:600;font-size:15px;margin-bottom:4px}
+.tiers p{color:var(--m);font-size:13px;margin-bottom:14px}
+.stubs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stub{display:grid;grid-template-columns:1fr 70px;background:var(--t);color:var(--bg);border-radius:14px;position:relative;overflow:hidden}
+.stub .a{padding:16px 18px}
+.stub .a span{font-size:12px;color:#6a6170;display:block}
+.stub .a b{font-family:"Big Shoulders Display";font-weight:900;font-size:44px;line-height:1}
+.stub .a em{display:block;margin-top:6px;font-style:normal;font-size:12.5px;font-weight:600}
+.stub .b{border-left:2px dashed #c9c0cf;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:12px;font-weight:700;letter-spacing:.04em;color:#6a6170}
+.stub::before,.stub::after{content:"";position:absolute;right:62px;width:16px;height:16px;border-radius:50%;background:var(--bg)}
+.stub::before{top:-8px}.stub::after{bottom:-8px}
+.stub.hot{background:var(--pink);color:#fff}.stub.hot .a span,.stub.hot .b{color:color-mix(in srgb,var(--accent) 15%,#fff)}.stub.hot .b{border-color:color-mix(in srgb,var(--accent) 45%,#fff)}
+.fisc{color:var(--m);font-size:13px;margin-top:12px}
+.fisc b{color:var(--ok);font-weight:600}
+@media (max-width:1000px){.wrap,.hero{grid-template-columns:1fr}.stubs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">HUB<span class="st">STAGE</span></div>
+  <nav><a href="tablou.html">Tablou</a><a href="rapoarte.html">Rapoarte</a><a href="declaratii.html">Declarații</a><a href="decont.html">Decont <em>1</em></a><a class="on" href="simulator.html">Simulator</a><a href="chitanta.html">Chitanță</a></nav>
+  <a class="ev" href="evenimente.html" title="Schimbă evenimentul"><b>Concert nou</b>Arenele Romane · apr 2027<i>C</i></a>
+</header>
+<div class="wrap">
+  <aside class="ctrl">
+    <h2>Costurile tale</h2>
+    <p class="s">Mută sliderele. Restul se recalculează.</p>
+    <div class="f"><label for="art">Onorariu artist <b id="vart"></b></label><input id="art" type="range" min="50000" max="600000" step="10000" value="240000"></div>
+    <div class="f"><label for="sala">Sală și producție <b id="vsala"></b></label><input id="sala" type="range" min="20000" max="300000" step="5000" value="110000"></div>
+    <div class="f"><label for="mkt">Marketing <b id="vmkt"></b></label><input id="mkt" type="range" min="0" max="120000" step="5000" value="45000"></div>
+    <div class="f"><label for="pret">Preț mediu bilet <b id="vpret"></b></label><input id="pret" type="range" min="80" max="500" step="10" value="220"></div>
+    <div class="f"><label for="cap">Capacitate <b id="vcap"></b></label><input id="cap" type="range" min="500" max="6000" step="100" value="4500"></div>
+    <div class="f"><label for="com">Comision mediu platforme <b id="vcom"></b></label><input id="com" type="range" min="3" max="10" step="0.5" value="6"></div>
+  </aside>
+
+  <section class="main">
+    <div class="hero">
+      <h1 id="be">0<small>bilete ca să ieși pe zero</small></h1>
+      <div class="side">
+        <div class="meter"><i id="fill"></i><b id="mark"></b></div>
+        <div class="kv"><span>Pragul de rentabilitate</span><b id="pct"></b></div>
+        <div class="kv"><span>Din fiecare bilet rămân la tine</span><b id="net"></b></div>
+        <div class="kv"><span>Profit dacă vinzi tot</span><b id="full"></b></div>
+      </div>
+    </div>
+
+    <div class="chart">
+      <h3>Profit în funcție de bilete vândute</h3>
+      <p>Linia de zero e pragul. Zona roz e pierdere, cea mov e câștig.</p>
+      <svg id="svg" viewBox="0 0 800 230" preserveAspectRatio="none" role="img" aria-label="Grafic prag de rentabilitate"></svg>
+    </div>
+
+    <div class="tiers">
+      <h3>Trepte de preț propuse</h3>
+      <p>Planificate din timp, ca să ceri o singură dată seriile fiscalizate la primărie.</p>
+      <div class="stubs" id="stubs"></div>
+      <div class="fisc">Rezultat: <b>3 serii de bilete</b> de cerut la Primăria Sectorului 5, nu una la fiecare schimbare de preț.</div>
+    </div>
+  </section>
+</div>
+<script>
+const ACC=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#7B5CFF';
+const $=id=>document.getElementById(id), fmt=n=>Math.round(n).toLocaleString('ro-RO');
+const TAX=0.21/1.21, OTHER=0.185; // TVA inclus + (UCMR 7, timbru 5, CREDIDAM 1.5, UPFR 1.5, impozit 2, ~1.5 alte) din bază
+function calc(){
+  const art=+$('art').value,sala=+$('sala').value,mkt=+$('mkt').value,pret=+$('pret').value,cap=+$('cap').value,com=+$('com').value/100;
+  $('vart').textContent=fmt(art)+' lei';$('vsala').textContent=fmt(sala)+' lei';$('vmkt').textContent=fmt(mkt)+' lei';
+  $('vpret').textContent=pret+' lei';$('vcap').textContent=fmt(cap)+' locuri';$('vcom').textContent=String(com*100).replace('.',',')+'%';
+  const base=pret/1.21, net=pret-pret*TAX-base*OTHER-pret*com, fixed=art+sala+mkt;
+  const be=Math.ceil(fixed/net), p=be/cap;
+  $('be').firstChild.textContent=fmt(be);
+  $('pct').textContent=(p*100).toFixed(0)+'% din sală';$('net').textContent=net.toFixed(2).replace('.',',')+' lei din '+pret;
+  const prof=cap*net-fixed;$('full').textContent=(prof<0?'−':'+')+fmt(Math.abs(prof))+' lei';$('full').style.color=prof<0?'var(--pink)':'var(--ok)';
+  $('fill').style.width=Math.min(p,1)*100+'%';$('mark').style.left=Math.min(p,1)*100+'%';
+  // chart
+  const W=800,H=230,minP=-fixed,maxP=Math.max(cap*net-fixed,fixed*0.2),y=v=>H-10-(v-minP)/(maxP-minP)*(H-20),x=n=>n/cap*W;
+  const y0=y(0),bx=Math.min(x(be),W);
+  $('svg').innerHTML=`
+   <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7CC8FF" stop-opacity=".1"/><stop offset="1" stop-color="#7CC8FF" stop-opacity=".45"/></linearGradient></defs>
+   <polygon points="0,${y0} 0,${y(-fixed)} ${bx},${y0}" style="fill:var(--accent)" opacity=".28"/>
+   ${be<cap?`<polygon points="${bx},${y0} ${W},${y(cap*net-fixed)} ${W},${y0}" fill="url(#g)"/>`:''}
+   <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#635A6C" stroke-dasharray="4 5"/>
+   <line x1="0" y1="${y(-fixed)}" x2="${W}" y2="${y(cap*net-fixed)}" stroke="#F3EEF5" stroke-width="2.5"/>
+   ${be<cap?`<circle cx="${bx}" cy="${y0}" r="7" fill="#120E16" style="stroke:var(--accent)" stroke-width="3"/>`:''}`;
+  const tiers=[['Early bird','primele 15%',0.8,0.15],['Normal','următoarele 60%',1,0.6],['Ultima săptămână','restul de 25%',1.2,0.25]];
+  $('stubs').innerHTML=tiers.map((t,i)=>`<div class="stub${i==1?' hot':''}"><div class="a"><span>${t[0]}</span><b>${Math.round(pret*t[2]/10)*10} lei</b><em>${fmt(cap*t[3])} bilete · ${t[1]}</em></div><div class="b">SERIA ${'ABC'[i]}</div></div>`).join('');
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+</script>
+</body>
+</html>
