@@ -3,7 +3,8 @@ import "../styles/pages/surse.css";
 import { Header } from "@/components/Header";
 import { getDb } from "@/server/db";
 import { listRules } from "@/server/legal/rules";
-import { hasKey } from "@/server/ai";
+import { aiAvailable, provider, providerLabel } from "@/server/ai";
+import { workersOnline } from "@/server/ai-bridge";
 import { AskBox } from "./AskBox";
 import { verifyAction, proposeAction, syncAction } from "./actions";
 
@@ -44,7 +45,7 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
         <div className="ph">
           <div>
             <h1>Surse</h1>
-            <p>Tot ce e juridic în HubStage vine de aici: acte oficiale sincronizate cu Portal Legislativ și reguli confirmate de un om pe citatul exact.{hasKey() ? "" : " Lipsește ANTHROPIC_API_KEY: întrebările și propunerile AI sunt oprite."}</p>
+            <p>Tot ce e juridic în HubStage vine de aici: acte oficiale sincronizate cu Portal Legislativ și reguli confirmate de un om pe citatul exact.{" "}AI: {providerLabel()}{provider() === "bridge" ? (workersOnline().length ? ` · worker activ: ${workersOnline().join(", ")}` : " · niciun worker conectat (npm run ai:bridge pe laptop)") : ""}.</p>
           </div>
         </div>
         <div className="kpis" style={{ gridTemplateColumns: "repeat(4,1fr)" }}>
@@ -110,7 +111,7 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
                       <form action={proposeAction} className="ai">
                         <input type="hidden" name="id" value={r.id} />
                         <p className="sub">AI-ul caută în textul oficial citatul care susține regula. Tu îl confirmi.</p>
-                        <button className="btn ghost" disabled={!hasKey()}>Caută citatul cu AI</button>
+                        <button className="btn ghost" disabled={!aiAvailable()}>Caută citatul cu AI</button>
                       </form>
                       <form action={verifyAction} className="vf">
                         <input type="hidden" name="id" value={r.id} />
