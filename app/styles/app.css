@@ -274,3 +274,6 @@ header>:not(nav){flex-shrink:0}
 .as-f input{flex:1;background:var(--s2);border:1px solid var(--l);border-radius:8px;color:var(--t);padding:8px 10px;font:inherit;font-size:13px}
 @media print{.as-fab,.as-panel{display:none!important}}
 header nav a.grp{margin-left:8px;position:relative}header nav a.grp::before{content:"";position:absolute;left:-13px;top:4px;bottom:8px;width:1px;background:var(--l)}
+/* Capul tabelului rămâne fix doar într-un container care derulează; altfel se suprapunea peste rânduri la scroll. */
+.dt th{position:static}
+.scroll .dt th{position:sticky;top:0;z-index:1}
