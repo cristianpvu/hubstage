@@ -32,10 +32,11 @@ export function ticketRates(on: string = today(), eventKind?: string) {
   return { vat: vat.ok ? vat.value.procent : null, vatGap: vat.ok ? null : vat.gap, rates };
 }
 
-export function ticketBreakdown(price: number, commissionPct: number, on: string = today(), eventKind?: string) {
+export function ticketBreakdown(price: number, commissionPct: number, on: string = today(), eventKind?: string, platitorTva = true) {
   const vat = resolveRule<{ procent: number }>("tva.bilete.cota", on);
-  const base = vat.ok ? price / (1 + vat.value.procent / 100) : null;
-  const parts: TicketPart[] = [vat.ok
+  // Firma neplătitoare de TVA (ANAF) nu are TVA în preț: baza e prețul întreg.
+  const base = !platitorTva ? price : vat.ok ? price / (1 + vat.value.procent / 100) : null;
+  const parts: TicketPart[] = !platitorTva ? [] : [vat.ok
     ? { id: "tva", label: `TVA ${vat.value.procent}%`, ok: true, amount: round2(price - (base as number)), pct: vat.value.procent, kind: "tva" }
     : { id: "tva", label: "TVA", ok: false, gap: vat.gap, ruleId: "tva.bilete.cota" }];
   for (const p of taxParts()) {

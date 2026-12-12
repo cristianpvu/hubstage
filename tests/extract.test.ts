@@ -103,3 +103,37 @@ test("starea unui raport în flux: întrebare doar pentru alegeri, problemă pen
   assert.equal(reportState({ status: "de_verificat", extraction: ex({ fields: [{ label: "Categoria „X”", value: "", sure: false, options: ["Balcon"] }] }) }), "intrebare");
   assert.equal(reportState({ status: "de_verificat", extraction: ex({ fields: [{ label: "Total", value: "", sure: false }] }) }), "problema");
 });
+
+test("cifrele citite trebuie să apară în fișier (Excel/CSV): una inventată blochează confirmarea", async () => {
+  const { check, numbersInText } = await import("../src/server/ingest/extract.ts");
+  assert.ok(numbersInText("Total;1.234,50;12").includes(1234.5));
+  assert.ok(numbersInText("Total,\"1,234.50\",12").includes(1234.5));
+  const read = {
+    platforma: "iaBilet", eveniment: "Concert", perioada: "", cumulativ: false, observatii: "", text_sursa: [],
+    linii: [{ categorie_raport: "Cat 1", categorie_eveniment: "Cat 1", pret_unitar: 100, bilete: 3, valoare_bruta: 300, comision: null, data: "" }],
+    total_bilete: 3, total_brut: 300, total_comision: null,
+  };
+  const meta = { categories: [{ name: "Cat 1", price: 100, capacity: 100 }] };
+  const ok = check(read, { name: "Concert" }, meta, "iabilet", "iaBilet", "Categorie;Pret;Bilete;Valoare\nCat 1;100;3;300\nTotal;;3;300");
+  assert.deepEqual(ok.blocking, []);
+  const bad = check(read, { name: "Concert" }, meta, "iabilet", "iaBilet", "Categorie;Pret;Bilete;Valoare\nCat 1;100;4;400\nTotal;;4;400");
+  assert.ok(bad.blocking.includes("Cifrele din fișier"));
+});
+
+test("raportul CSV cu antet recunoscut se citește direct, fără AI, și trece verificările", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { readTabular, check, parseNum } = await import("../src/server/ingest/extract.ts");
+  assert.equal(parseNum("4.680,00"), 4680);
+  assert.equal(parseNum("4,680.00"), 4680);
+  assert.equal(parseNum("304.2"), 304.2);
+  assert.equal(parseNum("4.680"), 4680);
+  const cats = [{ name: "Cat. 1", price: 390, capacity: 100 }, { name: "Cat. 2", price: 290, capacity: 100 }, { name: "Cat. 3", price: 200, capacity: 100 }, { name: "Balcon", price: 150, capacity: 100 }];
+  const text = readFileSync("data/samples/entertix-best-of-vienna-13-14dec.csv", "utf8");
+  const read = readTabular(text, cats);
+  assert.ok(read);
+  assert.equal(read.linii.length, 4);
+  assert.deepEqual(read.linii.map((l) => l.categorie_eveniment), ["Cat. 1", "Cat. 2", "Cat. 3", "Balcon"]);
+  const c = check(read, { name: "Best of Vienna" }, { categories: cats }, "entertix", "Entertix", text);
+  assert.deepEqual(c.blocking, []);
+  assert.equal(readTabular("un text oarecare\nfără tabel", cats), null);
+});

@@ -1206,6 +1206,42 @@
         "informatii",
         "primarie"
       ]
+    },
+    {
+      "id": "credidam",
+      "tip": "credidam",
+      "nume": "CREDIDAM (Centrul Român pentru Administrarea Drepturilor Artiștilor Interpreți)",
+      "judete": [
+        "*"
+      ],
+      "domeniu": "credidam.ro",
+      "pagini": [
+        "https://credidam.ro/wp/contact/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa generală la care utilizatorii (organizatorii de spectacole) trimit raportările și corespondența",
+      "adresa_echipa": {
+        "email": "office@credidam.ro",
+        "pagina": "https://credidam.ro/wp/contact/"
+      }
+    },
+    {
+      "id": "upfr",
+      "tip": "upfr",
+      "nume": "UPFR (Uniunea Producătorilor de Fonograme din România)",
+      "judete": [
+        "*"
+      ],
+      "domeniu": "upfr.ro",
+      "pagini": [
+        "https://upfr.ro/ro/contact/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa generală la care utilizatorii trimit raportările și corespondența",
+      "adresa_echipa": {
+        "email": "secretariat@upfr.ro",
+        "pagina": "https://upfr.ro/ro/contact/"
+      }
     }
   ]
 }

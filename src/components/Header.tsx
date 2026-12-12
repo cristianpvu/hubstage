@@ -15,6 +15,7 @@ const TABS = [
   ["decont", "Decont"],
   ["simulator", "Simulator"],
   ["chitanta", "Chitanță"],
+  ["artisti", "Artiști"],
   ["avize", "Avize"],
   ["depuneri", "Depuneri"],
 ] as const;

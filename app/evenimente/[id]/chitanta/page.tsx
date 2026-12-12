@@ -7,6 +7,7 @@ import { ticketBreakdown } from "@/server/calc/bilet";
 import { metaOf } from "@/server/calc/sales";
 import { today } from "@/server/legal/rules";
 import { dateRo, lei, lei2, num1 } from "@/components/format";
+import { publicToken } from "@/server/public-link";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,8 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
   // Comisionul mediu real reținut de platforme pe acest eveniment (din rapoartele confirmate).
   const commissionPct = rep.totals.gross ? Math.round((rep.totals.commission / rep.totals.gross) * 1000) / 10 : 0;
   const price = chosen?.price ?? 0;
-  const b = ticketBreakdown(price, commissionPct, undefined, event.kind);
+  const b = ticketBreakdown(price, commissionPct, undefined, event.kind, rep.profile.platitorTva !== false);
+  const publicUrl = `/bilet/${event.id}/${publicToken(event.id)}${chosen ? `?cat=${encodeURIComponent(chosen.name)}` : ""}`;
   const pct = (n: number) => (price ? Math.round((n / price) * 100) : 0);
   const taxPct = b.taxes != null ? pct(b.taxes) : null;
   const stagePct = b.stage != null ? 100 - (taxPct ?? 0) - pct(b.commission) : null;
@@ -96,7 +98,11 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
                   <figcaption>Postare 1:1</figcaption>
                 </figure>
               </div>
-              <p className="sub" style={{ marginTop: 18 }}>Exportul imaginilor și linkul public urmează.</p>
+              {b.gaps ? null : (
+                <p className="sub" style={{ marginTop: 18 }}>
+                  Link public pentru fani, fără cont: <Link href={publicUrl} target="_blank" style={{ borderBottom: "1px solid var(--accent)", color: "var(--t)" }}>deschide chitanța publică</Link>. Îl poți pune în descrierea evenimentului sau în story.
+                </p>
+              )}
             </div>
           </div>
         ) : (

@@ -201,6 +201,19 @@ Limite cunoscute: direcțiile de taxe locale sunt în `data/institutii/instituti
 acord (ex. UCMR-ADA spectacol: intră și teatrul?), regula rămâne în coadă: e o ambiguitate reală, nu o eroare.
 
 
+## Artiști, fani și rapoarte fără AI
+
+- **Artiști** (`/evenimente/<id>/artisti`): cât primesc compozitorii (UCMR-ADA), interpreții (CREDIDAM) și producătorii
+  (UPFR) din eveniment, pe platforme, cu termenul și starea raportului. Aceleași cifre ca în Declarații; rapoartele de
+  calcul pentru toate trei pleacă din Depuneri (`data/legal/depuneri.json`). O declarație care nu se aplică tipului de
+  eveniment („nu se aplică (concert)”) nu generează depunere.
+- **Chitanța publică** (`/bilet/<id>/<token>`, fără cont): tokenul e o semnătură HMAC a evenimentului
+  (`src/server/public-link.ts`, secret din `HUBSTAGE_SECRET` sau generat o dată în `kv`). Pagina apare doar când toate
+  cotele sunt confirmate. Ține cont de statutul de TVA al firmei.
+- **Rapoarte fără AI** (`readTabular` în `ingest/extract.ts`): Excel/CSV cu antet recunoscut (română, engleză, germană)
+  se citesc direct în cod. AI-ul intră doar pentru PDF, imagini sau tabele nerecunoscute ori care nu trec verificările.
+  Pentru orice fișier cu text (Excel/CSV/link), fiecare cifră transcrisă trebuie să apară exact în fișier.
+
 ## Depuneri: platforma pregătește și trimite, organizatorul aprobă
 
 Pentru fiecare eveniment, `/evenimente/[id]/depuneri` arată tot ce trebuie trimis, gata făcut (`src/server/filings/`):

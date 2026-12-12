@@ -10,9 +10,41 @@
       "declaratie": "ucmr-ada",
       "termen_regula": "ucmr-ada.termen-raport",
       "semnatura": "olografa_sau_calificata",
-      "documente": ["raport_calcul"],
+      "documente": [
+        "raport_calcul"
+      ],
       "incarcari": [],
       "subiect": "Raport de calcul spectacol: {eveniment}, {data}, {organizator} (CUI {cui})"
+    },
+    {
+      "id": "upfr.raport",
+      "nume": "Raportul de calcul pentru UPFR (producătorii de fonograme)",
+      "institutie": "upfr",
+      "canal": "email",
+      "cand": "dupa",
+      "declaratie": "upfr",
+      "termen_regula": "upfr.termen",
+      "semnatura": "olografa_sau_calificata",
+      "documente": [
+        "raport_calcul"
+      ],
+      "incarcari": [],
+      "subiect": "Raport de calcul UPFR: {eveniment}, {data}, {organizator} (CUI {cui})"
+    },
+    {
+      "id": "credidam.raport",
+      "nume": "Raportul de calcul pentru CREDIDAM (artiștii interpreți)",
+      "institutie": "credidam",
+      "canal": "email",
+      "cand": "dupa",
+      "declaratie": "credidam",
+      "termen_regula": "credidam.termen",
+      "semnatura": "olografa_sau_calificata",
+      "documente": [
+        "raport_calcul"
+      ],
+      "incarcari": [],
+      "subiect": "Raport de calcul CREDIDAM: {eveniment}, {data}, {organizator} (CUI {cui})"
     },
     {
       "id": "impozit-spectacole.decont",
@@ -23,7 +55,9 @@
       "declaratie": "impozit-spectacole",
       "termen_regula": "impozit.spectacole.termen",
       "semnatura": "olografa_sau_calificata",
-      "documente": ["decont_impozit"],
+      "documente": [
+        "decont_impozit"
+      ],
       "incarcari": [],
       "subiect": "Decont impozit pe spectacole, luna {luna}: {organizator} (CUI {cui})"
     },
@@ -35,10 +69,18 @@
       "cand": "inainte",
       "regula_obligatie": "isu.aviz.cand",
       "semnatura": "calificata",
-      "documente": ["cerere_isu"],
+      "documente": [
+        "cerere_isu"
+      ],
       "incarcari": [
-        { "id": "scenariu", "nume": "Scenariul de securitate la incendiu (întocmit de un specialist atestat, semnat electronic calificat)" },
-        { "id": "plan", "nume": "Planul amplasamentului, cu căile de evacuare" }
+        {
+          "id": "scenariu",
+          "nume": "Scenariul de securitate la incendiu (întocmit de un specialist atestat, semnat electronic calificat)"
+        },
+        {
+          "id": "plan",
+          "nume": "Planul amplasamentului, cu căile de evacuare"
+        }
       ],
       "subiect": "Cerere aviz securitate la incendiu: {eveniment}, {loc}, {data}"
     },
@@ -51,7 +93,9 @@
       "declaratie": "tva",
       "termen_regula": "tva.declaratie.termen",
       "semnatura": "niciuna",
-      "documente": ["situatie_tva"],
+      "documente": [
+        "situatie_tva"
+      ],
       "incarcari": [],
       "subiect": "Situația TVA din bilete, luna {luna}: {eveniment}"
     },
@@ -61,10 +105,17 @@
       "institutie": null,
       "canal": "plata",
       "cand": "lunar",
-      "declaratie": ["timbru-muzical", "timbru-teatral", "timbru-cinematografic", "timbru-divertisment"],
+      "declaratie": [
+        "timbru-muzical",
+        "timbru-teatral",
+        "timbru-cinematografic",
+        "timbru-divertisment"
+      ],
       "termen_regula": "timbru.muzical.termen",
       "semnatura": "niciuna",
-      "documente": ["instructiuni_plata"],
+      "documente": [
+        "instructiuni_plata"
+      ],
       "incarcari": [],
       "subiect": "Plata timbrelor, luna {luna}: {eveniment}"
     }

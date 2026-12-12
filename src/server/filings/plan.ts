@@ -98,6 +98,11 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     // Suma, din Declarații
     const ids = o.declaratie ? (Array.isArray(o.declaratie) ? o.declaratie : [o.declaratie]) : [];
     const lines = decl.lines.filter((l) => ids.includes(l.id));
+    // Declarația nu se aplică acestui tip de eveniment (ex. Crucea Roșie la un concert): nici depunerea nu există.
+    if (lines.length && lines.every((l) => l.ok && l.amount === 0 && l.formula.startsWith("nu se aplică"))) {
+      if (existing) db.prepare("DELETE FROM filings WHERE id = ?").run(existing.id);
+      continue;
+    }
     if (ids.length && decl.totals.gross <= 0) missing.push("nu există încă vânzări confirmate pentru eveniment (Rapoarte)");
     for (const l of lines) if (!l.ok) missing.push(`suma ${l.label}: ${l.gap}`);
     const amount = lines.reduce((a, l) => a + (l.ok ? l.amount : 0), 0);
@@ -174,6 +179,13 @@ function emailBody(o: Obligation, e: EventRow, org: Organization | undefined, am
 
 type Ctx = { e: EventRow; org: Organization | undefined; decl: ReturnType<typeof computeDeclarations>; lines: ReturnType<typeof computeDeclarations>["lines"]; amount: number; due: string | null; o: Obligation; period: string };
 
+/** Ce remunerație acoperă raportul de calcul, pe organism de gestiune colectivă. */
+const RAPORT_TITLU: Record<string, string> = {
+  "ucmr-ada": "remunerația autorilor pentru comunicarea publică a operelor muzicale",
+  credidam: "remunerația artiștilor interpreți pentru comunicarea publică a fonogramelor",
+  upfr: "remunerația producătorilor de fonograme pentru comunicarea publică",
+};
+
 function docSpec(kind: string, c: Ctx): DocSpec | null {
   const { e, org, decl } = c;
   const firm: [string, string][] = [
@@ -187,8 +199,8 @@ function docSpec(kind: string, c: Ctx): DocSpec | null {
 
   switch (kind) {
     case "raport_calcul": return {
-      title: "Raport de calcul: remunerația pentru comunicarea publică a operelor muzicale",
-      subtitle: `Către UCMR-ADA · ${e.name} · generat ${dateRo(new Date().toISOString())}`,
+      title: `Raport de calcul: ${RAPORT_TITLU[c.o.institutie ?? ""] ?? "remunerația pentru comunicarea publică"}`,
+      subtitle: `Către ${(c.o.institutie ?? "").toUpperCase()} · ${e.name} · generat ${dateRo(new Date().toISOString())}`,
       sections: [
         { rows: firm },
         { heading: "Încasări din vânzarea biletelor, pe platforme", table: byPlatform },
