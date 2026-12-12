@@ -48,7 +48,8 @@ const VALUE_SHAPE: Record<string, string> = {
   curs:
     '{"zi": "ziua_vanzarii"} dacă se folosește cursul BNR din ziua în care se încasează / se face livrarea, sau ' +
     '{"zi": "ziua_bancara_anterioara"} dacă se folosește cursul comunicat de BNR în ziua bancară anterioară.',
-  termen: '{"zi": număr, "luna": "urmatoare" | "trimestru_urmator" | ...} — termenul de plată / depunere, cum îl scrie legea; ' +
+  termen: '{"zi": număr, "luna": "urmatoare" | "trimestru_urmator" | ...} — termenul de plată / depunere, cum îl scrie legea ' +
+    '(pentru „ultima zi a lunii X a anului următor”: {"zi": "ultima", "luna": "<luna, ca în text>", "an": "urmator"}); ' +
     'dacă textul are o excepție pentru luna decembrie, adaugă "exceptie_decembrie": {"zi": număr, "luna": "ianuarie"}; ' +
     'dacă termenul e în zile de la eveniment, {"zile_dupa": număr}; în zile lucrătoare, {"zile_lucratoare_dupa": număr}; dacă textul dă doar periodicitatea virării, fără zi (ex. „virate trimestrial”), {"periodicitate": "trimestrial"}',
   cerinta: '{"obligatoriu": true} plus, dacă textul le dă, condițiile (ex. "capacitate_minima": număr)',
@@ -109,6 +110,11 @@ export function numbersBackedByQuote(value: Record<string, unknown>, quote: stri
   }
   for (const k of NUMERIC_KEYS) {
     if (value[k] == null) continue;
+    // „ultima zi a lunii…”: o valoare în cuvinte trebuie să fie scrisă ca atare în citat.
+    if (typeof value[k] === "string" && Number.isNaN(Number(value[k]))) {
+      if (!quote.toLowerCase().includes(String(value[k]).toLowerCase())) return `${k} = ${value[k]} nu apare în citat`;
+      continue;
+    }
     if (!inQuote.has(Number(value[k]))) return `${k} = ${value[k]} nu apare în citat`;
   }
   return null;
@@ -139,7 +145,13 @@ export async function autoVerifyRule(ruleId: string): Promise<AutoVerifyResult> 
   const fresh = await checkFreshness(r.source_id);
   if (!fresh.ok) return queue(`sursa poate fi depășită: ${fresh.detail}`, { prospetime: fresh.detail });
 
-  const hits = retrieve(`${r.label} ${r.source_ref ?? ""} ${r.note ?? ""}`, 12, r.source_id);
+  // Articolele numite în indiciu sau în referință („art. 224 alin. (4)”) se aduc direct, înaintea căutării după cuvinte:
+  // căutarea poate rata un articol lung cu multe cote. Indiciul doar alege ce se citește; verificarea rămâne aceeași.
+  const named = refsIn(`${r.source_ref ?? ""} ${r.note ?? ""}`).flatMap((ref) => getDb().prepare(
+    `SELECT c.id chunk_id, c.ref, c.source_id, c.text FROM legal_chunks c WHERE c.source_id = ? AND (c.ref = ? OR (? = 0 AND c.ref LIKE ? || '%')) ORDER BY c.id LIMIT 6`,
+  ).all(r.source_id, ref.full, ref.alin ? 1 : 0, ref.art) as { chunk_id: number; ref: string; source_id: string; text: string }[]);
+  const found = retrieve(`${r.label} ${r.source_ref ?? ""} ${r.note ?? ""}`, 12, r.source_id);
+  const hits = [...named, ...found].filter((h, i, all) => all.findIndex((x) => x.chunk_id === h.chunk_id) === i).slice(0, 16);
   if (!hits.length) return queue("niciun articol din sursă nu se potrivește cu regula", { prospetime: fresh.detail });
   const docs = hits.map((h) => ({ title: `${r.source_id}, ${h.ref}`, text: h.text }));
   const question = `Regula: ${r.label} (tip: ${r.kind}).\nForma valorii: ${VALUE_SHAPE[r.kind] ?? "obiect JSON"}.`;
@@ -180,6 +192,17 @@ export async function autoVerifyRule(ruleId: string): Promise<AutoVerifyResult> 
   );
   event("verificat", `${a.articol}: "${a.citat.slice(0, 160)}"`);
   return { ruleId, status: "verificat", reason: `${a.articol}${scope.length ? ` · doar ${scope.join(", ")}` : ""}` };
+}
+
+/** Referințele de articol dintr-un text: „art. 224 alin. (4) lit. d)” → { art: "art. 224", full: "art. 224 alin. (4)" }. */
+export function refsIn(text: string): { art: string; full: string; alin: boolean }[] {
+  const out: { art: string; full: string; alin: boolean }[] = [];
+  for (const m of text.matchAll(/art\.\s*(\d+(?:\^\d+)?)(?:\s*alin\.\s*\((\d+(?:\^\d+)?)\))?/gi)) {
+    const art = `art. ${m[1]}`;
+    const full = m[2] ? `${art} alin. (${m[2]})` : art;
+    if (!out.some((x) => x.full === full)) out.push({ art, full, alin: !!m[2] });
+  }
+  return out.slice(0, 4);
 }
 
 /** Pauza până la reîncercare: 1h, 2h, 4h, 8h, apoi o dată pe zi (două citiri AI pot să nu cadă de acord o dată, din întâmplare). */
