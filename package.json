@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "db:init": "tsx scripts/db-init.ts",
+    "fx:sync": "tsx scripts/fx-sync.ts",
     "legal:sync": "tsx scripts/legal-sync.ts",
     "legal:ask": "tsx scripts/legal-ask.ts",
     "typecheck": "tsc --noEmit",

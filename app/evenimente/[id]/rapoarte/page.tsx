@@ -6,7 +6,7 @@ import { Pager } from "@/components/Pager";
 import { requireEvent, pill } from "@/server/events";
 import { decont } from "@/server/calc/decont";
 import { allPlatforms, extractionOf, reports, reportState, type ReportRow, type ReportState } from "@/server/calc/sales";
-import { dayMonth, lei, num1 } from "@/components/format";
+import { dayMonth, lei, money, num1 } from "@/components/format";
 import { today } from "@/server/legal/rules";
 import { AddReport } from "./AddReport";
 import { ReportSearch } from "./ReportSearch";
@@ -35,8 +35,10 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
   const pname = (pid: string) => platforms.find((p) => p.id === pid)?.name ?? pid;
   const pcolor = (pid: string) => platforms.find((p) => p.id === pid)?.color ?? event.accent;
 
+  // Pierderea din comision, în moneda viramentului (un raport are un singur virament).
   const lost = new Map<number, number>();
-  for (const p of decont(event).payouts) if (p.reportId && (p.diff ?? 0) < -0.5) lost.set(p.reportId, (lost.get(p.reportId) ?? 0) + (p.diff ?? 0));
+  const lostCur = new Map<number, string>();
+  for (const p of decont(event).payouts) if (p.reportId && (p.diff ?? 0) < -0.5) { lost.set(p.reportId, (lost.get(p.reportId) ?? 0) + (p.diff ?? 0)); lostCur.set(p.reportId, p.currency); }
 
   const all: Item[] = reports({ eventId: id }).map((r) => ({ r, s: reportState(r) })).filter((x) => x.s !== "respins");
   const matches: Record<Filter, (x: Item) => boolean> = {
@@ -146,13 +148,13 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
             <div className="chk">
               <span>total</span>
               <span>prețuri</span>
-              {loss ? <span className="w">comision {rate != null ? `${num1(rate)}% · ` : ""}−{lei(-loss)} lei</span> : rate != null ? <span>comision {num1(rate)}%</span> : null}
+              {loss ? <span className="w">comision {rate != null ? `${num1(rate)}% · ` : ""}−{money(-loss, lostCur.get(r.id))}</span> : rate != null ? <span>comision {num1(rate)}%</span> : null}
             </div>
           )}
         </div>
         <div className="sum">
           <b>{plus}{lei(r.tickets)}</b><div>bilete</div>
-          <div className="g">{plus}{lei(r.gross)} lei</div>
+          <div className="g">{plus}{r.currencies > 1 ? "mai multe monede" : money(r.gross, r.currency)}</div>
           {loss ? <Link className="go" href={`/evenimente/${id}/decont`}>Vezi în Decont</Link> : null}
         </div>
       </article>

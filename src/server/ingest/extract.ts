@@ -7,6 +7,7 @@ import { aiAvailable, structured, type Attachment, type Doc } from "../ai.ts";
 import { htmlToText } from "../legal/text.ts";
 import type { EventRow } from "../events.ts";
 import type { Extraction, EventMeta } from "../calc/sales.ts";
+import { BASE, parseCurrency, unit } from "../../money.ts";
 
 // Extragerea rândurilor de vânzare dintr-un raport de platformă (PDF, Excel/CSV, captură, link public).
 //
@@ -23,11 +24,12 @@ import type { Extraction, EventMeta } from "../calc/sales.ts";
 const Line = z.object({
   categorie_raport: z.string().describe("numele categoriei exact cum apare în raport"),
   categorie_eveniment: z.string().describe("categoria evenimentului care îi corespunde, din lista dată; gol dacă nu e clar"),
-  pret_unitar: z.number().describe("prețul unui bilet, în lei, cum apare în raport"),
+  pret_unitar: z.number().describe("prețul unui bilet, cum apare în raport (în moneda raportului)"),
   bilete: z.number().int(),
   valoare_bruta: z.number().describe("valoarea brută a rândului, cum apare în raport"),
   comision: z.number().nullable().describe("comisionul reținut pe rând, dacă raportul îl dă pe rând; altfel null"),
   data: z.string().describe("data vânzării dacă e pe rând (zz.ll.aaaa); altfel gol"),
+  moneda: z.string().describe("moneda rândului doar dacă diferă de moneda raportului (ex. EUR); altfel gol"),
 });
 
 const ReportRead = z.object({
@@ -35,6 +37,7 @@ const ReportRead = z.object({
   eveniment: z.string().describe("numele evenimentului cum apare în raport"),
   perioada: z.string().describe('perioada raportului, ex. "13.12.2026 – 14.12.2026"; gol dacă lipsește'),
   cumulativ: z.boolean().describe("true dacă raportul dă totalul de la începutul vânzării, nu doar o perioadă"),
+  moneda: z.string().describe('moneda sumelor din raport, exact cum apare ("lei", "RON", "EUR", "€", "USD"...); gol dacă nu scrie nicăieri'),
   linii: z.array(Line),
   total_bilete: z.number().int().nullable().describe("totalul de bilete scris în raport; null dacă nu apare"),
   total_brut: z.number().nullable().describe("totalul brut scris în raport; null dacă nu apare"),
@@ -102,7 +105,7 @@ export const normName = (s: string) => norm(s);
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const near = (a: number, b: number, tol = 0.5) => Math.abs(a - b) <= tol;
 const pct = (n: number) => `${n.toLocaleString("ro-RO", { maximumFractionDigits: 2 })}%`;
-const leiFmt = (n: number) => `${n.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lei`;
+const amt = (n: number, cur: string) => `${n.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${unit(cur)}`;
 
 // Potrivirea numelui de categorie: AI-ul poate pune „LOJA/BALC” la „Balcon” doar pentru că prețul se potrivește.
 // Acceptăm potrivirea doar dacă FIECARE variantă din numele din raport (separate prin „/”) corespunde categoriei:
@@ -129,7 +132,7 @@ export function nameMatches(raw: string, category: string): boolean {
 }
 
 export type CheckedLine = {
-  category: string; rawCategory: string; unit_price: number; tickets: number; gross: number;
+  category: string; rawCategory: string; unit_price: number; tickets: number; gross: number; currency: string;
   commission: number | null; sold_on: string | null; uncertain: string[];
 };
 
@@ -137,19 +140,34 @@ export type CheckedLine = {
 export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: EventMeta, platformId: string, platformName: string) {
   const cats = meta.categories ?? [];
   const fields: NonNullable<Extraction["fields"]> = [];
+  // Moneda: cea scrisă în raport; dacă raportul nu o scrie, moneda în care virează platforma (contractul), altfel a
+  // evenimentului. O monedă scrisă dar necunoscută nu se ghicește: blochează confirmarea.
+  const evCur = meta.currency ?? BASE;
+  const expectedCur = meta.contracts?.[platformId]?.moneda ?? evCur;
+  const stated = read.moneda?.trim() ?? "";
+  const repCur = stated ? parseCurrency(stated) : expectedCur;
+  fields.push({
+    label: "Monedă",
+    value: !stated ? `${unit(expectedCur)} (raportul nu scrie moneda; e cea a ${meta.contracts?.[platformId]?.moneda ? "contractului cu platforma" : "evenimentului"})` : repCur ? `${unit(repCur)}${repCur !== evCur ? ` · evenimentul e în ${unit(evCur)}, convertim la cursul BNR` : ""}` : `„${stated}” nu e o monedă cunoscută`,
+    sure: repCur != null,
+  });
   const lines: CheckedLine[] = read.linii.map((l) => {
     const uncertain: string[] = [];
+    const cur = (l.moneda?.trim() ? parseCurrency(l.moneda) : null) ?? repCur ?? expectedCur;
     const alias = meta.aliases?.[norm(l.categorie_raport)];
     const cat = cats.find((c) => c.name === (alias ?? l.categorie_eveniment));
     if (!cat || (!alias && !nameMatches(l.categorie_raport, cat.name))) uncertain.push("category");
-    else if (!near(cat.price, l.pret_unitar, 0.01)) uncertain.push("category", "unit_price");
+    // Prețul categoriei e în moneda evenimentului: se compară doar când rândul e în aceeași monedă (un preț în altă
+    // monedă nu se poate verifica fără să presupunem un curs; potrivirea se face atunci doar după nume).
+    else if (cur === evCur && !near(cat.price, l.pret_unitar, 0.01)) uncertain.push("category", "unit_price");
     if (!near(l.pret_unitar * l.bilete, l.valoare_bruta)) uncertain.push("gross");
     return {
-      category: cat?.name ?? l.categorie_raport, rawCategory: l.categorie_raport, unit_price: l.pret_unitar, tickets: l.bilete,
+      category: cat?.name ?? l.categorie_raport, rawCategory: l.categorie_raport, unit_price: l.pret_unitar, tickets: l.bilete, currency: cur,
       gross: l.valoare_bruta, commission: l.comision, sold_on: toIso(l.data) ?? toIso(read.perioada.split(/[–-]/).at(-1) ?? ""), uncertain,
     };
   });
 
+  const cur = repCur ?? expectedCur;
   const sumT = lines.reduce((a, l) => a + l.tickets, 0);
   const sumG = Math.round(lines.reduce((a, l) => a + l.gross, 0) * 100) / 100;
 
@@ -164,7 +182,7 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
   const totOk = (read.total_bilete == null || read.total_bilete === sumT) && (read.total_brut == null || near(read.total_brut, sumG));
   fields.push({
     label: "Total",
-    value: `${sumT} bilete · ${leiFmt(sumG)}${read.total_bilete == null && read.total_brut == null ? " · raportul nu are total; e suma rândurilor" : totOk ? "" : ` (raportul scrie ${read.total_bilete ?? "?"} bilete · ${read.total_brut != null ? leiFmt(read.total_brut) : "?"})`}`,
+    value: `${sumT} bilete · ${amt(sumG, cur)}${read.total_bilete == null && read.total_brut == null ? " · raportul nu are total; e suma rândurilor" : totOk ? "" : ` (raportul scrie ${read.total_bilete ?? "?"} bilete · ${read.total_brut != null ? amt(read.total_brut, cur) : "?"})`}`,
     sure: totOk,
   });
 
@@ -180,7 +198,7 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
     const ok = !contract || Math.abs(rate - contract.procent) <= 0.05;
     fields.push({
       label: "Comision",
-      value: `${leiFmt(totalCom)} (${pct(rate)})${contract ? (ok ? ` · ca în contract` : ` · contractul spune ${pct(contract.procent)}: ${leiFmt(totalCom - (sumG * contract.procent) / 100)} în plus`) : " · fără contract în eveniment"}`,
+      value: `${amt(totalCom, cur)} (${pct(rate)})${contract ? (ok ? ` · ca în contract` : ` · contractul spune ${pct(contract.procent)}: ${amt(totalCom - (sumG * contract.procent) / 100, cur)} în plus`) : " · fără contract în eveniment"}`,
       // E citit sigur; dacă diferă de contract, e o constatare pentru Decont, nu o nesiguranță a citirii.
       sure: true,
     });
@@ -191,16 +209,16 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
   // Categoriile neclare: o singură alegere pe raport (UI-ul o aplică rândurilor marcate „category”)
   const unclear = lines.filter((l) => l.uncertain.includes("category"));
   if (unclear.length) {
-    const priced = cats.filter((c) => unclear.some((l) => near(c.price, l.unit_price, 0.01)));
+    const priced = cats.filter((c) => unclear.some((l) => l.currency === evCur && near(c.price, l.unit_price, 0.01)));
     fields.push({
       label: `Categoria „${unclear.map((l) => l.rawCategory).join("”, „")}”`,
-      value: unclear.map((l) => `${l.tickets} × ${l.unit_price} lei`).join(", "),
+      value: unclear.map((l) => `${l.tickets} × ${l.unit_price} ${unit(l.currency)}`).join(", "),
       sure: false,
       options: (priced.length ? priced : cats).map((c) => c.name),
     });
   }
   for (const l of lines.filter((l) => l.uncertain.includes("gross"))) {
-    fields.push({ label: `Valoare ${l.rawCategory}`, value: `${l.tickets} × ${l.unit_price} = ${leiFmt(l.tickets * l.unit_price)}, raportul scrie ${leiFmt(l.gross)}`, sure: false });
+    fields.push({ label: `Valoare ${l.rawCategory}`, value: `${l.tickets} × ${l.unit_price} = ${amt(l.tickets * l.unit_price, l.currency)}, raportul scrie ${amt(l.gross, l.currency)}`, sure: false });
   }
 
   const unsure = fields.filter((f) => !f.sure).length + lines.filter((l) => l.uncertain.length).length;
@@ -234,7 +252,7 @@ export async function extractReport(reportId: number): Promise<void> {
     const readOnce = (extra = "") => structured(
       SYSTEM, docs,
       `Raport încărcat pentru evenimentul „${event.name}” (${event.venue ?? ""}, ${event.starts_at.slice(0, 10)}), platforma aleasă: ${platform.name}.\n` +
-        `Categoriile evenimentului: ${(meta.categories ?? []).map((c) => `${c.name} (${c.price} lei)`).join(", ") || "necunoscute"}.\n` +
+        `Categoriile evenimentului: ${(meta.categories ?? []).map((c) => `${c.name} (${c.price} ${unit(meta.currency ?? BASE)})`).join(", ") || "necunoscute"}.\n` +
         `Transcrie raportul în structura cerută.${extra}`,
       ReportRead, files,
     );
@@ -265,9 +283,9 @@ export async function extractReport(reportId: number): Promise<void> {
     tx((db) => {
       db.prepare("DELETE FROM sales_lines WHERE report_id = ?").run(reportId);
       const ins = db.prepare(
-        "INSERT INTO sales_lines (report_id, event_id, platform_id, category, unit_price, tickets, gross, commission, sold_on, uncertain) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO sales_lines (report_id, event_id, platform_id, category, unit_price, tickets, gross, commission, sold_on, uncertain, currency) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       );
-      for (const l of c.lines) ins.run(reportId, r.event_id, r.platform_id, l.category, l.unit_price, l.tickets, l.gross, l.commission, l.sold_on, JSON.stringify(l.uncertain));
+      for (const l of c.lines) ins.run(reportId, r.event_id, r.platform_id, l.category, l.unit_price, l.tickets, l.gross, l.commission, l.sold_on, JSON.stringify(l.uncertain), l.currency);
       db.prepare("UPDATE sales_reports SET extraction = ?, status = ? WHERE id = ?").run(JSON.stringify(extraction), auto ? "confirmat" : "de_verificat", reportId);
       if (auto && read.cumulativ) replacePrevious(db, reportId);
     });

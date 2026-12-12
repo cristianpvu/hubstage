@@ -98,7 +98,9 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     // Suma, din Declarații
     const ids = o.declaratie ? (Array.isArray(o.declaratie) ? o.declaratie : [o.declaratie]) : [];
     const lines = decl.lines.filter((l) => ids.includes(l.id));
-    if (ids.length && decl.totals.gross <= 0) missing.push("nu există încă vânzări confirmate pentru eveniment (Rapoarte)");
+    if (ids.length && decl.totals.gross <= 0 && !decl.fxGap) missing.push("nu există încă vânzări confirmate pentru eveniment (Rapoarte)");
+    // Documentele scriu încasările în lei: cu vânzări în valută neconvertibile, totalul lor n-ar fi complet.
+    if (ids.length && decl.fxGap && !lines.some((l) => !l.ok && l.gap === decl.fxGap)) missing.push(`încasările în lei: ${decl.fxGap}`);
     for (const l of lines) if (!l.ok) missing.push(`suma ${l.label}: ${l.gap}`);
     const amount = lines.reduce((a, l) => a + (l.ok ? l.amount : 0), 0);
 

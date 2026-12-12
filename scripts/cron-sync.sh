@@ -6,3 +6,4 @@ export PATH="$HOME/.local/node-hubstage/bin:$PATH"
 cd /var/www/hubstage
 echo "── $(date -Is)"
 npm run --silent legal:sync 2>&1 | grep -v ExperimentalWarning
+npm run --silent fx:sync 2>&1 | grep -v ExperimentalWarning || true

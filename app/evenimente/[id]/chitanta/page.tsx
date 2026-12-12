@@ -2,11 +2,11 @@ import Link from "next/link";
 import "../../../styles/pages/chitanta.css";
 import { Header } from "@/components/Header";
 import { requireEvent, pill } from "@/server/events";
-import { computeDeclarations } from "@/server/calc/declaratii";
 import { ticketBreakdown } from "@/server/calc/bilet";
-import { metaOf } from "@/server/calc/sales";
+import { eventCurrency, eventTotals, metaOf } from "@/server/calc/sales";
+import { unit } from "@/money";
 import { today } from "@/server/legal/rules";
-import { dateRo, lei, lei2, num1 } from "@/components/format";
+import { dateRo, lei, lei2, money, num1 } from "@/components/format";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +17,13 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
   const meta = metaOf(event);
   const cats = meta.categories ?? [];
   const chosen = cats.find((c) => c.name === cat) ?? cats[Math.min(2, cats.length - 1)] ?? null;
-  const rep = computeDeclarations(id);
-  // Comisionul mediu real reținut de platforme pe acest eveniment (din rapoartele confirmate).
-  const commissionPct = rep.totals.gross ? Math.round((rep.totals.commission / rep.totals.gross) * 1000) / 10 : 0;
+  // Prețurile sunt în moneda evenimentului; comisionul mediu real reținut de platforme (din rapoartele confirmate).
+  const cur = eventCurrency(event);
+  const u = unit(cur);
+  const t = eventTotals(event);
+  const commissionPct = t.gross ? Math.round((t.commission / t.gross) * 1000) / 10 : 0;
   const price = chosen?.price ?? 0;
-  const b = ticketBreakdown(price, commissionPct, undefined, event.kind);
+  const b = ticketBreakdown(price, commissionPct, undefined, event.kind, cur);
   const pct = (n: number) => (price ? Math.round((n / price) * 100) : 0);
   const taxPct = b.taxes != null ? pct(b.taxes) : null;
   const stagePct = b.stage != null ? 100 - (taxPct ?? 0) - pct(b.commission) : null;
@@ -40,7 +42,7 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
         {chosen ? (
           <div className="lay">
             <div className="rc">
-              <h2>Unde merg cei {lei(price)} de lei ai tăi</h2>
+              <h2>Unde merg cei {money(price, cur)} ai tăi</h2>
               <div className="ev">{[event.name, event.venue].filter(Boolean).join(" · ").toUpperCase()}<br />{dateRo(event.starts_at)} · {chosen.name.toUpperCase()}</div>
               <hr />
               {b.parts.map((p) => (
@@ -52,7 +54,7 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
               <div className="ln"><span>Comision platformă {num1(commissionPct)}%</span><span>{lei2(b.commission)}</span></div>
               <hr />
               <div className="art"><span>Artiști, sală, producție</span><span>{b.stage == null ? "—" : lei2(b.stage)}</span></div>
-              <div className="tot"><span>TOTAL</span><span>{lei2(price)} LEI</span></div>
+              <div className="tot"><span>TOTAL</span><span>{lei2(price)} {u.toUpperCase()}</span></div>
               <div className="bc" />
               <small>{b.gaps ? `${b.gaps} cote în pregătire` : `Cote valabile la ${dateRo(today())} · calculat de HubStage`}</small>
             </div>
@@ -74,8 +76,8 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
               <div className="fm">
                 <figure>
                   <div className="story">
-                    <span>Biletul tău de {lei(price)} lei</span>
-                    <b>{b.taxes == null ? "— lei" : `${lei(b.taxes)} lei`}<br />taxe</b>
+                    <span>Biletul tău de {money(price, cur)}</span>
+                    <b>{b.taxes == null ? `— ${u}` : money(b.taxes, cur)}<br />taxe</b>
                     <div className="seg">
                       <div><span>Taxe și drepturi</span><span>{b.taxes == null ? "—" : lei2(b.taxes)}</span></div>
                       <div><span>Platformă</span><span>{lei2(b.commission)}</span></div>
@@ -86,7 +88,7 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
                 </figure>
                 <figure>
                   <div className="post">
-                    <b>Din 100 de lei,<br /><em>{taxPct ?? "—"}</em> sunt taxe.</b>
+                    <b>Din 100 {cur === "RON" ? "de lei" : cur},<br /><em>{taxPct ?? "—"}</em> sunt taxe.</b>
                     <div className="waffle" aria-hidden="true">
                       {Array.from({ length: 100 }, (_, i) => (
                         <i key={i} style={{ background: taxPct == null ? (i < pct(b.commission) ? "var(--lav)" : "var(--l)") : i < taxPct ? "var(--pink)" : i < taxPct + pct(b.commission) ? "var(--lav)" : undefined }} />

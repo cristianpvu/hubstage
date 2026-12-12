@@ -1,5 +1,7 @@
 import { appliesTo, declarationRules, resolveRule, today } from "../legal/rules.ts";
 import { computeTax, type TaxValue } from "./taxe.ts";
+import { convert } from "../fx.ts";
+import { BASE } from "../../money.ts";
 
 // Ce se întâmplă cu un bilet de un anumit preț: TVA, drepturi și timbre (din regulile verificate), comisionul
 // platformei (din contracte / rapoarte) și ce rămâne pentru scenă. Folosit de Chitanță și de Simulator.
@@ -32,7 +34,11 @@ export function ticketRates(on: string = today(), eventKind?: string) {
   return { vat: vat.ok ? vat.value.procent : null, vatGap: vat.ok ? null : vat.gap, rates };
 }
 
-export function ticketBreakdown(price: number, commissionPct: number, on: string = today(), eventKind?: string) {
+/**
+ * `currency` = moneda prețului (a evenimentului). Cotele procentuale se aplică la fel în orice monedă; o sumă fixă pe
+ * bilet e în lei (așa o dă legea) și se arată în moneda prețului la cursul BNR din ziua calculului.
+ */
+export function ticketBreakdown(price: number, commissionPct: number, on: string = today(), eventKind?: string, currency: string = BASE) {
   const vat = resolveRule<{ procent: number }>("tva.bilete.cota", on);
   const base = vat.ok ? price / (1 + vat.value.procent / 100) : null;
   const parts: TicketPart[] = [vat.ok
@@ -41,7 +47,11 @@ export function ticketBreakdown(price: number, commissionPct: number, on: string
   for (const p of taxParts()) {
     const r = resolveRule<TaxValue>(p.ruleId, on);
     if (!r.ok) { parts.push({ id: p.id, label: p.label, ok: false, gap: r.gap, ruleId: p.ruleId }); continue; }
-    const tax = computeTax(r.value, r.from, { gross: price, tickets: 1, vatBase: base, eventKind });
+    let tax = computeTax(r.value, r.from, { gross: price, tickets: 1, vatBase: base, eventKind });
+    if (tax.ok && r.value.lei_per_bilet != null && currency !== BASE) {
+      const c = convert(tax.amount, BASE, currency, on);
+      tax = c.ok ? { ...tax, amount: c.amount } : { ok: false, gap: c.gap };
+    }
     if (!tax.ok) parts.push({ id: p.id, label: p.label, ok: false, gap: tax.gap, ruleId: p.ruleId });
     else if (tax.applies) parts.push({ id: p.id, label: tax.pct != null ? `${p.label} ${String(tax.pct).replace(".", ",")}%` : p.label, ok: true, amount: tax.amount, pct: tax.pct, kind: tax.pct != null ? "drept" : "fix" });
   }

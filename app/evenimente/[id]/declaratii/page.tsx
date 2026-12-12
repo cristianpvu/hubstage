@@ -4,11 +4,11 @@ import { Header } from "@/components/Header";
 import { Provenance, Gap } from "@/components/Provenance";
 import { currentUser, isAdmin } from "@/server/session";
 import { requireEvent, pill } from "@/server/events";
-import { computeDeclarations } from "@/server/calc/declaratii";
+import { computeDeclarations, FX_RULE } from "@/server/calc/declaratii";
 import { deadlineFor } from "@/server/calc/termene";
 import { today } from "@/server/legal/rules";
 import { filingsOf, obligations } from "@/server/filings/plan";
-import { daysBetween, dayMonth, lei, lei2 } from "@/components/format";
+import { daysBetween, dayMonth, lei, lei2, money, moneyList } from "@/components/format";
 
 export const dynamic = "force-dynamic";
 
@@ -113,7 +113,8 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
         <div className="sec">
           <h3>Toate declarațiile, în ordinea termenelor</h3>
           <span className="sub">
-            {rep.lines.length} declarații · {lei(rep.totals.tickets)} bilete · {lei(rep.totals.gross)} lei încasați
+            {rep.lines.length} declarații · {lei(rep.totals.tickets)} bilete · {rep.fxGap || Object.keys(rep.totals.by).length > 1 ? moneyList(rep.totals.by) : money(rep.totals.gross)} încasați
+            {rep.fx?.rates.length && !rep.fxGap ? ` (în lei: ${money(rep.totals.gross)}, la cursul BNR din ziua fiecărei vânzări)` : ""}
             {rep.profile.firma ? ` · pentru ${rep.profile.firma}` : ""}
             {rep.profile.platitorTva === null ? "" : rep.profile.platitorTva ? ", plătitoare de TVA" : ", neplătitoare de TVA"}
             {rep.profile.tipEveniment ? ` · ${rep.profile.tipEveniment}` : ""}
@@ -147,7 +148,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
                   })()}
                   <div className="amt">
                     {na ? <span className="tag">nu se aplică</span>
-                      : !l.ok ? <span className="tag">în verificare</span>
+                      : !l.ok ? <span className="tag">{l.ruleId === FX_RULE ? "curs valutar" : "în verificare"}</span>
                       : <><b>{lei(Math.round(l.amount))}</b><span>{left != null && left >= 0 && left <= 8 ? <em>în {left} {zile(left)}</em> : "lei"}</span></>}
                   </div>
                 </summary>

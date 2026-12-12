@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/server/db";
 import { getVenue, zoneCapacities } from "@/server/venues";
+import { CURRENCIES } from "@/money";
 
 const Cat = z.object({ name: z.string().trim().min(1), price: z.number().positive(), capacity: z.number().int().nonnegative() });
 const Input = z.object({
@@ -20,6 +21,7 @@ const Input = z.object({
   accent: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   categories: z.array(Cat).max(20),
   platforms: z.array(z.string()).max(10),
+  currency: z.enum(CURRENCIES).default("RON"),
 });
 
 const slug = (s: string) =>
@@ -43,7 +45,7 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
   const capacity = hall ? hall.capacity : v.capacity ?? (v.categories.reduce((a, c) => a + c.capacity, 0) || null);
   db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, meta, venue_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
     id, v.name, hall?.name ?? (v.venue || null), hall?.city ?? (v.city || null), `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(),
-    JSON.stringify({ status: "ciorna", categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined }),
+    JSON.stringify({ status: "ciorna", categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined, currency: v.currency === "RON" ? undefined : v.currency }),
     hall?.id ?? null,
   );
   revalidatePath("/evenimente");

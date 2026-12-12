@@ -27,6 +27,8 @@ export function getDb(): DatabaseSync {
   // Depunerile vechi fără perioadă (NULL) se dublau; le păstrăm doar pe cele cu perioadă explicită.
   db.exec("DELETE FROM filings WHERE period IS NULL");
   ensureColumn(db, "events", "venue_id", "TEXT REFERENCES venues(id)");
+  ensureColumn(db, "sales_lines", "currency", "TEXT NOT NULL DEFAULT 'RON'");
+  ensureColumn(db, "payouts", "currency", "TEXT NOT NULL DEFAULT 'RON'");
   return db;
 }
 

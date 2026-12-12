@@ -6,11 +6,15 @@ import { venuesFile, zoneCapacities } from "./venues.ts";
 // Aici NU există nicio cotă legală: comisioanele sunt termeni contractuali cu platformele (date ale evenimentului),
 // iar taxele se calculează doar din regulile verificate (src/server/legal/rules.ts).
 
-export const DEMO_VERSION = 4;
+export const DEMO_VERSION = 5;
 
 type Cat = { name: string; price: number; capacity: number };
-type Contract = { procent: number; ref: string };
-type PlatformSales = { platform: string; tickets: number; retained: number; kind: "link" | "pdf" | "xls" | "captura" };
+type Contract = { procent: number; ref: string; moneda?: string };
+/**
+ * Vânzările unei platforme. `prices`: platforma vinde în altă monedă decât evenimentul, la prețurile de aici (în
+ * moneda ei), stabilite de organizator pe categorie; viramentele vin în moneda contractului.
+ */
+type PlatformSales = { platform: string; tickets: number; retained: number; kind: "link" | "pdf" | "xls" | "captura"; currency?: string; prices?: Record<string, number> };
 type DemoEvent = {
   id: string; name: string; venue: string; city: string; starts_at: string; capacity: number; accent: string;
   kind: string; outdoor: number; status: "vanzare" | "presale" | "inchis" | "decont_deschis"; poster: string; tagline: string;
@@ -61,12 +65,13 @@ const EVENTS: DemoEvent[] = [
     categories: [{ name: "Abonament 3 zile", price: 290, capacity: 6000 }, { name: "O zi", price: 150, capacity: 6000 }],
     contracts: {
       iabilet: { procent: 5.5, ref: "contractul nr. 131/2026, art. 4" },
-      eventim: { procent: 6.5, ref: "contractul nr. 2026-1188, art. 7" },
+      // Eventim vinde festivalul și în străinătate, în euro, și virează în euro (contract în EUR).
+      eventim: { procent: 6.5, ref: "contractul nr. 2026-1188, art. 7", moneda: "EUR" },
       roticket: { procent: 6, ref: "contractul nr. 81/2026, art. 3" },
     },
     sales: [
       { platform: "iabilet", tickets: 1380, retained: 5.5, kind: "link" },
-      { platform: "eventim", tickets: 720, retained: 6.5, kind: "pdf" },
+      { platform: "eventim", tickets: 720, retained: 6.5, kind: "pdf", currency: "EUR", prices: { "Abonament 3 zile": 59, "O zi": 29 } },
       { platform: "roticket", tickets: 380, retained: 6, kind: "captura" },
     ],
     from: "2026-11-20", to: "2026-12-12", peak: "2026-11-27",
@@ -216,14 +221,16 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
     "INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, received_at, status, extraction) VALUES (?, ?, ?, ?, ?, ?, ?)",
   );
   const lineIns = db.prepare(
-    "INSERT INTO sales_lines (report_id, event_id, platform_id, category, unit_price, tickets, gross, commission, sold_on, uncertain) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO sales_lines (report_id, event_id, platform_id, category, unit_price, tickets, gross, commission, sold_on, uncertain, currency) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
   );
   const payIns = db.prepare(
-    "INSERT INTO payouts (event_id, platform_id, report_id, reference, period, due_on, received_on, amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO payouts (event_id, platform_id, report_id, reference, period, due_on, received_on, amount, currency) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
   );
 
   const capW = e.categories.map((c) => c.capacity);
   for (const s of e.sales) {
+    const cur = s.currency ?? "RON";
+    const price = (c: Cat) => s.prices?.[c.name] ?? c.price;
     const byCat = split(s.tickets, capW.map((w) => w * (0.9 + r() * 0.2)));
     const daily = e.categories.map((_, ci) => split(byCat[ci], base.map((b) => b * (0.85 + r() * 0.3))));
 
@@ -249,7 +256,7 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
         const t = daily[ci][ds.indexOf(d)];
         if (t > 0) rows.push({ cat, day: d, tickets: t });
       }));
-      const gross = rows.reduce((a, x) => a + x.tickets * x.cat.price, 0);
+      const gross = rows.reduce((a, x) => a + x.tickets * price(x.cat), 0);
       const tickets = rows.reduce((a, x) => a + x.tickets, 0);
 
       const extraction: Record<string, unknown> = { demo: true, confidence: s.kind === "captura" ? 96 : s.kind === "pdf" ? 97 : s.kind === "xls" ? 99 : 100, rows: rows.length };
@@ -266,9 +273,9 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
         repIns.run(e.id, s.platform, s.kind, fileName, received, review ? "de_verificat" : "confirmat", JSON.stringify(extraction)).lastInsertRowid,
       );
       for (const x of rows) {
-        const g = x.tickets * x.cat.price;
+        const g = x.tickets * price(x.cat);
         const unsure = review && x.cat === e.categories[e.categories.length - 1] ? ["category"] : [];
-        lineIns.run(id, e.id, s.platform, unsure.length ? "LOJA/BALC" : x.cat.name, x.cat.price, x.tickets, g, Math.round(g * s.retained) / 100, x.day, JSON.stringify(unsure));
+        lineIns.run(id, e.id, s.platform, unsure.length ? "LOJA/BALC" : x.cat.name, price(x.cat), x.tickets, g, Math.round(g * s.retained) / 100, x.day, JSON.stringify(unsure), cur);
       }
       if (!tickets) return;
 
@@ -278,7 +285,7 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
       const ref = s.kind === "pdf" ? `SET-${dShort(end).replace(" ", "")}` : `OP ${String(50000 + Math.floor(r() * 40000))}`;
       const period = s.kind === "link" ? "toată vânzarea" : `${dShort(wk[0])} – ${dShort(end)}`;
       const dueOn = pending ? iso(Date.parse(e.starts_at.slice(0, 10)) + 4 * DAY) : iso(Date.parse(end) + 2 * DAY);
-      payIns.run(e.id, s.platform, id, pending ? null : ref, period, dueOn, pending ? null : dueOn, pending ? null : amount);
+      payIns.run(e.id, s.platform, id, pending ? null : ref, period, dueOn, pending ? null : dueOn, pending ? null : amount, e.contracts[s.platform]?.moneda ?? cur);
     });
   }
 }

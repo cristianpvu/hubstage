@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
+import { CURRENCIES, currencyName, unit } from "@/money";
 import { createEvent } from "./actions";
 
 const DEF = "#7B5CFF";
@@ -76,6 +77,10 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
   const venue = open ? undefined : venues.find((v) => v.id === venueId);
   const [plats, setPlats] = useState<string[]>(platforms.slice(0, 2).map((p) => p.id));
   const [err, setErr] = useState<string | null>(null);
+  // Moneda prețurilor din categorii (și a cifrelor din Tablou). Platformele pot vinde și în alte monede: rapoartele lor
+  // își păstrează moneda și se convertesc la cursul BNR.
+  const [currency, setCurrency] = useState<string>("RON");
+  const u = unit(currency);
   const [busy, start] = useTransition();
 
   // Culoarea aleasă se vede imediat în toată pagina; la plecare revine la cea implicită.
@@ -115,6 +120,7 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
           : { venueId }),
         categories: cats.filter((x) => x.name.trim() && num(x.price) > 0).map((x) => ({ name: x.name.trim(), price: num(x.price), capacity: num(x.capacity) || 0 })),
         platforms: plats,
+        currency,
       });
       if (res?.error) setErr(res.error);
     });
@@ -164,7 +170,7 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
             <div className="row"><span className="navl">Tablou</span><span className="sub">Rapoarte</span><span className="sub" style={{ marginRight: "auto" }}>Declarații</span><span className="btn" style={{ height: 28, fontSize: 12 }}>Importă raport</span></div>
             <div className="k"><span>Încasat brut</span><b>0 lei</b></div>
             <div className="bars">{[30, 45, 38, 62, 100, 70, 76].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
-            <div className="stubm"><div><small>{cats[0]?.name || "Early bird"}</small>{cats[0]?.price ? `${num(cats[0].price)} lei` : "180 lei"}</div><span>SERIA A</span></div>
+            <div className="stubm"><div><small>{cats[0]?.name || "Early bird"}</small>{cats[0]?.price ? `${num(cats[0].price)} ${u}` : `180 ${u}`}</div><span>SERIA A</span></div>
           </div>
         </div>
 
@@ -199,19 +205,25 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
             <div className="f"><label htmlFor="h">Ora</label><input className="in" id="h" type="time" {...field("time")} /></div>
             <div className="f"><label htmlFor="c">Capacitate</label>{open ? <input className="in" id="c" inputMode="numeric" {...field("capacity")} /> : <input className="in" id="c" value={venue ? venue.capacity.toLocaleString("ro-RO") : ""} readOnly tabIndex={-1} />}</div>
             <div className="f"><label htmlFor="org">Organizator</label><input className="in" id="org" {...field("organizer")} /></div>
+            <div className="f">
+              <label htmlFor="cur">Moneda</label>
+              <select className="in" id="cur" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                {CURRENCIES.map((c) => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}
+              </select>
+            </div>
             <div className="cat">
               <label style={{ marginBottom: 6 }}>Categorii de bilete</label>
               {!open ? cats.map((x, i) => (
                 <div className="r" key={x.name}>
                   <input className="in" aria-label="Categorie" value={x.name} readOnly tabIndex={-1} />
-                  <input className="in" placeholder="Preț, lei" aria-label={`Preț ${x.name}`} inputMode="decimal" value={x.price} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, price: e.target.value } : y)))} />
+                  <input className="in" placeholder={`Preț, ${u}`} aria-label={`Preț ${x.name}`} inputMode="decimal" value={x.price} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, price: e.target.value } : y)))} />
                   <input className="in" aria-label="Locuri" value={`${Number(x.capacity).toLocaleString("ro-RO")} locuri`} readOnly tabIndex={-1} />
                   <span />
                 </div>
               )) : cats.map((x, i) => (
                 <div className="r" key={i}>
                   <input className="in" placeholder="Categorie" aria-label="Categorie" value={x.name} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} />
-                  <input className="in" placeholder="Preț, lei" aria-label="Preț" inputMode="decimal" value={x.price} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, price: e.target.value } : y)))} />
+                  <input className="in" placeholder={`Preț, ${u}`} aria-label="Preț" inputMode="decimal" value={x.price} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, price: e.target.value } : y)))} />
                   <input className="in" placeholder="Bilete" aria-label="Număr bilete" inputMode="numeric" value={x.capacity} onChange={(e) => setCats(cats.map((y, j) => (j === i ? { ...y, capacity: e.target.value } : y)))} />
                   <button type="button" className="more" aria-label="Șterge categoria" onClick={() => setCats(cats.length > 1 ? cats.filter((_, j) => j !== i) : [{ name: "", price: "", capacity: "" }])}>×</button>
                 </div>

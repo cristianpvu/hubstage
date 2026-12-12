@@ -223,3 +223,26 @@ Ce cere legea și nu poate fi ocolit: semnătura e a reprezentantului legal (ISU
 următorul pas e integrarea unei semnături calificate la distanță, ex. certSIGN Paperless / Trans Sped, ca organizatorul
 să semneze din platformă cu un cod); banii pleacă din contul firmei (inițiere de plată PSD2 printr-un furnizor licențiat);
 D300 la ANAF cere un împuternicit cu certificat calificat (azi: situația merge la contabil).
+
+## Monede
+
+Orice sumă are o monedă (cod ISO 4217). Sumele în monede diferite nu se adună direct: rămân separate (`Money`, pe
+monede) sau se convertesc explicit, la un curs cu zi și sursă, iar cursul folosit apare lângă cifră.
+
+- **Unde stă moneda:** `sales_lines.currency` (fiecare rând de vânzare, cum l-a citit AI-ul din raport),
+  `payouts.currency` (viramentul, în moneda contractului), `events.meta.currency` (moneda evenimentului: prețurile
+  categoriilor și cifrele din Tablou), `meta.contracts[platformă].moneda` (în ce monedă virează platforma). Lipsă = RON.
+- **Cursuri:** doar cursurile de referință BNR (`src/server/fx.ts`, tabelul `fx_rates`), aduse de `npm run fx:sync`
+  (ultimele 10 zile + arhiva anilor cu vânzări în valută), la `db:init` și din cron. Ziua fără curs (weekend,
+  sărbătoare) ia ultimul curs publicat, cel mult 7 zile în urmă; altfel conversia e un gol, nu o presupunere.
+- **Citirea rapoartelor:** AI-ul transcrie moneda scrisă în raport; codul o normalizează (`src/money.ts`). Dacă
+  raportul nu o scrie, se ia moneda contractului cu platforma, apoi a evenimentului; o monedă necunoscută blochează
+  confirmarea. Prețul unei categorii se compară doar cu rânduri în aceeași monedă.
+- **Tablou, Evenimente, Rapoarte:** în moneda evenimentului (portofoliul din Evenimente, în lei), fiecare zi de
+  vânzare la cursul ei, cu sumele originale afișate alături.
+- **Decont:** fiecare virament se verifică în moneda lui; vânzările din raport în altă monedă se convertesc la cursul
+  din ziua viramentului. „De recuperat” se dă pe monede (cum se cere fiecărei platforme).
+- **Declarații:** mereu în lei. Ziua cursului pentru vânzările în valută e o regulă legală (`curs.valutar.vanzari`,
+  în `data/legal/rules.json`, neverificată până o confirmă ciclul juridic). Până atunci, un eveniment cu vânzări în
+  valută are golul pe declarațiile calculate din încasări (cele pe bilet rămân), iar Depunerile nu pleacă.
+- **Chitanță, Simulator:** în moneda evenimentului; sumele fixe pe bilet (în lei, din lege) se arată la cursul de azi.

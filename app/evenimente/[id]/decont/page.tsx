@@ -5,7 +5,10 @@ import { Gap } from "@/components/Provenance";
 import { requireEvent, pill } from "@/server/events";
 import { decont } from "@/server/calc/decont";
 import { metaOf } from "@/server/calc/sales";
-import { dateRo, dayMonth, lei, lei2, num1, signed } from "@/components/format";
+import { dateRo, dayMonth, lei, lei2, money, num1, signed } from "@/components/format";
+import { convert, rateLabel } from "@/server/fx";
+import { today } from "@/server/legal/rules";
+import { currenciesOf, unit } from "@/money";
 import { MailActions } from "./MailActions";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +26,21 @@ export default async function Decont({ params, searchParams }: { params: Promise
   const rows = d.payouts.filter((p) => filter === "toate" || (filter === "diferente" ? (p.diff ?? 0) < -0.5 : p.received == null));
   const nextDue = (pid?: string) => d.payouts.filter((x) => (!pid || x.platformId === pid) && x.received == null && x.dueOn).map((x) => x.dueOn as string).sort()[0];
 
+  // Cifrele mari sunt în moneda evenimentului: fiecare virament în altă monedă e adus la cursul BNR din ziua lui.
+  const cur = d.currency;
+  const inCur = (p: (typeof d.payouts)[number], v: number) => {
+    if (p.currency === cur) return v;
+    const c = convert(v, p.currency, cur, p.receivedOn ?? p.dueOn ?? today());
+    return c.ok ? c.amount : 0;
+  };
+  const mixed = d.payouts.some((p) => p.currency !== cur);
   const withContract = d.payouts.filter((p) => p.contractPct != null);
-  const gross = d.payouts.reduce((a, p) => a + p.gross, 0);
-  const received = d.payouts.reduce((a, p) => a + (p.received ?? 0), 0);
-  const expectedAll = withContract.reduce((a, p) => a + (p.expected ?? 0), 0);
-  const pendingLei = d.payouts.filter((p) => p.received == null).reduce((a, p) => a + (p.expected ?? p.gross - p.retained), 0);
+  const gross = d.payouts.reduce((a, p) => a + inCur(p, p.gross), 0);
+  const retainedAll = d.payouts.reduce((a, p) => a + inCur(p, p.retained), 0);
+  const received = d.payouts.reduce((a, p) => a + inCur(p, p.received ?? 0), 0);
+  const expectedAll = withContract.reduce((a, p) => a + inCur(p, p.expected ?? 0), 0);
+  const pendingLei = d.payouts.filter((p) => p.received == null).reduce((a, p) => a + inCur(p, p.expected ?? p.gross - p.retained), 0);
+  const u = unit(cur);
   const extra = d.toRecover;
   const due = nextDue();
 
@@ -38,8 +51,8 @@ export default async function Decont({ params, searchParams }: { params: Promise
         subject: `Diferență comision, ${event.name}, ${dateRo(event.starts_at)}`,
         body: [
           "Bună ziua,",
-          `În raportul din ${w.reportReceived ? dayMonth(w.reportReceived) : "—"} pentru ${event.name} ați reținut un comision de ${lei2(w.retained)} lei, adică ${num1((w.retained / Math.max(1, w.gross)) * 100)}% din încasări. ${bad.contract.ref ? `Conform ${bad.contract.ref}, comisionul` : "Comisionul din contract"} este de ${num1(bad.contract.procent)}%, adică ${lei2((w.gross * bad.contract.procent) / 100)} lei.`,
-          `În total, pe toate viramentele de la ${bad.name}, diferența este de ${lei2(-bad.diff)} lei. Vă rugăm să o virați odată cu decontul final.`,
+          `În raportul din ${w.reportReceived ? dayMonth(w.reportReceived) : "—"} pentru ${event.name} ați reținut un comision de ${money(w.retained, w.currency, true)}, adică ${num1((w.retained / Math.max(1, w.gross)) * 100)}% din încasări. ${bad.contract.ref ? `Conform ${bad.contract.ref}, comisionul` : "Comisionul din contract"} este de ${num1(bad.contract.procent)}%, adică ${money((w.gross * bad.contract.procent) / 100, w.currency, true)}.${w.rates.length ? ` (Vânzările din raport sunt convertite în ${w.currency} la ${w.rates.map(rateLabel).join(", ")}.)` : ""}`,
+          `În total, pe toate viramentele de la ${bad.name}, diferența este de ${money(-bad.diff, bad.currency, true)}. Vă rugăm să o virați odată cu decontul final.`,
           `Mulțumim,\n${meta.organizer ?? "Organizatorul evenimentului"}`,
         ],
       }
@@ -54,24 +67,24 @@ export default async function Decont({ params, searchParams }: { params: Promise
         <section className="band">
           <div className={`c lead${extra > 0.5 ? " bad" : " good"}`}>
             <span>{extra > 0.5 ? "De recuperat" : "Diferențe"}</span>
-            <b>{extra > 0.5 ? lei(Math.round(extra)) : "0"}<small>lei</small></b>
+            <b>{extra > 0.5 ? lei(Math.round(extra)) : "0"}<small>{u}</small></b>
             <em>{extra > 0.5 ? `${d.diffs === 1 ? "o platformă a" : `${d.diffs} platforme au`} reținut mai mult decât scrie în contract` : "toate viramentele primite bat cu contractele"}</em>
           </div>
           <div className="c">
             <span>Primit</span>
-            <b>{lei(Math.round(received))}<small>lei</small></b>
+            <b>{lei(Math.round(received))}<small>{u}</small></b>
             <div className="meter"><i style={{ width: `${pct(received, expectedAll)}%` }} /></div>
-            <em>din {lei(Math.round(expectedAll))} lei, după comisioane</em>
+            <em>din {money(Math.round(expectedAll), cur)}, după comisioane{mixed ? "; viramentele în valută la cursul BNR din ziua lor" : ""}</em>
           </div>
           <div className="c">
             <span>Urmează</span>
-            <b>{lei(Math.round(pendingLei))}<small>lei</small></b>
+            <b>{lei(Math.round(pendingLei))}<small>{u}</small></b>
             <em>{d.payouts.filter((p) => p.received == null).length} viramente{due ? `, următorul pe ${dayMonth(due)}` : ""}</em>
           </div>
           <div className="c">
             <span>Comision reținut</span>
-            <b>{lei(Math.round(d.platforms.reduce((a, p) => a + p.retained, 0)))}<small>lei</small></b>
-            <em>{gross ? `${num1((d.platforms.reduce((a, p) => a + p.retained, 0) / gross) * 100)}% din ${lei(Math.round(gross))} lei vânduți` : "nimic vândut încă"}</em>
+            <b>{lei(Math.round(retainedAll))}<small>{u}</small></b>
+            <em>{gross ? `${num1((retainedAll / gross) * 100)}% din ${money(Math.round(gross), cur)} vânduți` : "nimic vândut încă"}</em>
           </div>
         </section>
 
@@ -84,15 +97,15 @@ export default async function Decont({ params, searchParams }: { params: Promise
                   <i style={{ background: color(p.color) }} />
                   <div>
                     <b>{p.name}</b>
-                    <span>{p.contract ? `contract ${num1(p.contract.procent)}% · reținut ${num1(p.retainedPct)}%` : "fără comision în contract"}</span>
+                    <span>{p.contract ? `contract ${num1(p.contract.procent)}% · reținut ${num1(p.retainedPct)}%` : "fără comision în contract"}{p.currency !== cur ? ` · în ${p.currency}` : ""}</span>
                   </div>
                 </div>
                 <div className="prog">
                   <div className="track"><i style={{ width: `${pct(p.received ?? 0, p.expected ?? p.gross)}%`, background: color(p.color) }} /></div>
-                  <span><b>{p.received == null ? "0" : lei(Math.round(p.received))}</b> din {p.expected == null ? "—" : `${lei(Math.round(p.expected))} lei`}</span>
+                  <span><b>{p.received == null ? "0" : lei(Math.round(p.received))}</b> din {p.expected == null ? "—" : money(Math.round(p.expected), p.currency)}</span>
                 </div>
                 <div className="st">
-                  {p.status === "diferenta" ? <><b className="neg">{signed(Math.round(p.diff))}</b><span>lei de recuperat</span></>
+                  {p.status === "diferenta" ? <><b className="neg">{signed(Math.round(p.diff))}</b><span>{unit(p.currency)} de recuperat</span></>
                     : p.status === "asteptat" ? <><b>{nextDue(p.platformId) ? dayMonth(nextDue(p.platformId)!) : "—"}</b><span>urmează viramentul</span></>
                     : p.status === "fara_contract" ? <><b>—</b><span>fără contract</span></>
                     : <><b className="pos">corect</b><span>{p.pending ? `${p.pending} ${p.pending === 1 ? "virament urmează" : "viramente urmează"}` : "tot primit"}</span></>}
@@ -101,9 +114,9 @@ export default async function Decont({ params, searchParams }: { params: Promise
             )) : <p className="sub">Niciun virament înregistrat pentru acest eveniment.</p>}
             {bad && w ? (
               <p className="proof">
-                Raportul {w.file ?? `#${w.reportId}`} din {w.reportReceived ? dayMonth(w.reportReceived) : "—"} arată un comision reținut de <mark>{lei2(w.retained)} lei</mark>.{" "}
+                Raportul {w.file ?? `#${w.reportId}`} din {w.reportReceived ? dayMonth(w.reportReceived) : "—"} arată un comision reținut de <mark>{money(w.retained, w.currency, true)}</mark>.{" "}
                 {bad.contract?.ref ? `${bad.contract.ref[0].toUpperCase()}${bad.contract.ref.slice(1)}` : "Contractul"} prevede <mark>{num1(bad.contract?.procent ?? 0)}%</mark> din valoarea brută:{" "}
-                {num1(bad.contract?.procent ?? 0)}% × {lei(w.gross)} = {lei2((w.gross * (bad.contract?.procent ?? 0)) / 100)} lei. Ai primit cu {lei2(-(w.diff ?? 0))} lei mai puțin.
+                {num1(bad.contract?.procent ?? 0)}% × {money(w.gross, w.currency)} = {money((w.gross * (bad.contract?.procent ?? 0)) / 100, w.currency, true)}. Ai primit cu {money(-(w.diff ?? 0), w.currency, true)} mai puțin.{w.rates.length ? ` Vânzările din raport sunt în altă monedă, convertite la ${w.rates.map(rateLabel).join(", ")}.` : ""}
               </p>
             ) : null}
             {d.platforms.some((p) => p.status === "fara_contract") ? <div style={{ marginTop: 14 }}><Gap text="comisionul din contract nu e introdus pentru toate platformele; fără el nu putem verifica decontul" /></div> : null}
@@ -160,7 +173,7 @@ export default async function Decont({ params, searchParams }: { params: Promise
                       <td className="l"><i className="dot" style={{ background: color(pl?.color ?? null) }} />{pl?.name ?? p.platformId}</td>
                       <td className="l">{p.reference ?? "—"}</td>
                       <td className="l">{p.period ?? "—"}</td>
-                      <td>{lei(p.gross)}</td>
+                      <td>{lei(p.gross)}{p.currency !== cur ? <span className="sub2" title={p.rates.map(rateLabel).join(", ") || undefined}>{p.currency}</span> : null}</td>
                       <td>{lei2(p.retained)}</td>
                       <td>{p.expected == null ? "—" : lei2(p.expected)}</td>
                       <td>{p.received == null ? "—" : lei2(p.received)}</td>
@@ -172,7 +185,7 @@ export default async function Decont({ params, searchParams }: { params: Promise
               </tbody>
             </table>
           </div>
-          <div className="pager"><span>{rows.length} viramente{d.toRecover ? ` · în total ${signed(-d.toRecover, lei2)} lei de recuperat` : ""}</span></div>
+          <div className="pager"><span>{rows.length} viramente{d.toRecover ? ` · în total ${currenciesOf(d.toRecoverBy).map((c) => `${signed(-d.toRecoverBy[c], lei2)} ${unit(c)}`).join(" și ")} de recuperat` : ""}</span></div>
         </section>
       </div>
     </>

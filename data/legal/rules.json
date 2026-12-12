@@ -39,6 +39,16 @@
       }
     },
     {
+      "id": "curs.valutar.vanzari",
+      "domain": "declaratii",
+      "label": "Cursul de schimb cu care se trec în lei încasările din bilete vândute în valută",
+      "kind": "curs",
+      "value": null,
+      "source_id": "legea-227-2015",
+      "source_ref": null,
+      "note": "De găsit în Codul fiscal (și norme) ce curs și din ce zi se folosește pentru baza de impozitare când prețul e în valută. Până la verificare, vânzările în valută lasă golurile în Declarații; vânzările în lei nu sunt afectate."
+    },
+    {
       "id": "impozit.spectacole.cota",
       "domain": "declaratii",
       "label": "Impozitul pe spectacole",

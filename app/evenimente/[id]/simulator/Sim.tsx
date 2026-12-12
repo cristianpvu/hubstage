@@ -23,8 +23,16 @@ const dec2 = (n: number) => n.toFixed(2).replace(".", ",");
  * Pragul de rentabilitate. Cotele vin de pe server, din regulile verificate (ticketRates). Dacă lipsește vreuna,
  * nu calculăm „net după taxe”: arătăm pragul doar înainte de taxe, marcat ca atare, plus ce lipsește.
  */
-export function Sim({ rates, defaults, gaps }: { rates: Rates; defaults: { price: number; capacity: number; commission: number }; gaps: string[] }) {
-  const [v, setV] = useState({ art: 240000, sala: 110000, mkt: 45000, pret: defaults.price, cap: defaults.capacity, com: defaults.commission });
+export function Sim({ rates, defaults, gaps, currency = "RON", ronPerUnit = 1 }: {
+  rates: Rates; defaults: { price: number; capacity: number; commission: number }; gaps: string[];
+  /** Moneda evenimentului și câți lei face o unitate (cursul BNR de azi), ca intervalele glisoarelor să aibă sens. */
+  currency?: string; ronPerUnit?: number;
+}) {
+  // Intervalele sunt gândite în lei; în altă monedă le scalăm cu cursul și le rotunjim la valori „rotunde”.
+  const nice = (n: number) => { const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1); return Math.max(1, Math.round(n / p) * p); };
+  const sc = (lei: number) => (currency === "RON" ? lei : nice(lei / ronPerUnit));
+  const u = currency === "RON" ? "lei" : currency;
+  const [v, setV] = useState({ art: sc(240000), sala: sc(110000), mkt: sc(45000), pret: defaults.price, cap: defaults.capacity, com: defaults.commission });
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: Number(e.target.value) });
 
   const known = gaps.length === 0 && rates.vat != null;
@@ -52,10 +60,10 @@ export function Sim({ rates, defaults, gaps }: { rates: Rates; defaults: { price
       <aside className="ctrl">
         <h2>Costurile tale</h2>
         <p className="s">Mută sliderele. Restul se recalculează.</p>
-        {field({ id: "art", label: "Onorariu artist", val: `${fmt(v.art)} lei`, min: 0, max: 600000, step: 10000, k: "art" })}
-        {field({ id: "sala", label: "Sală și producție", val: `${fmt(v.sala)} lei`, min: 0, max: 300000, step: 5000, k: "sala" })}
-        {field({ id: "mkt", label: "Marketing", val: `${fmt(v.mkt)} lei`, min: 0, max: 120000, step: 5000, k: "mkt" })}
-        {field({ id: "pret", label: "Preț mediu bilet", val: `${v.pret} lei`, min: 20, max: 800, step: 10, k: "pret" })}
+        {field({ id: "art", label: "Onorariu artist", val: `${fmt(v.art)} ${u}`, min: 0, max: sc(600000), step: sc(10000), k: "art" })}
+        {field({ id: "sala", label: "Sală și producție", val: `${fmt(v.sala)} ${u}`, min: 0, max: sc(300000), step: sc(5000), k: "sala" })}
+        {field({ id: "mkt", label: "Marketing", val: `${fmt(v.mkt)} ${u}`, min: 0, max: sc(120000), step: sc(5000), k: "mkt" })}
+        {field({ id: "pret", label: "Preț mediu bilet", val: `${v.pret} ${u}`, min: sc(20), max: sc(800), step: currency === "RON" ? 10 : 1, k: "pret" })}
         {field({ id: "cap", label: "Capacitate", val: `${fmt(v.cap)} locuri`, min: 100, max: 20000, step: 100, k: "cap" })}
         {field({ id: "com", label: "Comision mediu platforme", val: `${String(v.com).replace(".", ",")}%`, min: 0, max: 15, step: 0.5, k: "com" })}
       </aside>
@@ -66,8 +74,8 @@ export function Sim({ rates, defaults, gaps }: { rates: Rates; defaults: { price
           <div className="side">
             <div className="meter"><i style={{ width: `${Math.min(p, 1) * 100}%` }} /><b style={{ left: `${Math.min(p, 1) * 100}%` }} /></div>
             <div className="kv"><span>Pragul de rentabilitate</span><b>{Number.isFinite(p) ? `${Math.round(p * 100)}% din sală` : "—"}</b></div>
-            <div className="kv"><span>{known ? "Din fiecare bilet rămân la tine" : "Din fiecare bilet, după comision"}</span><b>{dec2(net)} lei din {v.pret}</b></div>
-            <div className="kv"><span>{known ? "Profit dacă vinzi tot" : "Rezultat înainte de taxe, sală plină"}</span><b style={{ color: prof < 0 ? "var(--pink)" : "var(--ok)" }}>{prof < 0 ? "−" : "+"}{fmt(Math.abs(prof))} lei</b></div>
+            <div className="kv"><span>{known ? "Din fiecare bilet rămân la tine" : "Din fiecare bilet, după comision"}</span><b>{dec2(net)} {u} din {v.pret}</b></div>
+            <div className="kv"><span>{known ? "Profit dacă vinzi tot" : "Rezultat înainte de taxe, sală plină"}</span><b style={{ color: prof < 0 ? "var(--pink)" : "var(--ok)" }}>{prof < 0 ? "−" : "+"}{fmt(Math.abs(prof))} {u}</b></div>
           </div>
         </div>
 
@@ -90,7 +98,7 @@ export function Sim({ rates, defaults, gaps }: { rates: Rates; defaults: { price
           <div className="stubs">
             {tiers.map((t, i) => (
               <div key={t[0]} className={`stub${i === 1 ? " hot" : ""}`}>
-                <div className="a"><span>{t[0]}</span><b>{Math.round((v.pret * t[2]) / 10) * 10} lei</b><em>{fmt(v.cap * t[3])} bilete · {t[1]}</em></div>
+                <div className="a"><span>{t[0]}</span><b>{currency === "RON" ? Math.round((v.pret * t[2]) / 10) * 10 : Math.round(v.pret * t[2])} {u}</b><em>{fmt(v.cap * t[3])} bilete · {t[1]}</em></div>
                 <div className="b">SERIA {"ABC"[i]}</div>
               </div>
             ))}

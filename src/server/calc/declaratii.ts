@@ -1,13 +1,25 @@
 import { getDb } from "../db.ts";
-import { declarationRules, resolveRule, today, type Provenance } from "../legal/rules.ts";
+import { appliesTo, declarationRules, resolveRule, today, type Provenance } from "../legal/rules.ts";
 import { computeTax, type TaxValue } from "./taxe.ts";
+import { rateOn, type Rate } from "../fx.ts";
+import { addTo, BASE, type Money } from "../../money.ts";
 
 // Calculul declarațiilor pentru un eveniment, din vânzările confirmate de pe toate platformele.
 // Determinist: aceleași vânzări și aceleași reguli verificate dau aceeași sumă. Fiecare sumă vine cu proveniența
 // regulii (act, articol, citat, cine a verificat). O declarație a cărei regulă nu e verificată nu primește o sumă
 // „estimativă”: apare cu golul și motivul, ca organizatorul să știe exact ce lipsește.
 
-export type PlatformTotals = { platformId: string; name: string; color: string | null; tickets: number; gross: number; commission: number };
+/** Totalurile unei platforme în lei (cum se declară); `by` păstrează sumele originale, pe monede. */
+export type PlatformTotals = { platformId: string; name: string; color: string | null; tickets: number; gross: number; commission: number; by: Money };
+
+/**
+ * Cum ajung în lei vânzările în valută, pentru declarații. Ziua cursului e o regulă legală (curs.valutar.vanzari),
+ * nu o alegere a codului: până nu e verificată, o vânzare în valută lasă declarațiile care depind de încasări ca goluri.
+ * Valoarea regulii: { "zi": "ziua_vanzarii" } (cursul BNR din ziua vânzării) sau { "zi": "ziua_bancara_anterioara" }
+ * (cursul publicat în ziua bancară dinaintea vânzării).
+ */
+export const FX_RULE = "curs.valutar.vanzari";
+export type FxUse = { currencies: string[]; rates: Rate[]; from: Provenance | null } | null;
 
 export type DeclarationLine =
   | { id: string; label: string; authority: string; ok: true; amount: number; formula: string; byPlatform: Record<string, number>; from: Provenance }
@@ -16,8 +28,12 @@ export type DeclarationLine =
 export type DeclarationsReport = {
   eventId: string;
   computedOn: string;
-  totals: { tickets: number; gross: number; commission: number };
+  /** În lei. Dacă o parte din vânzări e în valută și nu se poate converti, `fxGap` spune de ce și `gross` nu o include. */
+  totals: { tickets: number; gross: number; commission: number; by: Money };
   platforms: PlatformTotals[];
+  /** Conversia vânzărilor în valută: monedele, cursurile folosite și regula care dă ziua cursului. */
+  fx: FxUse;
+  fxGap: string | null;
   vatBase: { ok: true; value: number; from: Provenance | null } | { ok: false; gap: string };
   /** Pentru cine e calculat: firma proprietară (din ANAF) și tipul evenimentului. */
   profile: { firma: string | null; cui: string | null; formaJuridica: string | null; platitorTva: boolean | null; tipEveniment: string | null };
@@ -28,16 +44,57 @@ export type DeclarationsReport = {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function platformTotals(eventId: string): PlatformTotals[] {
-  return getDb()
+const prevDay = (d: string) => new Date(Date.parse(d) - 86400000).toISOString().slice(0, 10);
+
+/**
+ * Vânzările confirmate pe platforme, în lei. Rândurile în lei se adună direct; cele în valută se convertesc cu ziua
+ * de curs dată de regula curs.valutar.vanzari. Fără regulă verificată sau fără cursul zilei, rândurile în valută nu
+ * intră în total, iar `fxGap` spune de ce.
+ */
+export function platformTotals(eventId: string, on: string = today()): { platforms: PlatformTotals[]; fx: FxUse; fxGap: string | null } {
+  const rows = getDb()
     .prepare(
-      `SELECT p.id platformId, p.name, p.color, COALESCE(SUM(l.tickets),0) tickets, COALESCE(SUM(l.gross),0) gross, COALESCE(SUM(l.commission),0) commission
+      `SELECT p.id platformId, p.name, p.color, l.currency, COALESCE(l.sold_on, substr(r.received_at, 1, 10)) day,
+              SUM(l.tickets) tickets, SUM(l.gross) gross, SUM(COALESCE(l.commission, 0)) commission
        FROM platforms p
        JOIN sales_lines l ON l.platform_id = p.id
        JOIN sales_reports r ON r.id = l.report_id AND r.status = 'confirmat'
-       WHERE l.event_id = ? GROUP BY p.id ORDER BY gross DESC`,
+       WHERE l.event_id = ? GROUP BY p.id, l.currency, day`,
     )
-    .all(eventId) as PlatformTotals[];
+    .all(eventId) as { platformId: string; name: string; color: string | null; currency: string; day: string; tickets: number; gross: number; commission: number }[];
+
+  const foreign = [...new Set(rows.filter((r) => r.currency !== BASE).map((r) => r.currency))].sort();
+  let fxGap: string | null = null;
+  let fx: FxUse = null;
+  let dayFor: ((d: string) => string) | null = null;
+  if (foreign.length) {
+    const rule = resolveRule<{ zi?: string }>(FX_RULE, on);
+    if (!rule.ok) fxGap = `vânzările în ${foreign.join(", ")} nu se pot trece în lei: regula cursului de schimb e ${rule.gap}`;
+    else if (rule.value.zi === "ziua_vanzarii") dayFor = (d) => d;
+    else if (rule.value.zi === "ziua_bancara_anterioara") dayFor = prevDay;
+    else fxGap = `regula cursului de schimb are o formă necunoscută (${JSON.stringify(rule.value)})`;
+    fx = { currencies: foreign, rates: [], from: rule.ok ? rule.from : null };
+  }
+
+  const out = new Map<string, PlatformTotals>();
+  for (const r of rows) {
+    const p = out.get(r.platformId) ?? { platformId: r.platformId, name: r.name, color: r.color, tickets: 0, gross: 0, commission: 0, by: {} };
+    p.tickets += r.tickets;
+    addTo(p.by, r.currency, r.gross);
+    if (r.currency === BASE) { p.gross += r.gross; p.commission += r.commission; }
+    else if (dayFor && !fxGap) {
+      const rate = rateOn(r.currency, dayFor(r.day));
+      if (!rate.ok) fxGap = `vânzările în ${r.currency} nu se pot trece în lei: ${rate.gap}`;
+      else {
+        p.gross += r.gross * rate.ron;
+        p.commission += r.commission * rate.ron;
+        if (fx && !fx.rates.some((x) => x.currency === rate.currency && x.day === rate.day)) fx.rates.push({ currency: rate.currency, day: rate.day, ron: rate.ron });
+      }
+    }
+    out.set(r.platformId, p);
+  }
+  const platforms = [...out.values()].map((p) => ({ ...p, gross: round2(p.gross), commission: round2(p.commission) })).sort((a, b) => b.gross - a.gross);
+  return { platforms, fx, fxGap };
 }
 
 // Ce declarații se calculează vine din reguli (declarationRules): o taxă nouă, verificată, apare aici fără cod.
@@ -54,8 +111,11 @@ function pickPerDeclaration(all: Candidate[]): DeclarationLine[] {
 }
 
 export function computeDeclarations(eventId: string, on: string = today()): DeclarationsReport {
-  const platforms = platformTotals(eventId);
-  const totals = platforms.reduce((a, p) => ({ tickets: a.tickets + p.tickets, gross: a.gross + p.gross, commission: a.commission + p.commission }), { tickets: 0, gross: 0, commission: 0 });
+  const { platforms, fx, fxGap } = platformTotals(eventId, on);
+  const totals = platforms.reduce(
+    (a, p) => { for (const [c, v] of Object.entries(p.by)) addTo(a.by, c, v); return { ...a, tickets: a.tickets + p.tickets, gross: round2(a.gross + p.gross), commission: round2(a.commission + p.commission) }; },
+    { tickets: 0, gross: 0, commission: 0, by: {} as Money },
+  );
 
   const vat = resolveRule<{ procent: number; inclus_in_pret?: boolean }>("tva.bilete.cota", on);
   const ev = getDb().prepare(
@@ -71,7 +131,9 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
   const share = (amount: number) =>
     Object.fromEntries(platforms.map((p) => [p.platformId, totals.gross ? round2((amount * p.gross) / totals.gross) : 0]));
 
-  const vatBase = noVat
+  const vatBase = fxGap
+    ? { ok: false as const, gap: fxGap }
+    : noVat
     ? { ok: true as const, value: totals.gross, from: null }
     : vat.ok
       ? { ok: true as const, value: round2(totals.gross / (1 + vat.value.procent / 100)), from: vat.from }
@@ -84,12 +146,16 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
     const base = { id: s.declId, label: s.label, authority: s.authority };
     const r = resolveRule<TaxValue>(s.ruleId, on);
     if (!r.ok) return { ...base, ok: false, gap: r.gap, ruleId: s.ruleId };
+    // O taxă pe încasări nu se poate calcula cât timp o parte din încasări (în valută) nu e în lei; una pe bilet, da.
+    if (fxGap && r.value.lei_per_bilet == null && appliesTo(r.from, kind)) return { ...base, ok: false, gap: fxGap, ruleId: FX_RULE, applies: true };
     const tax = computeTax(r.value, r.from, { gross: totals.gross, tickets: totals.tickets, vatBase: vatBase.ok ? vatBase.value : null, eventKind: kind });
     if (!tax.ok) return { ...base, ok: false, gap: tax.gap, ruleId: s.ruleId };
     return { ...base, ok: true, amount: tax.amount, formula: tax.formula, byPlatform: share(tax.amount), from: r.from, applies: tax.applies };
   }));
 
-  if (noVat && vat.ok) {
+  if (fxGap) {
+    lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: false, gap: fxGap, ruleId: FX_RULE });
+  } else if (noVat && vat.ok) {
     lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: true, amount: 0, formula: "nu se aplică (firma nu e înregistrată în scopuri de TVA, conform ANAF)", byPlatform: share(0), from: vat.from });
   } else if (vat.ok && vatBase.ok) {
     const amount = round2(totals.gross - vatBase.value);
@@ -99,5 +165,5 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
   }
 
   const dueTotal = round2(lines.reduce((a, l) => a + (l.ok ? l.amount : 0), 0));
-  return { eventId, computedOn: on, totals, platforms, vatBase, profile, lines, dueTotal, gaps: lines.filter((l) => !l.ok).length };
+  return { eventId, computedOn: on, totals, platforms, fx, fxGap, vatBase, profile, lines, dueTotal, gaps: lines.filter((l) => !l.ok).length };
 }

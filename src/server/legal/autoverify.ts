@@ -44,6 +44,9 @@ const VALUE_SHAPE: Record<string, string> = {
     '"procent": z}], "mod_trepte": "pe_transe" dacă fiecare tranșă are cota ei sau "pe_total" dacă întreaga bază ia cota ' +
     'treptei în care cade, plus "baza"}. Valorile în lei ca numere (500000, nu „500.000”).',
   suma_fixa: '{"lei_per_bilet": număr}',
+  curs:
+    '{"zi": "ziua_vanzarii"} dacă se folosește cursul BNR din ziua în care se încasează / se face livrarea, sau ' +
+    '{"zi": "ziua_bancara_anterioara"} dacă se folosește cursul comunicat de BNR în ziua bancară anterioară.',
   termen: '{"zi": număr, "luna": "urmatoare" | "trimestru_urmator" | ...} — termenul de plată / depunere, cum îl scrie legea; ' +
     'dacă textul are o excepție pentru luna decembrie, adaugă "exceptie_decembrie": {"zi": număr, "luna": "ianuarie"}; ' +
     'dacă termenul e în zile de la eveniment, {"zile_dupa": număr}; în zile lucrătoare, {"zile_lucratoare_dupa": număr}; dacă textul dă doar periodicitatea virării, fără zi (ex. „virate trimestrial”), {"periodicitate": "trimestrial"}',

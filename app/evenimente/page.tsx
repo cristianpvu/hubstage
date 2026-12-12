@@ -6,10 +6,12 @@ import { listEvents, type EventRow } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { decont } from "@/server/calc/decont";
 import { deadlineFor } from "@/server/calc/termene";
-import { dailyTotals, metaOf } from "@/server/calc/sales";
+import { dailyTotals, eventCurrency, eventTotals, metaOf } from "@/server/calc/sales";
 import { getDb } from "@/server/db";
 import { today } from "@/server/legal/rules";
-import { dateRo, daysBetween, dayMonth, lei } from "@/components/format";
+import { dateRo, daysBetween, dayMonth, lei, moneyList } from "@/components/format";
+import { convert } from "@/server/fx";
+import { currenciesOf, unit } from "@/money";
 import { LiveSearch } from "./LiveSearch";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +25,11 @@ function summary(e: EventRow) {
   const rep = computeDeclarations(e.id);
   const dec = decont(e);
   const reviews = (getDb().prepare("SELECT COUNT(*) n FROM sales_reports WHERE event_id = ? AND status = 'de_verificat'").get(e.id) as { n: number }).n;
-  return { e, rep, dec, reviews, alerts: dec.diffs + reviews, meta: metaOf(e) };
+  // Vânzările: în moneda evenimentului pentru cardul lui, în lei pentru totalurile portofoliului (la cursul BNR din ziua vânzării).
+  const own = eventTotals(e);
+  const ron = eventCurrency(e) === "RON" ? own : eventTotals(e, "RON");
+  const toRecoverRon = currenciesOf(dec.toRecoverBy).reduce((a, c) => { const k = convert(dec.toRecoverBy[c], c, "RON", today()); return a + (k.ok ? k.amount : 0); }, 0);
+  return { e, rep, dec, reviews, alerts: dec.diffs + reviews, meta: metaOf(e), own, ron, toRecoverRon };
 }
 
 export default async function Evenimente({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
@@ -41,12 +47,12 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
   const shown = pool.map(sum);
 
   const up = upcoming.map(sum);
-  const gross = up.reduce((a, s) => a + s.rep.totals.gross, 0);
-  const tickets = up.reduce((a, s) => a + s.rep.totals.tickets, 0);
+  const gross = up.reduce((a, s) => a + s.ron.gross, 0);
+  const tickets = up.reduce((a, s) => a + s.own.tickets, 0);
   const capacity = up.reduce((a, s) => a + (s.e.capacity ?? 0), 0);
   const pastS = past.map(sum);
-  const recover = up.reduce((a, s) => a + s.dec.toRecover, 0) + pastS.reduce((a, s) => a + s.dec.toRecover, 0);
-  const diffEvents = [...up, ...pastS].filter((s) => s.dec.toRecover > 0);
+  const recover = up.reduce((a, s) => a + s.toRecoverRon, 0) + pastS.reduce((a, s) => a + s.toRecoverRon, 0);
+  const diffEvents = [...up, ...pastS].filter((s) => s.toRecoverRon > 0);
   // Încasările zilnice din ultimele 30 de zile, toate evenimentele viitoare la un loc (merge la fel cu 3 sau 300 de evenimente).
   const trend = dailyTotals(upcoming.map((e) => e.id), now, 30);
   const TW = 600, TH = 64;
@@ -79,7 +85,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
         </div>
         <section className="sum" aria-label="Rezumat">
           <div className="c money">
-            <span className="lb">Încasat din evenimentele viitoare</span>
+            <span className="lb">Încasat din evenimentele viitoare{up.some((s) => s.ron.converted) ? ", cu vânzările în valută la cursul BNR" : ""}</span>
             <b className="big">{lei(gross)}<small>lei</small></b>
             <div className="trend">
               <svg viewBox={`0 0 ${TW} ${TH}`} preserveAspectRatio="none" role="img" aria-label={`Încasări zilnice, ultimele ${trend.length} zile`}>
@@ -109,8 +115,8 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
             <b className="big">{lei(recover)}<small>lei</small></b>
             {diffEvents.length ? (
               <div className="rec">
-                {[...diffEvents].sort((a, b) => b.dec.toRecover - a.dec.toRecover).slice(0, 3).map((s) => (
-                  <Link key={s.e.id} href={`/evenimente/${s.e.id}/decont`}><span>{s.e.name}</span><em>{lei(s.dec.toRecover)} lei</em></Link>
+                {[...diffEvents].sort((a, b) => b.toRecoverRon - a.toRecoverRon).slice(0, 3).map((s) => (
+                  <Link key={s.e.id} href={`/evenimente/${s.e.id}/decont`}><span>{s.e.name}</span><em>{moneyList(s.dec.toRecoverBy)}</em></Link>
                 ))}
                 {diffEvents.length > 3 ? <span className="more">și încă {diffEvents.length - 3} {diffEvents.length - 3 === 1 ? "eveniment" : "evenimente"}</span> : null}
               </div>
@@ -132,7 +138,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
 
         <div className="grid" id="grid">
           {shown.map((s) => {
-            const sold = s.e.capacity ? Math.round((s.rep.totals.tickets / s.e.capacity) * 100) : 0;
+            const sold = s.e.capacity ? Math.round((s.own.tickets / s.e.capacity) * 100) : 0;
             const st = STATUS[s.meta.status ?? "vanzare"] ?? STATUS.vanzare;
             return (
               <Link key={s.e.id} className="ec" href={`/evenimente/${s.e.id}/tablou`} style={{ ["--accent" as string]: s.e.accent }} data-q={[s.e.name, s.e.venue, s.e.city].filter(Boolean).join(" ")}>
@@ -143,8 +149,8 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
                   <div className="bar" aria-label={`${sold}% vândut`}><i style={{ width: `${Math.min(100, sold)}%` }} /></div>
                   <div className="nums">
                     <div><span>Vândut</span><b>{s.e.capacity ? `${sold}%` : "—"}</b></div>
-                    <div><span>Bilete</span><b>{lei(s.rep.totals.tickets)}</b></div>
-                    <div><span>Brut, lei</span><b>{lei(s.rep.totals.gross)}</b></div>
+                    <div><span>Bilete</span><b>{lei(s.own.tickets)}</b></div>
+                    <div><span>Brut, {unit(s.own.currency)}</span><b>{lei(s.own.gross)}</b></div>
                   </div>
                 </div>
                 <div className="ft">

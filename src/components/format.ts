@@ -14,3 +14,11 @@ export const dayMonth = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[N
 export const dateRo = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 /** Zile întregi între două date ISO (b − a). */
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 86400000);
+
+/** „1.234 lei”, „1.234 EUR”: suma cu moneda ei. `dec` = cu două zecimale. */
+export const money = (n: number, currency = "RON", dec = false) => `${(dec ? nf2 : nf).format(n)} ${currency === "RON" ? "lei" : currency}`;
+/** Mai multe monede, fără să le adune: „1.200 lei + 300 EUR”. */
+export const moneyList = (m: Record<string, number>, dec = false) => {
+  const keys = Object.keys(m).filter((c) => Math.abs(m[c]) > 0.004).sort((a, b) => (a === "RON" ? -1 : b === "RON" ? 1 : a.localeCompare(b)));
+  return keys.length ? keys.map((c) => money(m[c], c, dec)).join(" + ") : money(0);
+};

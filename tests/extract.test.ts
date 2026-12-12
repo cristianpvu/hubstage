@@ -16,9 +16,9 @@ const meta = {
   contracts: { entertix: { procent: 6 }, roticket: { procent: 6 }, iabilet: { procent: 5.5 } },
 };
 const ev = { name: "Best of Vienna" };
-const base = { platforma: "", eveniment: "Best of Vienna · Sala Palatului", perioada: "13.12.2026 – 14.12.2026", cumulativ: false, text_sursa: [], observatii: "" };
+const base = { platforma: "", eveniment: "Best of Vienna · Sala Palatului", perioada: "13.12.2026 – 14.12.2026", cumulativ: false, moneda: "lei", text_sursa: [], observatii: "" };
 const line = (cr: string, ce: string, p: number, n: number, g = p * n, c: number | null = null) =>
-  ({ categorie_raport: cr, categorie_eveniment: ce, pret_unitar: p, bilete: n, valoare_bruta: g, comision: c, data: "" });
+  ({ categorie_raport: cr, categorie_eveniment: ce, pret_unitar: p, bilete: n, valoare_bruta: g, comision: c, data: "", moneda: "" });
 
 test("raport curat: totul sigur, comision ca în contract", () => {
   const r = check({ ...base, platforma: "iaBilet", linii: [line("Cat. 1", "Cat. 1", 390, 18), line("Balcon", "Balcon", 150, 22)], total_bilete: 40, total_brut: 10320, total_comision: 567.6 }, ev, meta, "iabilet", "iaBilet");

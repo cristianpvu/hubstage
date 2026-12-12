@@ -161,7 +161,8 @@ CREATE TABLE IF NOT EXISTS sales_lines (
   gross         REAL NOT NULL,
   commission    REAL,
   sold_on       TEXT,
-  uncertain     TEXT NOT NULL DEFAULT '[]'     -- JSON: câmpurile pe care extragerea nu e sigură
+  uncertain     TEXT NOT NULL DEFAULT '[]',    -- JSON: câmpurile pe care extragerea nu e sigură
+  currency      TEXT NOT NULL DEFAULT 'RON'    -- moneda prețului, valorii și comisionului de pe rând (ISO 4217)
 );
 
 -- ───────────────────────── Asistentul juridic ─────────────────────────
@@ -190,7 +191,16 @@ CREATE TABLE IF NOT EXISTS payouts (
   period        TEXT,                          -- „1–30 nov”
   due_on        TEXT,                          -- când trebuia să vină banii
   received_on   TEXT,                          -- NULL = încă neprimit
-  amount        REAL                           -- suma primită; NULL dacă nu a venit încă
+  amount        REAL,                          -- suma primită; NULL dacă nu a venit încă
+  currency      TEXT NOT NULL DEFAULT 'RON'    -- moneda în care vine viramentul (a contractului cu platforma)
+);
+-- Cursurile de referință BNR: câți lei face o unitate din monedă, în ziua dată (multiplicatorul BNR e deja aplicat).
+CREATE TABLE IF NOT EXISTS fx_rates (
+  day           TEXT NOT NULL,
+  currency      TEXT NOT NULL,
+  ron           REAL NOT NULL,
+  source        TEXT NOT NULL DEFAULT 'BNR',
+  PRIMARY KEY (day, currency)
 );
 
 -- ───────────────────────── Puntea AI (Claude Code pe laptop) ─────────────────────────

@@ -5,6 +5,7 @@ import { currentUser } from "@/server/session";
 import { getDb, json } from "@/server/db";
 import { getEvent } from "@/server/events";
 import { decont } from "@/server/calc/decont";
+import { rateLabel } from "@/server/fx";
 
 const TYPES: Record<string, string> = {
   pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xls: "application/vnd.ms-excel",
@@ -48,10 +49,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         return file(new Uint8Array(await readFile(full)), name, TYPES[name.split(".").pop()?.toLowerCase() ?? ""] ?? "application/octet-stream");
       } catch { /* originalul lipsește: trimitem rândurile citite din el */ }
     }
-    const lines = getDb().prepare("SELECT sold_on, category, unit_price, tickets, gross, commission FROM sales_lines WHERE report_id = ? ORDER BY sold_on, category").all(reportId) as
-      { sold_on: string | null; category: string | null; unit_price: number | null; tickets: number; gross: number; commission: number | null }[];
-    const buf = await sheet("Raport", ["Data", "Categorie", "Preț bilet (lei)", "Bilete", "Valoare brută (lei)", "Comision reținut (lei)"],
-      lines.map((l) => [l.sold_on, l.category, l.unit_price, l.tickets, l.gross, l.commission]));
+    const lines = getDb().prepare("SELECT sold_on, category, unit_price, tickets, gross, commission, currency FROM sales_lines WHERE report_id = ? ORDER BY sold_on, category").all(reportId) as
+      { sold_on: string | null; category: string | null; unit_price: number | null; tickets: number; gross: number; commission: number | null; currency: string }[];
+    const buf = await sheet("Raport", ["Data", "Categorie", "Preț bilet", "Bilete", "Valoare brută", "Comision reținut", "Moneda"],
+      lines.map((l) => [l.sold_on, l.category, l.unit_price, l.tickets, l.gross, l.commission, l.currency]));
     return file(new Uint8Array(buf), `${name.replace(/\.[^.]+$/, "")}.xlsx`, XLSX);
   }
 
@@ -61,10 +62,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const pl = d.platforms.find((p) => p.platformId === pid);
     if (!pl?.contract) return new Response("Platforma nu are contract", { status: 404 });
     const rows = d.payouts.filter((p) => p.platformId === pid).map((p) => [
-      p.receivedOn ?? p.dueOn, p.reference, p.period, p.gross, p.retained, pl.contract!.procent, p.expected, p.received, p.diff,
+      p.receivedOn ?? p.dueOn, p.reference, p.period, p.gross, p.retained, pl.contract!.procent, p.expected, p.received, p.diff, p.currency,
+      p.rates.map(rateLabel).join("; ") || null,
     ]);
-    rows.push(["Total", null, null, pl.gross, pl.retained, pl.contract.procent, pl.expected, pl.received, pl.diff]);
-    const buf = await sheet("Calcul", ["Data", "Referință", "Perioadă", "Brut (lei)", "Comision reținut (lei)", "Comision contract (%)", "Așteptat (lei)", "Primit (lei)", "Diferență (lei)"], rows);
+    rows.push(["Total", null, null, pl.gross, pl.retained, pl.contract.procent, pl.expected, pl.received, pl.diff, pl.currency, null]);
+    const buf = await sheet("Calcul", ["Data", "Referință", "Perioadă", "Brut", "Comision reținut", "Comision contract (%)", "Așteptat", "Primit", "Diferență", "Moneda", "Curs folosit"], rows);
     return file(new Uint8Array(buf), `calcul-diferenta-${pid}-${id}.xlsx`, XLSX);
   }
 

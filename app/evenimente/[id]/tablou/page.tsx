@@ -5,9 +5,11 @@ import { Pager } from "@/components/Pager";
 import { requireEvent, pill } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { decont } from "@/server/calc/decont";
-import { allPlatforms, categorySales, dailySeries, lastReportByPlatform, latestLines, reports, reportState, soldByCategoryPlatform } from "@/server/calc/sales";
+import { allPlatforms, categorySales, dailySeries, eventCurrency, eventTotals, lastReportByPlatform, latestLines, platformSales, reports, reportState, soldByCategoryPlatform } from "@/server/calc/sales";
+import { convert } from "@/server/fx";
+import { BASE, currenciesOf, unit } from "@/money";
 import { getVenue, seatsOf } from "@/server/venues";
-import { daysBetween, dayMonth, lei, lei2, num1, signed } from "@/components/format";
+import { daysBetween, dayMonth, lei, lei2, money, moneyList, num1, signed } from "@/components/format";
 import { today } from "@/server/legal/rules";
 
 export const dynamic = "force-dynamic";
@@ -29,19 +31,24 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   const sp = await searchParams;
   const event = await requireEvent(id);
   const range = RANGES.some(([v]) => v === sp.zile) ? Number(sp.zile) : 30;
-  const unit = sp.unit === "bilete" ? "tickets" : "gross";
+  const unitSel = sp.unit === "bilete" ? "tickets" : "gross";
   const page = Math.max(1, Number(sp.p) || 1);
 
   const rep = computeDeclarations(id);
-  const { totals } = rep;
+  // Cifrele de vânzare sunt în moneda evenimentului (vânzările în altă monedă, la cursul BNR din ziua lor);
+  // taxele (Declarații) sunt mereu în lei.
+  const cur = eventCurrency(event);
+  const totals = eventTotals(event);
+  const plats = platformSales(event, cur);
+  const foreign = currenciesOf(totals.by).filter((c) => c !== cur);
   const dec = decont(event);
   const platforms = allPlatforms();
   const pcolor = (pid: string) => colorOf(platforms.find((p) => p.id === pid)?.color ?? null);
   const pname = (pid: string) => platforms.find((p) => p.id === pid)?.name ?? pid;
   const ord = (pid: string) => platforms.findIndex((p) => p.id === pid);
-  const series = dailySeries(id, range);
+  const series = dailySeries(id, range, cur);
   series.series.sort((a, b) => ord(a.pid) - ord(b.pid));
-  const all = dailySeries(id, 0);
+  const all = dailySeries(id, 0, cur);
   const cats = categorySales(event);
   const lastRep = lastReportByPlatform(id);
   const toReview = reports({ eventId: id, status: "de_verificat" });
@@ -56,12 +63,14 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   const cum = (xs: number[]) => xs.slice(-8);
   const lastDay = dayTotals[dayTotals.length - 1] ?? 0;
   const taxesKnown = rep.gaps === 0;
-  const net = taxesKnown ? totals.gross - rep.dueTotal - totals.commission : null;
+  // Netul cere taxele (în lei) în moneda evenimentului: aceeași monedă, sau convertite la cursul de azi.
+  const taxesInCur = !taxesKnown ? null : cur === BASE ? rep.dueTotal : (() => { const c = convert(rep.dueTotal, BASE, cur, now); return c.ok ? c.amount : null; })();
+  const net = taxesInCur == null || totals.gaps.length ? null : totals.gross - taxesInCur - totals.commission;
 
   // Vânzări pe zile, bare stivuite
   const W = 900, H = 210;
   const n = series.days.length;
-  const stack = series.days.map((_, i) => series.series.map((s) => s[unit][i]));
+  const stack = series.days.map((_, i) => series.series.map((s) => s[unitSel][i]));
   const peakVal = Math.max(1, ...stack.map((xs) => xs.reduce((a, b) => a + b, 0)));
   const peakIdx = stack.findIndex((xs) => xs.reduce((a, b) => a + b, 0) === peakVal);
   const bw = n ? (W / n) * 0.62 : 0;
@@ -79,7 +88,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
     venue.zones.forEach((z, zi) => {
       const idx = seats.map((x, i) => [i, x] as const).filter(([, x]) => x.zone === zi);
       const order = idx.map(([i, x]) => [i, x.row / z.rows + rnd() * 0.7] as const).sort((p, q) => p[1] - q[1]).map((x) => x[0]);
-      const buyers = rep.platforms.flatMap((p) => new Array<string>(sold.find((x) => x.category === z.name && x.platform === p.platformId)?.tickets ?? 0).fill(p.platformId))
+      const buyers = plats.flatMap((p) => new Array<string>(sold.find((x) => x.category === z.name && x.platform === p.platformId)?.tickets ?? 0).fill(p.platformId))
         .map((pid) => [pid, rnd()] as const).sort((p, q) => p[1] - q[1]).map((x) => x[0]);
       buyers.slice(0, order.length).forEach((pid, k) => { owner[order[k]] = pid; });
     });
@@ -96,7 +105,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   const soldOutIn = last7 > 0 && capacity > totals.tickets ? Math.ceil((capacity - totals.tickets) / last7) : null;
   const cells: (string | "proj" | null)[] = [];
   if (capacity) {
-    for (const p of rep.platforms) for (let j = 0; j < Math.round(p.tickets / per) && cells.length < CELLS; j++) cells.push(p.platformId);
+    for (const p of plats) for (let j = 0; j < Math.round(p.tickets / per) && cells.length < CELLS; j++) cells.push(p.platformId);
     while (cells.length < Math.min(CELLS, Math.round(projected / per))) cells.push("proj");
     while (cells.length < CELLS) cells.push(null);
   }
@@ -106,7 +115,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   type Todo = { href: string; ic: string; tone: "p" | "a" | "o"; title: string; sub: string; tag: string; tagTone: string };
   const todos: Todo[] = [];
   for (const p of dec.platforms.filter((x) => x.status === "diferenta")) {
-    todos.push({ href: `/evenimente/${id}/decont`, ic: "!", tone: "p", title: `${p.name} a reținut ${lei(-p.diff)} lei în plus`, sub: "Mailul de reclamație e gata scris", tag: "decont", tagTone: "bad" });
+    todos.push({ href: `/evenimente/${id}/decont`, ic: "!", tone: "p", title: `${p.name} a reținut ${money(-p.diff, p.currency)} în plus`, sub: "Mailul de reclamație e gata scris", tag: "decont", tagTone: "bad" });
   }
   for (const r of toReview) {
     const ask = reportState(r) === "intrebare";
@@ -121,7 +130,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
 
   const q = (o: Record<string, string | number | undefined>) => {
     const u = new URLSearchParams();
-    const m = { zile: range === 30 ? undefined : range, unit: unit === "tickets" ? "bilete" : undefined, p: page > 1 ? page : undefined, ...o };
+    const m = { zile: range === 30 ? undefined : range, unit: unitSel === "tickets" ? "bilete" : undefined, p: page > 1 ? page : undefined, ...o };
     for (const [k, v] of Object.entries(m)) if (v !== undefined && v !== "") u.set(k, String(v));
     const str = u.toString();
     return str ? `?${str}` : "?";
@@ -147,7 +156,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
               <Link key={v} href={q({ zile: v === "30" ? undefined : v, p: undefined })} className={String(range) === v ? "on" : undefined}>{label}</Link>
             ))}
           </div>
-          {rep.platforms.map((p) => (
+          {plats.map((p) => (
             <span key={p.platformId} className="chip on"><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</span>
           ))}
           <span className="sp" />
@@ -155,18 +164,18 @@ export default async function Tablou({ params, searchParams }: { params: Promise
         </div>
 
         <div className="kpis">
-          <div className="kpi"><span>Încasat brut</span><b>{lei(totals.gross)}<small>lei</small></b><em className="up">{signed(lastDay)} în ultima zi</em><Spark values={cum(dayTotals)} color="#5FE0B5" /></div>
+          <div className="kpi"><span>Încasat brut</span><b>{lei(totals.gross)}<small>{unit(cur)}</small></b><em className="up">{totals.gaps.length ? `fără ${foreign.map((c) => money(totals.by[c], c)).join(", ")}: lipsește cursul BNR` : foreign.length ? `din care ${foreign.map((c) => money(totals.by[c], c)).join(", ")}, la cursul BNR` : `${signed(lastDay)} în ultima zi`}</em><Spark values={cum(dayTotals)} color="#5FE0B5" /></div>
           <div className="kpi"><span>Bilete vândute</span><b>{lei(totals.tickets)}{capacity ? <small>/{lei(capacity)}</small> : null}</b><em className="up">{capacity ? `${num1((totals.tickets / capacity) * 100)}% din sală` : "fără capacitate"}</em><Spark values={cum(dayTickets)} color="#5FE0B5" /></div>
           {taxesKnown ? (
-            <div className="kpi"><span>Taxe datorate</span><b>{lei(rep.dueTotal)}<small>lei</small></b><em>{totals.gross ? `${num1((rep.dueTotal / totals.gross) * 100)}% din brut` : ""}</em></div>
+            <div className="kpi"><span>Taxe datorate</span><b>{lei(rep.dueTotal)}<small>lei</small></b><em>{rep.totals.gross ? `${num1((rep.dueTotal / rep.totals.gross) * 100)}% din brut` : ""}</em></div>
           ) : (
             <Link className="kpi" href={`/evenimente/${id}/declaratii`}><span>Taxe datorate</span><b>{rep.dueTotal ? lei(rep.dueTotal) : "—"}{rep.dueTotal ? <small>lei, parțial</small> : null}</b><em>{rep.gaps ? `${rep.gaps} declarații în pregătire` : "toate declarațiile calculate"}</em></Link>
           )}
-          <div className="kpi"><span>Net estimat</span><b>{net == null ? "—" : lei(net)}{net == null ? null : <small>lei</small>}</b><em>{net == null ? "după ce sunt gata toate declarațiile" : "după taxe și comisioane"}</em></div>
+          <div className="kpi"><span>Net estimat</span><b>{net == null ? "—" : lei(net)}{net == null ? null : <small>{unit(cur)}</small>}</b><em>{net == null ? "după ce sunt gata toate declarațiile" : "după taxe și comisioane"}</em></div>
           {dec.toRecover > 0 ? (
-            <Link className="kpi hot" href={`/evenimente/${id}/decont`}><span>De recuperat</span><b>{lei(dec.toRecover)}<small>lei</small></b><em className="dn">{dec.platforms.filter((p) => p.status === "diferenta").map((p) => p.name).join(", ")}, comision greșit</em></Link>
+            <Link className="kpi hot" href={`/evenimente/${id}/decont`}><span>De recuperat</span><b>{lei(dec.toRecover)}<small>{unit(cur)}</small></b><em className="dn">{currenciesOf(dec.toRecoverBy).some((c) => c !== cur) ? `${moneyList(dec.toRecoverBy)}, ` : ""}{dec.platforms.filter((p) => p.status === "diferenta").map((p) => p.name).join(", ")}, comision greșit</em></Link>
           ) : (
-            <Link className="kpi" href={`/evenimente/${id}/decont`}><span>De recuperat</span><b>0<small>lei</small></b><em>{dec.waiting ? `${dec.waiting} viramente așteptate` : "deconturi corecte"}</em></Link>
+            <Link className="kpi" href={`/evenimente/${id}/decont`}><span>De recuperat</span><b>0<small>{unit(cur)}</small></b><em>{dec.waiting ? `${dec.waiting} viramente așteptate` : "deconturi corecte"}</em></Link>
           )}
         </div>
 
@@ -174,7 +183,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           <div className="panel">
             <div className="ph2">
               <h3>Vânzări pe zile</h3>
-              <div className="r"><div className="seg"><Link href={q({ unit: undefined })} scroll={false} className={unit === "gross" ? "on" : undefined}>Lei</Link><Link href={q({ unit: "bilete" })} scroll={false} className={unit === "tickets" ? "on" : undefined}>Bilete</Link></div></div>
+              <div className="r"><div className="seg"><Link href={q({ unit: undefined })} scroll={false} className={unitSel === "gross" ? "on" : undefined}>{cur === "RON" ? "Lei" : cur}</Link><Link href={q({ unit: "bilete" })} scroll={false} className={unitSel === "tickets" ? "on" : undefined}>Bilete</Link></div></div>
             </div>
             {n ? (
               <svg id="bars" viewBox="0 0 900 230" preserveAspectRatio="none" role="img" aria-label="Vânzări zilnice pe platforme">
@@ -193,7 +202,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             ) : <p className="sub" style={{ padding: "40px 0" }}>Niciun raport cu vânzări pe zile în perioada aleasă.</p>}
             <div className="leg">
               {series.series.map((x) => <span key={x.pid}><i className="dot" style={{ background: pcolor(x.pid) }} />{pname(x.pid)}</span>)}
-              {n > 1 ? <span style={{ marginLeft: "auto" }}>Vârful: {dayMonth(series.days[peakIdx])}, {unit === "gross" ? `${lei(peakVal)} lei` : `${lei(peakVal)} bilete`}</span> : null}
+              {n > 1 ? <span style={{ marginLeft: "auto" }}>Vârful: {dayMonth(series.days[peakIdx])}, {unitSel === "gross" ? money(peakVal, cur) : `${lei(peakVal)} bilete`}</span> : null}
             </div>
           </div>
           <div className="panel hall">
@@ -235,7 +244,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             {cats.length ? (
               <div className="cats">
                 {cats.map((c) => (
-                  <div key={c.name}><span>{c.name} · {lei(c.price)} lei</span><b>{lei(c.sold)}/{lei(c.capacity)}</b><i style={{ ["--p" as string]: `${Math.min(100, Math.round((c.sold / Math.max(1, c.capacity)) * 100))}%` }} /></div>
+                  <div key={c.name}><span>{c.name} · {money(c.price, cur)}</span><b>{lei(c.sold)}/{lei(c.capacity)}</b><i style={{ ["--p" as string]: `${Math.min(100, Math.round((c.sold / Math.max(1, c.capacity)) * 100))}%` }} /></div>
                 ))}
               </div>
             ) : null}
@@ -249,7 +258,8 @@ export default async function Tablou({ params, searchParams }: { params: Promise
               <table className="dt">
                 <thead><tr><th>Platformă</th><th className="l">Sursă</th><th>Bilete</th><th className="s">Brut</th><th>Comision</th><th>Net</th><th>Pondere</th><th className="l">Stare</th></tr></thead>
                 <tbody>
-                  {rep.platforms.map((p) => {
+                  {plats.map((p) => {
+                    const other = currenciesOf(p.by).filter((c) => c !== cur);
                     const d = dec.platforms.find((x) => x.platformId === p.platformId);
                     const lr = lastRep[p.platformId];
                     const review = toReview.filter((r) => r.platform_id === p.platformId).length;
@@ -260,12 +270,12 @@ export default async function Tablou({ params, searchParams }: { params: Promise
                         <td><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</td>
                         <td className="l">{lr ? KIND[lr.source_kind] ?? lr.source_kind : "—"}{lr ? <span className="sub2">{dayMonth(lr.received_at)}</span> : null}</td>
                         <td>{lei(p.tickets)}</td>
-                        <td>{lei(p.gross)}</td>
+                        <td>{lei(p.gross)}{other.length ? <span className="sub2">{other.map((c) => money(p.by[c], c)).join(" + ")}</span> : null}</td>
                         <td style={bad ? { color: "var(--bad)" } : undefined}>{p.gross ? num1((p.commission / p.gross) * 100) : 0}%</td>
                         <td>{lei(p.gross - p.commission)}</td>
                         <td><span className="mini"><i style={{ width: `${share}%` }} /></span>{share}%</td>
                         <td className="l">
-                          {bad ? <span className="tag bad">{signed(d!.diff)} lei</span>
+                          {bad ? <span className="tag bad">{signed(d!.diff)} {unit(d!.currency)}</span>
                             : review ? <span className="tag warn">{review} de verificat</span>
                             : lr?.source_kind === "link" ? <span className="tag ok">sincronizat</span>
                             : <span className="tag ok">corect</span>}
@@ -304,9 +314,9 @@ export default async function Tablou({ params, searchParams }: { params: Promise
                     <tr key={l.id}>
                       <td className="l">{l.sold_on ? dayMonth(l.sold_on) : "—"}</td>
                       <td className="l"><i className="dot" style={{ background: pcolor(l.platform_id) }} />{pname(l.platform_id)}</td>
-                      <td className="l">{l.category ?? "—"}{l.unit_price ? ` · ${lei(l.unit_price)} lei` : ""}</td>
+                      <td className="l">{l.category ?? "—"}{l.unit_price ? ` · ${money(l.unit_price, l.currency)}` : ""}</td>
                       <td>{lei(l.tickets)}</td>
-                      <td>{lei(l.gross)} lei</td>
+                      <td>{money(l.gross, l.currency)}</td>
                       <td style={d?.status === "diferenta" ? { color: "var(--bad)" } : undefined}>{l.commission == null ? "—" : lei2(l.commission)}</td>
                       <td className="l">{l.file_path ?? `#${l.report_id}`}</td>
                       <td className="l">{l.status !== "confirmat" ? <span className="tag warn">de verificat</span> : unsure ? <span className="tag warn">nesigur</span> : <span className="tag ok">confirmat</span>}</td>
