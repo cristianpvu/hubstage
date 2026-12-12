@@ -162,3 +162,14 @@ test("termen în zile lucrătoare (CREDIDAM / UPFR: 5 zile lucrătoare de la eve
   assert.equal(dueFrom({ zile_lucratoare_dupa: 5 }, "2026-12-16T19:30:00"), "2026-12-23"); // miercuri → miercurea viitoare
   assert.equal(dueFrom({ zile_lucratoare_dupa: 1 }, "2026-12-18T19:30:00"), "2026-12-21"); // vineri → luni
 });
+
+test("regulile din coadă se reîncearcă tot mai rar: 1h, 2h, 4h, 8h, apoi zilnic", async () => {
+  const { retryAfterMs } = await import("../src/server/legal/autoverify.ts");
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 20].map((n) => retryAfterMs(n) / 3600_000), [1, 2, 4, 8, 16, 24, 24]);
+});
+
+test("termen trimestrial fără zi fixă (Crucea Roșie): ultima zi a trimestrului evenimentului", async () => {
+  const { dueFrom } = await import("../src/server/filings/plan.ts");
+  assert.equal(dueFrom({ periodicitate: "trimestrial" }, "2026-12-16T19:30:00"), "2026-12-31");
+  assert.equal(dueFrom({ periodicitate: "trimestrial" }, "2026-02-03"), "2026-03-31");
+});

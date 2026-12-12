@@ -12,6 +12,8 @@ const KIND: Record<ChangeKind, { label: string; tag: string }> = {
   regula_scoasa: { label: "scoasă din calcule", tag: "bad" },
   sincronizare_suspecta: { label: "text suspect", tag: "bad" },
   eroare: { label: "eroare", tag: "bad" },
+  gol_acoperire: { label: "gol de acoperire", tag: "bad" },
+  gol_inchis: { label: "gol acoperit", tag: "ok" },
 };
 
 const ago = (iso: string) => {

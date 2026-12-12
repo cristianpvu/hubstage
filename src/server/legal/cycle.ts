@@ -10,6 +10,7 @@ import { resolveRule } from "./rules.ts";
 import { recordChange } from "./changes.ts";
 import { refreshContacts } from "../contacts.ts";
 import { planFilings } from "../filings/plan.ts";
+import { checkCoverage } from "./coverage.ts";
 
 // Ciclul juridic, rulat periodic (timer systemd, vezi deploy/). Un singur ciclu odată (blocaj în bază). Pașii:
 //
@@ -19,7 +20,9 @@ import { planFilings } from "../filings/plan.ts";
 //   3. descoperire (o dată pe zi): acte noi relevante pe Portal → surse noi → reguli noi neverificate (discover.ts);
 //   4. verificare automată pentru tot ce e neverificat / de reverificat (autoverify.ts);
 //   5. audit final, în cod: fiecare regulă „verificat” trebuie să treacă resolveRule (citat literal în textul în
-//      vigoare, versiunea potrivită); dacă nu, iese din calcule și apare în jurnal.
+//      vigoare, versiunea potrivită); dacă nu, iese din calcule și apare în jurnal;
+//   6–7. contactele instituțiilor (zilnic) și depunerile evenimentelor active;
+//   8. harta acoperirii (coverage.ts): tot ce primește organizatorul trebuie să aibă sursă oficială la zi.
 //
 // Rezultatul fiecărui ciclu se păstrează (kv: legal.last_cycle) și se vede în /surse.
 
@@ -28,6 +31,7 @@ export type CycleSummary = {
   sync: SyncResult[]; amendments: { source: string; detail: string; rulesOut: string[] }[];
   discovery: DiscoverResult | { skipped: string }; verification: AutoVerifyResult[]; audit: { checked: number; removed: string[] };
   contacts?: { verified: number; total: number } | { skipped: string }; filings?: { events: number; ready: number };
+  coverage?: { items: number; gaps: number };
   error?: string;
 };
 
@@ -69,6 +73,10 @@ export async function runCycle(opts: { forceSync?: boolean; forceDiscovery?: boo
     let ready = 0;
     for (const { id } of active) ready += (await planFilings(id)).filter((f) => f.status === "pregatit").length;
     summary.filings = { events: active.length, ready };
+
+    // 8. Harta acoperirii: fiecare sumă, termen, aviz, depunere și adresă are o sursă oficială la zi? Golurile noi → jurnal.
+    const cov = checkCoverage();
+    summary.coverage = { items: cov.items.length, gaps: cov.gaps };
   } catch (e) {
     summary.ok = false;
     summary.error = e instanceof Error ? e.message : String(e);

@@ -323,6 +323,19 @@
       "presentation": {
         "declaratie": "upfr"
       }
+    },
+    {
+      "id": "crucea-rosie.termen",
+      "domain": "declaratii",
+      "label": "Termenul de virare a timbrului Crucii Roșii",
+      "kind": "termen",
+      "value": null,
+      "source_id": "legea-139-1995",
+      "source_ref": null,
+      "note": "Legea 139/1995: fondurile din timbrul Crucii Roșii se colectează și se virează periodic în contul Societății Naționale de Cruce Roșie (periodicitatea, nu o zi fixă).",
+      "presentation": {
+        "declaratie": "crucea-rosie"
+      }
     }
   ]
 }

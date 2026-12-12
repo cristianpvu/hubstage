@@ -46,7 +46,7 @@ const VALUE_SHAPE: Record<string, string> = {
   suma_fixa: '{"lei_per_bilet": număr}',
   termen: '{"zi": număr, "luna": "urmatoare" | "trimestru_urmator" | ...} — termenul de plată / depunere, cum îl scrie legea; ' +
     'dacă textul are o excepție pentru luna decembrie, adaugă "exceptie_decembrie": {"zi": număr, "luna": "ianuarie"}; ' +
-    'dacă termenul e în zile de la eveniment, {"zile_dupa": număr}; în zile lucrătoare, {"zile_lucratoare_dupa": număr}',
+    'dacă termenul e în zile de la eveniment, {"zile_dupa": număr}; în zile lucrătoare, {"zile_lucratoare_dupa": număr}; dacă textul dă doar periodicitatea virării, fără zi (ex. „virate trimestrial”), {"periodicitate": "trimestrial"}',
   cerinta: '{"obligatoriu": true} plus, dacă textul le dă, condițiile (ex. "capacitate_minima": număr)',
   prag: '{"valoare": număr, "unitate": "..."}',
 };
@@ -117,8 +117,10 @@ export async function autoVerifyRule(ruleId: string): Promise<AutoVerifyResult> 
     db.prepare("INSERT INTO rule_events (rule_id, actor, action, detail) VALUES (?, 'automat', ?, ?)").run(ruleId, action, detail);
   const queue = (reason: string, verification: unknown): AutoVerifyResult => {
     const versiune = r?.source_id ? (db.prepare("SELECT id FROM legal_source_versions WHERE source_id = ? AND is_current = 1").get(r.source_id) as { id: number } | undefined)?.id ?? null : null;
+    const prev = r?.verification ? (JSON.parse(r.verification) as { rezultat?: string; incercari?: number; versiune?: number | null }) : {};
+    const incercari = prev.rezultat === "in_coada" && prev.versiune === versiune ? (prev.incercari ?? 1) + 1 : 1;
     db.prepare("UPDATE rules SET status = CASE WHEN status = 'verificat' THEN status ELSE 'propus' END, verification = ?, updated_at = datetime('now') WHERE id = ?")
-      .run(JSON.stringify({ rezultat: "in_coada", motiv: reason, la: new Date().toISOString(), versiune, ...(verification as object) }), ruleId);
+      .run(JSON.stringify({ rezultat: "in_coada", motiv: reason, la: new Date().toISOString(), versiune, incercari, ...(verification as object) }), ruleId);
     event("in_coada", reason);
     return { ruleId, status: "in_coada", reason };
   };
@@ -176,11 +178,12 @@ export async function autoVerifyRule(ruleId: string): Promise<AutoVerifyResult> 
   return { ruleId, status: "verificat", reason: `${a.articol}${scope.length ? ` · doar ${scope.join(", ")}` : ""}` };
 }
 
-const RETRY_QUEUED_MS = 24 * 3600 * 1000;
+/** Pauza până la reîncercare: 1h, 2h, 4h, 8h, apoi o dată pe zi (două citiri AI pot să nu cadă de acord o dată, din întâmplare). */
+export const retryAfterMs = (incercari: number) => Math.min(24, 2 ** Math.max(0, incercari - 1)) * 3600 * 1000;
 
 /**
  * Regulile de verificat: toate cele neverificate și de reverificat; cele deja în coadă doar dacă sursa lor s-a schimbat
- * de la ultima încercare sau a trecut o zi (altfel ciclul orar ar cere aceleași citiri AI din nou, degeaba).
+ * de la ultima încercare sau a trecut pauza de reîncercare (altfel ciclul orar ar cere aceleași citiri AI din nou, degeaba).
  */
 export async function autoVerifyPending(opts: { includeQueued?: boolean } = {}): Promise<AutoVerifyResult[]> {
   const db = getDb();
@@ -191,9 +194,9 @@ export async function autoVerifyPending(opts: { includeQueued?: boolean } = {}):
   ).all() as { id: string; status: string; verification: string | null; current_version: number | null }[];
   const ids = rows.filter((r) => {
     if (r.status !== "propus" || opts.includeQueued) return true;
-    const v = r.verification ? (JSON.parse(r.verification) as { la?: string; versiune?: number | null }) : {};
+    const v = r.verification ? (JSON.parse(r.verification) as { la?: string; versiune?: number | null; incercari?: number }) : {};
     const sourceChanged = v.versiune == null || v.versiune !== r.current_version;
-    const old = !v.la || Date.now() - new Date(v.la).getTime() > RETRY_QUEUED_MS;
+    const old = !v.la || Date.now() - new Date(v.la).getTime() > retryAfterMs(v.incercari ?? 1) - 5 * 60_000;
     return sourceChanged || old;
   }).map((r) => r.id);
   const out: AutoVerifyResult[] = [];
