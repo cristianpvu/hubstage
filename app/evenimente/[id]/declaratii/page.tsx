@@ -111,7 +111,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
         </div>
 
         <div className="sec">
-          <h3>Toate declarațiile, în ordinea termenelor</h3>
+          <h3>Toate declarațiile, în ordinea termenelor <Link href={`/evenimente/${id}/simulator`} className="btn sm" style={{ marginLeft: 10, verticalAlign: 2 }}>Dacă se schimbă legea →</Link></h3>
           <span className="sub">
             {rep.lines.length} declarații · {lei(rep.totals.tickets)} bilete · {rep.fxGap || Object.keys(rep.totals.by).length > 1 ? moneyList(rep.totals.by) : money(rep.totals.gross)} încasați
             {rep.fx?.rates.length && !rep.fxGap ? ` (în lei: ${money(rep.totals.gross)}, la cursul BNR din ziua fiecărei vânzări)` : ""}

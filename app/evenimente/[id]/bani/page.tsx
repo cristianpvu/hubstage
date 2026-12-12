@@ -82,10 +82,11 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
             <div><span>Taxe și drepturi încă neplătite</span><b>{lei(Math.round(c.taxesDue))}{c.taxGaps ? "+" : ""}</b><Link href={`/evenimente/${id}/declaratii`} className="sub2">{c.taxGaps ? `încă ${c.taxGaps} în pregătire: suma poate crește` : "vezi declarațiile"}</Link></div>
             <div className="op">−</div>
             <div><span>Rezervă retururi ({m.rezerva_retur ?? 0}%)</span><b>{lei(Math.round(c.refundReserve))}</b></div>
+            {c.costsDue + c.artistDue > 0 ? <><div className="op">−</div><div><span>Costuri de plătit și artist</span><b>{lei(Math.round(c.costsDue + c.artistDue))}</b><Link href={`/evenimente/${id}/buget#costuri`} className="sub2">din Buget</Link></div></> : null}
             <div className="op">=</div>
             <div className="res"><span>Poți cheltui</span><b style={{ color: c.free >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(c.free))}</b></div>
           </div>
-          {c.free < 0 ? <p className="warnline">Ai în cont mai puțin decât datorezi deja statului și artiștilor. Nu cheltui din banii de bilete până nu vine următorul virament.</p> : null}
+          {c.free < 0 ? <p className="warnline">Ai în cont cu {lei(Math.round(-c.free))} lei mai puțin decât ai de plătit (taxe, furnizori, artist).{c.atPlatform > 0 ? ` Platformele îți datorează ${lei(Math.round(c.atPlatform))} lei${c.atPlatform >= -c.free ? ", destul ca să acoperi diferența când vin" : ""}: cere un avans sau o plată intermediară dacă plățile vin înaintea lor.` : ""}</p> : null}
         </div>
 
         {pc.daysLeft > 0 && pc.sold ? (

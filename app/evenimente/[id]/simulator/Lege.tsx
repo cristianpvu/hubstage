@@ -24,7 +24,7 @@ export function Lege({ event, sp }: { event: EventRow; sp: SP }) {
   const stampRelevant = Object.keys(def.overrides).some((k) => k.startsWith("timbru.muzical"));
   const changed = d.lines.filter((l) => l.now != null && l.then != null && Math.abs(l.now - l.then) > 0.5);
   const link = (o: Record<string, string | undefined>) => {
-    const u = new URLSearchParams({ mod: "lege" });
+    const u = new URLSearchParams();
     for (const [k, v] of Object.entries({ s: sid, ...o })) if (v) u.set(k, v);
     return `?${u}`;
   };

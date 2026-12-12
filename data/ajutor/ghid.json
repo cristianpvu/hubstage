@@ -2,89 +2,171 @@
   "_citeste": "Ghidul HubStage: sursa asistentului pentru întrebări despre platformă. Fiecare secțiune descrie o pagină sau un flux, așa cum funcționează în cod. Întrebările juridice nu se răspund de aici, ci din textele oficiale (asistentul juridic).",
   "sectiuni": [
     {
-      "id": "evenimente", "pagina": "/evenimente", "titlu": "Evenimente: toate la un loc",
+      "id": "evenimente",
+      "pagina": "/evenimente",
+      "titlu": "Evenimente: toate la un loc",
       "text": "Pagina Evenimente arată toate evenimentele tale. Sus vezi încasările din evenimentele viitoare, biletele vândute, termenele din următoarele 14 zile și banii de recuperat de la platforme. Banda Bani acum adună, pe toate evenimentele, ce ai în cont, ce stă la platforme, ce mai ai de încasat din rate, ce trebuie pus deoparte și cât poți cheltui. Jos, Comparația pe perioade arată perioada aleasă față de perioada anterioară de aceeași lungime, pe canale și pe evenimente. Apasă pe un eveniment ca să-i deschizi Tabloul.",
-      "intrebari": ["Ce înseamnă Bani acum?", "Cum compar luna asta cu luna trecută?"]
+      "intrebari": [
+        "Ce înseamnă Bani acum?",
+        "Cum compar luna asta cu luna trecută?"
+      ]
     },
     {
-      "id": "eveniment-nou", "pagina": "/evenimente/nou", "titlu": "Eveniment nou",
+      "id": "eveniment-nou",
+      "pagina": "/evenimente/nou",
+      "titlu": "Eveniment nou",
       "text": "Ca să adaugi un eveniment, lipește un email, un mesaj sau un brief, ori încarcă afișul sau contractul, apoi apasă Completează formularul. HubStage citește numele, data, ora, locul, orașul, capacitatea, categoriile cu prețuri și platformele. Lângă fiecare câmp completat scrie din text; ce scrie lipsă completezi tu, nu ghicim nimic. Formularul se adaptează: la intrare liberă nu cere prețuri, pentru un eveniment în altă țară cere țara și moneda. Lista Ce face HubStage pentru evenimentul ăsta arată declarațiile, avizele și depunerile care se aplică. După creare ajungi la ecranul Anunță pe toată lumea. Poți și redirecționa un email pe adresa ta de evenimente: devine o ciornă.",
-      "intrebari": ["Cum adaug un eveniment dintr-un email?", "Ce fac dacă un câmp apare lipsă?"]
+      "intrebari": [
+        "Cum adaug un eveniment dintr-un email?",
+        "Ce fac dacă un câmp apare lipsă?"
+      ]
     },
     {
-      "id": "anunta", "pagina": "/anunta", "titlu": "Anunță pe toată lumea",
+      "id": "anunta",
+      "pagina": "/anunta",
+      "titlu": "Anunță pe toată lumea",
       "text": "După ce creezi un eveniment, ecranul Anunță pe toată lumea are mesajele gata scrise pentru fiecare platformă de ticketing, pentru contabil, pentru sală și pentru parteneri. Le poți modifica, debifa sau completa cu adrese, apoi pleacă toate cu un singur buton, de la HubStage, în numele tău. Mesajul către platforme cere configurarea evenimentului, accesul la rapoarte, comisionul, termenul de plată și o persoană de contact. În modul demo nimic nu pleacă: mesajele se păstrează, marcate simulat.",
-      "intrebari": ["Cum anunț toate platformele deodată?"]
+      "intrebari": [
+        "Cum anunț toate platformele deodată?"
+      ]
     },
     {
-      "id": "tablou", "pagina": "/tablou", "titlu": "Tablou",
+      "id": "tablou",
+      "pagina": "/tablou",
+      "titlu": "Tablou",
       "text": "Tabloul e pagina principală a unui eveniment. Ritm față de țintă arată biletele vândute cumulat, prognoza până în ziua evenimentului, ținta și, ca reper, alt eveniment aliniat pe zile până la eveniment. Prognoza folosește forma vânzărilor evenimentelor încheiate, cu un interval și șansa de sold-out; fără evenimente încheiate, folosește ritmul ultimei săptămâni. Ținta și momentele de marketing (anunț line-up, campanii) le adaugi din Ținta și momentele de marketing; efectul fiecărui moment apare în Ce se vede în cifre. Mai jos: comparația pe perioade, categoriile cu data estimată de sold-out, ziua săptămânii, canalele pe ultimele 7 zile, vânzările pe zile, platformele, De rezolvat și Trimite raportul. Export CSV descarcă toate vânzările confirmate.",
-      "intrebari": ["Cum se calculează prognoza?", "Cum adaug un moment de marketing?"]
+      "intrebari": [
+        "Cum se calculează prognoza?",
+        "Cum adaug un moment de marketing?"
+      ]
     },
     {
-      "id": "partajare", "pagina": "/tablou", "titlu": "Trimite raportul (fără cont)",
+      "id": "partajare",
+      "pagina": "/tablou",
+      "titlu": "Trimite raportul (fără cont)",
       "text": "Din Tablou, secțiunea Trimite raportul dă trei linkuri live, care se deschid fără cont: pentru artiști și agenți (doar bilete, ritm și categorii, fără bani), pentru sponsori și sală (plus încasări și canale) și pentru co-promotori (plus banii: cont, platforme, taxe). Poți trimite raportul în fiecare luni pe email, alegând ce vede fiecare. Revocă toate linkurile face ca linkurile vechi să nu mai meargă.",
-      "intrebari": ["Cum îi trimit artistului vânzările fără să vadă banii?"]
+      "intrebari": [
+        "Cum îi trimit artistului vânzările fără să vadă banii?"
+      ]
     },
     {
-      "id": "bani", "pagina": "/bani", "titlu": "Bani",
+      "id": "bani",
+      "pagina": "/bani",
+      "titlu": "Bani",
       "text": "Pagina Bani răspunde la câți bani ai acum. Vânzarea nu înseamnă bani în cont: o parte stă la platforme până la decont, o parte e încă la cumpărători dacă vinzi în rate, iar comisioanele rămân la platforme. Poți cheltui = ce ai în cont minus taxele și drepturile încă neplătite minus rezerva pentru retururi. În cont înseamnă viramentele confirmate în Decont, avansurile din contract și vânzarea proprie. Prognoza contului arată soldul săptămână cu săptămână și avertizează dacă ajungi pe minus. Pe canale vezi cât ți se cuvine de la fiecare platformă, cât ai primit, cât stă la ea, câte zile îți ține banii în medie și termenul de plată din contract, pe care îl poți completa. Ratele proprii apar doar dacă le ai; ratele prin BNPL sau pe card sunt încasate integral.",
-      "intrebari": ["Ce înseamnă Poți cheltui?", "De ce am bani la platforme?", "Ce sunt ratele proprii?"]
+      "intrebari": [
+        "Ce înseamnă Poți cheltui?",
+        "De ce am bani la platforme?",
+        "Ce sunt ratele proprii?"
+      ]
     },
     {
-      "id": "rapoarte", "pagina": "/rapoarte", "titlu": "Rapoarte de vânzări",
+      "id": "buget",
+      "pagina": "/buget",
+      "titlu": "Buget",
+      "text": "Bugetul arată cât câștigi sau pierzi din eveniment, în trei coloane: acum (din ce s-a vândut), la eveniment (după prognoză) și la sală plină. Încasările de pe toate platformele, comisioanele, taxele și drepturile din Declarații și bugetele de reclamă din linkurile de tracking intră singure. Tu adaugi costurile (sală, producție, personal și securitate, asigurare, transport) și alte venituri (sponsori, granturi, bar), cu starea plătit sau de plătit. Deal-ul cu artistul poate fi onorariu fix, procent din încasările nete sau garanție ori procent, cel mai mare dintre ele. Pragul de rentabilitate se calculează pe datele reale și îți spune câte bilete mai trebuie și în câte zile, la ritmul actual. Decontul cu artistul arată încasările nete, cât i se cuvine, avansul și restul de plată, iar Decont (PDF) îl generează gata de semnat.",
+      "intrebari": [
+        "Cum aflu dacă ies pe profit?",
+        "Cum fac decontul cu artistul după concert?",
+        "Ce e un deal garanție sau procent?"
+      ]
+    },
+    {
+      "id": "rapoarte",
+      "pagina": "/rapoarte",
+      "titlu": "Rapoarte de vânzări",
       "text": "La Rapoarte încarci rapoartele platformelor: Excel, CSV, PDF, captură sau link public. Fișierele Excel și CSV se citesc direct, fără AI; PDF-urile și capturile le citește AI-ul, iar fiecare cifră transcrisă trebuie să apară în fișier. Un raport care nu se adună sau o categorie nouă apare la De verificat: alegi o dată potrivirea, iar HubStage ține minte pentru data viitoare. Doar rapoartele confirmate intră în Tablou, Bani și Declarații.",
-      "intrebari": ["Cum încarc un raport de la platformă?", "Ce fac cu un raport de verificat?"]
+      "intrebari": [
+        "Cum încarc un raport de la platformă?",
+        "Ce fac cu un raport de verificat?"
+      ]
     },
     {
-      "id": "canale", "pagina": "/canale", "titlu": "Canale de vânzare și brokerul de ticketing",
+      "id": "canale",
+      "pagina": "/canale",
+      "titlu": "Canale de vânzare și brokerul de ticketing",
       "text": "La Canale adaugi orice canal: o platformă din catalog, o platformă pe care o scrii tu sau vânzarea proprie (casa de bilete, site, la intrare, invitații). Pentru fiecare canal treci comisionul din contract și adresa de decontări. Vânzările fără raport le adaugi de mână sau prin șablonul CSV. Un singur mesaj către toate platformele cere rapoartele deodată. Brokerul trimite o singură cerere de ofertă mai multor platforme; compari ofertele (comision, taxa cumpărătorului, în câte zile plătesc) și oferta acceptată devine contractul evenimentului, cu PDF.",
-      "intrebari": ["Cum cer oferte de la mai multe platforme?", "Cum adaug o platformă care nu e în listă?"]
+      "intrebari": [
+        "Cum cer oferte de la mai multe platforme?",
+        "Cum adaug o platformă care nu e în listă?"
+      ]
     },
     {
-      "id": "marketing", "pagina": "/marketing", "titlu": "Marketing",
+      "id": "marketing",
+      "pagina": "/marketing",
+      "titlu": "Marketing",
       "text": "Marketing adună publicul tău din exporturile de cumpărători ale tuturor platformelor. Contactele se unesc după email, iar consimțământul dat o dată se păstrează. Segmentele filtrează după eveniment, platformă, oraș, categorie, sumă cheltuită și recență. Newsletterul pleacă doar către cei cu consimțământ și primește automat un link de tracking. Linkurile de tracking HubStage numără clicurile și trimit spre pagina de bilete a oricărei platforme, cu UTM-uri. În Pixeli treci o singură dată ID-urile GA4, Meta, TikTok și Google Ads; primești pașii pentru fiecare platformă și codul pentru site-ul tău. Atribuirea arată, pe sursă și campanie, clicuri, comenzi, venit, conversie și, dacă treci bugetul, ROAS și cost pe bilet.",
-      "intrebari": ["Cum import clienții de pe platforme?", "Ce e ROAS?", "Cum pun pixelul pe toate platformele?"]
+      "intrebari": [
+        "Cum import clienții de pe platforme?",
+        "Ce e ROAS?",
+        "Cum pun pixelul pe toate platformele?"
+      ]
     },
     {
-      "id": "declaratii", "pagina": "/declaratii", "titlu": "Declarații",
+      "id": "declaratii",
+      "pagina": "/declaratii",
+      "titlu": "Declarații",
       "text": "Declarațiile se calculează din vânzările confirmate de pe toate platformele, după tipul firmei (plătitor de TVA sau nu, din registrul ANAF) și tipul evenimentului. Fiecare sumă arată formula și sursa oficială: actul, articolul și citatul exact. O declarație care nu se poate calcula încă apare ca în pregătire: echipa HubStage o completează din sursa oficială și nu ai nimic de făcut. Calendarul arată termenele.",
-      "intrebari": ["De unde vin cotele?", "Ce înseamnă în pregătire?"]
+      "intrebari": [
+        "De unde vin cotele?",
+        "Ce înseamnă în pregătire?"
+      ]
     },
     {
-      "id": "depuneri", "pagina": "/depuneri", "titlu": "Depuneri",
+      "id": "depuneri",
+      "pagina": "/depuneri",
+      "titlu": "Depuneri",
       "text": "Depuneri pregătește tot ce trebuie trimis: rapoartele către organismele de drepturi, declarațiile locale și plățile. Documentele se completează din vânzări și din reguli, iar destinatarii sunt luați de pe paginile oficiale ale instituțiilor. Tu doar aprobi. În modul demo trimiterea, semnătura și plata sunt simulate.",
-      "intrebari": ["Cum trimit raportul la UCMR-ADA?"]
+      "intrebari": [
+        "Cum trimit raportul la UCMR-ADA?"
+      ]
     },
     {
-      "id": "decont", "pagina": "/decont", "titlu": "Decont",
+      "id": "decont",
+      "pagina": "/decont",
+      "titlu": "Decont",
       "text": "Decontul compară, pentru fiecare virament, ce trebuia să primești (brut minus comisionul din contract) cu ce ai primit. Dacă o platformă a reținut mai mult, diferența apare la De recuperat, iar mailul de reclamație e gata scris. Fără comisionul din contract nu se poate verifica, așa că îl treci la Canale.",
-      "intrebari": ["Cum recuperez banii reținuți în plus?"]
+      "intrebari": [
+        "Cum recuperez banii reținuți în plus?"
+      ]
     },
     {
-      "id": "simulator", "pagina": "/simulator", "titlu": "Simulator",
-      "text": "Simulatorul are două moduri. Prag de rentabilitate: alegi deal-ul cu artistul (onorariu fix, procent din încasările nete sau fix vs procent), costurile, prețul, capacitatea și comisionul; vezi câte bilete îți trebuie ca să ieși pe zero, punctul de unde artistul trece pe procent și scenariile la 50, 70, 85 și 100% din sală. Dacă se schimbă legea: alegi un scenariu (de exemplu proiectul PL-x 607/2026 pentru timbrul muzical) sau îți faci unul propriu, și vezi diferența pe fiecare declarație, pe bilet și pe toate evenimentele. Scenariile nu schimbă declarațiile reale. Exportă pentru memoriu tipărește pagina.",
-      "intrebari": ["Cât economisesc dacă trece PL-x 607?", "Ce e un deal fix vs procent?"]
+      "id": "simulator",
+      "pagina": "/simulator",
+      "titlu": "Dacă se schimbă legea",
+      "text": "Dacă se schimbă legea se deschide din Declarații sau din Buget. Alegi un scenariu (de exemplu proiectul PL-x 607/2026, care face timbrul muzical sumă fixă pe bilet, sau TVA de 9%) ori îți faci unul propriu, cu cotele tale, și vezi diferența pe fiecare declarație, pe bilet și pe toate evenimentele tale. Abonamentele se recunosc după nume și le poți bifa. Scenariile nu schimbă declarațiile reale: acolo se aplică doar legea în vigoare. Linkul paginii păstrează scenariul, iar Exportă pentru memoriu o tipărește pe o pagină.",
+      "intrebari": [
+        "Cât economisesc dacă trece PL-x 607?",
+        "Cum fac un scenariu propriu?"
+      ]
     },
     {
-      "id": "artisti", "pagina": "/artisti", "titlu": "Artiști",
+      "id": "artisti",
+      "pagina": "/artisti",
+      "titlu": "Artiști",
       "text": "Artiști arată cât primesc creatorii muzicii din eveniment, prin organismele de gestiune colectivă (compozitori și textieri, artiști interpreți, producători de fonograme), din vânzările de pe toate platformele, cu termenul și starea raportului.",
-      "intrebari": ["Cât primesc artiștii din biletele mele?"]
+      "intrebari": [
+        "Cât primesc artiștii din biletele mele?"
+      ]
     },
     {
-      "id": "international", "pagina": "/international", "titlu": "Internațional",
+      "id": "international",
+      "pagina": "/international",
+      "titlu": "Internațional",
       "text": "Internațional e pentru evenimentele din altă țară și pentru artiștii străini. Alegi țara evenimentului și vezi obligațiile acelei țări, cu sursa oficială și starea lor. Pentru artiștii străini treci țara de rezidență, onorariul, moneda și dacă ai certificatul de rezidență fiscală; HubStage calculează impozitul reținut la sursă la cursul BNR din ziua plății și pregătește declarația. Pregătește acum pornește completarea obligațiilor unei țări din sursele ei oficiale.",
-      "intrebari": ["Ce trebuie să fac pentru un artist străin?", "Fac un eveniment în Ungaria, ce se schimbă?"]
+      "intrebari": [
+        "Ce trebuie să fac pentru un artist străin?",
+        "Fac un eveniment în Ungaria, ce se schimbă?"
+      ]
     },
     {
-      "id": "chitanta", "pagina": "/chitanta", "titlu": "Chitanța pentru fani",
-      "text": "Chitanța arată unde merg banii dintr-un bilet: taxe, drepturi, comisionul platformei și ce rămâne pentru artiști, sală și producție. Când toate cotele sunt confirmate pe textul oficial, primești un link public pe care îl poți da fanilor.",
-      "intrebari": ["Cum le arăt fanilor unde merg banii din bilet?"]
-    },
-    {
-      "id": "avize", "pagina": "/avize", "titlu": "Avize",
+      "id": "avize",
+      "pagina": "/avize",
+      "titlu": "Avize",
       "text": "Avize listează autorizațiile de care are nevoie evenimentul, după tipul lui, locație și dacă e în aer liber, cu instituția și termenul.",
-      "intrebari": ["De ce avize am nevoie?"]
+      "intrebari": [
+        "De ce avize am nevoie?"
+      ]
     }
   ]
 }

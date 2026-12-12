@@ -12,16 +12,14 @@ export type EventPill = { id: string; name: string; meta: string; badges?: { dec
 // Meniul unui eveniment; „Surse” apare doar acolo (și pe pagina Surse generală). „Avize” e ecranul nou față de prototip; restul sunt cele din design.
 const TABS = [
   // vânzări și bani
-  ["tablou", "Tablou"], ["bani", "Bani"], ["rapoarte", "Rapoarte"], ["canale", "Canale"], ["decont", "Decont"],
+  ["tablou", "Tablou"], ["bani", "Bani"], ["buget", "Buget"], ["rapoarte", "Rapoarte"], ["canale", "Canale"], ["decont", "Decont"],
   // public
   ["marketing", "Marketing"],
   // obligații
   ["declaratii", "Declarații"], ["depuneri", "Depuneri"], ["artisti", "Artiști"], ["avize", "Avize"], ["international", "Internațional"],
-  // instrumente
-  ["simulator", "Simulator"], ["chitanta", "Chitanță"],
 ] as const;
 // Unde începe un grup nou în meniu (separator vizual).
-const GROUP_START = new Set(["marketing", "declaratii", "simulator"]);
+const GROUP_START = new Set(["marketing", "declaratii"]);
 
 export function Logo() {
   return (

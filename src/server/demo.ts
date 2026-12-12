@@ -23,6 +23,8 @@ type DemoEvent = {
   pendingPlatforms?: string[]; reviewLast?: string;
   /** Momente de marketing (pe graficul de ritm din Tablou) și ținta organizatorului. */
   momente?: { data: string; eticheta: string }[]; tinta?: { bilete?: number; lei?: number };
+  /** Bugetul demo (Buget): deal-ul cu artistul, costurile și alte venituri. Fictiv. */
+  buget?: { deal: { tip: "fix" | "procent" | "versus"; garantie: number; procent: number; avans: number; artist?: string }; costuri: { id: string; categorie: string; nume: string; suma: number; platit: boolean }[]; venituri: { id: string; nume: string; suma: number; incasat: boolean }[] };
   /** Abonamente vândute în rate (câte planuri), pentru ecranul Bani. */
   installments?: number;
   /** Sala cu loc numerotat: categoriile sunt zonele ei, cu prețul de aici și locurile din hartă. */
@@ -81,6 +83,16 @@ const EVENTS: DemoEvent[] = [
       { platform: "roticket", tickets: 380, retained: 6, kind: "captura" },
     ],
     from: "2026-11-20", to: "2026-12-12", peak: "2026-11-27",
+    buget: {
+      deal: { tip: "fix", garantie: 420000, procent: 0, avans: 150000, artist: "Line-up 18 trupe (demo)" },
+      costuri: [
+        { id: "j1", categorie: "Sală", nume: "Teren și autorizări", suma: 60000, platit: true },
+        { id: "j2", categorie: "Producție (sunet, lumini, scenă)", nume: "2 scene, sunet, lumini", suma: 310000, platit: false },
+        { id: "j3", categorie: "Personal și securitate", nume: "Pază, prim-ajutor, voluntari", suma: 95000, platit: false },
+        { id: "j4", categorie: "Asigurare", nume: "Anulare din cauza vremii", suma: 22000, platit: true },
+      ],
+      venituri: [{ id: "w1", nume: "Grant cultural (demo)", suma: 120000, incasat: false }, { id: "w2", nume: "Sponsori (demo)", suma: 90000, incasat: true }],
+    },
     installments: 140, momente: [{ data: "2026-11-26", eticheta: "Anunț line-up" }], tinta: { bilete: 10000, lei: 2200000 },
   },
   {
@@ -113,6 +125,17 @@ const EVENTS: DemoEvent[] = [
       { platform: "entertix", tickets: 1250, retained: 7.2, kind: "xls" },
     ],
     from: "2026-11-01", to: "2026-12-12", peak: "2026-11-15",
+    buget: {
+      deal: { tip: "versus", garantie: 90000, procent: 55, avans: 45000, artist: "Artist principal (demo)" },
+      costuri: [
+        { id: "d1", categorie: "Sală", nume: "Chirie pavilion", suma: 85000, platit: true },
+        { id: "d2", categorie: "Producție (sunet, lumini, scenă)", nume: "Sunet, lumini, LED", suma: 120000, platit: false },
+        { id: "d3", categorie: "Personal și securitate", nume: "Pază și acces", suma: 38000, platit: false },
+        { id: "d4", categorie: "Asigurare", nume: "Răspundere civilă eveniment", suma: 6500, platit: true },
+        { id: "d5", categorie: "Transport și cazare artiști", nume: "Zboruri și hotel", suma: 14000, platit: false },
+      ],
+      venituri: [{ id: "v1", nume: "Sponsor principal (demo)", suma: 40000, incasat: true }, { id: "v2", nume: "Bar și garderobă (estimat)", suma: 35000, incasat: false }],
+    },
     installments: 90, momente: [{ data: "2026-11-14", eticheta: "Anunț headliner" }, { data: "2026-12-01", eticheta: "Early bird aproape gata" }],
   },
   {
@@ -237,7 +260,7 @@ export function seedDemo(db: DatabaseSync) {
     if (v) e.capacity = e.categories.reduce((a, c) => a + c.capacity, 0);
     const meta = {
       demo: true, demoVersion: DEMO_VERSION, status: e.status, poster: e.poster, tagline: e.tagline,
-      categories: e.categories, ...(e.momente ? { momente: e.momente } : {}), ...(e.tinta ? { tinta: e.tinta } : {}),
+      categories: e.categories, ...(e.momente ? { momente: e.momente } : {}), ...(e.buget ? { buget: e.buget } : {}), ...(e.tinta ? { tinta: e.tinta } : {}),
       // Adresele demo sunt pe domeniul rezervat .example: nu ajung la nimeni.
       contracts: Object.fromEntries(Object.entries(e.contracts).map(([pid, c]) => [pid, { ...c, email: `decontari@${pid}.example`, plata_zile: PAYOUT_DAYS[pid] ?? 14 }])),
       ...(e.kind === "festival" || e.capacity >= 10000 ? { rezerva_retur: 2 } : {}),

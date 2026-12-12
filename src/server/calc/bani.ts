@@ -5,6 +5,7 @@ import { decont } from "./decont.ts";
 import { deadlineFor } from "./termene.ts";
 import { metaOf } from "./sales.ts";
 import { convert } from "../fx.ts";
+import { artistPay, budgetOf } from "./buget.ts";
 
 // Bani: câți bani are organizatorul ACUM și câți poate cheltui. Vânzarea nu înseamnă bani în cont: o parte stă la
 // platforme până la decont, o parte e încă la cumpărători (rate), iar din ce a intrat o parte nu e a lui (taxe,
@@ -70,6 +71,8 @@ export type CashFlowWeek = { week: string; inflow: number; outflow: number; bala
 export type Cash = {
   sold: number; collected: number; outstanding: number; commission: number; atPlatform: number; inBank: number;
   taxesDue: number; taxesPaid: number; refundReserve: number; setAside: number; free: number;
+  /** Din Buget: costurile încă neplătite și ce mai ai de dat artistului (după deal, minus avans). */
+  costsDue: number; artistDue: number;
   channels: ChannelCash[]; rates: Rates; flow: CashFlowWeek[]; minBalance: { week: string; balance: number } | null;
   missingTerms: string[];
   /** Declarații care încă nu se pot calcula: „poți cheltui” e atunci o limită de sus. */
@@ -130,7 +133,10 @@ export function cash(e: EventRow, now: string): Cash {
   ).get(e.id) as { s: number }).s);
   const taxesDue = r2(Math.max(0, rep.dueTotal - taxesPaid));
   const refundReserve = r2((collected * (m.rezerva_retur ?? 0)) / 100);
-  const setAside = r2(taxesDue + refundReserve);
+  const b = budgetOf(e);
+  const costsDue = r2(b.costuri.filter((x) => !x.platit).reduce((a, x) => a + x.suma, 0));
+  const artistDue = r2(Math.max(0, artistPay(b.deal, sold - commission - rep.dueTotal) - b.deal.avans));
+  const setAside = r2(taxesDue + refundReserve + costsDue + artistDue);
   const free = r2(inBank - setAside);
 
   // Prognoza: intrări (viramente programate, decontul final, rate de încasat) și ieșiri (taxe la termen), pe săptămâni.
@@ -163,7 +169,7 @@ export function cash(e: EventRow, now: string): Cash {
   }
   const minW = flow.reduce<CashFlowWeek | null>((a, f) => (!a || f.balance < a.balance ? f : a), null);
   return {
-    sold, collected, outstanding, commission, atPlatform, inBank, taxesDue, taxesPaid, refundReserve, setAside, free,
+    sold, collected, outstanding, commission, atPlatform, inBank, taxesDue, taxesPaid, refundReserve, setAside, free, costsDue, artistDue,
     channels, rates: rt, flow, minBalance: minW ? { week: minW.week, balance: minW.balance } : null, missingTerms, taxGaps: rep.gaps,
   };
 }
