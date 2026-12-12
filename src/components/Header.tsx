@@ -53,8 +53,7 @@ export async function Header({ event, active }: { event?: EventPill; active?: st
           current={event ? { id: event.id, name: event.name, meta: event.meta } : undefined}
           section={event && active && active !== "surse" ? active : undefined}
           events={listEvents().map((e) => ({
-            id: e.id, name: e.name, accent: e.accent,
-            where: [e.venue, e.city].filter(Boolean).join(", "),
+            id: e.id, name: e.name,
             when: `${shortDate(e.starts_at)}${e.starts_at.slice(0, 4) !== today().slice(0, 4) ? ` ${e.starts_at.slice(0, 4)}` : ""}`,
             past: e.starts_at.slice(0, 10) < today(),
           }))}
