@@ -30,3 +30,6 @@
 .pg-evenimente .new span{font-size:12.5px;max-width:28ch}
 .pg-evenimente .sw2{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .pg-evenimente .view{display:inline-flex}
+.pg-evenimente .toolbar .search{height:34px;box-sizing:border-box}
+.pg-evenimente .search input{width:200px}
+.pg-evenimente [hidden]{display:none!important}

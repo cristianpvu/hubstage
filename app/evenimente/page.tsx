@@ -10,6 +10,7 @@ import { metaOf } from "@/server/calc/sales";
 import { getDb } from "@/server/db";
 import { today } from "@/server/legal/rules";
 import { dateRo, daysBetween, dayMonth, lei } from "@/components/format";
+import { LiveSearch } from "./LiveSearch";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ function summary(e: EventRow) {
   return { e, rep, dec, reviews, alerts: dec.diffs + reviews, meta: metaOf(e) };
 }
 
-export default async function Evenimente({ searchParams }: { searchParams: Promise<{ f?: string; q?: string; v?: string }> }) {
+export default async function Evenimente({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
   const sp = await searchParams;
   const now = today();
   const events = listEvents();
@@ -33,10 +34,8 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
   const past = events.filter((e) => e.starts_at.slice(0, 10) < now).reverse();
   const drafts = upcoming.filter((e) => metaOf(e).status === "ciorna");
   const f = sp.f === "trecute" || sp.f === "toate" || sp.f === "ciorne" ? sp.f : "viitoare";
-  const q = (sp.q ?? "").trim().toLowerCase();
   const pool = f === "trecute" ? past : f === "toate" ? [...upcoming, ...past] : f === "ciorne" ? drafts : upcoming;
-  const shown = pool.filter((e) => !q || [e.name, e.venue, e.city].some((x) => x?.toLowerCase().includes(q))).map(summary);
-  const list = sp.v === "lista";
+  const shown = pool.map(summary);
 
   const up = upcoming.map(summary);
   const gross = up.reduce((a, s) => a + s.rep.totals.gross, 0);
@@ -53,7 +52,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
 
   const link = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    const m = { f: f === "viitoare" ? undefined : f, q: sp.q, v: list ? "lista" : undefined, ...o };
+    const m = { f: f === "viitoare" ? undefined : f, ...o };
     for (const [k, v] of Object.entries(m)) if (v) u.set(k, v);
     return `/evenimente${u.size ? `?${u}` : ""}`;
   };
@@ -76,15 +75,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
             <Link href={link({ f: "toate" })} className={f === "toate" ? "on" : undefined}>Toate</Link>
           </div>
           <span className="sp" />
-          <form className="search" action="/evenimente" role="search">
-            {f !== "viitoare" ? <input type="hidden" name="f" value={f} /> : null}
-            {list ? <input type="hidden" name="v" value="lista" /> : null}
-            <input name="q" defaultValue={sp.q ?? ""} placeholder="Caută eveniment" aria-label="Caută eveniment" />
-          </form>
-          <div className="seg view">
-            <Link href={link({ v: undefined })} className={!list ? "on" : undefined}>Carduri</Link>
-            <Link href={link({ v: "lista" })} className={list ? "on" : undefined}>Listă</Link>
-          </div>
+          <LiveSearch initial={sp.q ?? ""} />
           <Link className="btn" href="/evenimente/nou">Adaugă eveniment</Link>
         </div>
 
@@ -99,84 +90,40 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           <div className={`kpi${recover > 0 ? " hot" : ""}`}><span>De recuperat de la platforme</span><b>{lei(recover)}<small>lei</small></b><em className={recover > 0 ? "dn" : undefined}>{recover > 0 ? `${diffCount} ${diffCount === 1 ? "diferență" : "diferențe"} la ${diffEvents.length} ${diffEvents.length === 1 ? "eveniment" : "evenimente"}` : "deconturi corecte"}</em></div>
         </div>
 
-        {!list ? (
-          <div className="grid">
-            {shown.map((s) => {
-              const sold = s.e.capacity ? Math.round((s.rep.totals.tickets / s.e.capacity) * 100) : 0;
-              const st = STATUS[s.meta.status ?? "vanzare"] ?? STATUS.vanzare;
-              return (
-                <Link key={s.e.id} className="ec" href={`/evenimente/${s.e.id}/tablou`} style={{ ["--accent" as string]: s.e.accent }}>
-                  <div className="th"><Poster event={s.e} /><div className="st"><span className={`tag ${st[0]}`}>{st[1]}</span></div></div>
-                  <div className="bd">
-                    <h3><i />{s.e.name}</h3>
-                    <div className="mt">{[s.e.venue, s.e.city].filter(Boolean).join(", ")} · {dateRo(s.e.starts_at)}</div>
-                    <div className="bar" aria-label={`${sold}% vândut`}><i style={{ width: `${Math.min(100, sold)}%` }} /></div>
-                    <div className="nums">
-                      <div><span>Vândut</span><b>{s.e.capacity ? `${sold}%` : "—"}</b></div>
-                      <div><span>Bilete</span><b>{lei(s.rep.totals.tickets)}</b></div>
-                      <div><span>Brut, lei</span><b>{lei(s.rep.totals.gross)}</b></div>
-                    </div>
+        <div className="grid" id="grid">
+          {shown.map((s) => {
+            const sold = s.e.capacity ? Math.round((s.rep.totals.tickets / s.e.capacity) * 100) : 0;
+            const st = STATUS[s.meta.status ?? "vanzare"] ?? STATUS.vanzare;
+            return (
+              <Link key={s.e.id} className="ec" href={`/evenimente/${s.e.id}/tablou`} style={{ ["--accent" as string]: s.e.accent }} data-q={[s.e.name, s.e.venue, s.e.city].filter(Boolean).join(" ")}>
+                <div className="th"><Poster event={s.e} /><div className="st"><span className={`tag ${st[0]}`}>{st[1]}</span></div></div>
+                <div className="bd">
+                  <h3><i />{s.e.name}</h3>
+                  <div className="mt">{[s.e.venue, s.e.city].filter(Boolean).join(", ")} · {dateRo(s.e.starts_at)}</div>
+                  <div className="bar" aria-label={`${sold}% vândut`}><i style={{ width: `${Math.min(100, sold)}%` }} /></div>
+                  <div className="nums">
+                    <div><span>Vândut</span><b>{s.e.capacity ? `${sold}%` : "—"}</b></div>
+                    <div><span>Bilete</span><b>{lei(s.rep.totals.tickets)}</b></div>
+                    <div><span>Brut, lei</span><b>{lei(s.rep.totals.gross)}</b></div>
                   </div>
-                  <div className="ft">
-                    <span className="pl">
-                      {s.rep.platforms.map((p) => <i key={p.platformId} style={{ background: p.color ?? "var(--accent)" }} />)}
-                      <span style={{ marginLeft: 6 }}>{s.rep.platforms.length ? `${s.rep.platforms.length} ${s.rep.platforms.length === 1 ? "platformă" : "platforme"}` : "niciun raport încă"}</span>
-                    </span>
-                    {s.alerts ? <span className="tag bad">{s.alerts} {s.alerts > 1 ? "probleme" : "problemă"}</span> : <span className="tag">la zi</span>}
-                  </div>
-                </Link>
-              );
-            })}
-            {f !== "trecute" ? (
-              <Link className="new" href="/evenimente/nou"><span className="plus">+</span><b>Adaugă eveniment</b><span>Încarcă afișul. Completăm noi datele și culoarea.</span></Link>
-            ) : null}
-          </div>
-        ) : (
-          <div className="panel" style={{ marginBottom: 24 }}>
-            <div className="ph2"><h3>{f === "trecute" ? "Trecute" : f === "toate" ? "Toate evenimentele" : "Viitoare"}</h3></div>
-            <EventTable rows={shown} />
-          </div>
-        )}
-        {!shown.length ? <p className="sub" style={{ marginBottom: 24 }}>Niciun eveniment nu se potrivește căutării.</p> : null}
-
-        {f === "viitoare" && past.length ? (
-          <div className="panel">
-            <div className="ph2"><h3>Trecute</h3></div>
-            <EventTable rows={past.slice(0, 6).map(summary)} />
-            <div className="pager"><span>{Math.min(6, past.length)} din {past.length} evenimente trecute</span>{past.length > 6 ? <Link href={link({ f: "trecute", v: "lista" })} className="chip">Vezi toate</Link> : null}</div>
-          </div>
-        ) : null}
+                </div>
+                <div className="ft">
+                  <span className="pl">
+                    {s.rep.platforms.map((p) => <i key={p.platformId} style={{ background: p.color ?? "var(--accent)" }} />)}
+                    <span style={{ marginLeft: 6 }}>{s.rep.platforms.length ? `${s.rep.platforms.length} ${s.rep.platforms.length === 1 ? "platformă" : "platforme"}` : "niciun raport încă"}</span>
+                  </span>
+                  {s.alerts ? <span className="tag bad">{s.alerts} {s.alerts > 1 ? "probleme" : "problemă"}</span> : <span className="tag">la zi</span>}
+                </div>
+              </Link>
+            );
+          })}
+          {f !== "trecute" ? (
+            <Link className="new" href="/evenimente/nou"><span className="plus">+</span><b>Adaugă eveniment</b><span>Încarcă afișul. Ne ocupăm noi de rest.</span></Link>
+          ) : null}
+        </div>
+        <p className="sub" id="grid-empty" hidden={shown.length > 0} style={{ marginTop: 8 }}>Niciun eveniment nu se potrivește filtrelor.</p>
       </div>
     </>
   );
 }
 
-function EventTable({ rows }: { rows: ReturnType<typeof summary>[] }) {
-  return (
-    <div className="scroll">
-      <table className="dt">
-        <thead><tr><th className="l">Eveniment</th><th className="l s">Data</th><th className="l">Sală</th><th>Bilete</th><th>Ocupare</th><th>Brut</th><th>Taxe</th><th>Net</th><th className="l">Stare</th></tr></thead>
-        <tbody>
-          {rows.map((s) => {
-            const occ = s.e.capacity ? Math.round((s.rep.totals.tickets / s.e.capacity) * 100) : 0;
-            const known = s.rep.gaps === 0;
-            const st = s.dec.waiting || s.dec.diffs ? STATUS.decont_deschis : STATUS[s.meta.status ?? "vanzare"] ?? STATUS.vanzare;
-            return (
-              <tr key={s.e.id}>
-                <td><Link href={`/evenimente/${s.e.id}/tablou`}><i className="sw2" style={{ background: s.e.accent }} />{s.e.name}</Link></td>
-                <td className="l">{dayMonth(s.e.starts_at)}</td>
-                <td className="l">{[s.e.venue, s.e.city].filter(Boolean).join(", ")}</td>
-                <td>{lei(s.rep.totals.tickets)}</td>
-                <td><span className="mini"><i style={{ width: `${Math.min(100, occ)}%`, background: s.e.accent }} /></span>{occ}%</td>
-                <td>{lei(s.rep.totals.gross)}</td>
-                <td title={known ? undefined : "așteaptă reguli verificate"}>{known ? lei(s.rep.dueTotal) : "—"}</td>
-                <td>{known ? lei(s.rep.totals.gross - s.rep.dueTotal - s.rep.totals.commission) : "—"}</td>
-                <td className="l"><span className={`tag ${st[0]}`}>{st[1]}</span></td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
