@@ -19,6 +19,8 @@ export type Institution = {
   /** „pagina_contact”: competența instituției vine din lege (ex. direcția de taxe locale, Codul fiscal), deci adresa e
    *  emailul oficial de pe pagina ei de contact; se alege în cod, fără AI, după `prefera` (începutul adresei). */
   metoda?: "ai" | "pagina_contact"; prefera?: string[]; domenii_email?: string[];
+  /** Adresă indicată de echipă: se acceptă doar dacă apare literal pe pagina oficială dată (domeniul instituției). */
+  adresa_echipa?: { email: string; pagina: string };
 };
 
 const read = (f: string) => JSON.parse(readFileSync(path.resolve("data/institutii", f), "utf8"));
@@ -35,10 +37,17 @@ const Found = z.object({
 const DEPUNERE = /depun|transmit|trimi|înregistr|inregistr|registratur|avizar|autorizar|declara|cereri|solicit|documenta|corespondență|corespondenta/i;
 const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
-async function pageText(url: string): Promise<{ text: string; links: { url: string; label: string }[] }> {
+export async function pageText(url: string): Promise<{ text: string; links: { url: string; label: string }[] }> {
   const res = await politeFetch(url, {}, 30_000, 2);
   if (!res.ok) throw new Error(`HTTP ${res.status} la ${url}`);
-  const html = await res.text();
+  const html = (await res.text())
+    // adresa doar în link („mailto:ada&#64;...”): o punem și în text, lângă eticheta linkului (entitățile se decodează mai jos)
+    .replace(/<a\s[^>]*href="mailto:([^"?]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, (_m, addr: string, label: string) => ` ${label} ${addr} `)
+    // Cloudflare ascunde adresele: data-cfemail = cheie + octeți XOR cu cheia
+    .replace(/<[^>]*data-cfemail="([0-9a-f]+)"[^>]*>[\s\S]*?<\/[a-z]+>/gi, (_m, hex: string) => {
+      const key = parseInt(hex.slice(0, 2), 16);
+      return ` ${(hex.slice(2).match(/../g) ?? []).map((h) => String.fromCharCode(parseInt(h, 16) ^ key)).join("")} `;
+    });
   const links = [...html.matchAll(/<a\s[^>]*href="([^"#]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
     .map((m) => ({ url: new URL(m[1], url).toString(), label: htmlToText(m[2]).replace(/\s+/g, " ").trim() }));
   // emailurile ascunse anti-spam („[at]”) le aducem la forma normală, ca să le putem verifica literal
@@ -79,6 +88,17 @@ export async function refreshContact(inst: Institution): Promise<{ id: string; s
       .run(inst.id, inst.scop, status === "verificat" ? f!.email : null, f?.pagina ?? null, status === "verificat" ? f!.citat : null, status, detail);
     return { id: inst.id, status, email: status === "verificat" ? f!.email : undefined, detail };
   };
+  if (inst.adresa_echipa) {
+    const { email, pagina } = inst.adresa_echipa;
+    const host = new URL(pagina).hostname;
+    if (!(host === inst.domeniu || host.endsWith(`.${inst.domeniu}`))) return save("negasit", `pagina ${host} nu e pe domeniul oficial ${inst.domeniu}`);
+    let text: string;
+    try { text = (await pageText(pagina)).text; } catch (e) { return save("eroare", e instanceof Error ? e.message : String(e)); }
+    const at = text.toLowerCase().indexOf(email.toLowerCase());
+    if (at < 0) return save("negasit", `adresa indicată de echipă (${email}) nu mai apare pe ${pagina}`);
+    const citat = text.slice(Math.max(0, at - 120), at + email.length + 40).trim();
+    return save("verificat", `indicată de echipă, regăsită literal pe ${pagina}`, { gasit: true, email: email.toLowerCase(), pagina, citat } as z.infer<typeof Found>);
+  }
   if (inst.metoda !== "pagina_contact" && !aiAvailable()) return save("eroare", "AI oprit");
 
   const pages = new Map<string, string>();
@@ -156,9 +176,9 @@ export async function refreshContacts(ids?: string[]) {
 export function contactFor(tip: string, county: string | null, locality?: string | null) {
   const db = getDb();
   const inst = institutions().find((i) => i.tip === tip && (i.judete.includes("*") || (county && i.judete.includes(county))) && (!i.localitati || (locality && i.localitati.includes(locality))));
-  if (!inst) return { inst: null, contact: null, gap: `nu avem încă instituția ${tip} pentru ${locality ?? county ?? "localitatea evenimentului"}` };
+  if (!inst) return { inst: null, contact: null, gap: "adresa instituției competente: o completăm noi, nu ai nimic de făcut" };
   const contact = db.prepare("SELECT * FROM institution_contacts WHERE institution_id = ? AND scop = ?").get(inst.id, inst.scop) as
     { email: string | null; page_url: string | null; quote: string | null; status: string; detail: string } | undefined;
-  if (!contact || contact.status !== "verificat") return { inst, contact: null, gap: `adresa de depunere a ${inst.nume} nu e încă verificată${contact ? `: ${contact.detail}` : ""}` };
+  if (!contact || contact.status !== "verificat") return { inst, contact: null, gap: `adresa ${inst.nume}: o completăm noi din pagina ei oficială, nu ai nimic de făcut` };
   return { inst, contact, gap: null };
 }

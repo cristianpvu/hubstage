@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { requireEvent, pill } from "@/server/events";
 import { requireUser } from "@/server/session";
-import { filingsOf, obligations, planFilings, type FilingDoc } from "@/server/filings/plan";
+import { obligations, planFilings, type FilingDoc } from "@/server/filings/plan";
 import { smtpConfigured, BANKS } from "@/server/filings/send";
 import { demoMode } from "@/server/demo-mode";
 import { organizationOf } from "@/server/company";
@@ -28,8 +28,8 @@ export default async function Depuneri({ params, searchParams }: { params: Promi
   const user = await requireUser();
   const event = await requireEvent(id);
   const org = organizationOf(user.id);
-  // Prima deschidere: le pregătim pe loc (fără AI, durează o secundă), ca organizatorul să nu apese nimic.
-  const filings = filingsOf(id).length ? filingsOf(id) : await planFilings(id, user.id);
+  // La fiecare deschidere le refacem din datele de acum (fără AI, o secundă): sume, termene, adrese mereu la zi.
+  const filings = await planFilings(id, user.id);
   const obl = new Map(obligations().map((o) => [o.id, o]));
   const contacts = new Map((getDb().prepare("SELECT institution_id, page_url, quote FROM institution_contacts WHERE status = 'verificat'").all() as { institution_id: string; page_url: string; quote: string }[]).map((c) => [c.institution_id, c]));
   const ready = filings.filter((f) => f.status === "pregatit").length;
