@@ -85,7 +85,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
               </svg>
               <div className="tl">
                 <span>Ultimele {trend.length} de zile</span>
-                <span><b>{lei(week)} lei</b> în ultimele 7 zile{prevWeek ? <em className={week >= prevWeek ? "up" : "dn"}>{week >= prevWeek ? "+" : "−"}{Math.abs(Math.round(((week - prevWeek) / prevWeek) * 100))}% față de săptămâna dinainte</em> : null}</span>
+                <span><b>{lei(week)} lei</b> în ultimele 7 zile{prevWeek ? <em className={week >= prevWeek ? "up" : "dn"}>{week >= prevWeek ? "+" : "−"}{Math.abs(Math.round(((week - prevWeek) / prevWeek) * 100))}% față de săptămâna precedentă</em> : null}</span>
               </div>
             </div>
           </div>

@@ -23,7 +23,7 @@ const dec2 = (n: number) => n.toFixed(2).replace(".", ",");
  * Pragul de rentabilitate. Cotele vin de pe server, din regulile verificate (ticketRates). Dacă lipsește vreuna,
  * nu calculăm „net după taxe”: arătăm pragul doar înainte de taxe, marcat ca atare, plus ce lipsește.
  */
-export function Sim({ rates, defaults, gaps, rulesHref }: { rates: Rates; defaults: { price: number; capacity: number; commission: number }; gaps: string[]; rulesHref: string }) {
+export function Sim({ rates, defaults, gaps }: { rates: Rates; defaults: { price: number; capacity: number; commission: number }; gaps: string[] }) {
   const [v, setV] = useState({ art: 240000, sala: 110000, mkt: 45000, pret: defaults.price, cap: defaults.capacity, com: defaults.commission });
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: Number(e.target.value) });
 
@@ -70,11 +70,6 @@ export function Sim({ rates, defaults, gaps, rulesHref }: { rates: Rates; defaul
             <div className="kv"><span>{known ? "Profit dacă vinzi tot" : "Rezultat înainte de taxe, sală plină"}</span><b style={{ color: prof < 0 ? "var(--pink)" : "var(--ok)" }}>{prof < 0 ? "−" : "+"}{fmt(Math.abs(prof))} lei</b></div>
           </div>
         </div>
-        {!known ? (
-          <div className="gapnote">
-            Taxele nu intră încă în calcul: {gaps.join(", ")} nu au regulă verificată. Pragul real va fi mai mare. <a href={rulesHref}>Verifică regulile în Surse</a>
-          </div>
-        ) : null}
 
         <div className="chart">
           <h3>{known ? "Profit în funcție de bilete vândute" : "Rezultat înainte de taxe, în funcție de bilete vândute"}</h3>
@@ -100,7 +95,7 @@ export function Sim({ rates, defaults, gaps, rulesHref }: { rates: Rates; defaul
               </div>
             ))}
           </div>
-          <div className="fisc">Rezultat: <b>3 serii de bilete</b>, planificate o dată, nu una la fiecare schimbare de preț.</div>
+          <div className="fisc">Rezultat: <b>3 serii de bilete</b>, planificate o dată.</div>
         </div>
       </section>
     </div>
