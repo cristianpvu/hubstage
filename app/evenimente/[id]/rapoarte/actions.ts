@@ -6,13 +6,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb, json, tx } from "@/server/db";
 import type { Extraction } from "@/server/calc/sales";
+import { extractReport } from "@/server/ingest/extract";
 
 const KIND: Record<string, string> = { pdf: "pdf", xls: "xls", xlsx: "xls", csv: "xls", png: "captura", jpg: "captura", jpeg: "captura", webp: "captura", heic: "captura" };
 const MAX = 20 * 1024 * 1024;
 
 /**
  * Încarcă rapoarte: fișierul se păstrează în data/uploads/<eveniment>/ și primește un raport „de verificat”.
- * Extragerea rândurilor (Claude, prin src/server/ai.ts) nu e încă legată: raportul așteaptă, fără rânduri inventate.
+ * Extragerea rândurilor pornește imediat, în fundal (src/server/ingest/extract.ts); pagina se reîmprospătează
+ * cât timp raportul e „pending”. Rândurile intră în calcule doar după confirmare.
  */
 export async function uploadReports(eventId: string, form: FormData) {
   const platform = String(form.get("platform") ?? "");
@@ -20,11 +22,13 @@ export async function uploadReports(eventId: string, form: FormData) {
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   const db = getDb();
   if (!db.prepare("SELECT 1 FROM platforms WHERE id = ?").get(platform)) throw new Error("Alege platforma de pe care vine raportul.");
-  const pending: Extraction & { pending: boolean } = { pending: true, note: "Extragerea automată a rândurilor nu e încă legată. Raportul e păstrat și așteaptă." };
+  const pending = (stored?: string): Extraction & { pending: boolean; stored?: string } => ({ pending: true, note: "În coadă pentru extragere…", stored });
+  const created: number[] = [];
   let last = 0;
   if (link) {
     if (!/^https:\/\//.test(link)) throw new Error("Linkul trebuie să înceapă cu https://");
-    last = Number(db.prepare("INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, extraction) VALUES (?, ?, 'link', ?, ?)").run(eventId, platform, link, JSON.stringify(pending)).lastInsertRowid);
+    last = Number(db.prepare("INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, extraction) VALUES (?, ?, 'link', ?, ?)").run(eventId, platform, link, JSON.stringify(pending())).lastInsertRowid);
+    created.push(last);
   }
   if (files.length) {
     const dir = path.join(process.cwd(), "data", "uploads", eventId.replace(/[^a-z0-9-]/gi, ""));
@@ -35,11 +39,15 @@ export async function uploadReports(eventId: string, form: FormData) {
       const kind = KIND[ext];
       if (!kind) throw new Error(`${f.name}: acceptăm PDF, Excel/CSV sau imagini.`);
       const safe = f.name.replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-120);
-      await writeFile(path.join(dir, `${Date.now()}-${safe}`), Buffer.from(await f.arrayBuffer()));
-      last = Number(db.prepare("INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, extraction) VALUES (?, ?, ?, ?, ?)").run(eventId, platform, kind, safe, JSON.stringify(pending)).lastInsertRowid);
+      const stored = `${Date.now()}-${safe}`;
+      await writeFile(path.join(dir, stored), Buffer.from(await f.arrayBuffer()));
+      last = Number(db.prepare("INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, extraction) VALUES (?, ?, ?, ?, ?)").run(eventId, platform, kind, safe, JSON.stringify(pending(stored))).lastInsertRowid);
+      created.push(last);
     }
   }
   if (!last) throw new Error("Alege un fișier sau lipește un link.");
+  // În fundal, pe rând (puntea / API-ul nu trebuie încărcate cu zece cereri deodată).
+  void (async () => { for (const id of created) await extractReport(id); })();
   revalidatePath(`/evenimente/${eventId}`, "layout");
   redirect(`/evenimente/${eventId}/rapoarte?raport=${last}`);
 }
@@ -75,4 +83,15 @@ export async function rejectReport(eventId: string, reportId: number) {
   getDb().prepare("UPDATE sales_reports SET status = 'respins' WHERE id = ? AND event_id = ?").run(reportId, eventId);
   revalidatePath(`/evenimente/${eventId}`, "layout");
   redirect(`/evenimente/${eventId}/rapoarte`);
+}
+
+/** Reia extragerea unui raport încă neconfirmat (după o eroare sau dacă worker-ul AI era oprit). */
+export async function reextractReport(eventId: string, reportId: number) {
+  const db = getDb();
+  const r = db.prepare("SELECT status, extraction FROM sales_reports WHERE id = ? AND event_id = ?").get(reportId, eventId) as { status: string; extraction: string | null } | undefined;
+  if (!r || r.status !== "de_verificat") throw new Error("Doar rapoartele de verificat se pot extrage din nou.");
+  db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify({ ...json<object>(r.extraction, {}), pending: true, note: "În coadă pentru extragere…" }), reportId);
+  void extractReport(reportId);
+  revalidatePath(`/evenimente/${eventId}`, "layout");
+  redirect(`/evenimente/${eventId}/rapoarte?raport=${reportId}`);
 }

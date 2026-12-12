@@ -10,7 +10,7 @@
 // validează oricum răspunsul (schema zod + verificarea literală a citatelor), ca la API.
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import path from "node:path";
 
@@ -30,7 +30,8 @@ if (!TOKEN) {
 }
 
 type Doc = { title: string; text: string };
-type Job = { id: number; kind: "cited_answer" | "structured"; request: { system: string; documents: Doc[]; prompt: string; json_schema: unknown } };
+type Attachment = { name: string; media_type: string; data: string };
+type Job = { id: number; kind: "cited_answer" | "structured"; request: { system: string; documents: Doc[]; prompt: string; json_schema: unknown; attachments?: Attachment[] } };
 
 const headers: Record<string, string> = { "X-Bridge-Token": TOKEN, "Content-Type": "application/json" };
 if (BASIC) headers.Authorization = `Basic ${Buffer.from(BASIC).toString("base64")}`;
@@ -53,13 +54,23 @@ function renderDocs(docs: Doc[]): string {
 }
 
 function runClaude(job: Job): Promise<{ data: unknown; model?: string; usage?: unknown }> {
-  const { system, documents, prompt, json_schema } = job.request;
+  const { system, documents, prompt, json_schema, attachments = [] } = job.request;
   const sys = job.kind === "cited_answer" ? system + CITATION_RULES : system;
-  const input = `${renderDocs(documents)}\n\n${prompt}`;
   const cwd = mkdtempSync(path.join(tmpdir(), "hubstage-bridge-"));
+  // Atașamentele (PDF, imagini) se scriu în directorul temporar; Claude Code primește doar tool-ul Read, limitat la el.
+  const names = attachments.map((a, i) => {
+    const name = `${i + 1}-${a.name.replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-80)}`;
+    writeFileSync(path.join(cwd, name), Buffer.from(a.data, "base64"));
+    return name;
+  });
+  const filesNote = names.length
+    ? `\n\nFișierele atașate sunt în directorul curent; citește-le cu Read înainte să răspunzi: ${names.join(", ")}.`
+    : "";
+  const input = `${renderDocs(documents)}\n\n${prompt}${filesNote}`;
   const args = [
     "-p", "--output-format", "json", "--no-session-persistence",
-    "--tools", "", "--setting-sources", "", "--strict-mcp-config",
+    "--tools", names.length ? "Read" : "", ...(names.length ? ["--allowedTools", "Read"] : []),
+    "--setting-sources", "", "--strict-mcp-config",
     "--model", MODEL, "--system-prompt", sys, "--json-schema", JSON.stringify(json_schema),
   ];
   return new Promise((resolve, reject) => {
@@ -106,7 +117,7 @@ async function loop(slot: number) {
       continue;
     }
     const t0 = Date.now();
-    console.log(`[${slot}] job #${job.id} ${job.kind} · ${job.request.documents.length} documente`);
+    console.log(`[${slot}] job #${job.id} ${job.kind} · ${job.request.documents.length} documente${job.request.attachments?.length ? ` · ${job.request.attachments.length} fișiere` : ""}`);
     try {
       const r = await runClaude(job);
       await post({ id: job.id, ok: true, ...r });

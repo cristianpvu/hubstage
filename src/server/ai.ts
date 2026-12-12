@@ -20,6 +20,8 @@ export const MODEL = "claude-opus-5";
 
 export type Provider = "api" | "bridge" | "off";
 export type Doc = { title: string; text: string };
+/** Un fișier dat modelului așa cum e (PDF sau imagine), pentru extragere din rapoarte. */
+export type Attachment = { name: string; media_type: "application/pdf" | "image/png" | "image/jpeg" | "image/webp"; data: string /* base64 */ };
 export type CitedAnswer = {
   segments: { text: string; citations: { documentIndex: number; citedText: string }[] }[];
   model: string;
@@ -87,7 +89,15 @@ async function citedAnswerApi(system: string, documents: Doc[], question: string
   return { segments, model: res.model, usage: res.usage };
 }
 
-async function structuredApi<T extends z.ZodType>(system: string, documents: Doc[], prompt: string, schema: T): Promise<z.infer<T> | null> {
+function attachmentBlocks(files: Attachment[]) {
+  return files.map((f) =>
+    f.media_type === "application/pdf"
+      ? { type: "document" as const, title: f.name, source: { type: "base64" as const, media_type: f.media_type, data: f.data } }
+      : { type: "image" as const, source: { type: "base64" as const, media_type: f.media_type, data: f.data } },
+  );
+}
+
+async function structuredApi<T extends z.ZodType>(system: string, documents: Doc[], prompt: string, schema: T, files: Attachment[]): Promise<z.infer<T> | null> {
   const res = await api().messages.parse({
     model: MODEL,
     max_tokens: 4000,
@@ -102,6 +112,7 @@ async function structuredApi<T extends z.ZodType>(system: string, documents: Doc
             source: { type: "text" as const, media_type: "text/plain" as const, data: d.text },
             title: d.title,
           })),
+          ...attachmentBlocks(files),
           { type: "text", text: prompt },
         ],
       },
@@ -151,12 +162,14 @@ export async function citedAnswer(system: string, documents: Doc[], question: st
   }
 }
 
-export async function structured<T extends z.ZodType>(system: string, documents: Doc[], prompt: string, schema: T): Promise<z.infer<T> | null> {
+export async function structured<T extends z.ZodType>(
+  system: string, documents: Doc[], prompt: string, schema: T, files: Attachment[] = [],
+): Promise<z.infer<T> | null> {
   switch (provider()) {
     case "api":
-      return structuredApi(system, documents, prompt, schema);
+      return structuredApi(system, documents, prompt, schema, files);
     case "bridge": {
-      const out = await runOnBridge("structured", { system, documents, prompt, json_schema: jsonSchema(schema) });
+      const out = await runOnBridge("structured", { system, documents, prompt, json_schema: jsonSchema(schema), attachments: files });
       const parsed = schema.safeParse(out.data);
       return parsed.success ? parsed.data : null;
     }

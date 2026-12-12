@@ -4,7 +4,10 @@ import { getDb, json } from "./db.ts";
 // Claude Code și scrie rezultatul. Totul trece prin SQLite, deci merge și când cererea și worker-ul ajung în procese
 // diferite. Un job nerevendicat în AI_BRIDGE_TIMEOUT_MS expiră, iar cererea primește o eroare clară („worker oprit”).
 
-export type BridgeRequest = { system: string; documents: { title: string; text: string }[]; prompt: string; json_schema: unknown };
+export type BridgeRequest = {
+  system: string; documents: { title: string; text: string }[]; prompt: string; json_schema: unknown;
+  attachments?: { name: string; media_type: string; data: string }[];
+};
 export type BridgeJob = { id: number; kind: string; request: BridgeRequest };
 export type BridgeOutcome = { data: unknown; model?: string; usage?: unknown };
 

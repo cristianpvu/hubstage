@@ -7,7 +7,7 @@ import { allPlatforms, extractionOf, reports, type ReportRow } from "@/server/ca
 import { dayMonth, lei } from "@/components/format";
 import { today } from "@/server/legal/rules";
 import { DropForm } from "./DropForm";
-import { confirmReport, rejectReport, uploadReports } from "./actions";
+import { confirmReport, reextractReport, rejectReport, uploadReports } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +61,7 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
 
   return (
     <>
+      {all.some((r) => (extractionOf(r) as { pending?: boolean }).pending && /coad|citește/.test(extractionOf(r).note ?? "")) ? <meta httpEquiv="refresh" content="4" /> : null}
       <Header event={pill(event)} active="rapoarte" />
       <div className="wrap pg-rapoarte">
         <div className="ph"><div><h1>Rapoarte</h1><p>Orice format: PDF, Excel, captură de ecran sau link. Le citim noi; tu confirmi ce nu e sigur.</p></div></div>
@@ -104,7 +105,7 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
             <form className="panel" action={confirmReport.bind(null, id, sel.id)}>
               <h3>{sel.status === "de_verificat" ? `Ce am citit din ${KIND[sel.source_kind] === "captură de ecran" ? "captura" : "raportul"} ${pl(sel.platform_id)?.name}` : `${title(sel)}`}</h3>
               <p className="s">
-                {pending ? "Fișierul e păstrat. Extragerea automată a rândurilor nu e încă legată, așa că nu adăugăm nimic în vânzări până atunci."
+                {pending ? `${ex.note ?? "Raportul așteaptă extragerea."} Nimic nu intră în vânzări până nu confirmi.`
                   : ex.source_text ? "În stânga e documentul tău, în dreapta ce a înțeles AI-ul. Câmpurile portocalii au nevoie de un ochi omenesc."
                   : `${lei(sel.rows)} rânduri, ${lei(sel.tickets)} bilete, ${lei(sel.gross)} lei brut${ex.confidence ? `, încredere ${ex.confidence}%` : ""}.`}
               </p>
@@ -144,6 +145,7 @@ export default async function Rapoarte({ params, searchParams }: { params: Promi
                   <div className="acts">
                     <button className="btn ghost" formAction={rejectReport.bind(null, id, sel.id)}>Respinge</button>
                     {!pending ? <button className="btn" type="submit">Confirmă și adaugă</button> : null}
+                    {sel.status === "de_verificat" ? <button className="btn ghost" type="submit" formAction={reextractReport.bind(null, id, sel.id)}>Citește din nou</button> : null}
                   </div>
                 ) : null}
               </div>

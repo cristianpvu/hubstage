@@ -1,0 +1,253 @@
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import ExcelJS from "exceljs";
+import { z } from "zod";
+import { getDb, json, tx } from "../db.ts";
+import { aiAvailable, structured, type Attachment, type Doc } from "../ai.ts";
+import { htmlToText } from "../legal/text.ts";
+import type { EventRow } from "../events.ts";
+import type { Extraction, EventMeta } from "../calc/sales.ts";
+
+// Extragerea rândurilor de vânzare dintr-un raport de platformă (PDF, Excel/CSV, captură, link public).
+//
+// Împărțirea muncii:
+//   - AI-ul citește documentul și spune ce scrie în el (categorii, prețuri, bilete, valori, comision), plus rândurile
+//     de text pe care se sprijină. Nu calculează nimic și nu decide nimic.
+//   - Codul verifică determinist ce a citit: preț × bilete = valoare, suma rândurilor = totalul din raport, categoria
+//     există în eveniment la prețul acela, comisionul reținut = cel din contract, evenimentul e cel bun.
+//   - Tot ce nu se potrivește ajunge la om ca „nesigur”. Raportul rămâne „de verificat”; rândurile intră în calcule
+//     abia după „Confirmă și adaugă” (calculele citesc doar rapoartele confirmate).
+
+const Line = z.object({
+  categorie_raport: z.string().describe("numele categoriei exact cum apare în raport"),
+  categorie_eveniment: z.string().describe("categoria evenimentului care îi corespunde, din lista dată; gol dacă nu e clar"),
+  pret_unitar: z.number().describe("prețul unui bilet, în lei, cum apare în raport"),
+  bilete: z.number().int(),
+  valoare_bruta: z.number().describe("valoarea brută a rândului, cum apare în raport"),
+  comision: z.number().nullable().describe("comisionul reținut pe rând, dacă raportul îl dă pe rând; altfel null"),
+  data: z.string().describe("data vânzării dacă e pe rând (zz.ll.aaaa); altfel gol"),
+});
+
+const ReportRead = z.object({
+  platforma: z.string().describe("platforma care a emis raportul, cum reiese din document"),
+  eveniment: z.string().describe("numele evenimentului cum apare în raport"),
+  perioada: z.string().describe('perioada raportului, ex. "13.12.2026 – 14.12.2026"; gol dacă lipsește'),
+  cumulativ: z.boolean().describe("true dacă raportul dă totalul de la începutul vânzării, nu doar o perioadă"),
+  linii: z.array(Line),
+  total_bilete: z.number().int().nullable().describe("totalul de bilete scris în raport; null dacă nu apare"),
+  total_brut: z.number().nullable().describe("totalul brut scris în raport; null dacă nu apare"),
+  total_comision: z.number().nullable().describe("comisionul total scris în raport; null dacă nu apare"),
+  text_sursa: z.array(z.string()).describe("rândurile din document pe care te bazezi (antet, rânduri de categorii, totaluri), copiate exact"),
+  observatii: z.string().describe("ce e ilizibil, ambiguu sau ciudat; gol dacă nimic"),
+});
+type ReportRead = z.infer<typeof ReportRead>;
+
+const SYSTEM =
+  "Citești rapoarte de vânzări de bilete trimise de platforme de ticketing din România. Transcrii ce scrie în document, " +
+  "fără să calculezi, să rotunjești sau să completezi valori care nu apar. Dacă un număr e ilizibil sau lipsește, " +
+  "folosește null sau gol și spune în observații. Potrivești categoriile raportului cu categoriile evenimentului doar " +
+  "când e evident (același nume sau o variantă clară a lui, la același preț); altfel lași categoria evenimentului goală.";
+
+const IMAGE: Record<string, Attachment["media_type"]> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+
+type ReportRow = { id: number; event_id: string; platform_id: string; source_kind: string; file_path: string | null; extraction: string | null };
+
+/** Ce primește AI-ul: textul (Excel/CSV/link) sau fișierul așa cum e (PDF/imagine). */
+async function loadInput(r: ReportRow, stored: string | undefined): Promise<{ docs: Doc[]; files: Attachment[] }> {
+  if (r.source_kind === "link") {
+    const res = await fetch(String(r.file_path), { signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) throw new Error(`linkul a răspuns HTTP ${res.status}`);
+    return { docs: [{ title: "Pagina raportului", text: htmlToText(await res.text()).slice(0, 200_000) }], files: [] };
+  }
+  const file = await findStored(r, stored);
+  const ext = file.split(".").pop()!.toLowerCase();
+  const buf = await readFile(file);
+  if (ext === "csv") return { docs: [{ title: path.basename(file), text: buf.toString("utf8") }], files: [] };
+  if (ext === "xlsx") {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf as unknown as ArrayBuffer);
+    const sheets = wb.worksheets.map((ws) => {
+      const rows: string[] = [];
+      ws.eachRow((row) => rows.push((row.values as unknown[]).slice(1).map((v) => cell(v)).join(" ; ")));
+      return `Foaia „${ws.name}”:\n${rows.join("\n")}`;
+    });
+    return { docs: [{ title: path.basename(file), text: sheets.join("\n\n") }], files: [] };
+  }
+  if (ext === "xls") throw new Error("formatul .xls vechi nu e citit încă; salvează raportul ca .xlsx sau .csv");
+  if (ext === "pdf") return { docs: [], files: [{ name: path.basename(file), media_type: "application/pdf", data: buf.toString("base64") }] };
+  if (IMAGE[ext]) return { docs: [], files: [{ name: path.basename(file), media_type: IMAGE[ext], data: buf.toString("base64") }] };
+  throw new Error(`fișierele .${ext} nu sunt citite încă (PDF, XLSX, CSV, PNG, JPG)`);
+}
+
+function cell(v: unknown): string {
+  if (v == null) return "";
+  if (typeof v === "object" && v !== null && "result" in v) return String((v as { result: unknown }).result); // formule
+  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  return String(v);
+}
+
+async function findStored(r: ReportRow, stored: string | undefined): Promise<string> {
+  const dir = path.join(process.cwd(), "data", "uploads", r.event_id.replace(/[^a-z0-9-]/gi, ""));
+  if (stored) return path.join(dir, path.basename(stored));
+  // Rapoartele încărcate înainte de câmpul `stored`: cel mai recent fișier cu același nume.
+  const name = r.file_path ?? "";
+  const match = (await readdir(dir)).filter((f) => f.endsWith(`-${name}`)).sort().at(-1);
+  if (!match) throw new Error("fișierul raportului nu mai e pe disc");
+  return path.join(dir, match);
+}
+
+const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const near = (a: number, b: number, tol = 0.5) => Math.abs(a - b) <= tol;
+const pct = (n: number) => `${n.toLocaleString("ro-RO", { maximumFractionDigits: 2 })}%`;
+const leiFmt = (n: number) => `${n.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lei`;
+
+// Potrivirea numelui de categorie: AI-ul poate pune „LOJA/BALC” la „Balcon” doar pentru că prețul se potrivește.
+// Acceptăm potrivirea doar dacă FIECARE variantă din numele din raport (separate prin „/”) corespunde categoriei:
+// cuvintele generice (cat, categorie...) se ignoră, cifrele romane devin arabe, iar un cuvânt se potrivește prin
+// egalitate, prefix (min. 3 litere) sau o literă diferență (Balkon / Balcon).
+const GENERIC = new Set(["cat", "categ", "categoria", "categorie", "kategorie", "category", "preiskategorie", "pret", "loc", "locuri"]);
+const ROMAN: Record<string, string> = { i: "1", ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8", ix: "9", x: "10" };
+const tokens = (s: string) => norm(s).split(" ").filter(Boolean).map((w) => ROMAN[w] ?? w).filter((w) => !GENERIC.has(w));
+function lev1(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+const wordMatches = (w: string, c: string) => w === c || (w.length >= 3 && c.startsWith(w)) || (c.length >= 3 && w.startsWith(c)) || (w.length >= 5 && lev1(w, c));
+export function nameMatches(raw: string, category: string): boolean {
+  const cat = tokens(category);
+  const alts = raw.split("/").map(tokens).filter((a) => a.length);
+  return alts.length > 0 && alts.every((alt) => alt.every((w) => cat.some((c) => wordMatches(w, c))));
+}
+
+export type CheckedLine = {
+  category: string; rawCategory: string; unit_price: number; tickets: number; gross: number;
+  commission: number | null; sold_on: string | null; uncertain: string[];
+};
+
+/** Verificările deterministe peste ce a citit AI-ul. Exportată pentru teste. */
+export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: EventMeta, platformId: string, platformName: string) {
+  const cats = meta.categories ?? [];
+  const fields: NonNullable<Extraction["fields"]> = [];
+  const lines: CheckedLine[] = read.linii.map((l) => {
+    const uncertain: string[] = [];
+    const cat = cats.find((c) => c.name === l.categorie_eveniment);
+    if (!cat || !nameMatches(l.categorie_raport, cat.name)) uncertain.push("category");
+    else if (!near(cat.price, l.pret_unitar, 0.01)) uncertain.push("category", "unit_price");
+    if (!near(l.pret_unitar * l.bilete, l.valoare_bruta)) uncertain.push("gross");
+    return {
+      category: cat?.name ?? l.categorie_raport, rawCategory: l.categorie_raport, unit_price: l.pret_unitar, tickets: l.bilete,
+      gross: l.valoare_bruta, commission: l.comision, sold_on: toIso(l.data) ?? toIso(read.perioada.split(/[–-]/).at(-1) ?? ""), uncertain,
+    };
+  });
+
+  const sumT = lines.reduce((a, l) => a + l.tickets, 0);
+  const sumG = Math.round(lines.reduce((a, l) => a + l.gross, 0) * 100) / 100;
+
+  // Evenimentul și platforma
+  const evOk = norm(read.eveniment).includes(norm(event.name)) || norm(event.name).includes(norm(read.eveniment));
+  fields.push({ label: "Eveniment", value: read.eveniment || "nu apare", sure: evOk && !!read.eveniment });
+  const plOk = norm(read.platforma).includes(norm(platformName)) || norm(platformName).includes(norm(read.platforma));
+  fields.push({ label: "Platformă", value: read.platforma ? `${read.platforma}${plOk ? "" : ` (ai ales ${platformName})`}` : "nu reiese", sure: plOk });
+  fields.push({ label: "Perioadă", value: `${read.perioada || "nu apare"}${read.cumulativ ? " · cumulat de la începutul vânzării" : ""}`, sure: !!read.perioada && !read.cumulativ });
+
+  // Totalurile: suma rândurilor trebuie să dea totalul scris în raport
+  const totOk = (read.total_bilete == null || read.total_bilete === sumT) && (read.total_brut == null || near(read.total_brut, sumG));
+  fields.push({
+    label: "Total",
+    value: `${sumT} bilete · ${leiFmt(sumG)}${read.total_bilete == null && read.total_brut == null ? " · raportul nu are total; e suma rândurilor" : totOk ? "" : ` (raportul scrie ${read.total_bilete ?? "?"} bilete · ${read.total_brut != null ? leiFmt(read.total_brut) : "?"})`}`,
+    sure: totOk && (read.total_bilete != null || read.total_brut != null),
+  });
+
+  // Comisionul: dacă raportul îl dă doar total, îl împărțim pe rânduri proporțional cu valoarea (marcat ca atare)
+  const lineCom = lines.every((l) => l.commission != null) ? lines.reduce((a, l) => a + (l.commission ?? 0), 0) : null;
+  const totalCom = read.total_comision ?? lineCom;
+  if (totalCom != null && lineCom == null && sumG > 0) {
+    for (const l of lines) l.commission = Math.round((totalCom * l.gross / sumG) * 100) / 100;
+  }
+  const contract = meta.contracts?.[platformId];
+  if (totalCom != null && sumG > 0) {
+    const rate = (totalCom / sumG) * 100;
+    const ok = !contract || Math.abs(rate - contract.procent) <= 0.05;
+    fields.push({
+      label: "Comision",
+      value: `${leiFmt(totalCom)} (${pct(rate)})${contract ? (ok ? ` · ca în contract` : ` · contractul spune ${pct(contract.procent)}: ${leiFmt(totalCom - (sumG * contract.procent) / 100)} în plus`) : " · fără contract în eveniment"}`,
+      sure: ok && !!contract,
+    });
+  } else {
+    fields.push({ label: "Comision", value: "nu apare în raport", sure: false });
+  }
+
+  // Categoriile neclare: o singură alegere pe raport (UI-ul o aplică rândurilor marcate „category”)
+  const unclear = lines.filter((l) => l.uncertain.includes("category"));
+  if (unclear.length) {
+    const priced = cats.filter((c) => unclear.some((l) => near(c.price, l.unit_price, 0.01)));
+    fields.push({
+      label: `Categoria „${unclear.map((l) => l.rawCategory).join("”, „")}”`,
+      value: unclear.map((l) => `${l.tickets} × ${l.unit_price} lei`).join(", "),
+      sure: false,
+      options: (priced.length ? priced : cats).map((c) => c.name),
+    });
+  }
+  for (const l of lines.filter((l) => l.uncertain.includes("gross"))) {
+    fields.push({ label: `Valoare ${l.rawCategory}`, value: `${l.tickets} × ${l.unit_price} = ${leiFmt(l.tickets * l.unit_price)}, raportul scrie ${leiFmt(l.gross)}`, sure: false });
+  }
+
+  const unsure = fields.filter((f) => !f.sure).length + lines.filter((l) => l.uncertain.length).length;
+  return { lines, fields, sumT, sumG, confidence: Math.max(30, 100 - unsure * 8) };
+}
+
+function toIso(s: string): string | null {
+  const m = s.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : null;
+}
+
+/** Extrage un raport și îl lasă „de verificat”, cu rândurile și câmpurile nesigure. Nu aruncă: erorile ajung în note. */
+export async function extractReport(reportId: number): Promise<void> {
+  const db = getDb();
+  const r = db.prepare("SELECT id, event_id, platform_id, source_kind, file_path, extraction FROM sales_reports WHERE id = ?").get(reportId) as ReportRow | undefined;
+  if (!r) return;
+  const prev = json<Extraction & { stored?: string; pending?: boolean }>(r.extraction, {});
+  const setNote = (note: string, pending: boolean) =>
+    db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify({ ...prev, pending, note }), reportId);
+
+  if (!aiAvailable()) return void setNote("AI-ul e oprit (AI_PROVIDER). Raportul e păstrat și așteaptă extragerea.", true);
+  const event = db.prepare("SELECT * FROM events WHERE id = ?").get(r.event_id) as EventRow;
+  const meta = json<EventMeta>(event.meta, {});
+  const platform = db.prepare("SELECT name FROM platforms WHERE id = ?").get(r.platform_id) as { name: string };
+  setNote("Se citește raportul…", true);
+
+  try {
+    const { docs, files } = await loadInput(r, prev.stored);
+    const read = await structured(
+      SYSTEM, docs,
+      `Raport încărcat pentru evenimentul „${event.name}” (${event.venue ?? ""}, ${event.starts_at.slice(0, 10)}), platforma aleasă: ${platform.name}.\n` +
+        `Categoriile evenimentului: ${(meta.categories ?? []).map((c) => `${c.name} (${c.price} lei)`).join(", ") || "necunoscute"}.\n` +
+        "Transcrie raportul în structura cerută.",
+      ReportRead, files,
+    );
+    if (!read) return void setNote("Răspunsul AI nu a avut structura cerută. Încearcă din nou.", true);
+    if (!read.linii.length) return void setNote(`Nu am găsit rânduri de vânzare în raport.${read.observatii ? ` ${read.observatii}` : ""}`, true);
+
+    const c = check(read, event, meta, r.platform_id, platform.name);
+    const extraction: Extraction & { stored?: string; cumulative?: boolean } = {
+      stored: prev.stored, confidence: c.confidence, rows: c.lines.length, source_text: read.text_sursa.slice(0, 40),
+      note: read.observatii || undefined, fields: c.fields, cumulative: read.cumulativ,
+    };
+    tx((db) => {
+      db.prepare("DELETE FROM sales_lines WHERE report_id = ?").run(reportId);
+      const ins = db.prepare(
+        "INSERT INTO sales_lines (report_id, event_id, platform_id, category, unit_price, tickets, gross, commission, sold_on, uncertain) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      );
+      for (const l of c.lines) ins.run(reportId, r.event_id, r.platform_id, l.category, l.unit_price, l.tickets, l.gross, l.commission, l.sold_on, JSON.stringify(l.uncertain));
+      db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify(extraction), reportId);
+    });
+  } catch (e) {
+    setNote(`Extragerea a eșuat: ${e instanceof Error ? e.message : String(e)}`, true);
+  }
+}
