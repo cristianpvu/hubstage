@@ -78,6 +78,36 @@
       "note": "Prototipul afișează 25 ale lunii; nu știm încă de unde vine. De găsit în lege sau în normele de aplicare."
     },
     {
+      "id": "timbru.teatral.cota",
+      "domain": "declaratii",
+      "label": "Timbrul teatral",
+      "kind": "cota",
+      "value": null,
+      "source_id": "legea-35-1994",
+      "source_ref": null,
+      "note": "Legea 35/1994, art. 1: timbrul teatral, procent din prețul biletului, adăugat la preț; de verificat domeniul (spectacole de teatru)."
+    },
+    {
+      "id": "timbru.cinematografic.cota",
+      "domain": "declaratii",
+      "label": "Timbrul cinematografic",
+      "kind": "cota",
+      "value": null,
+      "source_id": "legea-35-1994",
+      "source_ref": null,
+      "note": "Legea 35/1994, art. 1: timbrul cinematografic, procent din prețul biletului, adăugat la preț; de verificat domeniul (proiecții de film)."
+    },
+    {
+      "id": "timbru.divertisment.cota",
+      "domain": "declaratii",
+      "label": "Timbrul de divertisment",
+      "kind": "cota",
+      "value": null,
+      "source_id": "legea-35-1994",
+      "source_ref": null,
+      "note": "Legea 35/1994, art. 1: timbrul de divertisment, procent din prețul biletului; asistentul l-a găsit pentru spectacole artistico-sportive. De verificat domeniul."
+    },
+    {
       "id": "crucea-rosie.timbru",
       "domain": "declaratii",
       "label": "Timbrul Crucii Roșii",

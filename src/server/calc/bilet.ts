@@ -15,6 +15,9 @@ const PARTS = [
   { id: "impozit-spectacole", label: "Impozit spectacole", ruleId: "impozit.spectacole.cota" },
   { id: "credidam", label: "CREDIDAM", ruleId: "credidam.remuneratie" },
   { id: "upfr", label: "UPFR", ruleId: "upfr.remuneratie" },
+  { id: "timbru-teatral", label: "Timbru teatral", ruleId: "timbru.teatral.cota" },
+  { id: "timbru-cinematografic", label: "Timbru cinematografic", ruleId: "timbru.cinematografic.cota" },
+  { id: "timbru-divertisment", label: "Timbru divertisment", ruleId: "timbru.divertisment.cota" },
 ];
 
 const round2 = (n: number) => Math.round(n * 100) / 100;

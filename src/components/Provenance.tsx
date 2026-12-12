@@ -7,7 +7,7 @@ export function Provenance({ from }: { from: P }) {
       {from.officialUrl ? <a href={from.officialUrl} target="_blank" rel="noreferrer">{from.sourceTitle}</a> : from.sourceTitle}
       {from.sourceRef ? `, ${from.sourceRef}` : ""}: <q>{from.quote}</q>
       <br />
-      verificat de {from.verifiedBy}, {from.verifiedAt.slice(0, 10)}
+      {from.verifiedBy === "verificare automată" ? "verificată automat" : `verificat de ${from.verifiedBy}`}, {from.verifiedAt.slice(0, 10)}
     </div>
   );
 }
