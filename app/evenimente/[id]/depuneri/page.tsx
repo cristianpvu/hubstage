@@ -87,7 +87,7 @@ export default async function Depuneri({ params, searchParams }: { params: Promi
                     <p className="s">
                       {CANAL[f.channel ?? ""] ?? f.channel}{f.recipient ? ` · ${f.recipient}` : ""} · termen: {dateRo(f.due_on)}
                     </p>
-                    {c ? <p className="sub2" style={{ marginTop: 4 }}>Adresa e luată de pe <a href={c.page_url} target="_blank" rel="noreferrer" style={{ borderBottom: "1px solid var(--accent)" }}>pagina oficială</a>: „{c.quote.slice(0, 180)}{c.quote.length > 180 ? "…" : ""}”</p> : null}
+                    {c ? <p className="sub2" style={{ marginTop: 4 }} title={c.quote}>adresă verificată pe <a href={c.page_url} target="_blank" rel="noreferrer" style={{ borderBottom: "1px solid var(--accent)" }}>pagina oficială a instituției</a></p> : null}
                   </div>
                   <span className={`tag ${st.tag}`}>{st.label}</span>
                 </div>
@@ -130,15 +130,18 @@ export default async function Depuneri({ params, searchParams }: { params: Promi
                   )) : null}
                   {f.error ? <span className="gap">{f.error}</span> : null}
                   {f.status !== "trimis" && f.status !== "confirmat" ? (
-                    <form action={uploadAction.bind(null, id, f.id)} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    <details className="up">
+                    <summary>Încarcă un document</summary>
+                    <form action={uploadAction.bind(null, id, f.id)} style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
                       <select name="name" className="chip" defaultValue="">
-                        <option value="" disabled>Încarcă…</option>
+                        <option value="" disabled>Ce document…</option>
                         {(o?.incarcari ?? []).map((u) => <option key={u.id} value={u.nume}>{u.nume.slice(0, 50)}</option>)}
                         {docs.filter((d) => d.generat).map((d) => <option key={d.fisier} value={`${d.nume} (semnat)|||${d.fisier}`}>{`Varianta semnată: ${d.nume.slice(0, 40)}`}</option>)}
                       </select>
-                      <input type="file" name="file" accept="application/pdf" style={{ fontSize: 12 }} />
+                      <label className="file"><input type="file" name="file" accept="application/pdf" />Alege PDF-ul</label>
                       <button className="btn ghost">Încarcă</button>
                     </form>
+                    </details>
                   ) : null}
                 </div>
               </div>
