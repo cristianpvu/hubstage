@@ -174,7 +174,7 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
             <div className="f w"><label htmlFor="n">Numele evenimentului</label><input className="in" id="n" {...field("name")} /></div>
             {open ? (
               <>
-                <div className="f"><label htmlFor="s">Locul</label><input className="in" id="s" placeholder="ex. Romexpo, Pavilion B2" {...field("venue")} /></div>
+                <div className="f"><label htmlFor="s">Sală</label><input className="in" id="s" {...field("venue")} /></div>
                 <div className="f"><label htmlFor="o">Oraș</label><input className="in" id="o" {...field("city")} /></div>
               </>
             ) : (
@@ -192,7 +192,7 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
             {venues.length ? (
               <label className="ga">
                 <input type="checkbox" checked={open} onChange={(e) => toggleOpen(e.target.checked)} />
-                Fără loc numerotat<span>acces general: fără hartă, doar capacitatea</span>
+                Fără loc numerotat
               </label>
             ) : null}
             <div className="f"><label htmlFor="d">Data</label><input className="in" id="d" type="date" {...field("date")} /></div>
@@ -200,7 +200,7 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
             <div className="f"><label htmlFor="c">Capacitate</label>{open ? <input className="in" id="c" inputMode="numeric" {...field("capacity")} /> : <input className="in" id="c" value={venue ? venue.capacity.toLocaleString("ro-RO") : ""} readOnly tabIndex={-1} />}</div>
             <div className="f"><label htmlFor="org">Organizator</label><input className="in" id="org" {...field("organizer")} /></div>
             <div className="cat">
-              <label style={{ marginBottom: 6 }}>Categorii de bilete{!open ? <em>{venue ? "zonele sălii; pune doar prețul" : "alege sala ca să vezi zonele"}</em> : null}</label>
+              <label style={{ marginBottom: 6 }}>Categorii de bilete</label>
               {!open ? cats.map((x, i) => (
                 <div className="r" key={x.name}>
                   <input className="in" aria-label="Categorie" value={x.name} readOnly tabIndex={-1} />

@@ -77,6 +77,5 @@
 .pg-eveniment-nou select.in{appearance:none;cursor:pointer;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--m) 50%),linear-gradient(135deg,var(--m) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .pg-eveniment-nou select.in:invalid,.pg-eveniment-nou select.in option[value=""]{color:var(--d)}
 .pg-eveniment-nou .in[readonly]{color:var(--m);cursor:default}
-.pg-eveniment-nou .form .ga{grid-column:1/-1;display:flex;justify-content:flex-start;font-weight:500;align-items:center;gap:10px;font-size:13px;color:var(--t);cursor:pointer;padding:2px 0}
+.pg-eveniment-nou .form .ga{grid-column:1/-1;display:flex;justify-content:flex-start;align-items:center;gap:10px;cursor:pointer;padding:2px 0}
 .pg-eveniment-nou .form .ga input{accent-color:var(--accent);width:15px;height:15px;margin:0}
-.pg-eveniment-nou .form .ga span{color:var(--d);font-size:12px}
