@@ -13,7 +13,8 @@ import { daysBetween, dayMonth, lei, lei2, money, moneyList, num1, signed } from
 import { today } from "@/server/legal/rules";
 import { categoryForecast, comparables, curveByT, observations, pace, platformTrends, weekdayMix } from "@/server/calc/insights";
 
-import { targetAction, momentAction, removeMomentAction } from "./actions";
+import { targetAction, momentAction, removeMomentAction, revokeShareAction, weeklyReportAction, removeWeeklyAction } from "./actions";
+import { shareToken, SHARE_SCOPES } from "@/server/public-link";
 
 export const dynamic = "force-dynamic";
 
@@ -442,6 +443,28 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           </div>
         </div>
 
+
+        <div className="panel share" id="partajare">
+          <div className="ph2"><h3>Trimite raportul</h3><div className="r"><span className="sub">fără cont, actualizat live; fiecare vede doar ce îi dai voie</span></div></div>
+          <div className="share-grid">
+            {SHARE_SCOPES.map((sc) => {
+              const href = `/raport/${id}/${sc}/${shareToken(id, sc, metaOf(event).share_v ?? 1)}`;
+              const who = { bilete: ["Artiști, agenți, manageri", "bilete, ritm, categorii; fără bani"], vanzari: ["Sponsori, sală, parteneri", "plus încasări și canale"], complet: ["Co-promotori, investitori", "plus bani: cont, platforme, taxe"] }[sc];
+              return <a key={sc} className="share-c" href={href} target="_blank" rel="noreferrer"><b>{who[0]}</b><span>{who[1]}</span><code>{href.slice(0, 34)}…</code></a>;
+            })}
+          </div>
+          <div className="share-mail">
+            <form action={weeklyReportAction.bind(null, id)}>
+              <input name="email" type="email" placeholder="email@partener.ro" required aria-label="Email" />
+              <select name="scope" aria-label="Ce vede">{SHARE_SCOPES.map((sc) => <option key={sc} value={sc}>{sc === "bilete" ? "doar bilete" : sc === "vanzari" ? "vânzări" : "complet"}</option>)}</select>
+              <button className="btn">Trimite în fiecare luni</button>
+            </form>
+            {(metaOf(event).share_emails ?? []).map((x) => (
+              <span key={x.email} className="chip on">{x.email} · {x.scope}<form action={removeWeeklyAction.bind(null, id, x.email)}><button className="x" aria-label={`Oprește pentru ${x.email}`}>×</button></form></span>
+            ))}
+            <form action={revokeShareAction.bind(null, id)} className="rev"><button className="btn">Revocă toate linkurile</button></form>
+          </div>
+        </div>
         <div className="panel">
           <div className="ph2"><h3>Ultimele vânzări</h3></div>
           <div className="scroll">

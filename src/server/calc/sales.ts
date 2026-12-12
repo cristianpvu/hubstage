@@ -26,6 +26,8 @@ export type EventMeta = {
   currency?: string;
   /** Procent din încasări ținut deoparte pentru retururi (anulare, amânare). Implicit 0. */
   rezerva_retur?: number;
+  /** Versiunea linkurilor de raport partajate (crește la revocare) și cui se trimite raportul săptămânal. */
+  share_v?: number; share_emails?: { email: string; scope: string }[];
 };
 
 export const metaOf = (e: EventRow) => json<EventMeta>(e.meta, {});

@@ -1,0 +1,21 @@
+/* Raportul partajat (public, fără meniu) */
+.pg-raport{max-width:980px;margin:0 auto;padding:36px 16px 60px;display:flex;flex-direction:column;gap:18px}
+.pg-raport .rh h1{font-family:var(--disp);font-weight:900;font-size:clamp(40px,7vw,72px);line-height:.95;margin:10px 0 6px}
+.pg-raport .rh p{color:var(--m)}
+.pg-raport .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.pg-raport .kp div{border:1px solid var(--l);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:var(--s1)}
+.pg-raport .kp.in div{background:var(--s2);border:0}
+.pg-raport .kp span{color:var(--m);font-size:12px}
+.pg-raport .kp b{font-family:var(--disp);font-size:28px;font-weight:800}
+.pg-raport .kp b small{font-size:14px;color:var(--m);font-family:inherit;font-weight:500}
+.pg-raport .kp em{font-style:normal;color:var(--m);font-size:12px}
+.pg-raport h3{font-size:14px;margin-bottom:10px}
+.pg-raport svg{width:100%;height:200px;display:block}
+.pg-raport .lg{display:flex;justify-content:space-between;color:var(--m);font-size:12px}
+.pg-raport .cat{display:grid;grid-template-columns:1fr auto;font-size:13px;color:var(--m);margin-bottom:10px}
+.pg-raport .cat b{color:var(--t)}
+.pg-raport .cat i{grid-column:1/-1;height:5px;border-radius:99px;margin-top:5px;background:linear-gradient(90deg,var(--accent) var(--p),var(--l) var(--p))}
+.pg-raport table{width:100%;font-size:13px;border-collapse:collapse}
+.pg-raport td{padding:7px 0;border-bottom:1px solid var(--l)}
+.pg-raport td+td{text-align:right}
+.pg-raport footer{color:var(--d);font-size:12px}
