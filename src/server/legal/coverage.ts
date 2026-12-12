@@ -98,8 +98,10 @@ export function computeCoverage(): Coverage {
     const ofTip = insts.filter((i) => i.tip === tip);
     const verified = ofTip.filter((i) => contacts.get(i.id)?.status === "verificat");
     // Localitățile pentru care nu avem deloc instituția competentă (ex. direcția de taxe locale în afara Bucureștiului).
-    const uncovered = Object.entries(localitati).filter(([loc, county]) => !ofTip.some((i) =>
-      (i.judete.includes("*") || i.judete.includes(county)) && (!i.localitati || i.localitati.includes(loc)))).map(([loc]) => loc);
+    // București: instituția se alege după sector (Depuneri cere sectorul), deci e acoperit dacă avem toate cele 6 sectoare.
+    const covers = (i: (typeof ofTip)[number], loc: string, county: string) => (i.judete.includes("*") || i.judete.includes(county)) &&
+      (!i.localitati || i.localitati.includes(loc) || (loc === "București" && [1, 2, 3, 4, 5, 6].every((s) => ofTip.some((j) => j.localitati?.includes(`București Sector ${s}`)))));
+    const uncovered = Object.entries(localitati).filter(([loc, county]) => !ofTip.some((i) => covers(i, loc, county))).map(([loc]) => loc);
     add({
       key: `institutii:${tip}:acoperire`, area: "institutii", label: `${tip.toUpperCase()}: instituția competentă pentru fiecare localitate`, ok: !uncovered.length,
       detail: uncovered.length ? `lipsește pentru ${uncovered.length} din ${Object.keys(localitati).length} localități: ${uncovered.slice(0, 8).join(", ")}${uncovered.length > 8 ? "…" : ""}` : `toate cele ${counties.length} județe acoperite`,

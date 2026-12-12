@@ -692,6 +692,162 @@
       ],
       "scop": "depunere_declaratii",
       "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+    },
+    {
+      "id": "ditl-cj",
+      "tip": "ditl",
+      "nume": "Direcția Impozite și Taxe Locale Cluj-Napoca",
+      "judete": [
+        "cj"
+      ],
+      "localitati": [
+        "Cluj-Napoca"
+      ],
+      "domeniu": "primariaclujnapoca.ro",
+      "pagini": [
+        "https://primariaclujnapoca.ro/organigrama/directia-impozite-si-taxe-locale/serviciul-constatare-impunere-si-control-persoane-juridice/",
+        "https://primariaclujnapoca.ro/organigrama/directia-impozite-si-taxe-locale/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+    },
+    {
+      "id": "ditl-tm",
+      "tip": "ditl",
+      "nume": "Direcția Fiscală a Municipiului Timișoara",
+      "judete": [
+        "tm"
+      ],
+      "localitati": [
+        "Timișoara"
+      ],
+      "domeniu": "dfmt.ro",
+      "pagini": [
+        "https://www.dfmt.ro/contact"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+    },
+    {
+      "id": "ditl-is",
+      "tip": "ditl",
+      "nume": "Direcția Generală Economică și Finanțe Publice Locale Iași",
+      "judete": [
+        "is"
+      ],
+      "localitati": [
+        "Iași"
+      ],
+      "domeniu": "primaria-iasi.ro",
+      "pagini": [
+        "https://dfpl.primaria-iasi.ro/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+    },
+    {
+      "id": "ditl-bv",
+      "tip": "ditl",
+      "nume": "Direcția Fiscală Brașov",
+      "judete": [
+        "bv"
+      ],
+      "localitati": [
+        "Brașov"
+      ],
+      "domeniu": "dfbv.ro",
+      "pagini": [
+        "https://dfbv.ro/contact/",
+        "https://dfbv.ro/formulare-si-acte-necesare-persoane-juridice/"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+    },
+    {
+      "id": "ditl-ct",
+      "tip": "ditl",
+      "nume": "Serviciul Public de Impozite și Taxe Constanța",
+      "judete": [
+        "ct"
+      ],
+      "localitati": [
+        "Constanța",
+        "Mamaia"
+      ],
+      "domeniu": "spit-ct.ro",
+      "pagini": [
+        "https://www.spit-ct.ro/contact"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+    },
+    {
+      "id": "ditl-dj",
+      "tip": "ditl",
+      "nume": "Direcția Impozite și Taxe Craiova",
+      "judete": [
+        "dj"
+      ],
+      "localitati": [
+        "Craiova"
+      ],
+      "domeniu": "primariacraiova.ro",
+      "pagini": [
+        "https://www.primariacraiova.ro/ro/p/2/contact"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+    },
+    {
+      "id": "ditl-sb",
+      "tip": "ditl",
+      "nume": "Direcția Fiscală Locală Sibiu",
+      "judete": [
+        "sb"
+      ],
+      "localitati": [
+        "Sibiu"
+      ],
+      "domeniu": "sibiu.ro",
+      "pagini": [
+        "https://www.sibiu.ro/primaria/serviciu/183"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+    },
+    {
+      "id": "ditl-ph",
+      "tip": "ditl",
+      "nume": "Serviciul Public Finanțe Locale Ploiești",
+      "judete": [
+        "ph"
+      ],
+      "localitati": [
+        "Ploiești"
+      ],
+      "domeniu": "spfl.ro",
+      "pagini": [
+        "https://www.spfl.ro/contact.php"
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+    },
+    {
+      "id": "ditl-gl",
+      "tip": "ditl",
+      "nume": "Direcția Impozite, Taxe și Alte Venituri Locale Galați",
+      "judete": [
+        "gl"
+      ],
+      "localitati": [
+        "Galați"
+      ],
+      "domeniu": "primariagalati.ro",
+      "pagini": [
+        "https://www.primariagalati.ro/portal/galati/portal.nsf/AllByUNID/directia-impozite-taxe-si-alte-venituri-locale-0001b792?OpenDocument="
+      ],
+      "scop": "depunere_declaratii",
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
     }
   ]
 }
