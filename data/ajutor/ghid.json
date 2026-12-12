@@ -86,10 +86,11 @@
       "id": "canale",
       "pagina": "/canale",
       "titlu": "Canale de vânzare și brokerul de ticketing",
-      "text": "La Canale adaugi orice canal: o platformă din catalog, o platformă pe care o scrii tu sau vânzarea proprie (casa de bilete, site, la intrare, invitații). Pentru fiecare canal treci comisionul din contract și adresa de decontări. Vânzările fără raport le adaugi de mână sau prin șablonul CSV. Un singur mesaj către toate platformele cere rapoartele deodată. Brokerul trimite o singură cerere de ofertă mai multor platforme; compari ofertele (comision, taxa cumpărătorului, în câte zile plătesc) și oferta acceptată devine contractul evenimentului, cu PDF.",
+      "text": "La Canale adaugi orice canal: o platformă din catalog, o platformă pe care o scrii tu sau vânzarea proprie (casa de bilete, site, la intrare, invitații). Pentru fiecare canal treci comisionul din contract și adresa de decontări. Vânzările fără raport le adaugi de mână sau prin șablonul CSV. Un singur mesaj către toate platformele cere rapoartele deodată. Brokerul trimite o singură cerere de ofertă mai multor platforme; compari ofertele (comision, taxa cumpărătorului, în câte zile plătesc) și oferta acceptată devine contractul evenimentului, cu PDF. Comparația ofertelor nu se uită doar la comision: calculează costul efectiv pe tot evenimentul (comision minus rabat, plus taxa plătită de tine, plus cât te costă să aștepți banii, minus valoarea avansului), prețul final plătit de fan și riscurile (reînnoire automată, exclusivitate totală, contract peste 4 ani, fără export de date, retururi pe organizator, bani neseparați, plată la peste 30 de zile). Oferta recomandată are explicația scrisă, iar Cere contraofertă trimite platformei clauzele de corectat și cele mai bune condiții primite de la celelalte. Ofertele fără riscuri au insigna HubStage Fair Terms.",
       "intrebari": [
         "Cum cer oferte de la mai multe platforme?",
-        "Cum adaug o platformă care nu e în listă?"
+        "Care ofertă e mai ieftină de fapt?",
+        "Ce clauze trebuie să evit în contractul de ticketing?"
       ]
     },
     {

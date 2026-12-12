@@ -381,3 +381,16 @@ deschise efectiv în cercetare; o obligație fără sursă arată „în pregăt
 - **Stadiul pe canal:** cerută → configurată → live (cu linkul public de bilete) / respinsă, în `meta.publicare.canale`. La trecerea în live se creează automat un link de tracking HubStage (`createLink` din marketing). „Simulează răspunsurile” mută cererile în „configurată” (demo).
 - **Cote pe canal** (`allocation`, funcție pură): vândut din cotă, ritmul pe 14 zile, estimarea până la eveniment; sugerează mutarea biletelor care ar rămâne nevândute la un canal lent către canalul care rămâne fără, rotunjit la 10.
 - Tabloul are în „De rezolvat” canalele care nu sunt încă live.
+
+## Brokerul v2 (Canale)
+
+Ofertele platformelor au toate condițiile comerciale (tabela `offers`): comision, taxa pe bilet și cine o plătește,
+plata (după eveniment / săptămânal / lunar + zile), rabat, avans și cum se recuperează, exclusivitate, durată,
+reînnoire automată, cine face retururile și contestațiile, exportul cumpărătorilor, banii în cont separat.
+`src/server/calc/broker.ts` le compară pe vânzările estimate ale evenimentului (`broker-event.ts`, din prognoza din
+Tablou; fără vânzări, 80% din sală): **cost efectiv** = comision − rabat + taxa suportată de organizator + costul
+așteptării banilor (valoare prezentă, cost al banilor editabil, implicit 15%/an) − valoarea avansului. Arată și prețul
+plătit de fan, clauzele de risc (cu contraclauza de cerut), insigna „HubStage Fair Terms” și o recomandare explicată.
+„Cere contraofertă” scrie emailul (simulat) cu clauzele de schimbat și cele mai bune condiții primite de la alții.
+Oferta acceptată trece comisionul, termenul de plată și avansul în contractul evenimentului (Decont, Bani).
+Sunt termeni comerciali, nu reguli legale: formulele și ipotezele stau în cod și se afișează lângă cifre.

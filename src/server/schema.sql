@@ -387,6 +387,20 @@ CREATE TABLE IF NOT EXISTS offers (
   notes         TEXT,
   simulated     INTEGER NOT NULL DEFAULT 0,
   contract_file TEXT,
+  -- condițiile complete ale ofertei (broker v2); NULL = nespecificat de platformă
+  payout_mode   TEXT,                          -- dupa_eveniment | saptamanal | lunar
+  fee_payer     TEXT,                          -- cumparator | organizator (cine plătește taxa pe bilet)
+  rebate_pct    REAL,                          -- % din încasări returnat organizatorului
+  advance       REAL,                          -- avans în lei
+  advance_recoup TEXT,                         -- din_vanzari | dupa_eveniment
+  exclusivity_pct REAL,                        -- % din bilete doar prin platforma asta
+  term_years    REAL,
+  auto_renew    INTEGER,
+  refund_liability TEXT,                       -- platforma | organizator | impartit
+  chargeback    TEXT,                          -- platforma | organizator | impartit
+  data_export   INTEGER,                       -- 1 = organizatorul primește exportul cumpărătorilor
+  segregated    INTEGER,                       -- 1 = banii stau într-un cont separat / escrow
+  countered_at  TEXT,                          -- când s-a cerut contraoferta
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (rfq_id, platform_id)
 );
