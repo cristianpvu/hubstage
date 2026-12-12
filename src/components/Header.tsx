@@ -11,20 +11,17 @@ export type EventPill = { id: string; name: string; meta: string; badges?: { dec
 
 // Meniul unui eveniment; „Surse” apare doar acolo (și pe pagina Surse generală). „Avize” e ecranul nou față de prototip; restul sunt cele din design.
 const TABS = [
-  ["tablou", "Tablou"],
-  ["bani", "Bani"],
-  ["rapoarte", "Rapoarte"],
-  ["canale", "Canale"],
+  // vânzări și bani
+  ["tablou", "Tablou"], ["bani", "Bani"], ["rapoarte", "Rapoarte"], ["canale", "Canale"], ["decont", "Decont"],
+  // public
   ["marketing", "Marketing"],
-  ["declaratii", "Declarații"],
-  ["decont", "Decont"],
-  ["simulator", "Simulator"],
-  ["chitanta", "Chitanță"],
-  ["artisti", "Artiști"],
-  ["avize", "Avize"],
-  ["depuneri", "Depuneri"],
-  ["international", "Internațional"],
+  // obligații
+  ["declaratii", "Declarații"], ["depuneri", "Depuneri"], ["artisti", "Artiști"], ["avize", "Avize"], ["international", "Internațional"],
+  // instrumente
+  ["simulator", "Simulator"], ["chitanta", "Chitanță"],
 ] as const;
+// Unde începe un grup nou în meniu (separator vizual).
+const GROUP_START = new Set(["marketing", "declaratii", "simulator"]);
 
 export function Logo() {
   return (
@@ -44,7 +41,7 @@ export async function Header({ event, active }: { event?: EventPill; active?: st
           ? TABS.map(([slug, label]) => {
               const badge = event.badges?.[slug as "decont" | "rapoarte"];
               return (
-                <Link key={slug} href={`/evenimente/${event.id}/${slug}`} className={active === slug ? "on" : undefined}>
+                <Link key={slug} href={`/evenimente/${event.id}/${slug}`} className={[active === slug ? "on" : "", GROUP_START.has(slug) ? "grp" : ""].join(" ").trim() || undefined}>
                   {label}{badge ? <em>{badge}</em> : null}
                 </Link>
               );
