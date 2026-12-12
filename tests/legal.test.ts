@@ -113,3 +113,8 @@ test("acte fără articole (norme, metodologii): textul se împarte fără să s
   assert.ok(chunks.some((c) => c.text.includes("FINALUL TEXTULUI")), "finalul textului trebuie să fie găsit");
   assert.ok(chunks.every((c) => c.text.length <= 4000));
 });
+
+test("chunkByArticle recunoaște articolele din actele UE (engleză) și germane", () => {
+  const c = chunkByArticle("Title\nArticle 53\nThe place of supply of services in respect of admission.\nArticle 54\n1. The place of supply...\nArtikel 3\nText.");
+  assert.deepEqual(c.map((x) => x.ref), ["preambul", "art. 53", "art. 54", "art. 3"]);
+});

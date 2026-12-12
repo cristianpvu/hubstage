@@ -78,7 +78,8 @@ export function chunkByArticle(text: string, maxLen = 4000): Chunk[] {
     buf = [];
   };
   for (const line of lines) {
-    const m = line.match(/^(?:Articolul|Art\.)\s*(\d+(?:\^\d+)?)\b/i);
+    // Titlul unui articol: românește („Articolul 5”, „Art. 5”), în actele UE în engleză („Article 53”), în germană („Artikel 3”).
+    const m = line.match(/^(?:Articolul|Art\.|Article|Artikel)\s*(\d+(?:\^\d+)?[a-z]?)\b/i);
     if (m) {
       flush();
       ref = `art. ${m[1]}`;

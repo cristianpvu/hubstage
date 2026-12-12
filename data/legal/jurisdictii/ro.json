@@ -26,7 +26,7 @@
       "kind": "cota",
       "source_id": "legea-227-2015",
       "autoritate": "ANAF · D100",
-      "note": "Indiciu din cercetare (de confirmat pe text): art. 224 alin. (4) lit. d) din Codul fiscal."
+      "note": "Indiciu din cercetare (de confirmat pe text): art. 224 alin. (4) lit. d) din Codul fiscal, pentru veniturile enumerate la art. 223 alin. (1) (activități artistice și sportive)."
     },
     {
       "id": "ro.artisti-straini.fara-certificat",
@@ -35,7 +35,7 @@
       "kind": "cota",
       "source_id": "legea-227-2015",
       "autoritate": "ANAF · D100",
-      "note": "Indiciu din cercetare (de confirmat pe text): art. 224 și art. 230 alin. (2) din Codul fiscal: fără certificat nu se aplică prevederile convenției."
+      "note": "Indiciu din cercetare (de confirmat pe text): art. 230 alin. (2) (fără certificat se aplică prevederile titlului), deci cota din art. 224 alin. (4) pentru veniturile de la art. 223 alin. (1); vezi și art. 227 alin. (1)."
     },
     {
       "id": "ro.artisti-straini.termen",
