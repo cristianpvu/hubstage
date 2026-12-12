@@ -13,7 +13,9 @@ export function getDb(): DatabaseSync {
     : path.join(process.cwd(), "data", "hubstage.db");
   mkdirSync(path.dirname(file), { recursive: true });
   db = new DatabaseSync(file);
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  // busy_timeout: aplicația, scripturile (sync, verificare) și worker-ii scriu în aceeași bază; în loc să eșueze
+  // imediat cu „database is locked”, o scriere așteaptă până la 10 s să se elibereze baza.
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 10000;");
   db.exec(readFileSync(path.join(process.cwd(), "src", "server", "schema.sql"), "utf8"));
   // Coloane adăugate după prima versiune a schemei (CREATE TABLE IF NOT EXISTS nu le adaugă pe bazele existente).
   ensureColumn(db, "rules", "verification", "TEXT");
