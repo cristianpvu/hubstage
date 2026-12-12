@@ -96,14 +96,19 @@
     {
       "id": "timbru.muzical.termen",
       "domain": "declaratii",
-      "label": "Termenul de virare a timbrului muzical",
+      "label": "Termenul de virare a timbrelor (muzical, teatral, cinematografic, de divertisment)",
       "kind": "termen",
       "value": null,
       "source_id": "norme-timbre-2003",
       "source_ref": null,
       "note": "Normele metodologice (Ordinul 2.823/2003): termenul până la care organizatorii virează lunar sumele din timbre (ziua din luna următoare).",
       "presentation": {
-        "declaratie": "timbru-muzical"
+        "declaratie": [
+          "timbru-muzical",
+          "timbru-teatral",
+          "timbru-cinematografic",
+          "timbru-divertisment"
+        ]
       }
     },
     {
@@ -291,6 +296,32 @@
       "note": "Metodologia (Decizia ORDA 46/2020): în câte zile de la spectacol se transmite raportul / declarația și se plătește remunerația. Site-ul UCMR-ADA spune 25 de zile, dar trebuie găsit în metodologie.",
       "presentation": {
         "declaratie": "ucmr-ada"
+      }
+    },
+    {
+      "id": "credidam.termen",
+      "domain": "declaratii",
+      "label": "Termenul de plată a remunerației CREDIDAM pentru evenimente",
+      "kind": "termen",
+      "value": null,
+      "source_id": "orda-hotarare-arbitrala-1-2016",
+      "source_ref": null,
+      "note": "Metodologia (Hotărârea arbitrală 1/2016): pentru evenimentele ocazionale, remunerația procentuală se achită în termen de maximum 5 zile lucrătoare de la data încheierii evenimentului.",
+      "presentation": {
+        "declaratie": "credidam"
+      }
+    },
+    {
+      "id": "upfr.termen",
+      "domain": "declaratii",
+      "label": "Termenul de plată a remunerației UPFR pentru evenimente",
+      "kind": "termen",
+      "value": null,
+      "source_id": "orda-hotarare-arbitrala-1-2016",
+      "source_ref": null,
+      "note": "Metodologia (Hotărârea arbitrală 1/2016): pentru evenimentele ocazionale, remunerația procentuală se achită în termen de maximum 5 zile lucrătoare de la data încheierii evenimentului.",
+      "presentation": {
+        "declaratie": "upfr"
       }
     }
   ]

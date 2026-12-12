@@ -46,7 +46,7 @@ const VALUE_SHAPE: Record<string, string> = {
   suma_fixa: '{"lei_per_bilet": număr}',
   termen: '{"zi": număr, "luna": "urmatoare" | "trimestru_urmator" | ...} — termenul de plată / depunere, cum îl scrie legea; ' +
     'dacă textul are o excepție pentru luna decembrie, adaugă "exceptie_decembrie": {"zi": număr, "luna": "ianuarie"}; ' +
-    'dacă termenul e în zile de la eveniment, {"zile_dupa": număr}',
+    'dacă termenul e în zile de la eveniment, {"zile_dupa": număr}; în zile lucrătoare, {"zile_lucratoare_dupa": număr}',
   cerinta: '{"obligatoriu": true} plus, dacă textul le dă, condițiile (ex. "capacitate_minima": număr)',
   prag: '{"valoare": număr, "unitate": "..."}',
 };
@@ -66,7 +66,7 @@ export type AutoVerifyResult = { ruleId: string; status: "verificat" | "in_coada
 export const numbersIn = (s: string) => new Set(
   (s.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g) ?? []).map((n) => Number(n.replace(/\./g, "").replace(",", "."))),
 );
-const NUMERIC_KEYS = ["procent", "procent_max", "lei_per_bilet", "zi", "zile_dupa", "valoare", "capacitate_minima"];
+const NUMERIC_KEYS = ["procent", "procent_max", "lei_per_bilet", "zi", "zile_dupa", "zile_lucratoare_dupa", "valoare", "capacitate_minima"];
 
 function parseValue(s: string): Record<string, unknown> | null {
   try {

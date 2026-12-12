@@ -2,6 +2,7 @@ import Link from "next/link";
 import "../../../styles/pages/declaratii.css";
 import { Header } from "@/components/Header";
 import { Provenance, Gap } from "@/components/Provenance";
+import { currentUser, isAdmin } from "@/server/session";
 import { requireEvent, pill } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { deadlineFor } from "@/server/calc/termene";
@@ -17,6 +18,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
   const { id } = await params;
   const { f } = await searchParams;
   const event = await requireEvent(id);
+  const admin = isAdmin(await currentUser());
   const rep = computeDeclarations(id);
   const now = today();
   const deadlines = Object.fromEntries(rep.lines.map((l) => [l.id, deadlineFor(l.id, event)]));
@@ -34,7 +36,8 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
 
   // Calendar: de azi până după ultimul termen cunoscut (sau 8 săptămâni).
   const known = rep.lines.flatMap((l) => { const d = deadlines[l.id]; return d.ok ? [{ label: l.label, date: d.date }] : []; });
-  const missing = rep.lines.filter((l) => !deadlines[l.id].ok).map((l) => l.label);
+  // Termen cerut doar pentru declarațiile care se aplică evenimentului (nu și pentru „nu se aplică (concert)”).
+  const missing = rep.lines.filter((l) => !deadlines[l.id].ok && !(l.ok && l.formula.startsWith("nu se aplică"))).map((l) => l.label);
   const startT = Date.parse(now) - 11 * DAY;
   const lastT = Math.max(Date.parse(event.starts_at.slice(0, 10)), ...known.map((k) => Date.parse(k.date)), Date.parse(now) + 45 * DAY) + 3 * DAY;
   const span = lastT - startT;
@@ -72,14 +75,14 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
             <Link href="?f=lipsa" className={filter === "lipsa" ? "on" : undefined}>Fără regulă verificată {rep.gaps}</Link>
           </div>
           <span className="sp" />
-          <Link className="btn ghost" href={`/evenimente/${event.id}/surse`}>Editează regulile</Link>
+          {admin ? <Link className="btn ghost" href={`/evenimente/${event.id}/surse`}>Editează regulile</Link> : null}
         </div>
 
         {rep.gaps > 0 ? (
           <div className="panel" style={{ marginBottom: 18, borderColor: "var(--bad)" }}>
             <h3>{rep.gaps} din {rep.lines.length} declarații nu au încă o regulă verificată</h3>
             <p className="s">
-              Nu afișăm sume estimate. Fiecare cotă trebuie legată de un citat din textul oficial în vigoare și verificată automat (citat literal, cifrele scrise în citat, doi cititori independenți de acord), în <Link href={`/evenimente/${event.id}/surse`} style={{ borderBottom: "1px solid var(--accent)" }}>Surse</Link>.
+              Nu afișăm sume estimate: fiecare cotă e legată de un citat din textul oficial în vigoare. Echipa HubStage le verifică automat pe textul oficial; apar aici imediat ce sunt confirmate.{admin ? <> <Link href={`/evenimente/${event.id}/surse`} style={{ borderBottom: "1px solid var(--accent)" }}>Surse</Link></> : null}
             </p>
           </div>
         ) : null}
@@ -153,7 +156,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
         </div>
         <div className="note">
           <span>Calculate pe {dateRo(rep.computedOn)}, din regulile verificate în vigoare la această dată. Generarea documentelor și pachetul ZIP urmează.</span>
-          <Link href={`/evenimente/${event.id}/surse`}>Editează regulile de calcul</Link>
+          {admin ? <Link href={`/evenimente/${event.id}/surse`}>Editează regulile de calcul</Link> : null}
         </div>
       </div>
     </>

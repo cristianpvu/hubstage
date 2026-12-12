@@ -33,8 +33,14 @@ const dateRo = (iso: string) => new Date(iso).toLocaleDateString("ro-RO", { day:
 /** Termenul dintr-o regulă verificată: {zi, luna: "urmatoare"} sau {zile_dupa: n} (de la eveniment). */
 // Calcul pe dată calendaristică (an, lună, zi din textul datei), fără fus orar: „16 decembrie + 25 de zile” e
 // 10 ianuarie oriunde rulează serverul.
-export function dueFrom(value: { zi?: number; luna?: string; zile_dupa?: number; zile?: number; exceptie_decembrie?: { zi: number; luna?: string } }, eventDate: string): string | null {
+export function dueFrom(value: { zi?: number; luna?: string; zile_dupa?: number; zile?: number; zile_lucratoare_dupa?: number; exceptie_decembrie?: { zi: number; luna?: string } }, eventDate: string): string | null {
   const [y, m, d] = eventDate.slice(0, 10).split("-").map(Number);
+  if (typeof value.zile_lucratoare_dupa === "number") {
+    // Zile lucrătoare: sărim sâmbăta și duminica (sărbătorile legale nu sunt încă în calcul: termenul poate ieși cu o zi mai devreme, deci în siguranță).
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    for (let left = value.zile_lucratoare_dupa; left > 0;) { dt.setUTCDate(dt.getUTCDate() + 1); if (dt.getUTCDay() % 6 !== 0) left--; }
+    return dt.toISOString().slice(0, 10);
+  }
   // Excepție pentru luna decembrie (ex. timbrele: „cu excepția lunii decembrie, pentru care termenul este 31 ianuarie”).
   if (m === 12 && value.exceptie_decembrie) return new Date(Date.UTC(y + 1, 0, value.exceptie_decembrie.zi)).toISOString().slice(0, 10);
   if (typeof value.zile_dupa === "number" || typeof value.zile === "number") {

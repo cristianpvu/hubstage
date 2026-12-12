@@ -54,7 +54,7 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
               <div className="art"><span>Artiști, sală, producție</span><span>{b.stage == null ? "—" : lei2(b.stage)}</span></div>
               <div className="tot"><span>TOTAL</span><span>{lei2(price)} LEI</span></div>
               <div className="bc" />
-              <small>{b.gaps ? `${b.gaps} cote așteaptă verificarea, în Surse` : `Cote valabile la ${dateRo(today())} · calculat de HubStage`}</small>
+              <small>{b.gaps ? `${b.gaps} cote în verificare automată` : `Cote valabile la ${dateRo(today())} · calculat de HubStage`}</small>
             </div>
 
             <div className="r">
@@ -68,7 +68,7 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
               {b.gaps ? (
                 <div className="panel" style={{ marginTop: 22, borderColor: "var(--bad)" }}>
                   <h3>Chitanța se poate publica după verificarea regulilor</h3>
-                  <p className="s">{b.gaps} din {b.parts.length} cote nu sunt încă legate de un citat oficial verificat. Nu arătăm fanilor procente estimate. <Link href={`/evenimente/${event.id}/surse`} style={{ borderBottom: "1px solid var(--accent)" }}>Verifică regulile în Surse</Link>.</p>
+                  <p className="s">{b.gaps} din {b.parts.length} cote nu sunt încă legate de un citat oficial verificat. Nu arătăm fanilor procente estimate. Echipa HubStage le verifică automat pe textul oficial; apar aici imediat ce sunt confirmate.</p>
                 </div>
               ) : null}
               <div className="fm">

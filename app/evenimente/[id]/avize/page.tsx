@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Provenance, Gap } from "@/components/Provenance";
+import { currentUser, isAdmin } from "@/server/session";
 import { requireEvent, pill } from "@/server/events";
 import { permitsFor } from "@/server/permits";
 
@@ -11,6 +12,7 @@ const KIND: Record<string, string> = { concert: "concert", festival: "festival",
 export default async function Avize({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const event = await requireEvent(id);
+  const admin = isAdmin(await currentUser());
   const items = permitsFor(event);
   const confirmed = items.filter((i) => i.status === "obligatoriu").length;
   const docs = items.reduce((a, p) => a + p.documents.length, 0);
@@ -27,13 +29,13 @@ export default async function Avize({ params }: { params: Promise<{ id: string }
         </div>
         <div className="toolbar">
           <span className="sp" />
-          <Link className="btn ghost" href={`/evenimente/${event.id}/surse`}>Editează regulile</Link>
+          {admin ? <Link className="btn ghost" href={`/evenimente/${event.id}/surse`}>Editează regulile</Link> : null}
         </div>
 
         <div className="kpis" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
           <div className="kpi"><span>Avize posibile</span><b>{items.length}</b><em>după tipul și locul evenimentului</em></div>
           <div className="kpi"><span>Confirmate pe sursă</span><b>{confirmed}</b><em>{confirmed ? "obligatorii, cu citat verificat" : "nicio regulă verificată încă"}</em></div>
-          <Link className={`kpi${items.length - confirmed ? " hot" : ""}`} href={`/evenimente/${event.id}/surse`}><span>De confirmat</span><b>{items.length - confirmed}</b><em className={items.length - confirmed ? "dn" : undefined}>{items.length - confirmed ? "așteaptă verificarea în Surse" : "toate confirmate"}</em></Link>
+          <Link className={`kpi${items.length - confirmed ? " hot" : ""}`} href={admin ? `/evenimente/${event.id}/surse` : "#"}><span>De confirmat</span><b>{items.length - confirmed}</b><em className={items.length - confirmed ? "dn" : undefined}>{items.length - confirmed ? "în verificare automată" : "toate confirmate"}</em></Link>
         </div>
 
         <div className="panel">

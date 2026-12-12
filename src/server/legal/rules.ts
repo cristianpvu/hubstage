@@ -11,7 +11,7 @@ export type RuleRow = {
   valid_from: string | null; valid_to: string | null; note: string | null; verification: string | null; presentation: string | null; updated_at: string;
 };
 
-export type Presentation = { declaratie?: string; autoritate?: string; ordine?: number; eticheta?: string };
+export type Presentation = { declaratie?: string | string[]; autoritate?: string; ordine?: number; eticheta?: string };
 
 /**
  * Taxele (cote și sume fixe) care formează declarații, în ordinea de afișare. Vin din reguli, nu din cod: o taxă
@@ -24,15 +24,15 @@ export function declarationRules(): { declId: string; ruleId: string; label: str
   ).all() as { id: string; label: string; presentation: string }[];
   return rows
     .map((r) => ({ r, p: json<Presentation>(r.presentation, {}) }))
-    .filter(({ p }) => p.declaratie && p.declaratie !== "tva")
+    .filter(({ p }) => typeof p.declaratie === "string" && p.declaratie !== "tva")
     .sort((a, b) => (a.p.ordine ?? 999) - (b.p.ordine ?? 999) || a.r.id.localeCompare(b.r.id))
-    .map(({ r, p }) => ({ declId: p.declaratie!, ruleId: r.id, label: p.eticheta ?? shortLabel(r.label), authority: p.autoritate ?? "" }));
+    .map(({ r, p }) => ({ declId: p.declaratie as string, ruleId: r.id, label: p.eticheta ?? shortLabel(r.label), authority: p.autoritate ?? "" }));
 }
 
 /** Regula de termen a unei declarații (kind = termen, aceeași declarație în prezentare). */
 export function deadlineRuleFor(declId: string): string | null {
   const rows = getDb().prepare("SELECT id, presentation FROM rules WHERE kind = 'termen' AND presentation IS NOT NULL").all() as { id: string; presentation: string }[];
-  return rows.find((r) => json<Presentation>(r.presentation, {}).declaratie === declId)?.id ?? null;
+  return rows.find((r) => { const d = json<Presentation>(r.presentation, {}).declaratie; return Array.isArray(d) ? d.includes(declId) : d === declId; })?.id ?? null;
 }
 
 const shortLabel = (l: string) => l.replace(/^Remunerația\s+/i, "").replace(/\s*\(.*\)\s*$/, "").replace(/^Timbrul/, "Timbru");

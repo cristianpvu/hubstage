@@ -156,3 +156,9 @@ test("termen cu excepție pentru decembrie (timbrele: 20 ale lunii, decembrie �
   assert.equal(dueFrom(v, "2026-11-10T19:00:00"), "2026-12-20");
   assert.equal(dueFrom(v, "2026-12-16T19:30:00"), "2027-01-31");
 });
+
+test("termen în zile lucrătoare (CREDIDAM / UPFR: 5 zile lucrătoare de la eveniment)", async () => {
+  const { dueFrom } = await import("../src/server/filings/plan.ts");
+  assert.equal(dueFrom({ zile_lucratoare_dupa: 5 }, "2026-12-16T19:30:00"), "2026-12-23"); // miercuri → miercurea viitoare
+  assert.equal(dueFrom({ zile_lucratoare_dupa: 1 }, "2026-12-18T19:30:00"), "2026-12-21"); // vineri → luni
+});

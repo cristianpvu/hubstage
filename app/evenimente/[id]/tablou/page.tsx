@@ -113,7 +113,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
     todos.push({ href: `/evenimente/${id}/rapoarte?f=rezolvat`, ic: ask ? "?" : "!", tone: "a", title: `${pname(r.platform_id)}: ${ask ? "o categorie nouă de potrivit" : "raportul nu se adună"}`, sub: ask ? "Alegi o dată, ținem minte pentru data viitoare" : "Îl citim din nou sau ceri altul de la platformă", tag: "raport", tagTone: "warn" });
   }
   if (rep.gaps) {
-    todos.push({ href: `/evenimente/${event.id}/surse`, ic: String(rep.gaps), tone: "a", title: `${rep.gaps} declarații fără regulă verificată`, sub: "Confirmă cotele pe citatul oficial, în Surse", tag: "declarații", tagTone: "warn" });
+    todos.push({ href: `/evenimente/${event.id}/declaratii`, ic: String(rep.gaps), tone: "a", title: `${rep.gaps} declarații în verificare`, sub: "Echipa HubStage le confirmă automat pe textul oficial", tag: "declarații", tagTone: "warn" });
   }
   for (const p of dec.platforms.filter((x) => x.status === "fara_contract")) {
     todos.push({ href: `/evenimente/${id}/decont`, ic: "%", tone: "o", title: `${p.name}: lipsește comisionul din contract`, sub: "Fără el nu putem verifica decontul", tag: "contract", tagTone: "" });
