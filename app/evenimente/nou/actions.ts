@@ -25,6 +25,7 @@ const slug = (s: string) =>
 
 /** Creează evenimentul ca ciornă și deschide tabloul lui. */
 export async function createEvent(raw: unknown): Promise<{ error: string } | void> {
+  await requireUser();
   const r = Input.safeParse(raw);
   if (!r.success) return { error: r.error.issues[0]?.message ?? "Verifică câmpurile." };
   const v = r.data;
