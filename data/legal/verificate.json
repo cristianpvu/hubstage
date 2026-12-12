@@ -5,8 +5,7 @@
       "id": "bilete.fiscalizare",
       "kind": "cerinta",
       "value": {
-        "obligatoriu": true,
-        "locatie": "compartimentul de specialitate al autorității administrației publice locale care își exercită autoritatea asupra locului unde are loc spectacolul"
+        "obligatoriu": true
       },
       "applies_when": {
         "tipuri": [
@@ -19,37 +18,23 @@
       },
       "source_id": "legea-227-2015",
       "source_ref": "art. 481 alin. (4) lit. a)",
-      "quote": "Persoanele care datorează impozitul pe spectacole stabilit în conformitate cu prezentul articol au obligația de: a) a înregistra biletele de intrare și/sau abonamentele la compartimentul de specialitate al autorității administrației publice locale care își exercită autoritatea asupra locului unde are loc spectacolul;",
+      "quote": "a) a înregistra biletele de intrare și/sau abonamentele la compartimentul de specialitate al autorității administrației publice locale care își exercită autoritatea asupra locului unde are loc spectacolul;",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 14:50:14",
+      "verified_at": "2026-12-12 14:04:09",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T14:50:14.894Z",
+        "la": "2026-12-12T14:04:09.180Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
           "cifre scrise în citat",
           "doi cititori independenți de acord"
         ],
-        "prospetime": "consolidată pe 2026-10-25; niciun act modificator în vigoare după ea; modificări viitoare: lege nr. 213 (în vigoare 2027-01-01)",
+        "prospetime": "consolidată pe 2026-10-25",
         "cititor_a": {
           "gasit": true,
-          "citat": "Persoanele care datorează impozitul pe spectacole stabilit în conformitate cu prezentul articol au obligația de: a) a înregistra biletele de intrare și/sau abonamentele la compartimentul de specialitate al autorității administrației publice locale care își exercită autoritatea asupra locului unde are loc spectacolul;",
-          "articol": "art. 481 alin. (4) lit. a)",
-          "valoare_json": "{\"obligatoriu\": true, \"locatie\": \"compartimentul de specialitate al autorității administrației publice locale care își exercită autoritatea asupra locului unde are loc spectacolul\"}",
-          "domeniu": [
-            "concert",
-            "festival",
-            "teatru",
-            "film",
-            "sport"
-          ],
-          "observatii": "Obligația de înregistrare a biletelor/abonamentelor este prevăzută explicit doar pentru persoanele care datorează impozitul pe spectacole conform art. 481 (spectacol de teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, film la cinematograf, circ, competiție sportivă, respectiv orice altă manifestare artistică – lit. a) și b) ale alin. (2)); textul nu menționează explicit \"conferință\". Articolul nu precizează un prag de capacitate minimă pentru această obligație de înregistrare. Detaliile procedurale (tipărire, înregistrare, avizare, evidență, inventar bilete) sunt trimise la normele comune Ministerul Finanțelor Publice–Ministerul Dezvoltării Regionale și Administrației Publice, contrasemnate de Ministerul Culturii și Ministerul Tineretului și Sportului (art. 481 alin. (4) lit. f)), normele nefiind reproduse în documentele furnizate."
-        },
-        "cititor_b": {
-          "gasit": true,
           "citat": "a) a înregistra biletele de intrare și/sau abonamentele la compartimentul de specialitate al autorității administrației publice locale care își exercită autoritatea asupra locului unde are loc spectacolul;",
-          "articol": "art. 48^1 alin. (4) lit. a)",
+          "articol": "art. 481 alin. (4) lit. a)",
           "valoare_json": "{\"obligatoriu\": true}",
           "domeniu": [
             "concert",
@@ -58,7 +43,21 @@
             "film",
             "sport"
           ],
-          "observatii": "Textul se referă generic la \"persoanele care datorează impozitul pe spectacole\" (art. 481), aplicabil manifestărilor enumerate la art. 481 alin. (2): teatru, balet, operă, operetă, concert filarmonic/manifestare muzicală, film la cinematograf, circ, competiții sportive, precum și orice altă manifestare artistică. Nu se precizează \"primărie\" explicit, ci \"compartimentul de specialitate al autorității administrației publice locale\"; nu se menționează condiții precum capacitate minimă."
+          "observatii": "Obligația revine „persoanelor care datorează impozitul pe spectacole” (art. 481 alin. (4), partea introductivă). Biletele se înregistrează la compartimentul de specialitate al autorității locale de la locul spectacolului. Domeniul l-am stabilit după art. 481 alin. (2): teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, film la cinematograf, circ, orice competiție sportivă internă sau internațională (lit. a) și orice altă manifestare artistică (lit. b). Conferințele nu sunt menționate. Textul nu prevede o capacitate minimă și nici altă condiție. Regula din indiciu, că un preț nou cere o serie nouă de bilete, NU apare în articolele primite. Art. 481 alin. (4) lit. f) trimite la normele comune ale MFP și MDRAP, contrasemnate de Ministerul Culturii și MTS, pentru tipărire, înregistrare, avizare, evidență și inventar. Aceste norme nu sunt printre documentele primite, așa că detaliul nu poate fi verificat. Legate de aceeași obligație: lit. c) cere ca tarifele să fie trecute pe bilete și interzice încasarea peste ele, iar lit. d) cere emiterea unui bilet pentru toate sumele primite. Sancțiunea e la art. 493 alin. (4): încălcarea normelor tehnice privind tipărirea, înregistrarea, vânzarea, evidența și gestionarea biletelor se amendează cu 325–1.578 lei. Pentru persoane juridice, limitele se majorează cu 300% (alin. (5)) și pot fi actualizate prin hotărâre de consiliu local (alin. (7))."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "(4) Persoanele care datorează impozitul pe spectacole stabilit în conformitate cu prezentul articol au obligația de:\na) a înregistra biletele de intrare și/sau abonamentele la compartimentul de specialitate al autorității administrației publice locale care își exercită autoritatea asupra locului unde are loc spectacolul;",
+          "articol": "art. 481 alin. (4) lit. a)",
+          "valoare_json": "{\"obligatoriu\": true}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "film",
+            "sport"
+          ],
+          "observatii": "Obligația revine persoanelor care datorează impozitul pe spectacole. Textul nu prevede un prag de capacitate și nici alte condiții. Înregistrarea se face la compartimentul de specialitate al autorității administrației publice locale de la locul spectacolului. Domeniul rezultă din art. 481 alin. (2): teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, film la cinematograf, circ, competiții sportive, plus orice altă manifestare artistică. Conferințele nu sunt menționate. Încălcarea normelor tehnice privind tipărirea, înregistrarea, vânzarea, evidența și gestionarea biletelor și abonamentelor se sancționează cu amendă de la 325 la 1.578 lei, majorată cu 300% pentru persoanele juridice (art. 493 alin. (4) și (5))."
         },
         "articole": [
           "art. 481",
@@ -86,13 +85,13 @@
       },
       "applies_when": {},
       "source_id": "orda-hotarare-arbitrala-1-2016",
-      "source_ref": "art. 2, Tabelul I1 (pct. 1 „Spectacol/Eveniment”) și nota **)",
-      "quote": "Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) |\n1,5%, dar nu mai puțin de 260 lei |\n1,5%, dar nu mai puțin de 260 lei |\n0 lei [...] Procentele prevăzute la punctele I1, I2, I3 și I4 se aplică la totalitatea veniturilor brute obținute din consumații și vânzarea de bilete, abonamente, programe, valoarea materialelor promoționale etc., iar în lipsa acestora la bugetul de cheltuieli al manifestării, bugetul de cheltuieli pentru campanii de publicitate, promoționale sau electorale, după caz.",
+      "source_ref": "art. 2 – Metodologie, tabelul II. I1 pct. 1, coroborat cu pct. 3.6",
+      "quote": "Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) |\n1,5%, dar nu mai puțin de 260 lei |\n1,5%, dar nu mai puțin de 260 lei |\n0 lei |",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 16:45:11",
+      "verified_at": "2026-12-12 16:51:53",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T16:45:11.489Z",
+        "la": "2026-12-12T16:51:53.359Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -102,23 +101,23 @@
         "prospetime": "consolidată pe 2026-03-01; niciun act modificator în vigoare după ea",
         "cititor_a": {
           "gasit": true,
-          "citat": "Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) |\n1,5%, dar nu mai puțin de 260 lei |\n1,5%, dar nu mai puțin de 260 lei |\n0 lei [...] Procentele prevăzute la punctele I1, I2, I3 și I4 se aplică la totalitatea veniturilor brute obținute din consumații și vânzarea de bilete, abonamente, programe, valoarea materialelor promoționale etc., iar în lipsa acestora la bugetul de cheltuieli al manifestării, bugetul de cheltuieli pentru campanii de publicitate, promoționale sau electorale, după caz.",
-          "articol": "art. 2, Tabelul I1 (pct. 1 „Spectacol/Eveniment”) și nota **)",
+          "citat": "Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) |\n1,5%, dar nu mai puțin de 260 lei |\n1,5%, dar nu mai puțin de 260 lei |\n0 lei |",
+          "articol": "art. 2 – Metodologie, tabelul II. I1 pct. 1, coroborat cu pct. 3.6",
           "valoare_json": "{\"procent\": 1.5, \"baza\": \"incasari_fara_tva\"}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Cota de 1,5% din tabelul I1 este cea aplicabilă remunerației artiștilor interpreți sau executanți pentru fonograme (coloana a treia din tabel) pentru comunicarea publică a fonogramelor în scop lucrativ la evenimente/spectacole/turneuri/campanii. Procentul se aplică, conform notei **) și art. 3.6, la \"totalitatea veniturilor brute obținute din consumații și vânzarea de bilete, abonamente, programe, valoarea materialelor promoționale etc.\" (nota **) zice \"brute\", în timp ce art. 3.6 vorbește de \"venituri, mai puțin TVA\" – există o inconsistență terminologică între text și notă), iar în lipsa acestor venituri, la bugetul de cheltuieli al manifestării/campaniei. Cota minimă garantată diferă pe tip de activitate (ex. 260 lei pentru \"Spectacol/Eveniment\", 3.237 lei pentru \"Paradă modă, concurs frumusețe\" etc. – a se vedea tabelul integral I1). Pentru alte categorii de activități lucrative (cluburi, baruri, discoteci – tabelele I2 și I3; activitate DJ, școli de dans, săli de gimnastică – tabelul I4) se aplică aceeași cotă procentuală de 1,5%, dar cu alte sume minime, raportate la venituri lunare, nu la eveniment. Coloana \"Artiști interpreți sau executanți pentru audiovizual\" este 0 lei pentru evenimentele din tabelul I1 (nu se datorează remunerație separată pentru audiovizual la acest tip de activitate)."
+          "observatii": "Cota de 1,5% din tabelul I1 (evenimente, spectacole, turnee, campanii cu coloană sonoră) este datorată separat artiștilor interpreți pentru fonograme. Aceeași cotă de 1,5% se datorează separat și producătorilor de fonograme. Pentru artiștii interpreți din audiovizual, cota la evenimente este de 0 lei.\n\nSuma minimă diferă după tipul evenimentului:\n- spectacol/eveniment (inclusiv sportiv): cel puțin 260 lei\n- paradă de modă, concurs de frumusețe: cel puțin 3.237 lei\n- spectacol publicitar: cel puțin 4.854 lei\n- turnee publicitare: între 7.284 și 12.139 lei\n- campanie electorală: cel puțin 13.757 lei\n- alte manifestări sau evenimente: cel puțin 647 lei\n\nPentru cluburi, discoteci, baruri și restaurante cu program (tabelele I2–I3) se aplică tot 1,5%, dar cu un minim lunar care depinde de suprafață.\n\nBaza de calcul: pct. 3.6 spune „veniturile, mai puțin TVA, obținute din consumații și vânzarea de bilete, abonamente, programe, valoarea materialelor promoționale, sponsorizări etc.”. Nota **) vorbește însă despre „totalitatea veniturilor brute”, deci textul este ambiguu în privința TVA-ului. Dacă nu există venituri, cota se aplică la bugetul de cheltuieli al evenimentului, fără TVA.\n\nTextul nu spune că remunerația se adaugă la prețul biletului. Pct. 3.1 spune doar că la remunerație se adaugă TVA.\n\nPlata: suma minimă se plătește în avans, iar diferența procentuală în cel mult 5 zile lucrătoare după eveniment. Dacă evenimentul este anulat, remunerația nu se datorează.\n\nSe aplică doar comunicării publice a fonogramelor (muzică înregistrată) în scop lucrativ. Numele organismelor de gestiune colectivă au fost scoase din text prin Decizia nr. 784/A/2016. Valorile minime sunt cele actualizate prin Decizia ORDA nr. 6/2026, în vigoare de la 01.03.2026."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "I1. Eveniment, spectacol, turneu, campanie etc. (coloană sonoră)*), **) - spații închise sau deschise situate în orașe, stațiuni turistice, comune și sate [...] Remunerație/eveniment (fără TVA) | Producători de fonograme | Artiști interpreți sau executanți pentru fonograme | Artiști interpreți sau executanți pentru audiovizual | 1 | Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) | 1,5%, dar nu mai puțin de 260 lei | 1,5%, dar nu mai puțin de 260 lei | 0 lei [...] **) Procentele prevăzute la punctele I1, I2, I3 și I4 se aplică la totalitatea veniturilor brute obținute din consumații și vânzarea de bilete, abonamente, programe, valoarea materialelor promoționale etc., iar în lipsa acestora la bugetul de cheltuieli al manifestării, bugetul de cheltuieli pentru campanii de publicitate, promoționale sau electorale, după caz. [...] 3.1. Pentru utilizarea fonogramelor sau a reproducerilor acestora și/sau a prestațiilor artistice din domeniul audiovizual, utilizatorii au obligația de a achita remunerația în cuantumul prevăzut în tabelele ce fac parte integrantă din prezenta metodologie, la care se adaugă TVA.",
-          "articol": "Tabelul I1 (pct. 1 și urm.) și nota **) din metodologie, coroborat cu art. 3.1 și 3.6",
-          "valoare_json": "{\"procent\": 1.5, \"baza\": \"incasari_fara_tva\", \"se_adauga_la_pret\": false}",
+          "citat": "Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) |\n1,5%, dar nu mai puțin de 260 lei |\n1,5%, dar nu mai puțin de 260 lei |\n0 lei |",
+          "articol": "art. 2 – Tabele, II. Activități desfășurate în regim lucrativ, pct. I1 nr. crt. 1 (baza de calcul: pct. 3.6)",
+          "valoare_json": "{\"procent\": 1.5, \"baza\": \"incasari_fara_tva\"}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Cota de 1,5% este identică pentru toate tipurile de evenimente enumerate în tabelul I1 (spectacol festiv/paradă/sportiv/nautic/aerian, paradă modă, salon auto, spectacol publicitar, turneu publicitar, campanie electorală, alte manifestații), dar diferă valoarea minimă în lei sub care nu poate scădea remunerația, în funcție de tipul evenimentului (ex: 260 lei, 3.237 lei, 4.854 lei, 7.284 lei, 10.521 lei, 12.139 lei, 13.757 lei, 647 lei). Baza de calcul (art. 3.6 și nota **) este: veniturile brute (mai puțin TVA) din consumații, vânzarea de bilete, abonamente, programe, materiale promoționale, sponsorizări etc., iar în lipsa acestora bugetul de cheltuieli al evenimentului/campaniei. Textul nu prevede explicit ca remunerația „să se adauge la preț”; prevede doar că la remunerație se adaugă TVA (art. 3.1). Remunerația pentru artiști interpreți pentru audiovizual este 0 lei la majoritatea tipurilor din acest tabel."
+          "observatii": "Tabelul I1 are coloanele: producători de fonograme / artiști interpreți sau executanți pentru fonograme / artiști interpreți sau executanți pentru audiovizual. Pentru artiștii interpreți pentru fonograme cota este de 1,5% pe eveniment, fără TVA. Minimul diferă în funcție de categoria evenimentului: Spectacol/Eveniment (festiv, sportiv etc.) – minimum 260 lei; paradă de modă/concurs de frumusețe – minimum 3.237 lei; salon auto/moto etc. și spectacol cu caracter publicitar – minimum 4.854 lei; turnee publicitare – minimum 7.284 / 10.521 / 12.139 lei; campanie electorală – minimum 13.757 lei; alte manifestări/evenimente – minimum 647 lei. Pentru artiștii interpreți pentru audiovizual, cota este de 0 lei. \n\nBaza de calcul (pct. 3.6): veniturile fără TVA obținute din consumații, bilete, abonamente, programe, materiale promoționale, sponsorizări etc. Dacă nu există astfel de venituri, baza este bugetul de cheltuieli al evenimentului (sau al campaniei), tot fără TVA. Există o ambiguitate: nota **) folosește formularea „veniturilor brute”, iar pct. 3.6 spune „mai puțin TVA”. \n\nTextul nu prevede că remunerația se adaugă la prețul biletului. TVA-ul se adaugă la remunerație (pct. 3.1). Remunerația minimă se plătește în avans, până în ultima zi a lunii dinaintea evenimentului. Diferența procentuală se plătește în cel mult 5 zile lucrătoare după încheierea evenimentului (pct. 3.3). Dacă evenimentul este anulat, remunerația nu este datorată, iar cea plătită se returnează. \n\nRegula privește comunicarea publică a fonogramelor (coloană sonoră) la evenimente, nu interpretarea live. Tabelul nu restrânge tipul evenimentului: rândul 9 acoperă orice alte manifestări sau evenimente. Valorile în lei sunt cele actualizate cu inflația (Decizia ORDA nr. 6/2026). Textul se referă la organismul de gestiune colectivă al artiștilor interpreți fără să numească CREDIDAM, deoarece numele organismelor a fost eliminat prin Decizia nr. 784/A/2016."
         },
         "articole": [
           "preambul",
@@ -138,6 +137,128 @@
       "source_hash": "5cdd4c12e6099d3e595271ef01d1f805825932de1b583e2127933971d911e2c3"
     },
     {
+      "id": "credidam.termen",
+      "kind": "termen",
+      "value": {
+        "zile_lucratoare_dupa": 5
+      },
+      "applies_when": {},
+      "source_id": "orda-hotarare-arbitrala-1-2016",
+      "source_ref": "art. 2 pct. 3.3 din Metodologie (Hotărârea arbitrală nr. 1/2016)",
+      "quote": "– utilizatorul care desfășoară evenimente ocazionale va achita remunerația procentuală datorată conform tabelului I1 de mai jos: în termen de maximum 5 zile lucrătoare de la data încheierii evenimentului/manifestației/spectacolului/turneului/ campaniei sau a altei activități asimilate acestora;",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 18:25:58",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T18:25:58.817Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2026-03-01; niciun act modificator în vigoare după ea",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "– utilizatorul care desfășoară evenimente ocazionale va achita remunerația procentuală datorată conform tabelului I1 de mai jos: în termen de maximum 5 zile lucrătoare de la data încheierii evenimentului/manifestației/spectacolului/turneului/ campaniei sau a altei activități asimilate acestora;",
+          "articol": "art. 2 pct. 3.3 din Metodologie (Hotărârea arbitrală nr. 1/2016)",
+          "valoare_json": "{\"zile_lucratoare_dupa\": 5}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Termenul de 5 zile lucrătoare de la încheierea evenimentului se aplică doar remunerației procentuale pentru evenimentele ocazionale din tabelul I1. Înainte de asta, tot după pct. 3.3, remunerația minimă se plătește în avans, cel târziu în ultima zi a lunii dinaintea activității. Tabelul I1 nu se limitează la un anumit tip de eveniment: cuprinde spectacole și evenimente (festive, sportive etc.), spectacole și turnee publicitare, campanii și „alte manifestații/evenimente”. Excepții și condiții: (1) Pct. 3.10: cine organizează turnee sau mai multe evenimente poate plăti remunerația procentuală la sfârșitul turneului sau după ultimul eveniment, dacă a plătit în avans remunerația minimă. (2) Pct. 3.6: dacă evenimentul se anulează, remunerația nu se datorează, iar dacă a fost plătită se returnează. (3) Pct. 3.4: la întârziere se plătesc penalități de 0,1% pe zi. Metodologia este comună pentru organismul artiștilor interpreți (CREDIDAM) și pentru cel al producătorilor de fonograme. Numele CREDIDAM a fost scos din text prin Decizia nr. 784/A/2016, dar pentru artiștii interpreți regula rămâne aceeași. Din tabelul I1 reiese că pentru artiștii interpreți din audiovizual se datorează 0 lei."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "– utilizatorul care desfășoară evenimente ocazionale va achita remunerația procentuală datorată conform tabelului I1 de mai jos: în termen de maximum 5 zile lucrătoare de la data încheierii evenimentului/manifestației/spectacolului/turneului/ campaniei sau a altei activități asimilate acestora;",
+          "articol": "art. 2, pct. 3.3 din Metodologie (ORDA, Hotărârea arbitrală nr. 1/2016)",
+          "valoare_json": "{\"zile_lucratoare_dupa\": 5}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "1) Plata se face în două etape: remunerația minimă din tabelul I1 se plătește în avans, „până cel târziu în ultima zi a lunii anterioare desfășurării activității” (pct. 3.3, primul paragraf). Termenul de 5 zile lucrătoare de la încheierea evenimentului se aplică doar remunerației procentuale (1,5%).\n2) Excepție, pct. 3.10: la turnee sau la serii de evenimente, remunerația procentuală se poate plăti la sfârșitul turneului ori după ultimul eveniment, dar numai după plata în avans a remunerației minime.\n3) Pct. 3.6: remunerația nu se datorează dacă evenimentul este anulat; dacă a fost deja plătită, se returnează.\n4) Pct. 3.4: întârzierea se penalizează cu 0,1% pe zi, fără notificare prealabilă.\n5) Pct. 3.5: documentele justificative și playlistul se trimit la sfârșitul evenimentului.\n6) Metodologia este comună pentru organismul artiștilor interpreți (CREDIDAM) și pentru cel al producătorilor de fonograme (UPFR). Textul nu prevede un termen separat pentru CREDIDAM. Decizia nr. 784/A/2016 a eliminat numele organismelor din metodologie, dar partea 1 menționează încă Centrul Român pentru Administrarea Drepturilor Artiștilor Interpreți.\n7) Domeniul este „toate” pentru că tabelul I1 are o categorie generală, „Manifestații/Evenimente (altele decât cele precizate mai sus)”, și numește explicit evenimentele de tip sportiv. Tabelul este însă intitulat „(coloană sonoră)”, deci se aplică doar comunicării publice de fonograme sau prestații audiovizuale. Pentru coloana „Artiști interpreți sau executanți pentru audiovizual”, remunerația la evenimentele din I1 este 0 lei."
+        },
+        "articole": [
+          "art. 2 (partea 4)",
+          "art. 2 (partea 5)",
+          "preambul",
+          "art. 2 (partea 13)",
+          "art. 2 (partea 14)",
+          "art. 2 (partea 16)",
+          "art. 2 (partea 3)",
+          "art. 2 (partea 6)",
+          "art. 2 (partea 1)",
+          "art. 2 (partea 2)",
+          "art. 2 (partea 7)",
+          "art. 2 (partea 15)"
+        ]
+      },
+      "source_hash": "5cdd4c12e6099d3e595271ef01d1f805825932de1b583e2127933971d911e2c3"
+    },
+    {
+      "id": "crucea-rosie.termen",
+      "kind": "termen",
+      "value": {
+        "periodicitate": "trimestrial"
+      },
+      "applies_when": {
+        "tipuri": [
+          "sport"
+        ]
+      },
+      "source_id": "legea-139-1995",
+      "source_ref": "art. 20 alin. (4)",
+      "quote": "(4) Pentru toate evenimentele prevăzute la alin. (1) , fondurile vor fi colectate și virate trimestrial în contul Societății Naționale de Cruce Roșie.",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 18:39:55",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T18:39:55.431Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2025-12-31; niciun act modificator în vigoare după ea",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "(4) Pentru toate evenimentele prevăzute la alin. (1) , fondurile vor fi colectate și virate trimestrial în contul Societății Naționale de Cruce Roșie.",
+          "articol": "art. 20 alin. (4)",
+          "valoare_json": "{\"periodicitate\": \"trimestrial\"}",
+          "domeniu": [
+            "sport"
+          ],
+          "observatii": "Textul spune doar că virarea se face trimestrial. Nu fixează o zi anume din trimestrul următor și nu are excepție pentru decembrie. Termenul exact ar putea fi stabilit de normele metodologice prevăzute la alin. (5), dar acestea nu sunt printre documentele primite. Regula acoperă doar evenimentele de la alin. (1), adică evenimentele și întrecerile sportive de orice fel, la nivel local, național și internațional (forma modificată prin OUG 90/2025)."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "(4) Pentru toate evenimentele prevăzute la alin. (1) , fondurile vor fi colectate și virate trimestrial în contul Societății Naționale de Cruce Roșie.",
+          "articol": "art. 20 alin. (4)",
+          "valoare_json": "{\"periodicitate\": \"trimestrial\"}",
+          "domeniu": [
+            "sport"
+          ],
+          "observatii": "Textul stabilește doar periodicitatea (trimestrial), fără o zi sau o lună până la care trebuie făcută plata. Fondurile se virează în contul Societății Naționale de Cruce Roșie. Domeniul reiese din trimiterea la alin. (1): evenimente sportive și întreceri sportive de orice fel, la nivel local, național și internațional, organizate de entități sportive. Este posibil ca normele metodologice prevăzute la alin. (5) să precizeze ziua exactă, dar ele nu se află printre documentele primite."
+        },
+        "articole": [
+          "art. 20",
+          "art. 2",
+          "preambul",
+          "art. 5",
+          "art. 4",
+          "art. 9",
+          "art. 13",
+          "art. 3",
+          "art. 16",
+          "art. 14",
+          "art. 12",
+          "art. 15"
+        ]
+      },
+      "source_hash": "8df8d9749cffe198522c92ee895d73907b45afc66620f373402cac16f8f58264"
+    },
+    {
       "id": "crucea-rosie.timbru",
       "kind": "cota",
       "value": {
@@ -154,10 +275,10 @@
       "source_ref": "art. 20 alin. (1)",
       "quote": "Toate entitățile organizatoare ale unor programe sportive, federațiile și organizațiile sportive-asociații, cluburile sportive și fundațiile care organizează manifestări sportive sunt obligate să perceapă un timbru al Crucii Roșii pentru fiecare bilet vândut pentru evenimente sportive, întreceri sportive de orice fel la nivel local național și internațional, reprezentând un procent de 1%, care se va adăuga la prețul de vânzare.",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 13:58:28",
+      "verified_at": "2026-12-12 14:05:23",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T13:58:28.382Z",
+        "la": "2026-12-12T14:05:23.018Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -173,17 +294,17 @@
           "domeniu": [
             "sport"
           ],
-          "observatii": "Textul vizează explicit doar biletele vândute pentru evenimente/întreceri sportive (local, național, internațional), organizate de entități sportive (federații, organizații, cluburi, fundații); nu rezultă aplicabilitate la alte tipuri de evenimente (concert, festival, teatru, film, conferință)."
+          "observatii": "Forma în vigoare vine din OUG 90/2025 (art. IX) și se aplică de la 31-12-2025. Regula privește doar biletele vândute la evenimente și întreceri sportive de orice fel, la nivel local, național și internațional. Obligația de a percepe timbrul revine organizatorilor sportivi (entități organizatoare de programe sportive, federații, asociații și cluburi sportive, fundații). Textul nu spune explicit la ce se aplică procentul de 1%. Am ales baza „pret_bilet” pentru că timbrul se percepe pe fiecare bilet vândut și se adaugă la prețul de vânzare. Alte obligații: pe bilet trebuie tipărită mențiunea „Contribuția pentru Crucea Roșie Română” (alin. (3)), iar sumele se virează trimestrial Societății Naționale de Cruce Roșie (alin. (4))."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "Toate entitățile organizatoare ale unor programe sportive, federațiile și organizațiile sportive-asociații, cluburile sportive și fundațiile care organizează manifestări sportive sunt obligate să perceapă un timbru al Crucii Roșii pentru fiecare bilet vândut pentru evenimente sportive, întreceri sportive de orice fel la nivel local național și internațional, reprezentând un procent de 1%, care se va adăuga la prețul de vânzare.",
+          "citat": "(1) Toate entitățile organizatoare ale unor programe sportive, federațiile și organizațiile sportive-asociații, cluburile sportive și fundațiile care organizează manifestări sportive sunt obligate să perceapă un timbru al Crucii Roșii pentru fiecare bilet vândut pentru evenimente sportive, întreceri sportive de orice fel la nivel local național și internațional, reprezentând un procent de 1%, care se va adăuga la prețul de vânzare.",
           "articol": "art. 20 alin. (1)",
           "valoare_json": "{\"procent\": 1, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "sport"
           ],
-          "observatii": "Regula se aplică strict evenimentelor/manifestărilor sportive (local, național, internațional), conform textului art. 20 alin. (1); nu se menționează alte tipuri de evenimente (concert, festival, teatru, film, conferință). Alin. (1) a fost modificat prin OUG nr. 90/2025, în vigoare de la 31-12-2025."
+          "observatii": "Forma în vigoare de la 31-12-2025, modificată de art. IX din OUG nr. 90/2025. Se aplică numai biletelor vândute pentru evenimente sau întreceri sportive de orice fel (local, național, internațional). Obligația de a percepe timbrul o au organizatorii de programe sportive, federațiile, organizațiile și cluburile sportive și fundațiile care organizează manifestări sportive. Textul nu spune explicit care este baza procentului de 1%. Spune doar că se percepe „pentru fiecare bilet vândut” și că „se va adăuga la prețul de vânzare”. Baza „pret_bilet” este deci dedusă din formulare, nu scrisă expres. Textul nu vorbește despre TVA. Alte obligații din același articol: alin. (3) cere vânzătorilor să tipărească pe fiecare bilet mențiunea „Contribuția pentru Crucea Roșie Română”. Alin. (4) cere ca sumele să fie virate trimestrial în contul Societății Naționale de Cruce Roșie."
         },
         "articole": [
           "art. 20",
@@ -211,55 +332,55 @@
       },
       "applies_when": {
         "tipuri": [
+          "teatru",
           "concert",
           "festival",
-          "teatru",
           "film",
           "sport"
         ]
       },
       "source_id": "legea-227-2015",
-      "source_ref": "art. 481 alin. (1) și alin. (2) lit. a)",
-      "quote": "(1) Impozitul pe spectacole se calculează prin aplicarea cotei de impozit la suma încasată din vânzarea biletelor de intrare și a abonamentelor, exclusiv taxa pe valoarea adăugată. [...] (2) Consiliile locale hotărăsc cota de impozit după cum urmează: a) până la 2% pentru spectacolul de teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, prezentarea unui film la cinematograf, un spectacol de circ sau orice competiție sportivă internă sau internațională;",
+      "source_ref": "art. 481 alin. (2) lit. a) din Legea nr. 227/2015 (baza de calcul: art. 481 alin. (1))",
+      "quote": "(2) Consiliile locale hotărăsc cota de impozit după cum urmează:\na) până la 2% pentru spectacolul de teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, prezentarea unui film la cinematograf, un spectacol de circ sau orice competiție sportivă internă sau internațională;",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 14:51:43",
+      "verified_at": "2026-12-12 14:06:01",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T14:51:43.667Z",
+        "la": "2026-12-12T14:06:01.462Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
           "cifre scrise în citat",
           "doi cititori independenți de acord"
         ],
-        "prospetime": "consolidată pe 2026-10-25; niciun act modificator în vigoare după ea; modificări viitoare: lege nr. 213 (în vigoare 2027-01-01)",
+        "prospetime": "consolidată pe 2026-10-25",
         "cititor_a": {
           "gasit": true,
-          "citat": "(1) Impozitul pe spectacole se calculează prin aplicarea cotei de impozit la suma încasată din vânzarea biletelor de intrare și a abonamentelor, exclusiv taxa pe valoarea adăugată. [...] (2) Consiliile locale hotărăsc cota de impozit după cum urmează: a) până la 2% pentru spectacolul de teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, prezentarea unui film la cinematograf, un spectacol de circ sau orice competiție sportivă internă sau internațională;",
-          "articol": "art. 481 alin. (1) și alin. (2) lit. a)",
+          "citat": "(2) Consiliile locale hotărăsc cota de impozit după cum urmează:\na) până la 2% pentru spectacolul de teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, prezentarea unui film la cinematograf, un spectacol de circ sau orice competiție sportivă internă sau internațională;",
+          "articol": "art. 481 alin. (2) lit. a) din Legea nr. 227/2015 (baza de calcul: art. 481 alin. (1))",
           "valoare_json": "{\"procent_max\": 2, \"baza\": \"incasari_fara_tva\"}",
           "domeniu": [
+            "teatru",
             "concert",
             "festival",
-            "teatru",
             "film",
             "sport"
           ],
-          "observatii": "Cota maximă de 2% se aplică listei exprese din lit. a): teatru, balet, operă, operetă, concert filarmonic/altă manifestare muzicală, film la cinematograf, circ, competiții sportive. Pentru orice altă manifestare artistică neenumerată la lit. a), art. 481 alin. (2) lit. b) prevede o cotă maximă diferită: \"b) până la 5% în cazul oricărei altei manifestări artistice decât cele enumerate la lit. a).\" Cota efectivă (în limita maximului legal) se stabilește prin hotărâre a consiliului local, deci diferă pe localități; legea nu prevede că impozitul se adaugă la prețul biletului, ci se aplică la suma încasată din vânzarea biletelor/abonamentelor, exclusiv TVA (art. 481 alin. (1))."
+          "observatii": "Legea stabilește doar plafoane maxime. Cota efectivă o hotărăște consiliul local al localității unde are loc spectacolul (art. 480 alin. (2), art. 481 alin. (2)), deci diferă de la o localitate la alta. Baza de calcul, după art. 481 alin. (1), este „suma încasată din vânzarea biletelor de intrare și a abonamentelor, exclusiv taxa pe valoarea adăugată”. Din această sumă se scad sumele plătite de organizator în scopuri caritabile, dacă există un contract scris intrat în vigoare înainte de începerea vânzării biletelor (alin. (3)). Pentru orice altă manifestare artistică decât cele de la lit. a), plafonul e mai mare: „b) până la 5% în cazul oricărei altei manifestări artistice decât cele enumerate la lit. a)”, adică {\"procent_max\": 5, \"baza\": \"incasari_fara_tva\"}. Unele festivaluri cu programe nemuzicale pot intra aici. Conferințele nu sunt numite nici la lit. a), nici la lit. b). Art. 480 alin. (1) include în impozit și „altă activitate distractivă”, dar art. 481 nu le stabilește o cotă distinctă. Textul nu spune că impozitul se adaugă la prețul biletului. Nu am găsit nicio cotă diferită pentru biletele electronice, deci informația din presă nu se confirmă în aceste texte. Art. 489 alin. (2) permite consiliilor locale cote adiționale de până la 100% peste nivelurile maxime din titlu, deci cota efectivă poate depăși 2% sau 5%."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "Impozitul pe spectacole se calculează prin aplicarea cotei de impozit la suma încasată din vânzarea biletelor de intrare și a abonamentelor, exclusiv taxa pe valoarea adăugată. [...] Consiliile locale hotărăsc cota de impozit după cum urmează: a) până la 2% pentru spectacolul de teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, prezentarea unui film la cinematograf, un spectacol de circ sau orice competiție sportivă internă sau internațională",
-          "articol": "art. 481 alin. (1) și alin. (2) lit. a)",
+          "citat": "a) până la 2% pentru spectacolul de teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, prezentarea unui film la cinematograf, un spectacol de circ sau orice competiție sportivă internă sau internațională;",
+          "articol": "art. 481 alin. (2) lit. a)",
           "valoare_json": "{\"procent_max\": 2, \"baza\": \"incasari_fara_tva\"}",
           "domeniu": [
-            "teatru",
             "concert",
             "festival",
+            "teatru",
             "film",
             "sport"
           ],
-          "observatii": "Cota efectivă este stabilită prin hotărâre a consiliului local, în limita acestui maxim; legea nu precizează un procent fix, ci doar plafonul ('până la 2%'). Textul enumeră explicit: teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, film la cinematograf, spectacol de circ și competiție sportivă (internă/internațională) – 'festival' este inclus doar în măsura în care se referă la manifestări muzicale generale, text explicit nemenționând 'festival'. Pentru 'orice altă manifestare artistică' decât cele enumerate la lit. a), art. 481 alin. (2) lit. b) prevede o cotă maximă diferită, de până la 5%, neacoperită de acest răspuns."
+          "observatii": "1) Legea stabilește doar o cotă maximă. Cota efectivă o hotărăște consiliul local (art. 481 alin. (2)). 2) Baza de calcul vine din art. 481 alin. (1): „suma încasată din vânzarea biletelor de intrare și a abonamentelor, exclusiv taxa pe valoarea adăugată”. Textul nu spune că impozitul se adaugă la preț, așa că cheia se_adauga_la_pret lipsește. 3) Pentru „oricărei altei manifestări artistice decât cele enumerate la lit. a)” se aplică o cotă de „până la 5%” (art. 481 alin. (2) lit. b)). De exemplu, un festival care nu e muzical poate intra aici. 4) Conferințele nu sunt enumerate nici la lit. a), nici la lit. b). Art. 480 alin. (1) pomenește doar o „altă activitate distractivă”, fără cotă proprie. De aceea nu reiese clar că li se aplică vreo cotă. 5) Sumele plătite în scopuri caritabile, conform unui contract scris intrat în vigoare înainte de vânzarea biletelor, nu intră în baza de calcul (alin. (3)). 6) Art. 489 alin. (1)-(2) permite cote adiționale de până la 100% față de nivelurile maxime. Prin urmare, plafonul efectiv ar putea ajunge la 4%, respectiv 10%. 7) Impozitul se plătește lunar, până pe data de 10 inclusiv a lunii următoare (art. 483 alin. (1))."
         },
         "articole": [
           "art. 481",
@@ -285,15 +406,23 @@
         "zi": 10,
         "luna": "urmatoare"
       },
-      "applies_when": {},
+      "applies_when": {
+        "tipuri": [
+          "concert",
+          "festival",
+          "teatru",
+          "film",
+          "sport"
+        ]
+      },
       "source_id": "legea-227-2015",
       "source_ref": "art. 483 alin. (1) și (2)",
       "quote": "(1) Impozitul pe spectacole se plătește lunar până la data de 10, inclusiv, a lunii următoare celei în care a avut loc spectacolul.\n(2) Orice persoană care datorează impozitul pe spectacole are obligația de a depune o declarație la compartimentul de specialitate al autorității administrației publice locale, până la data stabilită pentru fiecare plată a impozitului pe spectacole.",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 13:53:53",
+      "verified_at": "2026-12-12 14:06:37",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T13:53:53.767Z",
+        "la": "2026-12-12T14:06:37.114Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -307,19 +436,27 @@
           "articol": "art. 483 alin. (1) și (2)",
           "valoare_json": "{\"zi\": 10, \"luna\": \"urmatoare\"}",
           "domeniu": [
-            "toate"
+            "concert",
+            "festival",
+            "teatru",
+            "film",
+            "sport"
           ],
-          "observatii": "Textul nu enumeră tipuri de evenimente la art. 483, dar art. 481 (calculul impozitului pe spectacole) menționează explicit: spectacol de teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, prezentarea unui film la cinematograf, un spectacol de circ, orice competiție sportivă internă sau internațională, precum și orice altă manifestare artistică. Declarația se depune \"până la data stabilită pentru fiecare plată a impozitului pe spectacole\", adică aceeași dată de 10 a lunii următoare."
+          "observatii": "Impozitul se plătește lunar, până pe 10 inclusiv a lunii de după cea în care a avut loc spectacolul. Declarația se depune la compartimentul de specialitate al autorității administrației publice locale, tot până la termenul de plată. Formatul declarației îl stabilesc normele comune ale MFP și MDRAP. Domeniul se deduce din art. 481 alin. (2): impozitul pe spectacole acoperă teatrul, baletul, opera, opereta, concertele filarmonice și alte manifestări muzicale, filmele la cinematograf, circul, competițiile sportive și alte manifestări artistice. Conferințele nu apar în text."
         },
         "cititor_b": {
           "gasit": true,
           "citat": "Impozitul pe spectacole se plătește lunar până la data de 10, inclusiv, a lunii următoare celei în care a avut loc spectacolul.",
           "articol": "art. 483 alin. (1)",
-          "valoare_json": "{\"zi\": 10, \"luna\": \"urmatoare\"}",
+          "valoare_json": "{\"zi\": 10, \"luna\": \"urmatoare\", \"inclusiv\": true, \"periodicitate\": \"lunar\", \"referinta\": \"luna in care a avut loc spectacolul\"}",
           "domeniu": [
-            "toate"
+            "concert",
+            "festival",
+            "teatru",
+            "film",
+            "sport"
           ],
-          "observatii": "Alin. (2) prevede că declarația se depune până la aceeași dată stabilită pentru plata impozitului (data de 10 a lunii următoare celei în care a avut loc spectacolul); art. 483 se referă generic la „spectacol”, fără a restrânge explicit tipurile de evenimente, dar din art. 481 alin. (2) reiese că impozitul pe spectacole vizează: teatru, balet, operă, operetă, concert filarmonic/manifestări muzicale, film la cinematograf, circ, competiții sportive, precum și orice altă manifestare artistică."
+          "observatii": "Declarația are același termen. Potrivit art. 483 alin. (2), se depune la compartimentul de specialitate al autorității locale „până la data stabilită pentru fiecare plată a impozitului pe spectacole”, deci tot până pe 10 inclusiv ale lunii următoare. Formatul declarației îl stabilesc normele comune MFP–MDRAP, care nu sunt în documentele primite. Art. 483 nu restrânge el însuși domeniul; l-am dedus din art. 481 alin. (2): teatru, balet, operă, operetă, concert filarmonic sau altă manifestare muzicală, film la cinematograf, circ, competiții sportive și orice altă manifestare artistică. Conferințele nu apar în aceste articole. Art. 41, 42^9, 18^1, 461, 471, 474 și 327 nu privesc impozitul pe spectacole."
         },
         "articole": [
           "art. 483",
@@ -347,12 +484,12 @@
       "applies_when": {},
       "source_id": "legea-307-2006",
       "source_ref": "art. 30^1 alin. (1)",
-      "quote": "(1) Punerea în funcțiune a construcțiilor și amenajărilor noi și a celor existente la care s-au executat lucrări de modificare și/sau schimbare a destinației se face numai după obținerea autorizației de securitate la incendiu.",
+      "quote": "Punerea în funcțiune a construcțiilor și amenajărilor noi și a celor existente la care s-au executat lucrări de modificare și/sau schimbare a destinației se face numai după obținerea autorizației de securitate la incendiu.",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 14:00:07",
+      "verified_at": "2026-12-12 14:07:20",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T14:00:07.870Z",
+        "la": "2026-12-12T14:07:20.430Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -362,23 +499,23 @@
         "prospetime": "consolidată pe 2026-05-08",
         "cititor_a": {
           "gasit": true,
-          "citat": "(1) Punerea în funcțiune a construcțiilor și amenajărilor noi și a celor existente la care s-au executat lucrări de modificare și/sau schimbare a destinației se face numai după obținerea autorizației de securitate la incendiu.",
+          "citat": "Punerea în funcțiune a construcțiilor și amenajărilor noi și a celor existente la care s-au executat lucrări de modificare și/sau schimbare a destinației se face numai după obținerea autorizației de securitate la incendiu.",
           "articol": "art. 30^1 alin. (1)",
           "valoare_json": "{\"obligatoriu\": true}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Legea stabilește doar principiul obligativității, nu și pragurile concrete (capacitate, suprafață etc.) care declanșează obligația pentru o anumită clădire/amenajare. Separat, art. 30 alin. (1) impune, anterior, obținerea AVIZULUI de securitate la incendiu: \"Începerea lucrărilor de execuție la construcții și amenajări noi ori de modificare și/sau schimbare a destinației celor existente se face numai după obținerea avizului de securitate la incendiu.\" Categoriile de construcții/amenajări supuse avizării și/sau autorizării, precum și criteriile concrete (risc de incendiu, regim de înălțime, \"numărul de locuri sau utilizatori\", amplasare, arie desfășurată, destinație/funcțiune, capacitate de cazare, stocare sau depozitare) sunt stabilite printr-o hotărâre de Guvern distinctă (art. 30^2 alin. (1) și (1^1)), hotărâre care nu face parte din textele furnizate și care conține pragurile numerice efective (de ex. nr. minim de locuri/capacitate pentru un eveniment/construcție). Singurele praguri numerice concrete din textele date apar la art. 14 lit. p^1), dar privesc acordul de funcționare pentru spații de comerț/alimentație publică/turism (ex. \"aria desfășurată mai mare de 600 mp\", \"capacitatea mai mare de 25 de camere sau 50 de locuri\", \"aria desfășurată mai mare de 1.000 mp\", \"suprafața desfășurată mai mare de 2.500 mp\"), nu reguli generale de aviz/autorizație ISU pentru evenimente (concert/festival/teatru etc.)."
+          "observatii": "Obligația privește doar categoriile de construcții și amenajări stabilite prin hotărâre de Guvern (art. 30^2 alin. (1)). Textul acesteia nu se află printre articolele primite, așa că nu reiese niciun prag de capacitate, de tip de spațiu sau pentru construcțiile provizorii. Art. 30^2 alin. (1^1) enumeră doar criteriile, fără valori: riscul de incendiu, regimul de înălțime, numărul de locuri/utilizatori, amplasarea, aria desfășurată, destinația și funcțiunea, capacitatea. Avizul de securitate la incendiu este obligatoriu înainte de începerea lucrărilor de execuție la construcții noi, la modificări sau la schimbări de destinație (art. 30 alin. (1)). Pentru pragurile exacte trebuie adusă hotărârea de Guvern dată în temeiul art. 30^2 alin. (1); după OUG 17/2026 ea urma să fie modificată în 90 de zile. Art. 14 lit. p^1) pomenește sălile aglomerate doar pentru acordul de funcționare dat de primar spațiilor de comerț. Afirmația din indiciu despre anularea ARTmania 2026 nu apare în texte și nu a fost folosită."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "Punerea în funcțiune a construcțiilor și amenajărilor noi și a celor existente la care s-au executat lucrări de modificare și/sau schimbare a destinației se face numai după obținerea autorizației de securitate la incendiu.",
+          "citat": "(1) Punerea în funcțiune a construcțiilor și amenajărilor noi și a celor existente la care s-au executat lucrări de modificare și/sau schimbare a destinației se face numai după obținerea autorizației de securitate la incendiu.",
           "articol": "art. 30^1 alin. (1)",
-          "valoare_json": "{\"obligatoriu\": true, \"act\": \"autorizație de securitate la incendiu\", \"moment\": \"punerea în funcțiune a construcției/amenajării\", \"conditie\": \"construcții și amenajări noi sau existente la care s-au executat lucrări de modificare și/sau schimbare a destinației, din categoriile stabilite prin HG conform art. 30^2 alin. (1)\"}",
+          "valoare_json": "{\"obligatoriu\": true, \"autorizatie_securitate_incendiu\": \"înainte de punerea în funcțiune a construcțiilor și amenajărilor noi sau a celor existente la care s-au executat lucrări de modificare și/sau schimbare a destinației\", \"aviz_securitate_incendiu\": \"înainte de începerea lucrărilor de execuție la construcții și amenajări noi ori de modificare și/sau schimbare a destinației celor existente\", \"categorii\": \"stabilite prin hotărâre a Guvernului (art. 30^2 alin. (1))\"}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Legea stabilește obligativitatea generală pentru 'construcții și amenajări', fără a distinge explicit între tipuri de evenimente (concert, festival, teatru etc.); se aplică oricărei clădiri/amenajări unde se desfășoară astfel de evenimente. Există și o regulă conexă la art. 30 alin. (1): avizul de securitate la incendiu este obligatoriu înainte de începerea lucrărilor de execuție la construcții/amenajări noi ori de modificare/schimbare a destinației celor existente ('Începerea lucrărilor de execuție la construcții și amenajări noi ori de modificare și/sau schimbare a destinației celor existente se face numai după obținerea avizului de securitate la incendiu.'). Categoriile exacte de construcții/amenajări supuse avizării/autorizării (inclusiv praguri numerice, capacitate etc.) nu sunt stabilite în textele furnizate, ci sunt delegate prin hotărâre a Guvernului, conform art. 30^2 alin. (1) și (1^1); textele disponibile nu conțin cifre concrete (ex. capacitate minimă) pentru aplicarea regulii. O excepție/mențiune privind praguri numerice apare doar la art. 14 lit. p^1), referitor la acordul de funcționare emis de primar, și nu la avizul/autorizația ISU în sine."
+          "observatii": "1. Regula privește construcțiile și amenajările, nu evenimentele ca atare. Niciun articol furnizat nu condiționează direct organizarea unui eveniment (concert, festival etc.) de un aviz sau o autorizație ISU. De aceea domeniul este „toate”: textul nu face deosebire între tipurile de evenimente.\n2. Avizul de securitate la incendiu: art. 30 alin. (1) spune că „Începerea lucrărilor de execuție la construcții și amenajări noi ori de modificare și/sau schimbare a destinației celor existente se face numai după obținerea avizului de securitate la incendiu”. Obligația revine celui care finanțează și realizează investiția (alin. (2)). Cererea se soluționează în maximum 15 zile calendaristice (alin. (6)).\n3. Autorizația de securitate la incendiu trebuie cerută de beneficiarul investiției (art. 30^1 alin. (2)).\n4. Categoriile de construcții și amenajări supuse avizării sau autorizării se aprobă prin hotărâre a Guvernului (art. 30^2 alin. (1)). Criteriile sunt riscul de incendiu, regimul de înălțime, numărul de locuri sau utilizatori, amplasarea, aria desfășurată, destinația, capacitatea etc. (alin. (1^1)). Articolele furnizate nu dau praguri numerice, deci nu pot completa „capacitate_minima”. Hotărârea Guvernului nu este inclusă în documente.\n5. Art. 14 lit. p^1) dă praguri doar pentru acordul de funcționare emis de primar. Exemple: spații de alimentație publică peste 600 mp, spații pentru comerț încadrate în categoria sălilor aglomerate, clădiri pentru comerț peste 2.500 mp. Aceste praguri nu sunt condiții generale pentru evenimente.\n6. Art. 14 lit. d): primarul asigură controlul măsurilor de apărare împotriva incendiilor „pe timpul adunărilor sau al manifestărilor publice”. Textul nu prevede însă un aviz sau o autorizație ISU pentru aceste manifestări.\n7. Există excepții tranzitorii: art. 57^1 (termenul 31.12.2022) și art. XIV din OUG 17/2026 (acordul de funcționare se emite fără autorizație în primele 6 luni)."
         },
         "articole": [
           "art. 30^2",
@@ -412,10 +549,10 @@
       "source_ref": "art. 5 alin. (1)",
       "quote": "Răspunderea pentru asigurarea măsurilor de ordine și siguranță în interiorul arenelor sportive revine organizatorului, care poate încheia în acest sens contracte de prestări servicii, în condițiile legii, cu societăți specializate de protecție și pază sau, în lipsa acestora, cu poliția locală.",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 16:41:51",
+      "verified_at": "2026-12-12 16:52:28",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T16:41:51.971Z",
+        "la": "2026-12-12T16:52:28.686Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -431,17 +568,17 @@
           "domeniu": [
             "sport"
           ],
-          "observatii": "Legea 4/2008 reglementează exclusiv competițiile și jocurile sportive, astfel că domeniul este restrâns la sport. Textul prevede doar obligația generală a organizatorului de a asigura măsurile de ordine și siguranță (eventual prin contracte cu societăți de pază/poliție locală sau, pentru competiții cu grad scăzut de risc, cu personal propriu - art. 5 alin. (2)); nu se specifică un prag de capacitate sau alte condiții numerice. Detaliile obligațiilor concrete (stewarzi, plan de măsuri, colaborare cu jandarmeria etc.) sunt enumerate la art. 10 alin. (1) și (2), care nu sunt incluse în documentele furnizate, astfel încât nu pot fi citate exact."
+          "observatii": "Regula se aplică numai competițiilor și jocurilor sportive organizate de structuri sportive, conform definițiilor de la art. 1 lit. a)-d). Textul nu stabilește o capacitate minimă. Măsurile depind de gradul de risc. Organizatorul face o analiză preliminară a gradului de risc. Dacă apreciază că pot avea loc fapte împotriva ordinii și siguranței publice, declară competiția la unitatea de jandarmi competentă teritorial (art. 7 alin. (3)). Competițiile fără grad de risc nu trebuie declarate prealabil (art. 7 alin. (4)). La competițiile fără grad de risc sau cu grad scăzut de risc, organizatorul poate asigura ordinea cu personal propriu (art. 5 alin. (2), art. 17 alin. (1)). Pentru acest personal nu este obligatorie instruirea anuală (art. 15 alin. (4)). Organizatorul trebuie și să prevină incendiile, să asigure căi de acces și de evacuare (art. 5 alin. (3)) și să lase ușile și porțile stadionului descuiate cât timp spectatorii se află pe stadion (art. 5 alin. (3^1)). Art. 2 obligă organizatorii și forțele de ordine să asigure protecția și siguranța spectatorilor, sportivilor și oficialilor. Lista detaliată de obligații de la art. 10 alin. (1) nu este printre documentele furnizate. Potrivit art. 10 alin. (3), ANST stabilește prin ordin la care competiții se aplică toate obligațiile din art. 10 alin. (1)-(2) și la care doar o parte dintre ele."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "Organizatorii competițiilor și jocurilor sportive și forțele de ordine angrenate au obligația de a asigura protecția și siguranța spectatorilor, sportivilor și oficialilor și de a lua măsuri pentru prevenirea și înlăturarea oricăror incidente ce se pot produce pe traseele de afluire/defluire și în interiorul arenelor sportive, înainte, pe timpul și după terminarea competiției sau a jocului sportiv.",
-          "articol": "art. 2; coroborat cu art. 5 alin. (1)",
+          "citat": "(1) Răspunderea pentru asigurarea măsurilor de ordine și siguranță în interiorul arenelor sportive revine organizatorului, care poate încheia în acest sens contracte de prestări servicii, în condițiile legii, cu societăți specializate de protecție și pază sau, în lipsa acestora, cu poliția locală.",
+          "articol": "art. 5 alin. (1)",
           "valoare_json": "{\"obligatoriu\": true}",
           "domeniu": [
             "sport"
           ],
-          "observatii": "Textul (Legea nr. 4/2008) se referă explicit la \"competiții și jocuri sportive\" și \"arene sportive\", nu la evenimente în general, deci domeniul rezultat strict din text este \"sport\". Art. 5 alin. (1) întărește obligația: \"Răspunderea pentru asigurarea măsurilor de ordine și siguranță în interiorul arenelor sportive revine organizatorului [...]\". Textul nu precizează o condiție numerică de capacitate minimă; distincția pe grad de risc (art. 5 alin. (2), art. 7, art. 17) afectează doar modul de asigurare (personal propriu vs. societăți specializate), nu existența obligației în sine, care rămâne generală."
+          "observatii": "Legea 4/2008 se aplică doar competițiilor și jocurilor sportive, nu altor tipuri de evenimente. Textul nu stabilește un prag de capacitate.\nAlte obligații ale organizatorului din articolele primite:\n- art. 2: organizatorul trebuie să asigure protecția și siguranța spectatorilor, sportivilor și oficialilor. Obligația acoperă traseele de venire și plecare și interiorul arenei, înainte, în timpul și după joc.\n- art. 5 alin. (3): organizatorul ia măsuri pentru prevenirea incendiilor, pentru circulația pe căile de acces, pentru căile de evacuare și pentru funcționarea instalațiilor.\n- art. 5 alin. (3^1), în vigoare din 23-07-2026: ușile și porțile de ieșire ale stadionului rămân descuiate cât timp spectatorii sunt pe stadion.\n- art. 7 alin. (3): înaintea jocului, organizatorul face o analiză preliminară a gradului de risc. Dacă e cazul, declară jocul la unitatea de jandarmi.\nMăsurile depind de gradul de risc:\n- La gradul fără risc sau risc scăzut, organizatorul poate asigura ordinea cu personal propriu (art. 5 alin. (2) și art. 17 alin. (1)).\n- La gradul fără risc, nu este necesară declararea prealabilă (art. 7 alin. (4)).\n- Arenele cu grad de risc sunt verificate înaintea fiecărui sezon (art. 11).\nLista detaliată a obligațiilor din art. 10 alin. (1) și (2) nu este în articolele primite. Conform art. 10 alin. (3), ANST stabilește prin ordin la ce competiții se aplică toate sau doar o parte dintre aceste obligații."
         },
         "articole": [
           "art. 9",
@@ -528,7 +665,8 @@
           "art. 26",
           "art. 14",
           "art. 2"
-        ]
+        ],
+        "importat_din": "data/legal/verificate.json"
       },
       "source_hash": "5277f5134cc4db0399bd60cedd1daefdd9bf2a13128f2bc7f87968a73014a592"
     },
@@ -546,39 +684,39 @@
         ]
       },
       "source_id": "legea-35-1994",
-      "source_ref": "art. 1 alin. (1) lit. b) și alin. (3)",
+      "source_ref": "art. 1 alin. (1) lit. b)",
       "quote": "b) timbrul cinematografic, în valoare de 2% din prețul unui bilet și care se adaugă acestui preț;",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 14:52:46",
+      "verified_at": "2026-12-12 14:33:43",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T14:52:46.438Z",
+        "la": "2026-12-12T14:33:43.297Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
           "cifre scrise în citat",
           "doi cititori independenți de acord"
         ],
-        "prospetime": "consolidată pe 2002-03-25; niciun act modificator în vigoare după ea; deciziile CCR de după resping excepțiile",
+        "prospetime": "ultima consolidare 2002-03-25; niciun act modificator după ea; deciziile CCR de după (decizie nr. 892 (în vigoare 2012-12-14), decizie nr. 495 (în vigoare 2017-10-03), decizie nr. 1494 (în vigoare 2012-01-18)) resping excepțiile",
         "cititor_a": {
           "gasit": true,
           "citat": "b) timbrul cinematografic, în valoare de 2% din prețul unui bilet și care se adaugă acestui preț;",
-          "articol": "art. 1 alin. (1) lit. b) și alin. (3)",
+          "articol": "art. 1 alin. (1) lit. b)",
           "valoare_json": "{\"procent\": 2, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "film"
           ],
-          "observatii": "Conform art. 1 alin. (3): timbrul se aplică pe fiecare bilet vândut la spectacolele cinematografice organizate în țară."
+          "observatii": "Domeniul reiese din art. 1 alin. (3): timbrele de la lit. b)-e) „se aplică pe fiecare bilet vândut la spectacolele cinematografice, teatrale, muzicale și folclorice organizate în țară și se adaugă la prețul de vânzare a biletului”. Timbrul cinematografic se referă la spectacolele cinematografice, adică la proiecțiile de film organizate în țară. Sumele se virează lunar organizațiilor de creatori (art. 2). Dacă timbrul nu este perceput sau virat, amenda este de la 500 la 1.000 lei (art. 5 alin. (1) lit. c)). La întârzierea virării se adaugă o penalizare de 0,2% pe zi (art. 5 alin. (3))."
         },
         "cititor_b": {
           "gasit": true,
           "citat": "b) timbrul cinematografic, în valoare de 2% din prețul unui bilet și care se adaugă acestui preț;",
-          "articol": "art. 1 alin. (1) lit. b) și alin. (3)",
+          "articol": "art. 1 alin. (1) lit. b)",
           "valoare_json": "{\"procent\": 2, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "film"
           ],
-          "observatii": "Conform alin. (3), timbrul se aplică pe fiecare bilet vândut la spectacolele cinematografice organizate în țară."
+          "observatii": "Conform art. 1 alin. (3), timbrul cinematografic se aplică pe fiecare bilet vândut la spectacolele cinematografice organizate în țară și se adaugă la prețul de vânzare a biletului. Sumele se virează lunar organizațiilor de creatori (art. 2 alin. (1)). Dacă sumele nu sunt virate la termen, se aplică o penalizare de 0,2% pe zi (art. 5 alin. (3)). Textul este cel republicat în MO nr. 507/2008. Cota trebuie verificată pentru eventuale modificări ulterioare, care nu apar în articolele primite."
         },
         "articole": [
           "art. 1",
@@ -608,39 +746,39 @@
         ]
       },
       "source_id": "legea-35-1994",
-      "source_ref": "art. 1 alin. (1) lit. h) și alin. (5)",
-      "quote": "h) timbrul de divertisment, în valoare de 3% din prețul unui bilet și care se adaugă acestui preț.\n[...]\n(5) Timbrul prevăzut la alin. (1) lit. h) se aplică pe fiecare bilet vândut la spectacolele artistico-sportive, altele decât cele la care se aplică alte timbre, și la spectacolele de circ organizate în țară și se adaugă la prețul de vânzare a biletului.",
+      "source_ref": "art. 1 alin. (1) lit. h) coroborat cu art. 1 alin. (5)",
+      "quote": "h) timbrul de divertisment, în valoare de 3% din prețul unui bilet și care se adaugă acestui preț.",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 14:53:01",
+      "verified_at": "2026-12-12 14:34:17",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T14:53:01.723Z",
+        "la": "2026-12-12T14:34:17.474Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
           "cifre scrise în citat",
           "doi cititori independenți de acord"
         ],
-        "prospetime": "consolidată pe 2002-03-25; niciun act modificator în vigoare după ea; deciziile CCR de după resping excepțiile",
+        "prospetime": "ultima consolidare 2002-03-25; niciun act modificator după ea; deciziile CCR de după (decizie nr. 892 (în vigoare 2012-12-14), decizie nr. 495 (în vigoare 2017-10-03), decizie nr. 1494 (în vigoare 2012-01-18)) resping excepțiile",
         "cititor_a": {
           "gasit": true,
-          "citat": "h) timbrul de divertisment, în valoare de 3% din prețul unui bilet și care se adaugă acestui preț.\n[...]\n(5) Timbrul prevăzut la alin. (1) lit. h) se aplică pe fiecare bilet vândut la spectacolele artistico-sportive, altele decât cele la care se aplică alte timbre, și la spectacolele de circ organizate în țară și se adaugă la prețul de vânzare a biletului.",
-          "articol": "art. 1 alin. (1) lit. h) și alin. (5)",
+          "citat": "h) timbrul de divertisment, în valoare de 3% din prețul unui bilet și care se adaugă acestui preț.",
+          "articol": "art. 1 alin. (1) lit. h) coroborat cu art. 1 alin. (5)",
           "valoare_json": "{\"procent\": 3, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "sport"
           ],
-          "observatii": "Textul nu folosește categoriile HubStage, ci \"spectacole artistico-sportive, altele decât cele la care se aplică alte timbre, și spectacole de circ organizate în țară\". Nu e clar dacă \"artistico-sportive\" corespunde exact tipului \"sport\" din HubStage sau unui eveniment mixt artă+sport; circul nu are corespondent explicit în lista de tipuri oferită. Timbrul exclude expres evenimentele cărora li se aplică deja alte timbre (cinematografic, teatral, muzical, folcloric - a se vedea alin. (3)), deci nu se cumulează cu acestea."
+          "observatii": "Domeniul îl stabilește art. 1 alin. (5): „se aplică pe fiecare bilet vândut la spectacolele artistico-sportive, altele decât cele la care se aplică alte timbre, și la spectacolele de circ organizate în țară și se adaugă la prețul de vânzare a biletului”. Timbrul are caracter rezidual: nu se aplică spectacolelor cinematografice, teatrale, muzicale sau folclorice. Pentru acestea există timbre separate, prevăzute la lit. b)-e) și la alin. (3), deci concertele, festivalurile muzicale, teatrul și filmul nu intră în domeniu. Noțiunea „spectacole artistico-sportive” este ambiguă: textul nu spune clar dacă include orice eveniment sportiv sau doar spectacolele care combină arta cu sportul. Circul nu are un tip separat în HubStage. Conferințele nu sunt menționate. Timbrul se aplică doar spectacolelor organizate în țară."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "h) timbrul de divertisment, în valoare de 3% din prețul unui bilet și care se adaugă acestui preț. [...] (5) Timbrul prevăzut la alin. (1) lit. h) se aplică pe fiecare bilet vândut la spectacolele artistico-sportive, altele decât cele la care se aplică alte timbre, și la spectacolele de circ organizate în țară și se adaugă la prețul de vânzare a biletului.",
-          "articol": "art. 1 alin. (1) lit. h) și alin. (5)",
+          "citat": "h) timbrul de divertisment, în valoare de 3% din prețul unui bilet și care se adaugă acestui preț.",
+          "articol": "art. 1 alin. (1) lit. h); domeniul la art. 1 alin. (5)",
           "valoare_json": "{\"procent\": 3, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "sport"
           ],
-          "observatii": "Textul leagă acest timbru de \"spectacolele artistico-sportive, altele decât cele la care se aplică alte timbre, și la spectacolele de circ organizate în țară\". Categoriile din enum (concert, festival, teatru, film, conferinta, sport) nu acoperă exact noțiunile de \"artistico-sportiv\" sau \"circ\"; s-a ales \"sport\" ca aproximare parțială, dar domeniul legal exact nu coincide integral cu niciuna dintre categoriile disponibile. Nu se aplică la spectacolele cinematografice, teatrale, muzicale sau folclorice, acestea fiind acoperite de alte timbre (art. 1 alin. 1 lit. b)-e))."
+          "observatii": "Domeniul de aplicare este dat de art. 1 alin. (5): „se aplică pe fiecare bilet vândut la spectacolele artistico-sportive, altele decât cele la care se aplică alte timbre, și la spectacolele de circ organizate în țară și se adaugă la prețul de vânzare a biletului.” Am pus „sport” pentru că este tipul HubStage cel mai apropiat de „spectacolele artistico-sportive”. Totuși, legea nu se referă la orice eveniment sportiv, ci la spectacole artistico-sportive, așa că încadrarea e aproximativă. Spectacolele de circ nu au un tip corespunzător în HubStage. Timbrul se aplică doar dacă evenimentului nu i se aplică alt timbru: pentru concerte și festivaluri există timbrul muzical sau folcloric (5%), pentru teatru timbrul teatral (5%), iar pentru film timbrul cinematografic (2%). De aceea nu am inclus aceste tipuri. Conferințele nu sunt menționate în text. Se aplică doar la spectacolele organizate în țară."
         },
         "articole": [
           "art. 1",
@@ -671,13 +809,13 @@
         ]
       },
       "source_id": "legea-35-1994",
-      "source_ref": "art. 1 alin. (1) lit. d) și alin. (3)",
-      "quote": "d) timbrul muzical, în valoare de 5% din prețul unui bilet și 2% din prețul fiecărui disc, fiecărei tipărituri, casete video și audio înregistrate, cu caracter muzical, altele decât cele folclorice, și care se adaugă acestor prețuri; [...] (3) Timbrele prevăzute la alin. (1) lit. b)-e) se aplică pe fiecare bilet vândut la spectacolele cinematografice, teatrale, muzicale și folclorice organizate în țară și se adaugă la prețul de vânzare a biletului.",
+      "source_ref": "art. 1 alin. (1) lit. d), coroborat cu art. 1 alin. (3)",
+      "quote": "d) timbrul muzical, în valoare de 5% din prețul unui bilet și 2% din prețul fiecărui disc, fiecărei tipărituri, casete video și audio înregistrate, cu caracter muzical, altele decât cele folclorice, și care se adaugă acestor prețuri;",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 14:00:58",
+      "verified_at": "2026-12-12 14:09:17",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T14:00:58.832Z",
+        "la": "2026-12-12T14:09:17.406Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -687,25 +825,25 @@
         "prospetime": "ultima consolidare 2002-03-25; niciun act modificator după ea; deciziile CCR de după (decizie nr. 892 (în vigoare 2012-12-14), decizie nr. 495 (în vigoare 2017-10-03), decizie nr. 1494 (în vigoare 2012-01-18)) resping excepțiile",
         "cititor_a": {
           "gasit": true,
-          "citat": "d) timbrul muzical, în valoare de 5% din prețul unui bilet și 2% din prețul fiecărui disc, fiecărei tipărituri, casete video și audio înregistrate, cu caracter muzical, altele decât cele folclorice, și care se adaugă acestor prețuri; [...] (3) Timbrele prevăzute la alin. (1) lit. b)-e) se aplică pe fiecare bilet vândut la spectacolele cinematografice, teatrale, muzicale și folclorice organizate în țară și se adaugă la prețul de vânzare a biletului.",
-          "articol": "art. 1 alin. (1) lit. d) și alin. (3)",
+          "citat": "d) timbrul muzical, în valoare de 5% din prețul unui bilet și 2% din prețul fiecărui disc, fiecărei tipărituri, casete video și audio înregistrate, cu caracter muzical, altele decât cele folclorice, și care se adaugă acestor prețuri;",
+          "articol": "art. 1 alin. (1) lit. d), coroborat cu art. 1 alin. (3)",
           "valoare_json": "{\"procent\": 5, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "concert",
             "festival"
           ],
-          "observatii": "Textul citat prevede 5% din prețul biletului (baza folosită aici, pentru bilete la spectacole muzicale) și separat 2% din prețul fiecărui disc/tipăritură/casetă video sau audio cu caracter muzical (altă bază, neaplicabilă biletelor). Legea nu menționează \"fără TVA\"; se referă generic la \"prețul biletului\"/\"prețul de vânzare a biletului\". Nu se aplică spectacolelor folclorice (acestea au timbru folcloric separat, lit. e). Indiciul din prompt (OUG mai 2026 de modificare) nu apare în textul furnizat, deci nu a fost luat în calcul."
+          "observatii": "Cota de 5% se aplică la prețul biletului. Cota de 2% din aceeași literă privește doar discurile, tipăriturile și casetele video/audio cu caracter muzical, nu biletele. De aici vine probabil cifra de 2% din presă. Art. 1 alin. (3) spune că timbrul se aplică pe fiecare bilet vândut la spectacolele muzicale organizate în țară și se adaugă la prețul de vânzare al biletului. Spectacolele folclorice au timbru propriu: timbrul folcloric, tot de 5%, de la lit. e). Spectacolele artistico-sportive și de circ au timbrul de divertisment, de 3%, de la alin. (5). Textul nu spune dacă prețul biletului se ia cu sau fără TVA. Formula „încasări fără TVA” nu apare în text. Am analizat forma republicată (MO nr. 507/2008), așa cum apare în documentele primite. OUG din mai 2026 nu se află printre aceste documente, așa că nu am putut verifica dacă schimbă cota sau baza de calcul."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "d) timbrul muzical, în valoare de 5% din prețul unui bilet și 2% din prețul fiecărui disc, fiecărei tipărituri, casete video și audio înregistrate, cu caracter muzical, altele decât cele folclorice, și care se adaugă acestor prețuri; [...] (3) Timbrele prevăzute la alin. (1) lit. b)-e) se aplică pe fiecare bilet vândut la spectacolele cinematografice, teatrale, muzicale și folclorice organizate în țară și se adaugă la prețul de vânzare a biletului.",
-          "articol": "art. 1 alin. (1) lit. d) și alin. (3)",
+          "citat": "d) timbrul muzical, în valoare de 5% din prețul unui bilet și 2% din prețul fiecărui disc, fiecărei tipărituri, casete video și audio înregistrate, cu caracter muzical, altele decât cele folclorice, și care se adaugă acestor prețuri;",
+          "articol": "art. 1 alin. (1) lit. d), coroborat cu art. 1 alin. (3)",
           "valoare_json": "{\"procent\": 5, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "concert",
             "festival"
           ],
-          "observatii": "Textul prevede pentru timbrul muzical două cote: 5% din prețul unui bilet (la spectacole muzicale organizate în țară) și 2% din prețul fiecărui disc/tipăritură/casetă video sau audio cu caracter muzical (altele decât cele folclorice). Valoarea extrasă (5%, baza pret_bilet) corespunde doar componentei legate de bilet de spectacol; cota de 2% se referă la suporturi înregistrate, nu la bilete de eveniment, și nu a fost inclusă conform formatului cerut. Domeniul „festival” este inclus întrucât textul vizează generic „spectacolele muzicale”."
+          "observatii": "Potrivit art. 1 alin. (3), timbrul muzical (ca și cele de la lit. b), c) și e)) „se aplică pe fiecare bilet vândut la spectacolele cinematografice, teatrale, muzicale și folclorice organizate în țară și se adaugă la prețul de vânzare a biletului”. Așadar, timbrul muzical privește doar spectacolele muzicale organizate în țară. Pentru discuri, tipărituri și casete video și audio înregistrate, cu caracter muzical, cota este de 2%. Nu intră aici produsele folclorice, care au timbrul folcloric separat (lit. e), tot 5% pe bilet. Pentru spectacolele folclorice se aplică timbrul folcloric (lit. e), nu cel muzical; textul nu spune explicit cum se tratează un festival care are și program folcloric. Pentru operele clasice ieșite din protecție, art. 2 alin. (2) stabilește cine decide unde merg sumele din timbrul muzical, „plătit de distribuitor”; la spectacolele din țară decid producătorul și ceilalți titulari de drepturi. Baza de calcul este prețul biletului; legea nu pomenește TVA-ul."
         },
         "articole": [
           "art. 7",
@@ -788,7 +926,8 @@
           "preambul (partea 11)",
           "preambul (partea 10)",
           "preambul (partea 3)"
-        ]
+        ],
+        "importat_din": "data/legal/verificate.json"
       },
       "source_hash": "824961f925ea6bcf9d7482dc2fdb8ed2653e92a68cfded0183df2c33941b2721"
     },
@@ -806,39 +945,39 @@
         ]
       },
       "source_id": "legea-35-1994",
-      "source_ref": "art. 1 alin. (1) lit. c) și alin. (3)",
-      "quote": "timbrul teatral, în valoare de 5% din prețul unui bilet și care se adaugă acestui preț",
+      "source_ref": "art. 1 alin. (1) lit. c)",
+      "quote": "c) timbrul teatral, în valoare de 5% din prețul unui bilet și care se adaugă acestui preț;",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 14:53:22",
+      "verified_at": "2026-12-12 14:33:37",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T14:53:22.234Z",
+        "la": "2026-12-12T14:33:37.794Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
           "cifre scrise în citat",
           "doi cititori independenți de acord"
         ],
-        "prospetime": "consolidată pe 2002-03-25; niciun act modificator în vigoare după ea; deciziile CCR de după resping excepțiile",
+        "prospetime": "ultima consolidare 2002-03-25; niciun act modificator după ea; deciziile CCR de după (decizie nr. 892 (în vigoare 2012-12-14), decizie nr. 495 (în vigoare 2017-10-03), decizie nr. 1494 (în vigoare 2012-01-18)) resping excepțiile",
         "cititor_a": {
           "gasit": true,
-          "citat": "timbrul teatral, în valoare de 5% din prețul unui bilet și care se adaugă acestui preț",
-          "articol": "art. 1 alin. (1) lit. c) și alin. (3)",
+          "citat": "c) timbrul teatral, în valoare de 5% din prețul unui bilet și care se adaugă acestui preț;",
+          "articol": "art. 1 alin. (1) lit. c)",
           "valoare_json": "{\"procent\": 5, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "teatru"
           ],
-          "observatii": "Conform art. 1 alin. (3), timbrul teatral se aplică pe fiecare bilet vândut la spectacolele teatrale organizate în țară (nu doar generic „teatru”, ci specific spectacole teatrale)."
+          "observatii": "Conform art. 1 alin. (3), timbrul se aplică pe fiecare bilet vândut la spectacolele teatrale organizate în țară și se adaugă la prețul de vânzare a biletului. Sumele se virează lunar organizațiilor de creatori (art. 2). Încasările din timbru nu sunt impozabile (art. 4)."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "c) timbrul teatral, în valoare de 5% din prețul unui bilet și care se adaugă acestui preț; [...] (3) Timbrele prevăzute la alin. (1) lit. b)-e) se aplică pe fiecare bilet vândut la spectacolele cinematografice, teatrale, muzicale și folclorice organizate în țară și se adaugă la prețul de vânzare a biletului.",
-          "articol": "art. 1 alin. (1) lit. c) și alin. (3)",
+          "citat": "c) timbrul teatral, în valoare de 5% din prețul unui bilet și care se adaugă acestui preț;",
+          "articol": "art. 1 alin. (1) lit. c)",
           "valoare_json": "{\"procent\": 5, \"se_adauga_la_pret\": true, \"baza\": \"pret_bilet\"}",
           "domeniu": [
             "teatru"
           ],
-          "observatii": "Se aplică doar spectacolelor teatrale organizate în țară; pe fiecare bilet vândut."
+          "observatii": "Conform art. 1 alin. (3), timbrul teatral se aplică pe fiecare bilet vândut la spectacolele teatrale organizate în țară. Suma se adaugă la prețul de vânzare al biletului. Potrivit art. 2 alin. (1), sumele se virează lunar organizațiilor de creatori. Textul nu spune nimic despre TVA."
         },
         "articole": [
           "art. 1",
@@ -863,12 +1002,12 @@
       "applies_when": {},
       "source_id": "legea-227-2015",
       "source_ref": "art. 291 alin. (1)",
-      "quote": "Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
+      "quote": "(1) Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 13:58:55",
+      "verified_at": "2026-12-12 14:10:30",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T13:58:55.414Z",
+        "la": "2026-12-12T14:10:30.702Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -878,23 +1017,23 @@
         "prospetime": "consolidată pe 2026-10-25",
         "cititor_a": {
           "gasit": true,
-          "citat": "Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
+          "citat": "(1) Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
           "articol": "art. 291 alin. (1)",
           "valoare_json": "{\"procent\": 21}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Textul art. 291 alin. (1) stabilește cota standard de TVA (21%) ca regulă generală, aplicabilă oricărei operațiuni impozabile neexceptate și nesupuse cotei reduse — nu menționează explicit „bilete” sau evenimente. Concluzia că biletele la spectacole/evenimente intră sub cota standard rezultă din faptul că niciuna dintre cotele reduse prevăzute la alin. (2)-(3^8) (nefurnizate integral aici, dar indicate ca neincluzând biletele) nu le vizează; aceasta este o inferență, nu o mențiune explicită a „biletelor” în textul citat. De asemenea, legea nu precizează explicit, în pasajul citat, dacă TVA „se adaugă la preț” sau se calculează la „prețul biletului”/„încasări fără TVA” pentru acest context specific, motiv pentru care câmpurile \"se_adauga_la_pret\" și \"baza\" nu au fost completate în valoare_json."
+          "observatii": "Forma în vigoare de la 01-08-2025 (modificată prin Legea nr. 141/2025). Cota standard se aplică asupra „bazei de impozitare” pentru toate operațiunile care nu sunt scutite și nu sunt supuse cotei reduse. Textul nu pomenește biletele, nu spune că taxa se adaugă la preț și nu folosește formulele „prețul biletului” sau „încasări fără TVA”, așa că nu am completat cheile „baza” și „se_adauga_la_pret”. Faptul că biletele la spectacole nu mai au cotă redusă reiese doar din indiciu. Art. 291 alin. (2), care enumeră cotele reduse, nu se află printre documentele primite, deci nu am putut verifica acest lucru. Celelalte fragmente din art. 291 privesc locuințele și restituirea TVA. Art. 481 privește impozitul local pe spectacole, nu TVA. Acolo se spune că impozitul se calculează la suma încasată, exclusiv TVA."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
+          "citat": "(1) Cota standard se aplică asupra bazei de impozitare pentru operațiunile impozabile care nu sunt scutite de taxă sau care nu sunt supuse cotei reduse, iar nivelul acesteia este 21%.",
           "articol": "art. 291 alin. (1)",
           "valoare_json": "{\"procent\": 21}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Textul stabilește cota standard de TVA (21%) ca regulă generală aplicabilă oricărei operațiuni impozabile neexceptate (neincluse la scutiri sau cotă redusă), fără a menționa explicit „bilete”. Nu se precizează explicit dacă TVA se adaugă la preț sau este inclusă, și nici nu se indică baza ca fiind „preț bilet” sau „încasări fără TVA” — textul folosește doar termenul generic „bază de impozitare”. Alte documente (ex. art. 481) tratează impozitul pe spectacole, nu cota de TVA, și nu stabilesc o cotă de TVA distinctă pentru bilete."
+          "observatii": "Cota de 21% se aplică de la 01-08-2025 (modificare prin Legea nr. 141/2025). Textul nu pomenește biletele. Cota se aplică „asupra bazei de impozitare” pentru toate operațiunile impozabile care nu sunt scutite și nu intră la cotă redusă. Textul nu spune că TVA se adaugă la preț și nu leagă baza de prețul biletului sau de încasări, așa că am lăsat necompletate cheile „se_adauga_la_pret” și „baza”. Articolele date nu includ art. 291 alin. (2) (cotele reduse) și nici scutirile. Din ele nu se poate stabili dacă biletele la spectacole, cinema sau evenimente sportive intră la o cotă redusă sau sunt scutite. Prin urmare, nu reiese că biletele sunt efectiv la cota standard. Art. 481 privește impozitul local pe spectacole, nu TVA. Singura legătură cu TVA: impozitul pe spectacole se calculează la încasări fără TVA."
         },
         "articole": [
           "art. 291 alin. (1)",
@@ -925,10 +1064,10 @@
       "source_ref": "art. 323 alin. (1)",
       "quote": "Persoanele înregistrate conform art. 316 trebuie să depună la organele fiscale competente, pentru fiecare perioadă fiscală, un decont de taxă, până la data de 25 inclusiv a lunii următoare celei în care se încheie perioada fiscală respectivă.",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 13:56:54",
+      "verified_at": "2026-12-12 14:10:38",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T13:56:54.822Z",
+        "la": "2026-12-12T14:10:38.477Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -944,17 +1083,17 @@
           "domeniu": [
             "toate"
           ],
-          "observatii": "Termenul se calculează de la încheierea perioadei fiscale (lună sau trimestru, după caz), nu este specific unui tip de eveniment; textul nu face distincție pe tipuri de evenimente."
+          "observatii": "Termenul curge de la luna în care se încheie perioada fiscală (lunară sau trimestrială), deci pentru perioada trimestrială e tot ziua de 25 a lunii de după încheierea trimestrului. Obligația revine persoanelor înregistrate în scopuri de TVA conform art. 316. Excepții: persoanele impozabile de la art. 310 alin. (6^2), pentru perioadele în care ar fi trebuit să aplice regimul normal de taxare (art. 323 alin. (4)), și agricultorii în regim special (art. 315^1 alin. (7)). Decontul special de taxă (art. 324 alin. (2)) are tot termenul de 25 a lunii următoare, dar e o declarație separată. Textul nu fixează termenul de plată a TVA."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "Persoanele înregistrate conform art. 316 trebuie să depună la organele fiscale competente, pentru fiecare perioadă fiscală, un decont de taxă, până la data de 25 inclusiv a lunii următoare celei în care se încheie perioada fiscală respectivă.",
+          "citat": "(1) Persoanele înregistrate conform art. 316 trebuie să depună la organele fiscale competente, pentru fiecare perioadă fiscală, un decont de taxă, până la data de 25 inclusiv a lunii următoare celei în care se încheie perioada fiscală respectivă.",
           "articol": "art. 323 alin. (1)",
           "valoare_json": "{\"zi\": 25, \"luna\": \"urmatoare\"}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Termenul se raportează la finalul perioadei fiscale respective (lună sau altă perioadă stabilită conform legii), nu la un tip de eveniment; textul nu face referire la evenimente (concert, festival etc.), fiind o regulă fiscală generală privind TVA."
+          "observatii": "Termenul este ziua 25 inclusiv a lunii următoare celei în care se încheie perioada fiscală (lunară sau trimestrială). Prin urmare, la perioada trimestrială termenul este tot ziua 25 a lunii de după încheierea trimestrului. Se aplică persoanelor înregistrate în scopuri de TVA conform art. 316. Excepții: persoanele impozabile de la art. 310 alin. (6^2) (art. 323 alin. (4)) și agricultorii care aplică regimul special (art. 315^1 alin. (7) lit. b)). Articolele nu numesc formularul „D300”; legătura dintre decontul de taxă și D300 nu reiese din text. Termenul de plată nu este stabilit explicit aici. Art. 327 face trimitere doar la „termenul legal”."
         },
         "articole": [
           "art. 327",
@@ -996,7 +1135,7 @@
           }
         ],
         "mod_trepte": "pe_total",
-        "baza": "incasari_fara_tva"
+        "baza": "venituri_totale"
       },
       "applies_when": {
         "tipuri": [
@@ -1004,13 +1143,13 @@
         ]
       },
       "source_id": "orda-decizia-46-2020",
-      "source_ref": "art. 5 alin. (4), tabelul nr. 1, Festival",
-      "quote": "4. | Festival | a) | suma până la 1.000.000 lei | 4% | 7% | b) | suma între 1.000.001-10.000.000 lei | 3,5% | c) | suma între 10.000.001-20.000.000 lei | 3% | d) | suma peste 20.000.000 lei | 2,5%",
+      "source_ref": "art. 5 alin. (4), Tabelul nr. 1, nr. crt. 4",
+      "quote": "4. | Festival | a) | suma până la 1.000.000 lei | 4% | 7% |\nb) | suma între 1.000.001-10.000.000 lei | 3,5% |\nc) | suma între 10.000.001-20.000.000 lei | 3% |\nd) | suma peste 20.000.000 lei | 2,5% |",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 15:04:37",
+      "verified_at": "2026-12-12 15:12:33",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T15:04:37.391Z",
+        "la": "2026-12-12T15:12:33.708Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -1020,23 +1159,23 @@
         "prospetime": "consolidată pe 2025-02-01; niciun act modificator în vigoare după ea",
         "cititor_a": {
           "gasit": true,
-          "citat": "4. | Festival | a) | suma până la 1.000.000 lei | 4% | 7% | b) | suma între 1.000.001-10.000.000 lei | 3,5% | c) | suma între 10.000.001-20.000.000 lei | 3% | d) | suma peste 20.000.000 lei | 2,5%",
-          "articol": "art. 5 alin. (4), tabelul nr. 1, Festival",
-          "valoare_json": "{\"trepte\": [{\"pana_la\": 1000000, \"procent\": 4}, {\"pana_la\": 10000000, \"procent\": 3.5}, {\"pana_la\": 20000000, \"procent\": 3}, {\"pana_la\": null, \"procent\": 2.5}], \"mod_trepte\": \"pe_total\", \"baza\": \"incasari_fara_tva\"}",
+          "citat": "4. | Festival | a) | suma până la 1.000.000 lei | 4% | 7% |\nb) | suma între 1.000.001-10.000.000 lei | 3,5% |\nc) | suma între 10.000.001-20.000.000 lei | 3% |\nd) | suma peste 20.000.000 lei | 2,5% |",
+          "articol": "art. 5 alin. (4), Tabelul nr. 1, nr. crt. 4",
+          "valoare_json": "{\"trepte\": [{\"pana_la\": 1000000, \"procent\": 4}, {\"pana_la\": 10000000, \"procent\": 3.5}, {\"pana_la\": 20000000, \"procent\": 3}, {\"pana_la\": null, \"procent\": 2.5}], \"mod_trepte\": \"pe_total\", \"baza\": \"venituri_totale\"}",
           "domeniu": [
             "festival"
           ],
-          "observatii": "Tabelul nr. 1 conține două coloane de remunerație procentuală: \"unică, neponderabilă cu repertoriul protejat\" (variabilă pe tranșe, extrasă mai sus) și \"ponderabilă cu repertoriul protejat\", care este constantă la 7% pentru toate tranșele de la Festival (valoare unică listată doar la rândul a); aceasta din urmă nu este reflectată în valoare_json. Baza de calcul exactă (art. 5 alin. (2)) este totalitatea veniturilor din vânzare de bilete/abonamente/altă tarifare, subvenții, sponsorizări și finanțări nerambursabile, sau, în absența veniturilor, bugetul de cheltuieli al festivalului; textul nu menționează explicit TVA și nu precizează dacă remunerația se adaugă la preț. Textul nu clarifică explicit dacă tranșele sunt progresive (\"pe_transe\") sau se aplică un singur procent întregii baze în funcție de palierul în care se încadrează (\"pe_total\"); s-a ales interpretarea \"pe_total\" ca fiind cea uzuală pentru acest tip de tabel, dar nu este stabilită expres de text."
+          "observatii": "1) Modul de aplicare a treptelor nu e precizat explicit. Textul vorbește despre „palierul de venituri ce constituie baza de calcul”, iar tabelul nr. 2 (sumele forfetare) încadrează întreaga bază într-un singur palier. De aceea am ales „pe_total”, dar nu se poate exclude citirea „pe_transe”.\n2) Baza nu e nici prețul biletului, nici încasările fără TVA. Conform art. 5 alin. (2) lit. a), baza cuprinde toate veniturile: bilete, abonamente, orice alt mod de tarifare a accesului, subvenții, sponsorizări și orice finanțare nerambursabilă. Textul nu spune nimic despre TVA. Dacă nu există venituri, baza este bugetul de cheltuieli (lit. b). Același buget e baza minimă dacă peste 50% din public a avut acces gratuit (alin. 3).\n3) Cotele 4% / 3,5% / 3% / 2,5% sunt cele „unice, neponderabile cu repertoriul protejat”. Alternativa e o cotă ponderabilă de 7%, aplicată proporțional cu repertoriul gestionat colectiv, în condițiile art. 5 alin. (7): cerere depusă cu cel puțin 10 zile înainte, playlist complet și cel puțin o operă care nu e gestionată colectiv.\n4) Există și o variantă forfetară per festival (Tabelul nr. 2, modificat prin Decizia ORDA 174/2024): de la 37.313 lei la 746.270 lei. Se aplică doar în condițiile art. 5 alin. (8).\n5) Festivalurile cu concerte simfonice, corale, de cameră, operă, operetă sau balet sunt excluse și intră sub Tabelul nr. 3.\n6) Definiția „festivalului” (art. 2): cel puțin 2 zile consecutive, minimum 36 de ore, mai multe scene sau locații etc.\n7) Plata se face în a 45-a zi de la festival. Pentru suma forfetară, termenul e a 30-a zi. Întârzierea atrage penalități de 0,1% pe zi (art. 6)."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "4. | Festival | a) | suma până la 1.000.000 lei | 4% | 7% |\nb) | suma între 1.000.001-10.000.000 lei | 3,5% |\nc) | suma între 10.000.001-20.000.000 lei | 3% |\nd) | suma peste 20.000.000 lei | 2,5%",
-          "articol": "art. 5 alin. (4), tabelul nr. 1",
-          "valoare_json": "{\"trepte\": [{\"pana_la\": 1000000, \"procent\": 4}, {\"pana_la\": 10000000, \"procent\": 3.5}, {\"pana_la\": 20000000, \"procent\": 3}, {\"pana_la\": null, \"procent\": 2.5}], \"mod_trepte\": \"pe_total\"}",
+          "citat": "4. | Festival | a) | suma până la 1.000.000 lei | 4% | 7% |\nb) | suma între 1.000.001-10.000.000 lei | 3,5% |\nc) | suma între 10.000.001-20.000.000 lei | 3% |\nd) | suma peste 20.000.000 lei | 2,5% |",
+          "articol": "art. 5 alin. (4), Tabelul nr. 1, nr. crt. 4; art. 5 alin. (2)",
+          "valoare_json": "{\"trepte\": [{\"pana_la\": 1000000, \"procent\": 4}, {\"pana_la\": 10000000, \"procent\": 3.5}, {\"pana_la\": 20000000, \"procent\": 3}, {\"pana_la\": null, \"procent\": 2.5}], \"mod_trepte\": \"pe_total\", \"baza\": \"venituri_totale\"}",
           "domeniu": [
             "festival"
           ],
-          "observatii": "Valorile de mai sus reprezintă \"remunerația procentuală unică, neponderabilă cu repertoriul protejat\". Textul prevede și o a doua coloană, \"remunerația procentuală ponderabilă cu repertoriul protejat\" = 7%, aplicabilă (conform art. 5 alin. 7) doar dacă utilizatorul a solicitat expres aplicarea acesteia și a depus playlistul; tabelul nu indică valori ponderabile distincte pentru tranșele b)-d), ci doar pentru tranșa a). Baza de calcul (art. 5 alin. 2) nu este nici \"preț bilet\", nici strict \"încasări fără TVA\", ci totalitatea veniturilor din bilete, abonamente, subvenții, sponsorizări și finanțări nerambursabile sau, în absența veniturilor, bugetul de cheltuieli al festivalului; de aceea nu a fost completat câmpul \"baza\" cu una dintre cele două opțiuni predefinite, textul nefiind suficient de specific pentru a alege strict una dintre ele. Palierele de venituri reprezintă tranșe în care se încadrează întreaga bază de calcul (nu progresiv pe fiecare tranșă), motiv pentru care s-a folosit \"mod_trepte\": \"pe_total\". Nu se menționează nicăieri în articolele furnizate că remunerația \"se adaugă la preț\"."
+          "observatii": "1) Modul de aplicare a treptelor nu e spus explicit. Textul vorbește de „Palierul de venituri ce constituie baza de calcul”, ceea ce sugerează că întreaga bază ia cota palierului în care cade (pe_total), dar nu exclude clar aplicarea pe tranșe.\n2) Baza nu e nici „pret_bilet”, nici „incasari_fara_tva”. Conform art. 5 alin. (2) lit. a), baza este totalitatea veniturilor: bilete, abonamente, orice altă tarifare a accesului, subvenții, sponsorizări și orice finanțare nerambursabilă. În lipsa veniturilor, baza este bugetul de cheltuieli (lit. b), fără parcări, utilități, pază și securitate la incendii. Textul nu spune nimic despre TVA și nici despre adăugarea la preț.\n3) Dacă peste 50% din public a avut acces gratuit, baza nu poate fi mai mică decât bugetul de cheltuieli (alin. (3)).\n4) Cotele 4%–2,5% sunt cele unice, neponderabile. Există și o variantă ponderabilă cu repertoriul protejat, de 7%. Ea se aplică doar la cerere depusă cu cel puțin 10 zile înainte și cu playlist complet, dacă playlistul conține opere care nu sunt gestionate colectiv (alin. (7)).\n5) Utilizatorul poate opta pentru o remunerație forfetară alternativă per festival (Tabelul nr. 2, modificat prin Decizia 174/2024), de la 37.313 lei la 746.270 lei pe paliere. Condițiile sunt opțiunea exprimată prin cererea de autorizare și playlistul depus până la scadență (alin. (8)).\n6) Fac excepție operele din Tabelul nr. 3: concerte simfonice, corale, de cameră, operă, operetă, balet.\n7) „Festival” este definit restrictiv la art. 2: cel puțin 2 zile consecutive, minimum 36 de ore, mai multe scene sau locații, organizat periodic sub aceeași denumire.\n8) Remunerația procentuală devine scadentă în a 45-a zi de la festival. Întârzierea se penalizează cu 0,1% pe zi (art. 6)."
         },
         "articole": [
           "art. 5 alin. (8)",
@@ -1132,7 +1271,8 @@
           "art. 5 alin. (3)",
           "art. 7",
           "art. 4"
-        ]
+        ],
+        "importat_din": "data/legal/verificate.json"
       },
       "source_hash": "4948c2ee4b75712a09337297950f8f083b408e8c4e31b5993f5d84e13f433192"
     },
@@ -1198,7 +1338,8 @@
           "art. 10",
           "art. 5 alin. (7)",
           "art. 5 alin. (3)"
-        ]
+        ],
+        "importat_din": "data/legal/verificate.json"
       },
       "source_hash": "4948c2ee4b75712a09337297950f8f083b408e8c4e31b5993f5d84e13f433192"
     },
@@ -1211,13 +1352,13 @@
       },
       "applies_when": {},
       "source_id": "orda-hotarare-arbitrala-1-2016",
-      "source_ref": "Tabel I1 (pct. II Activități desfășurate în regim lucrativ) coroborat cu art. 3.6",
-      "quote": "1 | Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) | 1,5%, dar nu mai puțin de 260 lei | 1,5%, dar nu mai puțin de 260 lei | 0 lei",
+      "source_ref": "art. 2, tabelul II.I1 pct. 1 (Spectacol/Eveniment) coroborat cu pct. 3.6",
+      "quote": "1,5%, dar nu mai puțin de 260 lei",
       "verified_by": "verificare automată",
-      "verified_at": "2026-12-12 16:46:00",
+      "verified_at": "2026-12-12 17:01:49",
       "verification": {
         "rezultat": "verificat",
-        "la": "2026-12-12T16:46:00.006Z",
+        "la": "2026-12-12T17:01:49.055Z",
         "pasi": [
           "sursă la zi",
           "citat literal (A și B)",
@@ -1227,23 +1368,23 @@
         "prospetime": "consolidată pe 2026-03-01; niciun act modificator în vigoare după ea",
         "cititor_a": {
           "gasit": true,
-          "citat": "1 | Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) | 1,5%, dar nu mai puțin de 260 lei | 1,5%, dar nu mai puțin de 260 lei | 0 lei",
-          "articol": "Tabel I1 (pct. II Activități desfășurate în regim lucrativ) coroborat cu art. 3.6",
+          "citat": "1,5%, dar nu mai puțin de 260 lei",
+          "articol": "art. 2, tabelul II.I1 pct. 1 (Spectacol/Eveniment) coroborat cu pct. 3.6",
           "valoare_json": "{\"procent\": 1.5, \"baza\": \"incasari_fara_tva\"}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Procentul de 1,5% pentru producătorii de fonograme este constant în tot tabelul I1 (Eveniment, spectacol, turneu, campanie etc.), dar suma minimă în lei diferă pe sub-categorii de eveniment (ex. 260 lei pentru spectacol/eveniment festiv/sportiv/nautic/aerian, 3.237 lei pentru paradă modă/concurs frumusețe etc.). Baza de calcul este definită la art. 3.6 ca fiind \"veniturile, mai puțin TVA, obținute din consumații și vânzarea de bilete, abonamente, programe, valoarea materialelor promoționale, sponsorizări etc.\", însă nota **) de la finalul tabelelor II menționează \"totalitatea veniturilor brute obținute din consumații și vânzarea de bilete...\" - există o inconsecvență terminologică în text între \"venituri mai puțin TVA\" (3.6) și \"venituri brute\" (nota **). În lipsa acestor venituri, baza devine bugetul de cheltuieli al evenimentului/manifestației/turneului/campaniei, mai puțin TVA. Nu s-a identificat în text o mențiune explicită privind adăugarea remunerației la prețul biletului (se_adauga_la_pret)."
+          "observatii": "Cota de 1,5% apare în coloana „Producători de fonograme” din tabelul I1 „Eveniment, spectacol, turneu, campanie etc. (coloană sonoră)”, rândul 1: „Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.)”. Minimul este 260 lei/eveniment, fără TVA. Se aplică doar dacă se comunică public fonograme (muzică înregistrată). Pentru parade de modă și concursuri de frumusețe cota e tot 1,5%, cu minimum 3.237 lei. Baza de calcul (pct. 3.6): veniturile fără TVA din consumații, bilete, abonamente, programe, materiale promoționale, sponsorizări etc.; în lipsa lor, bugetul de cheltuieli al evenimentului fără TVA. Nota **) vorbește însă de „venituri brute”, deci textul nu e pe deplin coerent. TVA se adaugă la remunerație (pct. 3.1), nu la prețul biletului. Plata (pct. 3.3): minimul în avans, apoi remunerația procentuală în cel mult 5 zile lucrătoare de la încheierea evenimentului. Dacă evenimentul e anulat, remunerația nu se datorează și, dacă a fost plătită, se returnează. Domeniul e formulat larg („etc.”); textul nu spune clar dacă se aplică spectacolelor live fără fonograme."
         },
         "cititor_b": {
           "gasit": true,
-          "citat": "3.6. Baza de calcul al remunerațiilor cuvenite pentru comunicarea publică în scop lucrativ a fonogramelor sau a reproducerilor acestora și/sau a prestațiilor artistice din domeniul audiovizual din comunicarea publică în scop lucrativ o reprezintă, după caz: 1. veniturile, mai puțin TVA, obținute din consumații și vânzarea de bilete, abonamente, programe, valoarea materialelor promoționale, sponsorizări etc., dar nu mai puțin de: [...] I1. Eveniment, spectacol, turneu, campanie etc. (coloană sonoră) [...] 1 | Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) | 1,5%, dar nu mai puțin de 260 lei | 1,5%, dar nu mai puțin de 260 lei | 0 lei",
-          "articol": "pct. 3.6 și Tabelul I1 (pct. I.1) din Metodologie",
-          "valoare_json": "{\"procent\": 1.5, \"se_adauga_la_pret\": false, \"baza\": \"incasari_fara_tva\"}",
+          "citat": "Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.) |\n1,5%, dar nu mai puțin de 260 lei |",
+          "articol": "art. 2 – Metodologie, tabel II.I1 pct. 1 (coroborat cu pct. 3.6 și nota **))",
+          "valoare_json": "{\"procent\": 1.5, \"baza\": \"incasari_fara_tva\", \"minim_lei\": 260}",
           "domeniu": [
             "toate"
           ],
-          "observatii": "Procentul de 1,5% este fix (nu „de până la”), aplicat conform notei **) la totalitatea veniturilor brute din consumații, bilete, abonamente, programe, materiale promoționale etc., iar potrivit pct. 3.6 baza este «veniturile, mai puțin TVA» (varianta reținută pentru câmpul «baza»); în lipsa acestor venituri, baza este bugetul de cheltuieli al evenimentului/campaniei. Procentul se aplică doar cu condiția respectării unui minim de 260 lei/eveniment pentru categoria „Spectacol/Eveniment (festiv, paradă, istoric, sunet și lumină, sportiv, nautic, aerian etc.)”; alte tipuri de evenimente din același tabel (paradă modă, concurs frumusețe, salon auto etc.) au minime diferite, nereflectate aici. Textul nu afirmă explicit că remunerația se adaugă la prețul biletului."
+          "observatii": "Tabelul I1 se aplică evenimentelor cu fonograme difuzate (coloană sonoră), nu muzicii live. Coloana „Producători de fonograme” dă 1,5%, dar cel puțin 260 lei pe eveniment. Pentru parade de modă și concursuri de frumusețe (pct. 2) cota este tot 1,5%, cu un minim de 3.237 lei. Baza de calcul (pct. 3.6) sunt veniturile fără TVA din consumații, bilete, abonamente, programe, materiale promoționale, sponsorizări etc., dar nu mai puțin decât bugetul de cheltuieli al evenimentului, tot fără TVA. Nota **) vorbește de „totalitatea veniturilor brute”, deci textul nu e consecvent privind TVA-ul. Am ales „încasări fără TVA” pe baza pct. 3.6. Textul nu spune că remunerația se adaugă la prețul biletului. Pct. 3.1 spune doar că la remunerație se adaugă TVA. Minimul se plătește în avans. Partea procentuală se plătește în cel mult 5 zile lucrătoare de la încheierea evenimentului (pct. 3.3). Dacă evenimentul e anulat, remunerația nu se datorează sau se returnează. Pentru utilizarea fără licență se datorează triplul (pct. 3.12). Rândul 1 acoperă evenimentele în general, iar paranteza dă doar exemple (festiv, sportiv etc.). Nu există o restricție expresă pe tipuri, de aceea am pus „toate”. Tabelul este în forma modificată prin Decizia ORDA nr. 6/2026, în vigoare din 01.03.2026."
         },
         "articole": [
           "preambul",
@@ -1258,6 +1399,65 @@
           "art. 2 (partea 2)",
           "art. 2 (partea 11)",
           "art. 2 (partea 7)"
+        ]
+      },
+      "source_hash": "5cdd4c12e6099d3e595271ef01d1f805825932de1b583e2127933971d911e2c3"
+    },
+    {
+      "id": "upfr.termen",
+      "kind": "termen",
+      "value": {
+        "zile_lucratoare_dupa": 5
+      },
+      "applies_when": {},
+      "source_id": "orda-hotarare-arbitrala-1-2016",
+      "source_ref": "pct. 3.3 din Metodologie (art. 2 în documentul consolidat)",
+      "quote": "– utilizatorul care desfășoară evenimente ocazionale va achita remunerația procentuală datorată conform tabelului I1 de mai jos: în termen de maximum 5 zile lucrătoare de la data încheierii evenimentului/manifestației/spectacolului/turneului/ campaniei sau a altei activități asimilate acestora;",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 18:26:27",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T18:26:27.303Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2026-03-01; niciun act modificator în vigoare după ea",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "– utilizatorul care desfășoară evenimente ocazionale va achita remunerația procentuală datorată conform tabelului I1 de mai jos: în termen de maximum 5 zile lucrătoare de la data încheierii evenimentului/manifestației/spectacolului/turneului/ campaniei sau a altei activități asimilate acestora;",
+          "articol": "pct. 3.3 din Metodologie (art. 2 în documentul consolidat)",
+          "valoare_json": "{\"zile_lucratoare_dupa\": 5}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "1. Termenul de 5 zile lucrătoare se aplică doar remunerației procentuale pentru evenimentele ocazionale din tabelul I1 („Eveniment, spectacol, turneu, campanie etc.”). Pe lângă aceasta, tot potrivit pct. 3.3 primul paragraf, remunerația minimă se plătește în avans, „până cel târziu în ultima zi a lunii anterioare desfășurării activității”.\n2. Pentru turnee sau mai multe evenimente, pct. 3.10 permite plata remunerației procentuale la sfârșitul turneului sau al ultimului eveniment, în aceleași condiții. Plata se poate face așa doar după ce remunerația minimă a fost achitată în avans.\n3. Întârzierea la plată atrage penalități de 0,1% pe zi, conform pct. 3.4.\n4. Dacă evenimentul este anulat, remunerația nu se datorează, iar cea deja plătită se returnează (pct. 3.6).\n5. Termenul este același pentru organismul producătorilor de fonograme (UPFR) și pentru cel al artiștilor. Decizia nr. 784/A/2016 a scos numele organismelor din metodologie.\n6. Domeniul: tabelul I1 cuprinde orice spectacol sau eveniment (festiv, sportiv etc.) și alte manifestări, deci nu se limitează la un anumit tip de eveniment."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "– utilizatorul care desfășoară evenimente ocazionale va achita remunerația procentuală datorată conform tabelului I1 de mai jos: în termen de maximum 5 zile lucrătoare de la data încheierii evenimentului/manifestației/spectacolului/turneului/ campaniei sau a altei activități asimilate acestora;",
+          "articol": "pct. 3.3 din Metodologie (art. 2 în document)",
+          "valoare_json": "{\"zile_lucratoare_dupa\": 5}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Termenul de 5 zile lucrătoare se aplică doar remunerației procentuale (1,5%, tabelul I1). Înainte de asta, remunerația minimă se plătește în avans, „până cel târziu în ultima zi a lunii anterioare desfășurării activității” (pct. 3.3 primul paragraf). Pentru turnee sau serii de evenimente, pct. 3.10 permite plata remunerației procentuale la sfârșitul turneului sau după ultimul eveniment, dar numai după ce minimul a fost achitat în avans. Pentru întârzieri se datorează penalități de 0,1% pe zi (pct. 3.4). Dacă evenimentul se anulează, remunerația nu se datorează, iar dacă a fost plătită se restituie (pct. 3.6). Textul nu numește UPFR, ci vorbește de „organismele de gestiune colectivă” pentru producătorii de fonograme. Numele organismelor au fost scoase din metodologie prin Decizia nr. 784/A/2016. Tabelul I1 cuprinde spectacole și evenimente în general (festive, sportive etc.) plus „Manifestații/Evenimente (altele decât cele precizate mai sus)”, deci textul nu restrânge tipul de eveniment."
+        },
+        "articole": [
+          "art. 2 (partea 4)",
+          "art. 2 (partea 5)",
+          "preambul",
+          "art. 2 (partea 13)",
+          "art. 2 (partea 14)",
+          "art. 2 (partea 16)",
+          "art. 2 (partea 3)",
+          "art. 2 (partea 6)",
+          "art. 2 (partea 1)",
+          "art. 2 (partea 2)",
+          "art. 2 (partea 7)",
+          "art. 2 (partea 15)"
         ]
       },
       "source_hash": "5cdd4c12e6099d3e595271ef01d1f805825932de1b583e2127933971d911e2c3"

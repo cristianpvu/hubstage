@@ -606,7 +606,33 @@
         "https://www.impozitelocale1.ro/contact/"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ],
+      "domenii_email": [
+        "primarias1.ro"
+      ]
     },
     {
       "id": "ditl-b2",
@@ -623,7 +649,30 @@
         "https://www.impozitelocale2.ro/contact/"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-b3",
@@ -640,7 +689,30 @@
         "https://www.ditl3.ro/contact.aspx"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-b4",
@@ -657,7 +729,30 @@
         "https://www.ditl4.ro/contact"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-b5",
@@ -674,7 +769,33 @@
         "https://ditl5.ro/contact/"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ],
+      "domenii_email": [
+        "sector5.ro"
+      ]
     },
     {
       "id": "ditl-b6",
@@ -691,7 +812,30 @@
         "https://taxelocale6.ro/impozite_taxe_primariesector6/contact"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente"
+      "cauta": "adresa de email (registratură / relații cu publicul) la care persoanele juridice pot depune declarații și documente",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-cj",
@@ -709,7 +853,30 @@
         "https://primariaclujnapoca.ro/organigrama/directia-impozite-si-taxe-locale/"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-tm",
@@ -726,7 +893,33 @@
         "https://www.dfmt.ro/contact"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ],
+      "domenii_email": [
+        "primariatm.ro"
+      ]
     },
     {
       "id": "ditl-is",
@@ -743,7 +936,30 @@
         "https://dfpl.primaria-iasi.ro/"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-bv",
@@ -761,7 +977,30 @@
         "https://dfbv.ro/formulare-si-acte-necesare-persoane-juridice/"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-ct",
@@ -779,7 +1018,30 @@
         "https://www.spit-ct.ro/contact"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-dj",
@@ -796,7 +1058,30 @@
         "https://www.primariacraiova.ro/ro/p/2/contact"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-sb",
@@ -813,7 +1098,30 @@
         "https://www.sibiu.ro/primaria/serviciu/183"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-ph",
@@ -830,7 +1138,30 @@
         "https://www.spfl.ro/contact.php"
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     },
     {
       "id": "ditl-gl",
@@ -847,7 +1178,30 @@
         "https://www.primariagalati.ro/portal/galati/portal.nsf/AllByUNID/directia-impozite-taxe-si-alte-venituri-locale-0001b792?OpenDocument="
       ],
       "scop": "depunere_declaratii",
-      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)"
+      "cauta": "adresa de email (registratură / persoane juridice) la care persoanele juridice pot depune declarații și documente fiscale (ex. decontul impozitului pe spectacole)",
+      "metoda": "pagina_contact",
+      "prefera": [
+        "persoanejuridice",
+        "impozite.taxepj",
+        "itpj",
+        "pj",
+        "impunerepersoanejuridice",
+        "directiaimpozitelocale",
+        "impozite",
+        "ditvl",
+        "fiscalitate",
+        "finantelocale",
+        "directia.fiscala",
+        "dirfiscala",
+        "registratura",
+        "relatii",
+        "office",
+        "contact",
+        "secretariat",
+        "asistenta",
+        "informatii",
+        "primarie"
+      ]
     }
   ]
 }

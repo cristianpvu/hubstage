@@ -14,7 +14,12 @@ import { recordChange } from "./legal/changes.ts";
 //   3. codul acceptă doar dacă: pagina e pe domeniul oficial, pasajul apare literal pe pagină, emailul apare literal în
 //      pasaj, iar pasajul vorbește despre depunere / transmitere. Altfel contactul rămâne „negăsit”, cu motivul.
 
-export type Institution = { id: string; tip: string; nume: string; judete: string[]; localitati?: string[]; domeniu: string; pagini: string[]; scop: string; cauta: string };
+export type Institution = {
+  id: string; tip: string; nume: string; judete: string[]; localitati?: string[]; domeniu: string; pagini: string[]; scop: string; cauta: string;
+  /** „pagina_contact”: competența instituției vine din lege (ex. direcția de taxe locale, Codul fiscal), deci adresa e
+   *  emailul oficial de pe pagina ei de contact; se alege în cod, fără AI, după `prefera` (începutul adresei). */
+  metoda?: "ai" | "pagina_contact"; prefera?: string[]; domenii_email?: string[];
+};
 
 const read = (f: string) => JSON.parse(readFileSync(path.resolve("data/institutii", f), "utf8"));
 export const institutions = (): Institution[] => read("institutii.json").institutii;
@@ -74,7 +79,7 @@ export async function refreshContact(inst: Institution): Promise<{ id: string; s
       .run(inst.id, inst.scop, status === "verificat" ? f!.email : null, f?.pagina ?? null, status === "verificat" ? f!.citat : null, status, detail);
     return { id: inst.id, status, email: status === "verificat" ? f!.email : undefined, detail };
   };
-  if (!aiAvailable()) return save("eroare", "AI oprit");
+  if (inst.metoda !== "pagina_contact" && !aiAvailable()) return save("eroare", "AI oprit");
 
   const pages = new Map<string, string>();
   try {
@@ -89,6 +94,30 @@ export async function refreshContact(inst: Institution): Promise<{ id: string; s
     }
   } catch (e) {
     return save("eroare", e instanceof Error ? e.message : String(e));
+  }
+
+  if (inst.metoda === "pagina_contact") {
+    // Fără AI: adresa trebuie să fie scrisă literal pe pagina oficială, pe domeniul instituției (sau al administrației ei).
+    const domains = [inst.domeniu, ...(inst.domenii_email ?? [])];
+    const found: { email: string; pagina: string; citat: string; rank: number }[] = [];
+    for (const [url, text] of pages) {
+      if (!domains.some((d) => new URL(url).hostname === d || new URL(url).hostname.endsWith(`.${d}`))) continue;
+      for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
+        const email = m[0].toLowerCase();
+        if (!domains.some((d) => email.endsWith(`@${d}`) || email.endsWith(`.${d}`))) continue;
+        const local = email.split("@")[0];
+        const rank = (inst.prefera ?? []).findIndex((p) => local.startsWith(p));
+        if (rank < 0) continue;
+        found.push({ email, pagina: url, citat: text.slice(Math.max(0, m.index! - 120), m.index! + email.length + 40).trim(), rank });
+      }
+    }
+    found.sort((a, b) => a.rank - b.rank);
+    const best = found[0];
+    if (!best) return save("negasit", "pagina oficială de contact nu are o adresă de registratură / persoane juridice");
+    const prev = db.prepare("SELECT email FROM institution_contacts WHERE institution_id = ? AND scop = ?").get(inst.id, inst.scop) as { email: string | null } | undefined;
+    const r = save("verificat", `adresa oficială a instituției competente, de pe ${best.pagina}`, { gasit: true, email: best.email, pagina: best.pagina, citat: best.citat } as z.infer<typeof Found>);
+    if (prev?.email && prev.email !== best.email) recordChange("text_schimbat", `${inst.nume}: adresa s-a schimbat (${prev.email} → ${best.email}), conform paginii oficiale.`);
+    return r;
   }
 
   let f;
