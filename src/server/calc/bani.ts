@@ -151,6 +151,9 @@ export function cash(e: EventRow, now: string): Cash {
   // Ratele proprii trec prin platformă; contăm doar ce se plătește până la decontul final, ajustat cu rata de neplată observată.
   const payRate = rt.plans ? 1 - rt.defaulted / rt.plans : 1;
   for (const u of rt.upcoming) events.push({ day: iso(Math.max(at(u.due), at(eventDay) + 7 * DAY)), amount: u.amount * payRate, label: "rate de la cumpărători" });
+  // Costurile încă neplătite din Buget (la eveniment) și restul de plată către artist (a doua zi după eveniment).
+  if (costsDue > 0) events.push({ day: eventDay, amount: -costsDue, label: "costuri de plătit (Buget)" });
+  if (artistDue > 0) events.push({ day: iso(at(eventDay) + DAY), amount: -artistDue, label: "rest de plată artist" });
   for (const l of rep.lines) {
     if (!l.ok || !l.amount) continue;
     const d = deadlineFor(l.id, e, now);

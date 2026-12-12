@@ -147,7 +147,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           <div><span>Din rate</span><b>{lei(Math.round(money.rate))}</b>{overdue ? <em className="dn">{overdue} întârziate</em> : null}</div>
           <div><span>De pus deoparte</span><b>{lei(Math.round(money.aside))}</b><em>taxe, drepturi, retururi</em></div>
           <div className="fr"><span>Poți cheltui</span><b style={{ color: money.free >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(money.free))}</b>
-            <em>{live.filter(({ c }) => c.free < 0).length ? `${live.filter(({ c }) => c.free < 0).map(({ e }) => e.name).join(", ")} pe minus` : "lei, după taxe"}</em></div>
+            <em title={live.filter(({ c }) => c.free < 0).map(({ e }) => e.name).join(", ")}>{(() => { const n = live.filter(({ c }) => c.free < 0).length; return n ? `${n} ${n === 1 ? "eveniment" : "evenimente"} pe minus până vin viramentele` : "lei, după taxe și costuri"; })()}</em></div>
         </section>
 
         <div className="toolbar">

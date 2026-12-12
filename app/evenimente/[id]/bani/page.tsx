@@ -22,7 +22,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
   // Unde ajungi: vânzările estimate la eveniment (aceeași prognoză ca în Tablou), trecute prin aceleași procente.
   const pc = pace(event, now);
   const ratio = pc.sold ? pc.projected / pc.sold : 1;
-  const projSold = c.sold * ratio, projFree = c.free + (projSold - c.sold) * (c.sold ? (c.sold - c.commission - c.setAside) / c.sold : 0);
+  const projSold = c.sold * ratio, projFree = c.free + c.atPlatform + c.outstanding + (projSold - c.sold) * (c.sold ? 1 - (c.commission + c.taxesDue) / c.sold : 0);
   const slow = [...c.channels].filter((x) => x.holdDays != null && !x.own).sort((a, b) => (b.holdDays ?? 0) - (a.holdDays ?? 0));
   const m = metaOf(event);
   const late = plansOf(id).filter((p) => p.financer === "organizator" && p.status === "in_curs" && p.schedule.some((s) => !s.paid_on && s.due < now)).slice(0, 8);
@@ -92,7 +92,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
         {pc.daysLeft > 0 && pc.sold ? (
           <div className="proj-strip">
             <div><span>Vânzări estimate la eveniment</span><b>{lei(Math.round(projSold))} lei</b><em>{pc.method === "pickup" ? `după forma vânzărilor la ${pc.basis.length} evenimente încheiate` : "la ritmul ultimei săptămâni"}</em></div>
-            <div><span>Liber de cheltuit după decontul final</span><b style={{ color: projFree >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(projFree))} lei</b><em>după comisioane, taxe și rezervă, la aceleași procente</em></div>
+            <div><span>Liber de cheltuit după decontul final</span><b style={{ color: projFree >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(projFree))} lei</b><em>după ce vin banii de la platforme, minus comisioane, taxe, costuri și artist</em></div>
             {slow.length > 1 ? <div><span>Cine îți ține banii cel mai mult</span><b>{slow[0].name}: {slow[0].holdDays} zile</b><em>față de {slow[slow.length - 1].name}: {slow[slow.length - 1].holdDays} zile · bun de pus pe masă la negocierea contractului</em></div> : null}
           </div>
         ) : null}
