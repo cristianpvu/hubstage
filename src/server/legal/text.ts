@@ -42,10 +42,16 @@ export function sha256(s: string): string {
   return createHash("sha256").update(s).digest("hex");
 }
 
-/** Citatul apare literal (după normalizare) în text? Aceasta e verificarea care decide dacă o citare e validă. */
+/**
+ * Citatul apare literal (după normalizare) în text? Aceasta e verificarea care decide dacă o citare e validă.
+ * Un citat poate avea mai multe bucăți din același act, separate prin „[...]” sau „(...)”: fiecare bucată trebuie să
+ * apară literal și să aibă cel puțin 12 caractere (o bucată scurtă nu dovedește nimic).
+ */
 export function containsQuote(text: string, quote: string): boolean {
-  const q = comparable(quote);
-  return q.length >= 12 && comparable(text).includes(q);
+  const parts = quote.split(/\s*(?:\[\s*(?:\.\.\.|…)\s*\]|\(\s*(?:\.\.\.|…)\s*\))\s*/).map(comparable).filter(Boolean);
+  if (!parts.length) return false;
+  const hay = comparable(text);
+  return parts.every((q) => q.length >= 12 && hay.includes(q));
 }
 
 export type Chunk = { ref: string; text: string };

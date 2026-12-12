@@ -1,5 +1,6 @@
 import { getDb } from "../db.ts";
 import { resolveRule, today, type Provenance } from "../legal/rules.ts";
+import { computeTax, type TaxValue } from "./taxe.ts";
 
 // Calculul declarațiilor pentru un eveniment, din vânzările confirmate de pe toate platformele.
 // Determinist: aceleași vânzări și aceleași reguli verificate dau aceeași sumă. Fiecare sumă vine cu proveniența
@@ -61,21 +62,13 @@ export function computeDeclarations(eventId: string, on: string = today()): Decl
     ? { ok: true as const, value: round2(totals.gross / (1 + vat.value.procent / 100)), from: vat.from }
     : { ok: false as const, gap: `TVA: ${vat.gap}` };
 
+  const kind = (getDb().prepare("SELECT kind FROM events WHERE id = ?").get(eventId) as { kind: string } | undefined)?.kind;
   const lines: DeclarationLine[] = SPECS.map((s) => {
-    const r = resolveRule<{ procent?: number; procent_max?: number; lei_per_bilet?: number }>(s.ruleId, on);
+    const r = resolveRule<TaxValue>(s.ruleId, on);
     if (!r.ok) return { id: s.id, label: s.label, authority: s.authority, ok: false, gap: r.gap, ruleId: s.ruleId };
-    if (s.base === "bilete") {
-      if (r.value.lei_per_bilet == null) return { id: s.id, label: s.label, authority: s.authority, ok: false, gap: "regula nu are sumă pe bilet", ruleId: s.ruleId };
-      const amount = round2(totals.tickets * r.value.lei_per_bilet);
-      return { id: s.id, label: s.label, authority: s.authority, ok: true, amount, formula: `${totals.tickets} bilete × ${r.value.lei_per_bilet} lei`, byPlatform: share(amount), from: r.from };
-    }
-    if (!vatBase.ok) return { id: s.id, label: s.label, authority: s.authority, ok: false, gap: vatBase.gap, ruleId: s.ruleId };
-    // Pentru impozitul pe spectacole legea dă o cotă maximă; cota reală e a consiliului local. Până avem HCL-ul ca
-    // sursă verificată, nu calculăm pe maxim: ar fi o presupunere.
-    const pct = r.value.procent;
-    if (pct == null) return { id: s.id, label: s.label, authority: s.authority, ok: false, gap: "cota efectivă depinde de hotărârea consiliului local, care nu e încă sursă verificată", ruleId: s.ruleId };
-    const amount = round2((vatBase.value * pct) / 100);
-    return { id: s.id, label: s.label, authority: s.authority, ok: true, amount, formula: `${vatBase.value} × ${pct}%`, byPlatform: share(amount), from: r.from };
+    const tax = computeTax(r.value, r.from, { gross: totals.gross, tickets: totals.tickets, vatBase: vatBase.ok ? vatBase.value : null, eventKind: kind });
+    if (!tax.ok) return { id: s.id, label: s.label, authority: s.authority, ok: false, gap: tax.gap, ruleId: s.ruleId };
+    return { id: s.id, label: s.label, authority: s.authority, ok: true, amount: tax.amount, formula: tax.formula, byPlatform: share(tax.amount), from: r.from };
   });
 
   if (vat.ok && vatBase.ok) {

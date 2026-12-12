@@ -98,3 +98,10 @@ test("actul se alege după anul din titlu, nu după filtrul API-ului", async () 
   assert.ok(titleMatches("LEGE nr. 60 din 23 septembrie 1991 privind organizarea şi desfăşurarea adunărilor publice", 60, 1991));
   assert.ok(!titleMatches("LEGE nr. 60 din 29 octombrie 1974 *** Republicat Legea sanitară veterinara", 60, 1991));
 });
+
+test("citat din mai multe bucăți: fiecare bucată trebuie să fie literală", () => {
+  const text = "d) timbrul muzical, în valoare de 5% din prețul unui bilet; e) altceva. (3) Timbrele se aplică pe fiecare bilet vândut și se adaugă la preț.";
+  assert.ok(containsQuote(text, "d) timbrul muzical, în valoare de 5% din prețul unui bilet; [...] (3) Timbrele se aplică pe fiecare bilet vândut"));
+  assert.ok(!containsQuote(text, "d) timbrul muzical, în valoare de 6% din prețul unui bilet; [...] (3) Timbrele se aplică pe fiecare bilet vândut"));
+  assert.ok(!containsQuote(text, "d) timbrul muzical, în valoare de 5% din prețul unui bilet; [...] (3)"), "bucată prea scurtă");
+});

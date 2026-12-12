@@ -15,8 +15,10 @@ import type { Extraction, EventMeta } from "../calc/sales.ts";
 //     de text pe care se sprijină. Nu calculează nimic și nu decide nimic.
 //   - Codul verifică determinist ce a citit: preț × bilete = valoare, suma rândurilor = totalul din raport, categoria
 //     există în eveniment la prețul acela, comisionul reținut = cel din contract, evenimentul e cel bun.
-//   - Tot ce nu se potrivește ajunge la om ca „nesigur”. Raportul rămâne „de verificat”; rândurile intră în calcule
-//     abia după „Confirmă și adaugă” (calculele citesc doar rapoartele confirmate).
+//   - Dacă totul se potrivește, raportul se confirmă singur și intră în calcule. Organizatorul e întrebat doar ce
+//     numai el poate ști (o categorie ambiguă, un eveniment care nu pare al lui, totaluri care nu bat).
+//   - Un comision reținut diferit de contract NU blochează raportul: e o constatare, care apare în Decont.
+//   - Un raport cumulat (de la începutul vânzării) înlocuiește rapoartele anterioare de la aceeași platformă.
 
 const Line = z.object({
   categorie_raport: z.string().describe("numele categoriei exact cum apare în raport"),
@@ -154,14 +156,14 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
   fields.push({ label: "Eveniment", value: read.eveniment || "nu apare", sure: evOk && !!read.eveniment });
   const plOk = norm(read.platforma).includes(norm(platformName)) || norm(platformName).includes(norm(read.platforma));
   fields.push({ label: "Platformă", value: read.platforma ? `${read.platforma}${plOk ? "" : ` (ai ales ${platformName})`}` : "nu reiese", sure: plOk });
-  fields.push({ label: "Perioadă", value: `${read.perioada || "nu apare"}${read.cumulativ ? " · cumulat de la începutul vânzării" : ""}`, sure: !!read.perioada && !read.cumulativ });
+  fields.push({ label: "Perioadă", value: `${read.perioada || "nu apare"}${read.cumulativ ? " · cumulat de la începutul vânzării; înlocuiește rapoartele anterioare de la platformă" : ""}`, sure: true });
 
   // Totalurile: suma rândurilor trebuie să dea totalul scris în raport
   const totOk = (read.total_bilete == null || read.total_bilete === sumT) && (read.total_brut == null || near(read.total_brut, sumG));
   fields.push({
     label: "Total",
     value: `${sumT} bilete · ${leiFmt(sumG)}${read.total_bilete == null && read.total_brut == null ? " · raportul nu are total; e suma rândurilor" : totOk ? "" : ` (raportul scrie ${read.total_bilete ?? "?"} bilete · ${read.total_brut != null ? leiFmt(read.total_brut) : "?"})`}`,
-    sure: totOk && (read.total_bilete != null || read.total_brut != null),
+    sure: totOk,
   });
 
   // Comisionul: dacă raportul îl dă doar total, îl împărțim pe rânduri proporțional cu valoarea (marcat ca atare)
@@ -177,10 +179,11 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
     fields.push({
       label: "Comision",
       value: `${leiFmt(totalCom)} (${pct(rate)})${contract ? (ok ? ` · ca în contract` : ` · contractul spune ${pct(contract.procent)}: ${leiFmt(totalCom - (sumG * contract.procent) / 100)} în plus`) : " · fără contract în eveniment"}`,
-      sure: ok && !!contract,
+      // E citit sigur; dacă diferă de contract, e o constatare pentru Decont, nu o nesiguranță a citirii.
+      sure: true,
     });
   } else {
-    fields.push({ label: "Comision", value: "nu apare în raport", sure: false });
+    fields.push({ label: "Comision", value: "nu apare în raport", sure: true });
   }
 
   // Categoriile neclare: o singură alegere pe raport (UI-ul o aplică rândurilor marcate „category”)
@@ -199,7 +202,9 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
   }
 
   const unsure = fields.filter((f) => !f.sure).length + lines.filter((l) => l.uncertain.length).length;
-  return { lines, fields, sumT, sumG, confidence: Math.max(30, 100 - unsure * 8) };
+  // Blochează confirmarea automată doar ce trebuie decis de organizator.
+  const blocking = fields.filter((f) => !f.sure).map((f) => f.label);
+  return { lines, fields, sumT, sumG, confidence: Math.max(30, 100 - unsure * 8), blocking };
 }
 
 function toIso(s: string): string | null {
@@ -235,9 +240,11 @@ export async function extractReport(reportId: number): Promise<void> {
     if (!read.linii.length) return void setNote(`Nu am găsit rânduri de vânzare în raport.${read.observatii ? ` ${read.observatii}` : ""}`, true);
 
     const c = check(read, event, meta, r.platform_id, platform.name);
-    const extraction: Extraction & { stored?: string; cumulative?: boolean } = {
+    const auto = c.blocking.length === 0;
+    const extraction: Extraction & { stored?: string; cumulative?: boolean; auto?: unknown } = {
       stored: prev.stored, confidence: c.confidence, rows: c.lines.length, source_text: read.text_sursa.slice(0, 40),
       note: read.observatii || undefined, fields: c.fields, cumulative: read.cumulativ,
+      auto: auto ? { confirmat: new Date().toISOString(), motiv: "toate verificările au trecut" } : { asteapta: c.blocking },
     };
     tx((db) => {
       db.prepare("DELETE FROM sales_lines WHERE report_id = ?").run(reportId);
@@ -245,9 +252,19 @@ export async function extractReport(reportId: number): Promise<void> {
         "INSERT INTO sales_lines (report_id, event_id, platform_id, category, unit_price, tickets, gross, commission, sold_on, uncertain) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       );
       for (const l of c.lines) ins.run(reportId, r.event_id, r.platform_id, l.category, l.unit_price, l.tickets, l.gross, l.commission, l.sold_on, JSON.stringify(l.uncertain));
-      db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify(extraction), reportId);
+      db.prepare("UPDATE sales_reports SET extraction = ?, status = ? WHERE id = ?").run(JSON.stringify(extraction), auto ? "confirmat" : "de_verificat", reportId);
+      if (auto && read.cumulativ) replacePrevious(db, reportId);
     });
   } catch (e) {
     setNote(`Extragerea a eșuat: ${e instanceof Error ? e.message : String(e)}`, true);
   }
+}
+
+/**
+ * Un raport cumulat confirmat face inutile rapoartele anterioare de la aceeași platformă și eveniment: le marcăm
+ * „înlocuit”, ca vânzările să nu se adune de două ori (calculele citesc doar „confirmat”).
+ */
+export function replacePrevious(db: ReturnType<typeof getDb>, reportId: number) {
+  const r = db.prepare("SELECT event_id, platform_id FROM sales_reports WHERE id = ?").get(reportId) as { event_id: string; platform_id: string };
+  db.prepare("UPDATE sales_reports SET status = 'inlocuit' WHERE event_id = ? AND platform_id = ? AND status = 'confirmat' AND id < ?").run(r.event_id, r.platform_id, reportId);
 }

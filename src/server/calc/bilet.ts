@@ -1,4 +1,5 @@
-import { resolveRule, today } from "../legal/rules.ts";
+import { appliesTo, resolveRule, today } from "../legal/rules.ts";
+import { computeTax, type TaxValue } from "./taxe.ts";
 
 // Ce se întâmplă cu un bilet de un anumit preț: TVA, drepturi și timbre (din regulile verificate), comisionul
 // platformei (din contracte / rapoarte) și ce rămâne pentru scenă. Folosit de Chitanță și de Simulator.
@@ -18,39 +19,37 @@ const PARTS = [
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Cotele pe care le cere un calcul pe bilet, ca date simple (pentru componentele client, ex. Simulatorul). */
-export function ticketRates(on: string = today()) {
+/**
+ * Cotele pe care le cere un calcul pe bilet, ca date simple (pentru componentele client, ex. Simulatorul).
+ * `mode` spune cum se aplică cota (vezi calc/taxe.ts); taxele care nu se aplică tipului de eveniment sunt omise.
+ */
+export function ticketRates(on: string = today(), eventKind?: string) {
   const vat = resolveRule<{ procent: number }>("tva.bilete.cota", on);
-  const rates = PARTS.map((p) => {
-    const r = resolveRule<{ procent?: number }>(p.ruleId, on);
-    if (!r.ok) return { ...p, pct: null as number | null, gap: r.gap };
-    if (r.value.procent == null) return { ...p, pct: null, gap: "cota efectivă depinde de o hotărâre locală care nu e încă sursă verificată" };
-    return { ...p, pct: r.value.procent, gap: null as string | null };
+  const rates = [...PARTS, { id: "crucea-rosie", label: "Crucea Roșie", ruleId: "crucea-rosie.timbru" }].flatMap((p) => {
+    const r = resolveRule<TaxValue>(p.ruleId, on);
+    if (!r.ok) return [{ ...p, pct: null as number | null, perTicket: null as number | null, mode: null as string | null, gap: r.gap as string | null }];
+    if (!appliesTo(r.from, eventKind)) return [];
+    if (r.value.lei_per_bilet != null) return [{ ...p, pct: null, perTicket: r.value.lei_per_bilet, mode: "fix", gap: null }];
+    if (r.value.procent == null) return [{ ...p, pct: null, perTicket: null, mode: null, gap: "cota efectivă depinde de o hotărâre locală care nu e încă sursă verificată" }];
+    const mode = r.value.se_adauga_la_pret ? "adaugat" : r.value.baza === "pret_bilet" ? "pret" : "fara_tva";
+    return [{ ...p, pct: r.value.procent, perTicket: null, mode, gap: null }];
   });
-  const cr = resolveRule<{ lei_per_bilet?: number }>("crucea-rosie.timbru", on);
-  return {
-    vat: vat.ok ? vat.value.procent : null,
-    vatGap: vat.ok ? null : vat.gap,
-    rates,
-    perTicket: cr.ok && cr.value.lei_per_bilet != null ? cr.value.lei_per_bilet : null,
-    perTicketGap: cr.ok ? (cr.value.lei_per_bilet == null ? "regula nu are sumă pe bilet" : null) : cr.gap,
-  };
+  return { vat: vat.ok ? vat.value.procent : null, vatGap: vat.ok ? null : vat.gap, rates };
 }
 
-export function ticketBreakdown(price: number, commissionPct: number, on: string = today()) {
-  const R = ticketRates(on);
-  const parts: TicketPart[] = [];
-  const base = R.vat != null ? price / (1 + R.vat / 100) : null;
-  parts.push(R.vat != null
-    ? { id: "tva", label: `TVA ${R.vat}%`, ok: true, amount: round2(price - (base as number)), pct: R.vat, kind: "tva" }
-    : { id: "tva", label: "TVA", ok: false, gap: R.vatGap ?? "", ruleId: "tva.bilete.cota" });
-  for (const r of R.rates) {
-    if (r.pct == null || base == null) parts.push({ id: r.id, label: r.label, ok: false, gap: r.pct == null ? (r.gap ?? "") : "baza fără TVA lipsește (regula TVA)", ruleId: r.ruleId });
-    else parts.push({ id: r.id, label: `${r.label} ${String(r.pct).replace(".", ",")}%`, ok: true, amount: round2((base * r.pct) / 100), pct: r.pct, kind: "drept" });
+export function ticketBreakdown(price: number, commissionPct: number, on: string = today(), eventKind?: string) {
+  const vat = resolveRule<{ procent: number }>("tva.bilete.cota", on);
+  const base = vat.ok ? price / (1 + vat.value.procent / 100) : null;
+  const parts: TicketPart[] = [vat.ok
+    ? { id: "tva", label: `TVA ${vat.value.procent}%`, ok: true, amount: round2(price - (base as number)), pct: vat.value.procent, kind: "tva" }
+    : { id: "tva", label: "TVA", ok: false, gap: vat.gap, ruleId: "tva.bilete.cota" }];
+  for (const p of [...PARTS, { id: "crucea-rosie", label: "Crucea Roșie", ruleId: "crucea-rosie.timbru" }]) {
+    const r = resolveRule<TaxValue>(p.ruleId, on);
+    if (!r.ok) { parts.push({ id: p.id, label: p.label, ok: false, gap: r.gap, ruleId: p.ruleId }); continue; }
+    const tax = computeTax(r.value, r.from, { gross: price, tickets: 1, vatBase: base, eventKind });
+    if (!tax.ok) parts.push({ id: p.id, label: p.label, ok: false, gap: tax.gap, ruleId: p.ruleId });
+    else if (tax.applies) parts.push({ id: p.id, label: tax.pct != null ? `${p.label} ${String(tax.pct).replace(".", ",")}%` : p.label, ok: true, amount: tax.amount, pct: tax.pct, kind: tax.pct != null ? "drept" : "fix" });
   }
-  parts.push(R.perTicket != null
-    ? { id: "crucea-rosie", label: "Crucea Roșie", ok: true, amount: R.perTicket, pct: null, kind: "fix" }
-    : { id: "crucea-rosie", label: "Crucea Roșie", ok: false, gap: R.perTicketGap ?? "", ruleId: "crucea-rosie.timbru" });
 
   const commission = round2((price * commissionPct) / 100);
   const gaps = parts.filter((p) => !p.ok).length;

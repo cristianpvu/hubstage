@@ -1,12 +1,12 @@
 import Link from "next/link";
 import "../styles/pages/surse.css";
 import { Header } from "@/components/Header";
-import { getDb } from "@/server/db";
+import { getDb, json } from "@/server/db";
 import { listRules } from "@/server/legal/rules";
 import { aiAvailable, provider, providerLabel } from "@/server/ai";
 import { workersOnline } from "@/server/ai-bridge";
 import { AskBox } from "./AskBox";
-import { verifyAction, proposeAction, syncAction } from "./actions";
+import { verifyAction, proposeAction, syncAction, autoVerifyAllAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -93,6 +93,7 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
                 <Link href="?f=deverificat" className={filter === "deverificat" ? "on" : undefined}>De verificat {rules.length - (counts.verificat ?? 0)}</Link>
                 <Link href="?f=verificate" className={filter === "verificate" ? "on" : undefined}>Verificate {counts.verificat ?? 0}</Link>
               </div>
+              <form action={autoVerifyAllAction}><button className="btn" disabled={!aiAvailable()}>Verifică automat</button></form>
             </div>
           </div>
           <div className="rules">
@@ -105,7 +106,8 @@ export default async function Surse({ searchParams }: { searchParams: Promise<{ 
                 </summary>
                 <div className="body">
                   {r.quote ? <div className="quote">„{r.quote}”{r.verified_by ? <div className="sub2">verificat de {r.verified_by}, {r.verified_at}</div> : null}</div> : null}
-                  {r.note && r.status !== "verificat" ? <p className="sub">{r.note}</p> : null}
+                  {r.status === "verificat" && r.verified_by === "verificare automată" ? <p className="sub">Verificată automat: citat literal, cifrele scrise în citat, doi cititori independenți de acord, sursă la zi.</p> : null}
+                  {r.status !== "verificat" && json<{ motiv?: string }>(r.verification, {}).motiv ? <p className="sub"><b>În coadă:</b> {json<{ motiv?: string }>(r.verification, {}).motiv}</p> : r.note && r.status !== "verificat" ? <p className="sub">{r.note}</p> : null}
                   {r.status !== "verificat" ? (
                     <div className="grid2">
                       <form action={proposeAction} className="ai">

@@ -42,3 +42,10 @@ export async function syncAction(form: FormData) {
 export async function askAction(question: string): Promise<AskResult> {
   return ask(question);
 }
+
+/** Pornește verificarea automată a tuturor regulilor neverificate, în fundal (durează câteva minute). */
+export async function autoVerifyAllAction() {
+  const { autoVerifyPending } = await import("@/server/legal/autoverify");
+  void autoVerifyPending().then(() => revalidatePath("/surse"));
+  redirect("/surse?verificare=pornita");
+}

@@ -8,13 +8,20 @@ export type RuleRow = {
   id: string; domain: string; label: string; kind: string; value: string | null; applies_when: string;
   source_id: string | null; source_ref: string | null; quote: string | null; verified_on_version: number | null;
   status: "neverificat" | "propus" | "verificat" | "de_reverificat"; verified_by: string | null; verified_at: string | null;
-  valid_from: string | null; valid_to: string | null; note: string | null; updated_at: string;
+  valid_from: string | null; valid_to: string | null; note: string | null; verification: string | null; updated_at: string;
 };
 
 export type Provenance = {
   ruleId: string; label: string; sourceId: string; sourceTitle: string; sourceRef: string | null;
   officialUrl: string | null; quote: string; verifiedBy: string; verifiedAt: string; versionId: number;
+  /** Tipurile de eveniment la care se aplică (din citat); gol = toate. */
+  appliesTo: string[];
 };
+
+/** Se aplică regula la un tip de eveniment? Fără domeniu în regulă: da. */
+export function appliesTo(from: Pick<Provenance, "appliesTo">, kind: string | undefined): boolean {
+  return !from.appliesTo.length || from.appliesTo.includes("toate") || (kind != null && from.appliesTo.includes(kind));
+}
 
 export type Resolved<T> = { ok: true; value: T; from: Provenance } | { ok: false; ruleId: string; label: string; gap: string };
 
@@ -25,8 +32,11 @@ export function resolveRule<T = Record<string, unknown>>(id: string, on: string 
   if (!r) return { ok: false, ruleId: id, label: id, gap: "regula nu există în registru" };
   const fail = (gap: string): Resolved<T> => ({ ok: false, ruleId: id, label: r.label, gap });
 
-  if (r.status === "neverificat") return fail("nu e încă legată de un citat oficial verificat de un om");
-  if (r.status === "propus") return fail("are un citat propus, care așteaptă verificarea unui om");
+  if (r.status === "neverificat") return fail("nu e încă legată de un citat oficial verificat");
+  if (r.status === "propus") {
+    const why = json<{ motiv?: string }>(r.verification, {}).motiv;
+    return fail(`verificarea automată nu a confirmat-o${why ? `: ${why.length > 180 ? `${why.slice(0, 180)}…` : why}` : ""} (în coada echipei HubStage)`);
+  }
   if (r.status === "de_reverificat") return fail("sursa s-a modificat după verificare; trebuie reverificată");
   if (!r.source_id || !r.quote || !r.verified_on_version || !r.verified_by || !r.verified_at) {
     return fail("e marcată verificată, dar îi lipsește sursa, citatul sau verificatorul");
@@ -53,6 +63,7 @@ export function resolveRule<T = Record<string, unknown>>(id: string, on: string 
     from: {
       ruleId: r.id, label: r.label, sourceId: r.source_id, sourceTitle: src.title, sourceRef: r.source_ref,
       officialUrl: src.official_url, quote: r.quote, verifiedBy: r.verified_by, verifiedAt: r.verified_at, versionId: src.version_id,
+      appliesTo: json<{ tipuri?: string[] }>(r.applies_when, {}).tipuri ?? [],
     },
   };
 }

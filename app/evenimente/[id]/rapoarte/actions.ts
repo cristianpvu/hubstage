@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb, json, tx } from "@/server/db";
 import type { Extraction } from "@/server/calc/sales";
-import { extractReport } from "@/server/ingest/extract";
+import { extractReport, replacePrevious } from "@/server/ingest/extract";
 
 const KIND: Record<string, string> = { pdf: "pdf", xls: "xls", xlsx: "xls", csv: "xls", png: "captura", jpg: "captura", jpeg: "captura", webp: "captura", heic: "captura" };
 const MAX = 20 * 1024 * 1024;
@@ -76,6 +76,7 @@ export async function confirmReport(eventId: string, reportId: number, form: For
     }
     db.prepare("UPDATE sales_lines SET uncertain = '[]' WHERE report_id = ?").run(reportId);
     db.prepare("UPDATE sales_reports SET status = 'confirmat', extraction = ? WHERE id = ?").run(JSON.stringify(ex), reportId);
+    if ((ex as { cumulative?: boolean }).cumulative) replacePrevious(db, reportId);
   });
   revalidatePath(`/evenimente/${eventId}`, "layout");
   redirect(`/evenimente/${eventId}/rapoarte`);

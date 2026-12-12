@@ -21,7 +21,7 @@ export default async function Chitanta({ params, searchParams }: { params: Promi
   // Comisionul mediu real reținut de platforme pe acest eveniment (din rapoartele confirmate).
   const commissionPct = rep.totals.gross ? Math.round((rep.totals.commission / rep.totals.gross) * 1000) / 10 : 0;
   const price = chosen?.price ?? 0;
-  const b = ticketBreakdown(price, commissionPct);
+  const b = ticketBreakdown(price, commissionPct, undefined, event.kind);
   const pct = (n: number) => (price ? Math.round((n / price) * 100) : 0);
   const taxPct = b.taxes != null ? pct(b.taxes) : null;
   const stagePct = b.stage != null ? 100 - (taxPct ?? 0) - pct(b.commission) : null;

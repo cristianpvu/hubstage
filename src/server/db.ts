@@ -15,7 +15,14 @@ export function getDb(): DatabaseSync {
   db = new DatabaseSync(file);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   db.exec(readFileSync(path.join(process.cwd(), "src", "server", "schema.sql"), "utf8"));
+  // Coloane adăugate după prima versiune a schemei (CREATE TABLE IF NOT EXISTS nu le adaugă pe bazele existente).
+  ensureColumn(db, "rules", "verification", "TEXT");
   return db;
+}
+
+function ensureColumn(d: DatabaseSync, table: string, column: string, type: string) {
+  const cols = d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  if (!cols.some((c) => c.name === column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
 }
 
 /** Rulează fn într-o tranzacție; la orice excepție face rollback și o aruncă mai departe. */

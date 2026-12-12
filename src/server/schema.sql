@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS rules (
   valid_from    TEXT,
   valid_to      TEXT,
   note          TEXT,
+  verification  TEXT,                          -- JSON: cum a fost verificată (automat: pașii și modelele; manual: cine)
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

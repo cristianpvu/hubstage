@@ -31,6 +31,7 @@ export function seed() {
       `INSERT INTO rules (id, domain, label, kind, value, applies_when, source_id, source_ref, note)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET label = excluded.label, note = excluded.note, domain = excluded.domain,
+         kind = CASE WHEN rules.status = 'verificat' THEN rules.kind ELSE excluded.kind END,
          value = CASE WHEN rules.status = 'neverificat' THEN excluded.value ELSE rules.value END,
          source_id = CASE WHEN rules.status = 'neverificat' THEN excluded.source_id ELSE rules.source_id END,
          source_ref = CASE WHEN rules.status = 'neverificat' THEN excluded.source_ref ELSE rules.source_ref END`,

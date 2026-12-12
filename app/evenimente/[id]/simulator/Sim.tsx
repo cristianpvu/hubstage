@@ -4,9 +4,17 @@ import { useState } from "react";
 
 export type Rates = {
   vat: number | null;
-  rates: { id: string; label: string; pct: number | null }[];
-  perTicket: number | null;
+  // mode: cum se aplică cota (src/server/calc/taxe.ts): fara_tva | pret | adaugat (inclus în preț) | fix (lei/bilet)
+  rates: { id: string; label: string; pct: number | null; perTicket: number | null; mode: string | null }[];
 };
+
+function taxOf(r: Rates["rates"][number], price: number, base: number): number {
+  if (r.mode === "fix") return r.perTicket ?? 0;
+  const p = r.pct ?? 0;
+  if (r.mode === "adaugat") return (price * p) / (100 + p);
+  if (r.mode === "pret") return (price * p) / 100;
+  return (base * p) / 100;
+}
 
 const fmt = (n: number) => Math.round(n).toLocaleString("ro-RO");
 const dec2 = (n: number) => n.toFixed(2).replace(".", ",");
@@ -21,7 +29,7 @@ export function Sim({ rates, defaults, gaps }: { rates: Rates; defaults: { price
 
   const known = gaps.length === 0 && rates.vat != null;
   const base = known ? v.pret / (1 + (rates.vat as number) / 100) : v.pret;
-  const taxes = known ? v.pret - base + rates.rates.reduce((a, r) => a + (base * (r.pct ?? 0)) / 100, 0) + (rates.perTicket ?? 0) : 0;
+  const taxes = known ? v.pret - base + rates.rates.reduce((a, r) => a + taxOf(r, v.pret, base), 0) : 0;
   const net = v.pret - taxes - (v.pret * v.com) / 100;
   const fixed = v.art + v.sala + v.mkt;
   const be = net > 0 ? Math.ceil(fixed / net) : Infinity;

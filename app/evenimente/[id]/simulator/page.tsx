@@ -11,12 +11,8 @@ export default async function Simulator({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const event = await requireEvent(id);
   const meta = metaOf(event);
-  const R = ticketRates();
-  const gaps = [
-    ...(R.vat == null ? ["TVA"] : []),
-    ...R.rates.filter((r) => r.pct == null).map((r) => r.label),
-    ...(R.perTicket == null ? ["Crucea Roșie"] : []),
-  ];
+  const R = ticketRates(undefined, event.kind);
+  const gaps = [...(R.vat == null ? ["TVA"] : []), ...R.rates.filter((r) => r.gap).map((r) => r.label)];
   const cats = meta.categories ?? [];
   const seats = cats.reduce((a, c) => a + c.capacity, 0);
   const avg = seats ? cats.reduce((a, c) => a + c.price * c.capacity, 0) / seats : 220;
@@ -27,7 +23,7 @@ export default async function Simulator({ params }: { params: Promise<{ id: stri
       <Header event={pill(event)} active="simulator" />
       <div className="pg-simulator">
         <Sim
-          rates={{ vat: R.vat, rates: R.rates.map(({ id, label, pct }) => ({ id, label, pct })), perTicket: R.perTicket }}
+          rates={{ vat: R.vat, rates: R.rates.map(({ id, label, pct, perTicket, mode }) => ({ id, label, pct, perTicket, mode })) }}
           defaults={{ price: Math.round(avg / 10) * 10, capacity: event.capacity ?? 1000, commission: Math.round(com * 2) / 2 }}
           gaps={gaps}
         />

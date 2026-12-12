@@ -28,12 +28,20 @@ test("raport curat: totul sigur, comision ca în contract", () => {
   assert.equal(r.lines[0].sold_on, "2026-12-14");
 });
 
-test("Entertix: comisionul reținut (7,2%) diferă de contract (6%)", () => {
+test("Entertix: comisionul greșit e semnalat, dar nu blochează confirmarea automată (merge în Decont)", () => {
   const g = 2730, c = 196.56;
   const r = check({ ...base, platforma: "Entertix", linii: [line("CAT I", "Cat. 1", 390, 7, g, c)], total_bilete: null, total_brut: null, total_comision: null }, ev, meta, "entertix", "Entertix");
   const com = r.fields.find((f) => f.label === "Comision")!;
-  assert.equal(com.sure, false);
   assert.match(com.value, /contractul spune 6%/);
+  assert.deepEqual(r.blocking, []);
+});
+
+test("raport curat: se confirmă automat; categoria ambiguă îl ține pentru organizator", () => {
+  const ok = check({ ...base, platforma: "iaBilet", linii: [line("Cat. 1", "Cat. 1", 390, 1)], total_bilete: 1, total_brut: 390, total_comision: null }, ev, meta, "iabilet", "iaBilet");
+  assert.deepEqual(ok.blocking, []);
+  const amb = check({ ...base, platforma: "roticket", linii: [line("LOJA/BALC", "Balcon", 150, 4)], total_bilete: 4, total_brut: 600, total_comision: 36 }, ev, meta, "roticket", "Roticket");
+  assert.equal(amb.blocking.length, 1);
+  assert.match(amb.blocking[0], /LOJA\/BALC/);
 });
 
 test("Roticket: categoria „LOJA/BALC” ajunge la om, cu opțiunea la același preț", () => {
