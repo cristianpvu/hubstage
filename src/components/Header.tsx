@@ -4,6 +4,8 @@ import { today } from "@/server/legal/rules";
 import { currentUser, isAdmin } from "@/server/session";
 import { AccountMenu } from "./AccountMenu";
 import { EventSwitcher } from "./EventSwitcher";
+import { Asistent } from "./Asistent";
+import { guide } from "@/server/asistent";
 
 export type EventPill = { id: string; name: string; meta: string; badges?: { decont?: number; rapoarte?: number } };
 
@@ -71,6 +73,7 @@ export async function Header({ event, active }: { event?: EventPill; active?: st
         />
         {user ? <AccountMenu name={user.name} email={user.email} /> : null}
       </div>
+      {user ? <Asistent guide={guide()} /> : null}
     </header>
   );
 }
