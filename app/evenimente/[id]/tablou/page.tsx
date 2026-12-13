@@ -13,7 +13,8 @@ import { daysBetween, dayMonth, lei, lei2, money, moneyList, num1, signed } from
 import { today } from "@/server/legal/rules";
 import { categoryForecast, comparables, curveByT, observations, pace, platformTrends, weekdayMix } from "@/server/calc/insights";
 
-import { targetAction, momentAction, removeMomentAction, revokeShareAction, weeklyReportAction, removeWeeklyAction } from "./actions";
+import { targetAction, momentAction, removeMomentAction, revokeShareAction, weeklyReportAction, removeWeeklyAction, sendNowAction } from "./actions";
+import { getDb } from "@/server/db";
 import { shareToken, SHARE_SCOPES } from "@/server/public-link";
 import { periodOf, previous, stats } from "@/server/calc/perioade";
 import { PeriodCompare } from "@/components/PeriodCompare";
@@ -489,13 +490,35 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             <form action={weeklyReportAction.bind(null, id)}>
               <input name="email" type="email" placeholder="email@partener.ro" required aria-label="Email" />
               <select name="scope" aria-label="Ce vede">{SHARE_SCOPES.map((sc) => <option key={sc} value={sc}>{sc === "bilete" ? "doar bilete" : sc === "vanzari" ? "vânzări" : "complet"}</option>)}</select>
-              <button className="btn">Trimite în fiecare luni</button>
+              <select name="freq" aria-label="Cât de des"><option value="luni">în fiecare luni</option><option value="zilnic">zilnic</option></select>
+              <button className="btn">Programează</button>
             </form>
-            {(metaOf(event).share_emails ?? []).map((x) => (
-              <span key={x.email} className="chip on">{x.email} · {x.scope}<form action={removeWeeklyAction.bind(null, id, x.email)}><button className="x" aria-label={`Oprește pentru ${x.email}`}>×</button></form></span>
-            ))}
-            <form action={revokeShareAction.bind(null, id)} className="rev"><button className="btn">Revocă toate linkurile</button></form>
+            <form action={revokeShareAction.bind(null, id)} className="rev"><button className="btn ghost sm">Revocă toate linkurile</button></form>
           </div>
+          {(metaOf(event).share_emails ?? []).length ? (
+            <table className="dt subs">
+              <tbody>
+                {(metaOf(event).share_emails ?? []).map((x) => (
+                  <tr key={x.email}>
+                    <td className="l">{x.email}</td>
+                    <td className="l"><span className="tag">{x.scope === "bilete" ? "doar bilete" : x.scope === "vanzari" ? "vânzări" : "complet"}</span></td>
+                    <td className="l sub2">{x.freq === "zilnic" ? "zilnic" : "lunea"}{x.last ? ` · ultimul pe ${dayMonth(x.last)}` : ""}</td>
+                    <td><form action={sendNowAction.bind(null, id, x.email)}><button className="btn sm ghost">Trimite acum</button></form></td>
+                    <td><form action={removeWeeklyAction.bind(null, id, x.email)}><button className="x" aria-label={`Oprește pentru ${x.email}`}>×</button></form></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
+          {(() => {
+            const m = getDb().prepare("SELECT subject, body, recipients, created_at FROM messages WHERE event_id = ? AND kind = 'raport_programat' ORDER BY id DESC LIMIT 1").get(id) as { subject: string; body: string; recipients: string; created_at: string } | undefined;
+            return m ? (
+              <details className="last-mail">
+                <summary>Ultimul email trimis: <b>{m.subject}</b> <span className="sub2">{dayMonth(m.created_at)} · în demo nu pleacă nimic real</span></summary>
+                <pre>{m.body}</pre>
+              </details>
+            ) : null;
+          })()}
         </div>
         <div className="panel">
           <div className="ph2"><h3>Ultimele vânzări</h3></div>

@@ -8,7 +8,9 @@ import { saveMeta } from "@/server/channels";
 import { getEvent } from "@/server/events";
 import { metaOf } from "@/server/calc/sales";
 import { getDb } from "@/server/db";
-import { SHARE_SCOPES, shareToken, type ShareScope } from "@/server/public-link";
+import { SHARE_SCOPES } from "@/server/public-link";
+import { sendDigest } from "@/server/digest";
+import { today } from "@/server/legal/rules";
 
 // Ținta și momentele de marketing din Tablou. Erorile se întorc în pagină (?eroare=).
 const num = (v: FormDataEntryValue | null) => { const s = String(v ?? "").trim().replace(/\./g, "").replace(",", "."); return s === "" ? null : Number(s); };
@@ -43,15 +45,23 @@ export async function weeklyReportAction(id: string, form: FormData) {
   await run(id, () => {
     const email = String(form.get("email") ?? "").trim().toLowerCase();
     const scope = String(form.get("scope") ?? "bilete");
+    const freq: "zilnic" | "luni" = form.get("freq") === "zilnic" ? "zilnic" : "luni";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("adresa de email nu e validă");
     if (!(SHARE_SCOPES as readonly string[]).includes(scope)) throw new Error("nivel de acces necunoscut");
-    saveMeta(id, (m) => { m.share_emails = [...(m.share_emails ?? []).filter((x) => x.email !== email), { email, scope }].slice(-30); });
+    saveMeta(id, (m) => { m.share_emails = [...(m.share_emails ?? []).filter((x) => x.email !== email), { email, scope, freq }].slice(-30); });
+    // Primul email pleacă pe loc, ca partenerul să știe ce primește; apoi după program.
     const e = getEvent(id)!;
-    const link = `/raport/${id}/${scope}/${shareToken(id, scope as ShareScope, metaOf(e).share_v ?? 1)}`;
-    getDb().prepare("INSERT INTO messages (event_id, kind, subject, body, recipients, simulated, created_by) VALUES (?, 'raport_saptamanal', ?, ?, ?, 1, ?)").run(
-      id, `Raportul săptămânal: ${e.name}`, `Bună,\n\nAici e raportul live pentru ${e.name}, actualizat zilnic:\n${link}\n\nÎl primești în fiecare luni.\n`,
-      JSON.stringify([{ nume: email, email }]), user.email,
-    );
+    sendDigest(e, { email, scope, freq }, today(), user.email);
+  }, "#partajare");
+}
+
+export async function sendNowAction(id: string, email: string) {
+  const user = await requireUser();
+  await run(id, () => {
+    const e = getEvent(id)!;
+    const s = (metaOf(e).share_emails ?? []).find((x) => x.email === email);
+    if (!s) throw new Error("adresa nu mai e în listă");
+    sendDigest(e, s, today(), user.email);
   }, "#partajare");
 }
 
