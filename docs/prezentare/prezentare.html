@@ -190,6 +190,30 @@ h2 em{font-style:normal;color:var(--accent)}
 .impact .punch{position:absolute;left:88px;right:88px;bottom:110px;font-size:76px;line-height:1}
 .crop{z-index:2}
 .pin{z-index:3}
+
+.plans{position:absolute;left:88px;right:88px;top:345px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.plan{background:var(--s1);border:1px solid var(--l);border-radius:20px;padding:26px 26px 28px;display:flex;flex-direction:column}
+.plan.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 20px 60px rgba(123,92,255,.25)}
+.plan.fee{background:linear-gradient(160deg,rgba(95,224,181,.10),var(--s1))}
+.plan .pn{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.plan.fee .pn{color:var(--ok)}
+.plan .pp{font-family:var(--disp);font-weight:900;font-size:84px;line-height:1;margin-top:10px}
+.plan .pp small{font-size:26px;color:var(--m);font-weight:700}
+.plan .pw{font-size:15.5px;color:var(--m);margin-top:6px}
+.plan ul{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:9px}
+.plan li{font-size:16px;line-height:1.4;padding-left:16px;position:relative}
+.plan li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.plan.fee li::before{background:var(--ok)}
+.roi{position:absolute;left:88px;right:88px;top:215px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.roi .card{padding:28px 30px}
+.roi .rl{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--l);font-size:19px}
+.roi .rl b{font-family:var(--disp);font-weight:900;font-size:34px}
+.roi .rl.tot{border-bottom:none;padding-top:18px}
+.roi .rl.tot span{font-weight:700}
+.roi .rl.tot b{font-size:52px}
+.roi .why{display:flex;flex-direction:column;gap:22px}
+.roi .why b{display:block;font-size:22px;margin-bottom:6px}
+.roi .why span{font-size:17px;color:var(--m);line-height:1.5;display:block}
 </style>
 </head>
 <body>
@@ -479,6 +503,47 @@ h2 em{font-style:normal;color:var(--accent)}
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Impact</span><span class="n">15</span></div>
 </section>
 
+<!-- model de business -->
+<section class="s">
+  <span class="k">Model de business</span>
+  <h2>Plătești puțin. Doar când câștigi.</h2>
+  <p class="lead" style="max-width:1000px">Nicio taxă în plus pe bilet: fanul plătește deja 40% taxe. Organizatorul plătește un abonament mic, după câte evenimente are în vânzare, și un procent doar din banii pe care HubStage îi aduce înapoi.</p>
+  <div class="plans">
+    <div class="plan"><span class="pn">Start</span><div class="pp">0 <small>lei</small></div><span class="pw">1 eveniment activ</span>
+      <ul><li>Tablou, Bani, Buget</li><li>Declarații calculate, cu sursa legală</li><li>Rapoarte în orice format</li></ul></div>
+    <div class="plan hot"><span class="pn">Organizator</span><div class="pp">249 <small>lei / lună</small></div><span class="pw">până la 10 evenimente active · ~50 €</span>
+      <ul><li>Tot din Start, plus Decont și broker</li><li>Rapoarte pentru parteneri, pachet pentru contabil</li><li>Marketing, Lansare, Internațional</li></ul></div>
+    <div class="plan"><span class="pn">Festival / agenție</span><div class="pp">990 <small>lei / lună</small></div><span class="pw">evenimente nelimitate · ~200 €</span>
+      <ul><li>Echipă cu roluri, mai multe firme</li><li>Mai multe țări și monede</li><li>Asistență prioritară, export pentru BI</li></ul></div>
+    <div class="plan fee"><span class="pn">Din succes</span><div class="pp">15<small>%</small></div><span class="pw">doar din banii recuperați</span>
+      <ul><li>Comision reținut peste contract, recuperat prin Decont</li><li>10% din economia pe primul an, dacă schimbi oferta prin broker</li><li>Nimic de plătit dacă nu se recuperează nimic</li></ul></div>
+  </div>
+  <p class="src">Repere de preț (pagini oficiale, dec. 2026): Showtool 45–150 €/lună, doar panou peste platforme · RealCount 15–250 $/lună · TicketCounts 0–39 $/lună, doar rapoarte pe email · SmartBill 6–16 €/lună, facturare. Abonamentul se plătește doar în lunile cu evenimente active.</p>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Business</span><span class="n">16</span></div>
+</section>
+
+<!-- de ce merge -->
+<section class="s">
+  <span class="k">De ce merge, pentru ambele părți</span>
+  <h2>Se plătește singur din prima lună.</h2>
+  <div class="roi">
+    <div class="card"><span class="m">Exemplul Nopți Albe, din demo</span>
+      <div class="rl"><span>Comision recuperat de la Entertix</span><b class="ok">+1.186 lei</b></div>
+      <div class="rl"><span>Ofertă aleasă pe costul real, nu pe procent</span><b class="ok">+562 lei</b></div>
+      <div class="rl"><span>Preț +10% pe biletele rămase, după taxe</span><b class="ok">+26.061 lei</b></div>
+      <div class="rl"><span>Abonament Organizator, o lună</span><b class="bad">−249 lei</b></div>
+      <div class="rl"><span>Din succes: 15% din 1.186 + 10% din 562</span><b class="bad">−234 lei</b></div>
+      <div class="rl tot"><span>Rămâne organizatorului</span><b class="ok">+27.326 lei</b></div>
+    </div>
+    <div class="why">
+      <div><b>Pentru organizator</b><span>Plătește mai puțin decât un panou străin care doar adună cifre și primește în plus taxele, decontul și contabilul. Procentul din succes vine doar din bani pe care altfel nu i-ar fi văzut.</span></div>
+      <div><b>Pentru noi</b><span>Venit lunar recurent, plus o parte variabilă care crește cu valoarea adusă. Costuri mici: un singur server, AI folosit doar pe rapoartele care nu sunt tabele.</span></div>
+      <div><b>Mai târziu, fără conflict de interese</b><span>Avansuri pe banii ținuți de platforme, printr-o bancă parteneră (Bani arată deja când e nevoie de ei). Platformele pot plăti o taxă fixă pentru cererile de ofertă, niciodată un procent pe bilet și niciodată pentru clasament.</span></div>
+    </div>
+  </div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Business</span><span class="n">17</span></div>
+</section>
+
 <!-- tehnic -->
 <section class="s">
   <span class="k">Cum e construit</span>
@@ -495,7 +560,7 @@ h2 em{font-style:normal;color:var(--accent)}
     <div class="card"><b>Claude, doar unde ajută</b><span>Citește rapoartele care nu sunt tabele și propune citate legale. Excel și CSV se citesc direct, fără AI.</span></div>
     <div class="card"><b>Date publice oficiale</b><span>Portal Legislativ, registrul ANAF după CUI, cursurile BNR, paginile oficiale ale instituțiilor.</span></div>
   </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Tehnic</span><span class="n">16</span></div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Tehnic</span><span class="n">18</span></div>
 </section>
 
 <!-- demo -->
@@ -510,7 +575,7 @@ h2 em{font-style:normal;color:var(--accent)}
     <div class="tl"><span class="t">2:20 – 3:20</span><h4>Declarații și legea</h4><p>Termenele, citatul lângă cifră și PL-x 607/2026 recalculat.</p><div class="say">„Cât ai plăti dacă trece legea.”</div></div>
     <div class="tl"><span class="t">3:20 – 4:00</span><h4>Platforme</h4><p>Cine ține banii și cine reține prea mult. Final: impactul.</p><div class="say">„Același back-office ca un festival mare.”</div></div>
   </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Demo</span><span class="n">17</span></div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Demo</span><span class="n">19</span></div>
 </section>
 
 <!-- transparență -->
@@ -538,7 +603,7 @@ h2 em{font-style:normal;color:var(--accent)}
       <li><b>Video:</b> vocea generată cu ElevenLabs</li>
     </ul></div>
   </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Transparență</span><span class="n">18</span></div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Transparență</span><span class="n">20</span></div>
 </section>
 
 <!-- final -->
@@ -551,7 +616,7 @@ h2 em{font-style:normal;color:var(--accent)}
     <div>Video<b>docs/prezentare/HubStage.mp4</b></div>
     <div>Track<b>Live &amp; Festivals</b></div>
   </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">HACKSTAGE 2026</span><span class="n">19</span></div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">HACKSTAGE 2026</span><span class="n">21</span></div>
 </section>
 
 </body>
