@@ -14,7 +14,7 @@ const [base, token] = process.argv.slice(2);
 const SHOTS = [
   ["evenimente", "/evenimente", null, { sum: [".summary, section", "Încasat din"], money: [".money-strip", ""] }],
   ["azi", "/evenimente", "h3:De făcut azi", { panel: [".todo", ""] }],
-  ["tablou", "/evenimente/nopti-albe/tablou", null, { kpis: [".kpis", ""], obs: [".panel", "Ce se vede în cifre"], ritm: [".panel", "Ritm față de țintă"] }],
+  ["tablou", "/evenimente/nopti-albe/tablou", null, { kpis: [".kpis", ""], obs: [".panel", "Ce se vede în cifre"], under: ["ul.obs li", "Vinzi prea ieftin"], ritm: [".panel", "Ritm față de țintă"] }],
   ["bani", "/evenimente/nopti-albe/bani", null, { hero: [".ph > div:last-child", ""], split: [".panel", "Unde sunt cei"], eq: [".aside", ""], free: [".aside .res", ""] }],
   ["bani-prog", "/evenimente/nopti-albe/bani", "h3:Prognoza contului", { chart: [".panel", "Prognoza contului"] }],
   ["decont", "/evenimente/nopti-albe/decont", null, { kpi: ["div", "De recuperat"], mail: [".mail, aside, .panel", "Către"] }],

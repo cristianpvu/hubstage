@@ -152,11 +152,11 @@ const at = (dur: number, x: number) => Math.round(dur * x);
 // 5 · Tablou
 export const Tablou: React.FC<S> = ({ dur }) => {
   const k = r.tablou;
-  const under: Box = { x: 925, y: 490, w: 465, h: 62 };
+  const under = k.under;
   return (
     <Bg>
-      <Shot src="tablou" keys={[{ at: 0, v: FULL }, { at: at(dur, 0.12), v: FULL }, { at: at(dur, 0.3), v: fit(k.kpis, 40) }, { at: at(dur, 0.55), v: fit(k.kpis, 40) }, { at: at(dur, 0.7), v: fit({ x: 880, y: 360, w: 540, h: 260 }, 30) }]}
-        marks={[{ box: k.kpis, from: at(dur, 0.3), to: at(dur, 0.56), label: "3 platforme, o singură cifră" }, { box: under, from: at(dur, 0.74), label: "Vinzi prea ieftin: sold-out cu 45 de zile înainte", color: C.amb, side: "bottom" }]} />
+      <Shot src="tablou" keys={[{ at: 0, v: FULL }, { at: at(dur, 0.12), v: FULL }, { at: at(dur, 0.3), v: fit(k.kpis, 40) }, { at: at(dur, 0.55), v: fit(k.kpis, 40) }, { at: at(dur, 0.7), v: fit({ x: k.obs.x - 20, y: k.under.y - 90, w: k.obs.w + 40, h: k.under.h + 230 }, 20) }]}
+        marks={[{ box: k.kpis, from: at(dur, 0.3), to: at(dur, 0.56), label: "3 platforme, o singură cifră" }, { box: under, from: at(dur, 0.74), label: "+10% la preț = ~26.061 lei net în plus", color: C.amb, side: "bottom" }]} />
       <Tag k="Tablou" t="Știi din timp dacă se umple sala" />
       <Meter note="toate platformele, o cifră" />
     </Bg>

@@ -43,6 +43,7 @@ async function shots(base, token, only) {
   await c.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
   await c.send("Network.enable");
   await c.send("Network.setCookie", { name: "hs_session", value: token, url: base });
+  await c.send("Network.setCookie", { name: "hs_lang", value: "ro", url: base });
   // [nume fișier, cale, scroll până la selector (opțional), înălțime]
   const list = [
     ["evenimente", "/evenimente"],
@@ -50,7 +51,7 @@ async function shots(base, token, only) {
     ["bani", "/evenimente/nopti-albe/bani"],
     ["bani-prognoza", "/evenimente/nopti-albe/bani", "h3:Prognoza contului"],
     ["buget", "/evenimente/nopti-albe/buget"],
-    ["broker", "/evenimente/om-la-luna/canale", "h3:Cererea din"],
+    ["broker", "/evenimente/om-la-luna/canale", ".rfq-h:Cererea din"],
     ["declaratii", "/evenimente/nopti-albe/declaratii"],
     ["lege", "/evenimente/nopti-albe/simulator?mod=lege"],
     ["decont", "/evenimente/nopti-albe/decont"],
@@ -61,6 +62,8 @@ async function shots(base, token, only) {
     ["avize", "/evenimente/nopti-albe/avize"],
     ["artisti", "/evenimente/nopti-albe/artisti"],
     ["platforme", "/platforme"],
+    ["partajare", "/evenimente/nopti-albe/tablou", "h3:Trimite raportul"],
+    ["surse", "/evenimente/nopti-albe/declaratii"],
     ["azi", "/evenimente", "h3:De făcut azi"],
   ];
   for (const [name, path, anchor] of list.filter(([n]) => !only || only.split(",").includes(n))) {
@@ -72,6 +75,7 @@ async function shots(base, token, only) {
     await c.send("Runtime.evaluate", {
       expression: `(() => {
         document.querySelectorAll('nextjs-portal').forEach(e => e.remove());
+        ${name === "surse" ? `const d = [...document.querySelectorAll('details.it')].find(x => x.querySelector('.prov')); if (d) { d.open = true; window.scrollTo(0, d.getBoundingClientRect().top + scrollY - 140); }` : ""}
         ${anchor ? `const el = [...document.querySelectorAll(${JSON.stringify(tag)})].find(e => e.textContent.startsWith(${JSON.stringify(text)}));
         if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 24);` : ""}
       })()`,

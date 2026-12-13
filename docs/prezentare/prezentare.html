@@ -133,11 +133,11 @@ h2 em{font-style:normal;color:var(--accent)}
 .qbox q{display:block;color:var(--t);font-style:italic;margin-top:8px;font-size:18px}
 
 /* cifre */
-.nums{position:absolute;left:88px;right:88px;top:330px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.nums{position:absolute;left:88px;right:88px;top:400px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .num{border-top:2px solid var(--l);padding-top:18px}
 .num .big{font-size:110px}
 .num p{font-size:17px;color:var(--m);margin-top:8px}
-.stack{position:absolute;left:88px;right:88px;top:600px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stack{position:absolute;left:88px;right:88px;top:640px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .stack .card b{display:block;font-size:19px;margin-bottom:6px}
 .stack .card span{font-size:16px;color:var(--m);line-height:1.45;display:block}
 
@@ -164,11 +164,37 @@ h2 em{font-style:normal;color:var(--accent)}
 .end h1 em{font-style:normal;color:var(--accent)}
 .end .row{display:flex;gap:60px;margin-top:56px;font-size:20px;color:var(--m)}
 .end .row b{display:block;color:var(--t);font-size:26px;font-weight:600;margin-top:4px}
+
+/* v2: zone fixe — textul în stânga (88–560), imaginile doar în dreapta (≥ 620) */
+.split .col.txt{width:470px}
+.split h2{font-size:70px}
+.steps{display:flex;flex-direction:column;gap:14px;margin-top:24px}
+.steps>div{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start}
+.steps b{font-family:var(--disp);font-weight:900;font-size:34px;line-height:1;color:var(--accent)}
+.steps span{font-size:16.5px;color:var(--m);line-height:1.45}
+.steps em{font-style:normal;color:var(--t);font-weight:600}
+.nums3{position:absolute;display:flex;gap:40px;align-items:center;padding:16px 26px}
+.nums3 .big{font-size:58px}
+.nums3 span{font-size:14px;color:var(--m)}
+.tri{position:absolute;left:88px;right:88px;top:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.tri .shot.rel{position:relative;margin-bottom:22px}
+.tri b{font-size:22px}
+.tri p{font-size:16.5px;color:var(--m);margin-top:6px;line-height:1.45}
+.impact .two{position:absolute;left:88px;right:88px;top:150px;display:grid;grid-template-columns:1fr 3px 1.5fr;gap:60px;align-items:start}
+.impact .bar{align-self:stretch;background:var(--l)}
+.impact .who2{font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.impact .you{font-family:var(--disp);font-weight:900;font-size:96px;line-height:1.02;margin-top:10px}
+.impact .chk{list-style:none;margin-top:12px}
+.impact .chk li{font-size:26px;font-weight:600;padding:13px 0 13px 52px;border-bottom:1px solid var(--l);position:relative}
+.impact .chk li::before{content:"✓";position:absolute;left:0;top:11px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-size:18px;display:grid;place-items:center}
+.impact .punch{position:absolute;left:88px;right:88px;bottom:110px;font-size:76px;line-height:1}
+.crop{z-index:2}
+.pin{z-index:3}
 </style>
 </head>
 <body>
 
-<!-- 1 · copertă -->
+<!-- copertă -->
 <section class="s cover">
   <div class="ticket">
     <div class="t-main">
@@ -182,17 +208,17 @@ h2 em{font-style:normal;color:var(--accent)}
     </div>
     <div class="t-stub">
       <div><span class="lbl">Acces</span><div class="val">Înainte,<br>în timpul,<br>după</div></div>
-      <div><span class="lbl">Platforme</span><div class="val">Toate</div></div>
+      <div><span class="lbl">Platforme · monede</span><div class="val">Toate</div></div>
       <div><div class="barcode"></div><div class="mono">HS-2026-1213-0001</div></div>
     </div>
   </div>
 </section>
 
-<!-- 2 · problema -->
+<!-- problema -->
 <section class="s">
   <span class="k">Problema</span>
   <div class="quote"><span class="q">„</span>Dai 200 de lei pe un bilet, iar 80 de lei merg la taxe.<span class="q">”</span></div>
-  <p class="who">Andrei Șelaru (Selly), co-fondator Nibiru și Beach, Please!, în Parlament, despre taxele pe bilete</p>
+  <p class="who">Andrei Șelaru (Selly), co-fondator Nibiru și Beach, Please!, în Parlament</p>
   <p class="lead" style="margin-top:46px">Taxele se plătesc din <b>încasări, nu din profit</b>, la instituții diferite, cu termene diferite. Banii stau la platforme până după eveniment. Iar organizatorul află dacă a câștigat abia la final, dintr-un Excel.</p>
   <div class="stats">
     <div class="stat"><div class="big">21<small>%</small></div><p><b>TVA pe bilete din 1 august 2025</b>, de la 9% (Legea 141/2025).</p></div>
@@ -200,19 +226,19 @@ h2 em{font-style:normal;color:var(--accent)}
     <div class="stat"><div class="big">55<small>%</small></div><p>din bilete se vând <b>în săptămâna evenimentului</b>. Prognoza nu se poate face din ochi.</p></div>
     <div class="stat"><div class="big">70<small>%</small></div><p>dintre organizatori <b>nu își pot măsura ROI-ul</b>: datele stau separat pe fiecare platformă.</p></div>
   </div>
-  <p class="src">Surse: Adevărul, declarația lui Andrei Șelaru în Parlament · Legea 141/2025 · Eventbrite, sondaj instant payouts · FIXR Event Industry Trends Report 2025 · Bizzabo Benchmarking Report 2025. Linkurile complete sunt în repo, în research.</p>
+  <p class="src">Surse: Adevărul, declarația lui Andrei Șelaru în Parlament · Legea 141/2025 · Eventbrite, sondaj instant payouts · FIXR Event Industry Trends Report 2025 · Bizzabo Benchmarking Report 2025.</p>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">De ce</span><span class="n">02</span></div>
 </section>
 
-<!-- 3 · o singură sursă -->
+<!-- ideea -->
 <section class="s">
   <span class="k">Ideea</span>
   <h2>Fiecare platformă vorbește altă limbă.<br><em>HubStage le traduce.</em></h2>
-  <p class="lead">Nu cerem nicio integrare. Organizatorul aruncă raportul primit, oricum ar arăta, iar HubStage îl citește și îl leagă de contract, de taxe și de bani.</p>
+  <p class="lead" style="max-width:820px">Nu cerem nicio integrare. Organizatorul aruncă raportul primit, oricum ar arăta și în orice monedă, iar HubStage îl citește și îl leagă de contract, de taxe și de bani.</p>
   <div class="flow">
     <div class="ins">
       <div class="in"><i style="background:var(--accent)"></i>iaBilet<em>link public</em></div>
-      <div class="in"><i style="background:var(--ev)"></i>Eventim<em>PDF</em></div>
+      <div class="in"><i style="background:var(--ev)"></i>Eventim<em>PDF · EUR</em></div>
       <div class="in"><i style="background:var(--amb)"></i>Entertix<em>Excel</em></div>
       <div class="in"><i style="background:var(--ok)"></i>Roticket<em>captură</em></div>
       <div class="in"><i style="background:var(--m)"></i>Casa de bilete<em>CSV / de mână</em></div>
@@ -222,7 +248,7 @@ h2 em{font-style:normal;color:var(--accent)}
     <div class="arrow"></div>
     <div class="outs">
       <div class="out"><b>Câți bani am acum</b><span>în cont, la platforme, de pus deoparte</span></div>
-      <div class="out"><b>Ce datorez și până când</b><span>taxe, drepturi de autor, declarații precompletate</span></div>
+      <div class="out"><b>Ce datorez și până când</b><span>taxe, drepturi de autor, declarații calculate</span></div>
       <div class="out"><b>Cât câștig din eveniment</b><span>acum, la eveniment, la sală plină</span></div>
       <div class="out"><b>Cine mi-a reținut prea mult</b><span>comision verificat la fiecare plată</span></div>
     </div>
@@ -230,11 +256,11 @@ h2 em{font-style:normal;color:var(--accent)}
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Ideea</span><span class="n">03</span></div>
 </section>
 
-<!-- 4 · harta -->
+<!-- harta -->
 <section class="s">
   <span class="k">Ce face</span>
-  <h2>Tot ciclul unui eveniment,<br>într-un singur loc.</h2>
-  <p class="lead">Fiecare tab răspunde la o întrebare pe care organizatorul și-o pune oricum. Datele intră o singură dată și se folosesc peste tot.</p>
+  <h2>Tot ciclul unui eveniment, într-un singur loc.</h2>
+  <p class="lead" style="max-width:900px">Fiecare pagină răspunde la o întrebare pe care organizatorul și-o pune oricum. Datele intră o singură dată și se folosesc peste tot.</p>
   <div class="phases">
     <div class="ph" style="--c:var(--accent)">
       <h3>Înainte</h3><span class="when">până se pun biletele în vânzare</span>
@@ -248,10 +274,10 @@ h2 em{font-style:normal;color:var(--accent)}
     <div class="ph" style="--c:var(--blue)">
       <h3>În timpul</h3><span class="when">cât se vând bilete</span>
       <ul>
-        <li><b>Tablou</b>ritm, prognoză, comparații pe perioade</li>
+        <li><b>Tablou</b>ritm, prognoză și ce înseamnă în lei</li>
         <li><b>Bani</b>câți bani ai acum și când vin restul</li>
-        <li><b>Rapoarte</b>orice format, citit și verificat</li>
-        <li><b>Marketing</b>publicul din toate platformele, linkuri, ROAS</li>
+        <li><b>De făcut azi</b>tot portofoliul, într-o listă</li>
+        <li><b>Parteneri</b>rapoarte live și pe email, cât au voie să vadă</li>
       </ul>
     </div>
     <div class="ph" style="--c:var(--ok)">
@@ -259,198 +285,209 @@ h2 em{font-style:normal;color:var(--accent)}
       <ul>
         <li><b>Decont</b>comisionul reținut față de contract</li>
         <li><b>Declarații</b>calculate, cu sursa legală lângă cifră</li>
-        <li><b>Depuneri</b>unde, până când, ce document</li>
-        <li><b>Internațional</b>artiști străini, evenimente în alte țări</li>
+        <li><b>Contabil</b>un Excel cu tot ce trebuie înregistrat</li>
+        <li><b>Internațional</b>artiști străini, alte țări, alte monede</li>
       </ul>
     </div>
   </div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Ce face</span><span class="n">04</span></div>
 </section>
 
-<!-- 5 · tablou -->
+<!-- tablou -->
 <section class="s split">
   <div class="col txt">
     <span class="k">Tablou</span>
-    <h2>Știi din timp dacă se umple sala.</h2>
-    <div class="notes" style="margin-top:34px">
-      <div class="note"><i>1</i><div><b>Toate platformele, o cifră</b><span>Încasat, bilete, taxe și net estimat, din rapoarte în formate diferite.</span></div></div>
-      <div class="note"><i>2</i><div><b>Prognoză din evenimentele tale</b><span>Curba de vânzare a evenimentelor încheiate, aliniată pe zile rămase. Arată intervalul, nu doar o cifră.</span></div></div>
-      <div class="note"><i>3</i><div><b>Observații pe care poți acționa</b><span>„Se pare că vinzi prea ieftin”: biletele s-ar termina cu 45 de zile înainte.</span></div></div>
+    <h2>Nu doar cifre. Ce înseamnă ele în bani.</h2>
+    <div class="notes" style="margin-top:30px">
+      <div class="note"><i>1</i><div><b>Toate platformele, o cifră</b><span>Încasat, bilete, taxe și net, din rapoarte în formate și monede diferite.</span></div></div>
+      <div class="note"><i>2</i><div><b>Prognoză din evenimentele tale</b><span>Curba de vânzare a evenimentelor încheiate, aliniată pe zilele rămase.</span></div></div>
+      <div class="note"><i>3</i><div><b>Spune ce faci și cât câștigi</b><span>„+10% la preț pe biletele rămase aduce ~26.061 lei net și tot ai sala plină.”</span></div></div>
     </div>
   </div>
-  <div class="shot" style="left:640px;top:96px;width:880px"><img src="img/tablou.png"></div>
-  <div class="pin" style="left:628px;top:228px">1</div>
-  <div class="pin" style="left:628px;top:420px">2</div>
-  <div class="pin" style="left:1188px;top:330px">3</div>
+  <div class="shot" style="left:620px;top:110px;width:920px"><img src="img/tablou.png"></div>
+  <div class="pin" style="left:604px;top:258px">1</div>
+  <div class="pin" style="left:604px;top:440px">2</div>
+  <div class="pin" style="left:1170px;top:350px">3</div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">În timpul vânzării</span><span class="n">05</span></div>
 </section>
 
-<!-- 6 · bani -->
+<!-- bani -->
 <section class="s split">
   <div class="col txt">
     <span class="k">Bani</span>
     <h2>„Câți bani am <em>acum</em>?”</h2>
-    <p class="lead" style="font-size:21px">Întrebarea pe care juriul ne-a pus-o la draft. Vânzarea nu înseamnă bani în cont: o parte sunt la platforme, o parte se datorează statului, o parte artistului.</p>
-    <div class="notes" style="margin-top:28px">
-      <div class="note"><i>1</i><div><b>Unde sunt banii vânduți</b><span>În cont, la platforme, la cumpărătorii cu rate, comisioane.</span></div></div>
-      <div class="note"><i>2</i><div><b>Ce poți cheltui de fapt</b><span>În cont minus taxe neplătite, rezerva de retururi, costurile și artistul.</span></div></div>
-      <div class="note"><i>3</i><div><b>Ce să faci</b><span>Platformele îți datorează mai mult decât lipsește: HubStage îți spune să ceri un avans înainte să vină plățile la stat.</span></div></div>
+    <p class="lead" style="font-size:20px">Întrebarea juriului, la draft. Vânzarea nu înseamnă bani în cont: o parte sunt la platforme, o parte se datorează statului, o parte artistului.</p>
+    <div class="notes" style="margin-top:24px">
+      <div class="note"><i>1</i><div><b>Unde sunt banii vânduți</b><span>În cont, la platforme, la cumpărătorii cu rate.</span></div></div>
+      <div class="note"><i>2</i><div><b>Ce poți cheltui de fapt</b><span>În cont minus taxe, retururi, costuri și artist.</span></div></div>
+      <div class="note"><i>3</i><div><b>Săptămâna pe minus, din timp</b><span>Plățile la stat vin înaintea viramentelor: ceri avans înainte, nu după.</span></div></div>
     </div>
   </div>
-  <div class="shot" style="left:640px;top:96px;width:880px"><img src="img/bani.png"></div>
-  <div class="crop" style="left:560px;top:600px;width:960px;height:132px;background-image:url(img/bani.png);background-size:990px auto;background-position:-18px -262px"></div>
-  <div class="pin" style="left:628px;top:205px">1</div>
-  <div class="pin" style="left:628px;top:330px">2</div>
-  <div class="pin" style="left:546px;top:586px">3</div>
+  <div class="shot" style="left:660px;top:96px;width:840px"><img src="img/bani.png"></div>
+  <div class="crop" style="left:620px;top:640px;width:920px;height:169px;background-image:url(img/bani-prognoza.png);background-size:974px auto;background-position:-27px -20px"></div>
+  <div class="pin" style="left:644px;top:236px">1</div>
+  <div class="pin" style="left:644px;top:330px">2</div>
+  <div class="pin" style="left:604px;top:626px">3</div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">În timpul vânzării</span><span class="n">06</span></div>
 </section>
 
-<!-- 7 · buget -->
+<!-- buget -->
 <section class="s split">
   <div class="col txt">
     <span class="k">Buget</span>
     <h2>Cât câștigi: acum, la eveniment, la sală plină.</h2>
-    <p class="lead" style="font-size:21px">Încasările, comisioanele, taxele și reclamele intră singure. Organizatorul adaugă doar costurile lui și deal-ul cu artistul.</p>
+    <p class="lead" style="font-size:20px">Încasările, comisioanele, taxele și reclamele intră singure. Organizatorul adaugă doar costurile lui și deal-ul cu artistul.</p>
     <div class="vs">
       <div class="card"><span>Acum</span><div class="big bad">−51.922</div></div>
       <div class="card"><span>La eveniment</span><div class="big ok">+65.354</div></div>
     </div>
-    <p class="m" style="font-size:17px;margin-top:22px">Pragul: <b style="color:var(--t)">9.024 de bilete</b>, atins în ~13 zile la ritmul de acum. Decontul cu artistul (garanție sau procent) iese ca PDF, gata de semnat.</p>
+    <p class="m" style="font-size:17px;margin-top:20px">Pragul: <b style="color:var(--t)">9.024 de bilete</b>, atins în ~13 zile. Decontul cu artistul (garanție sau procent) iese ca PDF, gata de semnat.</p>
   </div>
-  <div class="shot" style="left:640px;top:96px;width:880px"><img src="img/buget.png"></div>
+  <div class="shot" style="left:620px;top:110px;width:920px"><img src="img/buget.png"></div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Înainte</span><span class="n">07</span></div>
 </section>
 
-<!-- 8 · broker -->
+<!-- broker -->
 <section class="s split">
   <div class="col txt">
     <span class="k">Canale · broker</span>
     <h2>Cel mai mic comision nu e cea mai ieftină ofertă.</h2>
-    <p class="lead" style="font-size:20px">O singură cerere de ofertă pleacă la toate platformele. Ofertele se compară pe <b>costul efectiv</b>: comision, taxa plătită de fan, cât stau banii la platformă, avansul, rabatul.</p>
-    <div class="notes" style="margin-top:26px">
-      <div class="note"><i>!</i><div><b>Roticket: 3,9% comision</b><span>Iese cu 562 de lei mai scumpă decât Eventim: banii vin la 45 de zile, exclusivitate 5 ani, retururile cad pe organizator. 8 clauze riscante, semnalate.</span></div></div>
-      <div class="note"><i>✓</i><div><b>Contraofertă și contract</b><span>Oferta acceptată devine contractul evenimentului. Comisionul din el e verificat apoi la fiecare decont.</span></div></div>
+    <p class="lead" style="font-size:19px">O singură cerere pleacă la toate platformele. Ofertele se compară pe <b>costul efectiv</b>: comision, taxa fanului, cât stau banii la platformă, avans, rabat.</p>
+    <div class="notes" style="margin-top:22px">
+      <div class="note"><i>!</i><div><b>Roticket: 3,9% comision</b><span>Iese cu 562 de lei mai scumpă decât Eventim: banii la 45 de zile, exclusivitate 5 ani, retururile pe organizator. 8 clauze riscante, semnalate.</span></div></div>
+      <div class="note"><i>✓</i><div><b>Oferta devine contract</b><span>Comisionul din ea e verificat apoi la fiecare decont.</span></div></div>
     </div>
   </div>
-  <div class="shot" style="left:640px;top:110px;width:880px"><img src="img/broker.png"></div>
+  <div class="shot" style="left:620px;top:110px;width:920px"><img src="img/broker.png"></div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Înainte</span><span class="n">08</span></div>
 </section>
 
-<!-- 9 · decont -->
+<!-- decont -->
 <section class="s split">
   <div class="col txt">
     <span class="k">Decont</span>
     <h2>1.186 lei reținuți în plus. Găsiți automat.</h2>
-    <p class="lead" style="font-size:21px">Contractul cu Entertix spune 6%. Raportul arată 7,2%. HubStage compară fiecare plată cu contractul și scrie emailul de recuperare, cu raportul și calculul atașate.</p>
-    <div class="notes" style="margin-top:30px">
+    <p class="lead" style="font-size:20px">Contractul cu Entertix spune 6%. Raportul arată 7,2%. HubStage compară fiecare plată cu contractul și scrie emailul de recuperare, cu raportul și calculul atașate.</p>
+    <div class="notes" style="margin-top:28px">
       <div class="note"><i>1</i><div><b>Primit, urmează, reținut</b><span>Pe fiecare platformă, cu data următorului virament.</span></div></div>
       <div class="note"><i>2</i><div><b>Emailul e gata</b><span>Destinatarul din contract, articolul citat, suma la ban.</span></div></div>
     </div>
   </div>
-  <div class="shot" style="left:640px;top:96px;width:880px"><img src="img/decont.png"></div>
+  <div class="shot" style="left:620px;top:110px;width:920px"><img src="img/decont.png"></div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">După</span><span class="n">09</span></div>
 </section>
 
-<!-- 10 · declarații + lege -->
+<!-- declarații + lege -->
 <section class="s split">
   <div class="col txt">
     <span class="k">Declarații · dacă se schimbă legea</span>
-    <h2>Legea se schimbă. Cifrele tale se recalculează.</h2>
-    <p class="lead" style="font-size:20px">Toate obligațiile evenimentului, în ordinea termenelor: UCMR-ADA, CREDIDAM, UPFR, timbrul muzical, impozitul pe spectacole, TVA. Pentru proiectul PL-x 607/2026 vezi pe loc ce ai plăti.</p>
-    <div class="card" style="margin-top:28px;padding:22px 26px">
+    <h2>Legea se schimbă. Cifrele se recalculează.</h2>
+    <p class="lead" style="font-size:19px">Toate obligațiile, în ordinea termenelor: UCMR-ADA, CREDIDAM, UPFR, timbrul muzical, impozitul pe spectacole, TVA. Pentru PL-x 607/2026 vezi pe loc ce ai plăti.</p>
+    <div class="card" style="margin-top:24px;padding:20px 24px">
       <span class="m" style="font-size:15px">Timbrul muzical devine 2 lei pe bilet</span>
-      <div class="big ok" style="font-size:80px;margin-top:6px">−11.642 lei</div>
-      <p class="m" style="font-size:16px;margin-top:6px">la Nopți Albe, pe biletele vândute până azi. <b style="color:var(--t)">−45.531 lei</b> pe toate evenimentele. Exportul merge direct într-un memoriu.</p>
+      <div class="big ok" style="font-size:76px;margin-top:6px">−11.642 lei</div>
+      <p class="m" style="font-size:15.5px;margin-top:6px">la Nopți Albe. <b style="color:var(--t)">−45.531 lei</b> pe toate evenimentele. Exportul merge direct într-un memoriu.</p>
     </div>
   </div>
-  <div class="shot" style="left:640px;top:96px;width:880px"><img src="img/lege.png"></div>
+  <div class="shot" style="left:620px;top:110px;width:920px"><img src="img/lege.png"></div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">După</span><span class="n">10</span></div>
 </section>
 
-<!-- · centralizator -->
+<!-- încredere -->
+<section class="s split">
+  <div class="col txt">
+    <span class="k">De ce poți avea încredere</span>
+    <h2>AI-ul nu inventează legi. <em>Le citează.</em></h2>
+    <p class="lead" style="font-size:19px">O cotă greșită înseamnă o amendă. Nicio valoare legală nu e scrisă în cod: fiecare vine dintr-un text oficial, cu citatul exact lângă ea.</p>
+    <div class="steps">
+      <div><b>1</b><span><em>Textul oficial</em> adus și versionat automat (Portal Legislativ, ANAF, BNR, ORDA)</span></div>
+      <div><b>2</b><span><em>Citat literal</em>: dacă nu apare cuvânt cu cuvânt în sursă, regula e respinsă</span></div>
+      <div><b>3</b><span><em>Doar regulile verificate</em> intră în calcul; restul apar „în pregătire”</span></div>
+      <div><b>4</b><span><em>Asistentul</em> răspunde juridic doar din surse verificate</span></div>
+    </div>
+  </div>
+  <div class="crop" style="left:620px;top:110px;width:920px;height:334px;background-image:url(img/surse.png);background-size:1963px auto;background-position:-55px -337px"></div>
+  <div class="card nums3" style="left:620px;top:490px;width:920px">
+    <div><div class="big">35</div><span>reguli verificate cu citat literal</span></div>
+    <div><div class="big">24</div><span>surse oficiale, aduse automat</span></div>
+    <div><div class="big">9</div><span>jurisdicții</span></div>
+  </div>
+  <p class="m" style="position:absolute;left:620px;top:640px;width:920px;font-size:17px">Sus: o declarație din aplicație, cu suma calculată și, dedesubt, actul, articolul și citatul exact pe care se sprijină. Organizatorul vede de unde vine fiecare leu de taxă.</p>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Încredere</span><span class="n">11</span></div>
+</section>
+
+<!-- centralizator -->
 <section class="s split">
   <div class="col txt">
     <span class="k">Pentru că stăm deasupra tuturor</span>
     <h2>Ce nu-ți poate arăta nicio platformă.</h2>
-    <p class="lead" style="font-size:20px">Fiecare platformă își vede doar biletele ei. HubStage le vede pe toate, pe toate evenimentele, și pune cap la cap ce reiese de acolo.</p>
-    <div class="notes" style="margin-top:26px">
-      <div class="note"><i>1</i><div><b>De făcut azi</b><span>O singură listă pe tot portofoliul: bani reținuți în plus, săptămâni pe minus, rate întârziate, termene, prețuri prea mici.</span></div></div>
-      <div class="note"><i>2</i><div><b>Platformele, comparate</b><span>Comision real față de contract, câte zile țin banii, cine întârzie. Argumente pentru negocierea următoare.</span></div></div>
-      <div class="note"><i>3</i><div><b>Pachet pentru contabil</b><span>Un Excel pe eveniment: vânzări, viramente, declarații cu temei legal, artiști străini, costuri.</span></div></div>
+    <p class="lead" style="font-size:19px">Fiecare platformă își vede doar biletele ei. HubStage le vede pe toate, pe toate evenimentele.</p>
+    <div class="notes" style="margin-top:22px">
+      <div class="note"><i>1</i><div><b>Platformele, comparate</b><span>Comision real față de contract, câte zile țin banii, cine întârzie.</span></div></div>
+      <div class="note"><i>2</i><div><b>De făcut azi</b><span>Bani reținuți în plus, săptămâni pe minus, termene, prețuri prea mici, într-o listă.</span></div></div>
+      <div class="note"><i>3</i><div><b>Pachet pentru contabil</b><span>Un Excel pe eveniment: vânzări, viramente, declarații cu temei legal.</span></div></div>
     </div>
   </div>
-  <div class="shot" style="left:640px;top:96px;width:880px"><img src="img/platforme.png"></div>
-  <div class="crop" style="left:660px;top:560px;width:880px;height:230px;background-image:url(img/azi.png);background-size:910px auto;background-position:-15px -10px"></div>
-  <div class="pin" style="left:644px;top:546px">1</div>
-  <div class="pin" style="left:628px;top:150px">2</div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Centralizator</span><span class="n">11</span></div>
+  <div class="crop" style="left:620px;top:96px;width:920px;height:379px;background-image:url(img/platforme.png);background-size:974px auto;background-position:-27px -139px"></div>
+  <div class="crop" style="left:620px;top:497px;width:920px;height:274px;background-image:url(img/azi.png);background-size:974px auto;background-position:-27px -5px"></div>
+  <div class="pin" style="left:604px;top:82px">1</div>
+  <div class="pin" style="left:604px;top:483px">2</div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Centralizator</span><span class="n">12</span></div>
 </section>
 
-<!-- 11 · încredere -->
+<!-- parteneri, lansare, marketing -->
 <section class="s">
-  <span class="k">De ce poți avea încredere în cifre</span>
-  <h2>AI-ul nu inventează legi.<br><em>Le citează.</em></h2>
-  <p class="lead" style="max-width:900px">O cotă greșită înseamnă o amendă. De aceea nicio valoare legală nu e scrisă în cod: fiecare vine dintr-un text oficial, cu citatul exact lângă ea.</p>
-  <div class="pipe">
-    <div class="step"><div class="no">1</div><h4>Textul oficial</h4><p>Portal Legislativ, ANAF, BNR, metodologiile ORDA. Aduse și versionate automat.</p></div>
-    <div class="step"><div class="no">2</div><h4>Citat literal</h4><p>Claude propune regula și citatul. Dacă citatul nu apare cuvânt cu cuvânt în sursă, regula e respinsă.</p></div>
-    <div class="step"><div class="no">3</div><h4>Regulă în calcul</h4><p>Doar regulile verificate intră în declarații. Ce lipsește apare ca „în pregătire”, nu ca o estimare.</p></div>
-    <div class="step"><div class="no">4</div><h4>Asistent pe fiecare pagină</h4><p>Explică platforma și răspunde juridic doar din surse verificate.</p></div>
-  </div>
-  <div class="proof">
-    <div class="qbox">Exemplu din aplicație · Codul fiscal, art. 224 alin. (5), lângă impozitul reținut artiștilor străini:
-      <q>Impozitul se calculează, se reține, se declară și se plătește, în lei, la bugetul de stat […]</q></div>
-    <div class="card" style="display:flex;gap:28px;align-items:center">
-      <div><div class="big" style="font-size:72px">35</div><span class="m" style="font-size:15px">reguli verificate</span></div>
-      <div><div class="big" style="font-size:72px">24</div><span class="m" style="font-size:15px">surse oficiale</span></div>
-      <div><div class="big" style="font-size:72px">9</div><span class="m" style="font-size:15px">jurisdicții</span></div>
-    </div>
-  </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Încredere</span><span class="n">12</span></div>
-</section>
-
-<!-- 12 · lansare + marketing -->
-<section class="s">
-  <span class="k">Lansare · Marketing</span>
-  <h2>Publici o dată. Îți știi publicul.</h2>
-  <div class="shot" style="left:88px;top:250px;width:690px"><img src="img/lansare.png"></div>
-  <div class="shot" style="left:822px;top:250px;width:690px"><img src="img/marketing.png"></div>
-  <div style="position:absolute;left:88px;top:730px;width:690px">
-    <b style="font-size:21px">Lansare</b>
-    <p class="m" style="font-size:17px;margin-top:4px">Verificări înainte de publicare, un pachet de listare pentru toate canalele, stadiul fiecărei platforme și cotele, mutate acolo unde se vinde.</p>
-  </div>
-  <div style="position:absolute;left:822px;top:730px;width:690px">
-    <b style="font-size:21px">Marketing</b>
-    <p class="m" style="font-size:17px;margin-top:4px">Cumpărătorii din exporturile tuturor platformelor, într-o listă cu consimțământ. Linkuri de tracking proprii, ROAS pe canal, segmente și newslettere.</p>
+  <span class="k">Lansare · Marketing · Parteneri</span>
+  <h2>Publici o dată. Raportezi fără să mai trimiți Excel-uri.</h2>
+  <div class="tri">
+    <div><div class="shot rel"><img src="img/lansare.png"></div><b>Lansare</b><p>Verificări înainte de publicare, un pachet de listare pentru toate canalele, cote mutate acolo unde se vinde.</p></div>
+    <div><div class="shot rel"><img src="img/marketing.png"></div><b>Marketing</b><p>Cumpărătorii din toate platformele, într-o listă cu consimțământ. Linkuri de tracking proprii, ROAS pe canal.</p></div>
+    <div><div class="shot rel"><img src="img/partajare.png"></div><b>Parteneri</b><p>Artistul, sala, sponsorul primesc lunea un email cu cifrele pe care au voie să le vadă, plus linkul live.</p></div>
   </div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Înainte și în timpul</span><span class="n">13</span></div>
 </section>
 
-<!-- 13 · internațional -->
+<!-- internațional -->
 <section class="s split">
   <div class="col txt">
-    <span class="k">Internațional</span>
-    <h2>Artist din Germania? Știi cât reții și până când.</h2>
-    <p class="lead" style="font-size:21px">Impozitul pentru artiștii nerezidenți depinde de forma lor (persoană sau firmă) și de certificatul de rezidență. HubStage îl calculează la cursul BNR din ziua plății și pregătește D100.</p>
-    <div class="notes" style="margin-top:28px">
+    <span class="k">Internațional · monede</span>
+    <h2>Artiști din afară, vânzări în euro. Același loc.</h2>
+    <p class="lead" style="font-size:19px">Fiecare vânzare își păstrează moneda; totalurile trec în lei la cursul BNR al zilei, cu cursul afișat lângă sumă. Pentru artiștii nerezidenți, impozitul se calculează la cursul din ziua plății.</p>
+    <div class="notes" style="margin-top:22px">
       <div class="note"><i>10%</i><div><b>persoană fizică cu certificat</b><span>stat UE sau cu convenție de evitare a dublei impuneri</span></div></div>
       <div class="note"><i>16%</i><div><b>firmă sau fără certificat</b><span>lipsa certificatului e semnalată înainte de plată</span></div></div>
     </div>
-    <p class="m" style="font-size:16px;margin-top:22px">Pachete de obligații pentru RO, UE, DE, GB, AT, HU, PL, MD și BG. Monedele străine trec la cursul oficial.</p>
+    <p class="m" style="font-size:15.5px;margin-top:18px">21 de monede · pachete de obligații pentru RO, UE, DE, GB, AT, HU, PL, MD și BG.</p>
   </div>
-  <div class="shot" style="left:640px;top:96px;width:880px"><img src="img/artisti-straini.png"></div>
+  <div class="shot" style="left:620px;top:110px;width:920px"><img src="img/artisti-straini.png"></div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">După</span><span class="n">14</span></div>
 </section>
 
-<!-- 14 · cum e construit -->
+<!-- impact -->
+<section class="s impact">
+  <span class="k">Impactul</span>
+  <div class="two">
+    <div><span class="who2">Tu</span><div class="you">artistul<br>scena<br>publicul</div></div>
+    <div class="bar"></div>
+    <div><span class="who2">HubStage</span>
+      <ul class="chk">
+        <li>banii, pe toate platformele</li><li>taxele și declarațiile, cu legea lângă cifră</li><li>decontul cu platformele</li><li>artiștii străini și avizele</li><li>rapoartele pentru parteneri și contabil</li>
+      </ul>
+    </div>
+  </div>
+  <h2 class="punch">Un organizator mic, <em>același back-office ca un festival mare.</em></h2>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Impact</span><span class="n">15</span></div>
+</section>
+
+<!-- tehnic -->
 <section class="s">
   <span class="k">Cum e construit</span>
-  <h2>Funcționează azi, pe date reale ca formă.</h2>
-  <p class="lead" style="max-width:900px">Aplicația din demo rulează pe server, cu 7 evenimente fictive, 2.500 de clienți fictivi și rapoarte în toate formatele pe care le trimit platformele.</p>
+  <h2>Funcționează azi, live, pe date demo realiste.</h2>
+  <p class="lead" style="max-width:980px">7 evenimente fictive, 2.500 de clienți fictivi și rapoarte în toate formatele pe care le trimit platformele. Interfață în română și engleză.</p>
   <div class="nums">
-    <div class="num"><div class="big">14<span class="m" style="font-size:54px">k</span></div><p>linii de TypeScript, fără framework de CSS sau de grafice</p></div>
-    <div class="num"><div class="big">94</div><p>teste automate: calcule, termene, citate, cote</p></div>
-    <div class="num"><div class="big">13</div><p>pagini pe eveniment, fiecare cu asistentul ei</p></div>
+    <div class="num"><div class="big">16<span class="m" style="font-size:54px">k</span></div><p>linii de TypeScript, fără framework de CSS sau de grafice</p></div>
+    <div class="num"><div class="big">95</div><p>teste automate: calcule, termene, citate, rapoarte programate</p></div>
+    <div class="num"><div class="big">21</div><p>de monede, cu cursurile oficiale BNR</p></div>
     <div class="num"><div class="big">0</div><p>integrări obligatorii: merge cu orice platformă de mâine</p></div>
   </div>
   <div class="stack">
@@ -458,35 +495,35 @@ h2 em{font-style:normal;color:var(--accent)}
     <div class="card"><b>Claude, doar unde ajută</b><span>Citește rapoartele care nu sunt tabele și propune citate legale. Excel și CSV se citesc direct, fără AI.</span></div>
     <div class="card"><b>Date publice oficiale</b><span>Portal Legislativ, registrul ANAF după CUI, cursurile BNR, paginile oficiale ale instituțiilor.</span></div>
   </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Tehnic</span><span class="n">15</span></div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Tehnic</span><span class="n">16</span></div>
 </section>
 
-<!-- 15 · demo -->
+<!-- demo -->
 <section class="s">
   <span class="k">Demo · 4 minute</span>
   <h2>Un organizator, un eveniment: Nopți Albe.</h2>
-  <p class="lead" style="max-width:900px">12.000 de locuri la Romexpo, vândute pe trei platforme. Așa arată o zi obișnuită, în cinci pași.</p>
+  <p class="lead" style="max-width:900px">12.000 de locuri la Romexpo, vândute pe trei platforme. O zi obișnuită, în cinci pași.</p>
   <div class="timeline">
-    <div class="tl"><span class="t">0:00 – 0:40</span><h4>Evenimente</h4><p>Portofoliul: încasat, bilete, termene, bani de recuperat.</p><div class="say">„Toate platformele, un singur ecran.”</div></div>
-    <div class="tl"><span class="t">0:40 – 1:30</span><h4>Tablou și Bani</h4><p>Prognoza sold-out și câți bani sunt de fapt în cont.</p><div class="say">„Vânzarea nu înseamnă bani în cont.”</div></div>
+    <div class="tl"><span class="t">0:00 – 0:40</span><h4>Evenimente</h4><p>Portofoliul și „De făcut azi”: ce cere atenție, pe toate evenimentele.</p><div class="say">„Toate platformele, un singur ecran.”</div></div>
+    <div class="tl"><span class="t">0:40 – 1:30</span><h4>Tablou și Bani</h4><p>Prognoza, prețul prea mic în lei și câți bani sunt de fapt în cont.</p><div class="say">„Vânzarea nu înseamnă bani în cont.”</div></div>
     <div class="tl"><span class="t">1:30 – 2:20</span><h4>Decont și broker</h4><p>1.186 lei găsiți la Entertix. Oferta „ieftină” care costă mai mult.</p><div class="say">„Comisionul mic poate fi cel scump.”</div></div>
-    <div class="tl"><span class="t">2:20 – 3:20</span><h4>Declarații și legea</h4><p>Termenele, sursa lângă cifră și PL-x 607/2026 recalculat.</p><div class="say">„Cât ai plăti dacă trece legea.”</div></div>
-    <div class="tl"><span class="t">3:20 – 4:00</span><h4>Asistentul</h4><p>O întrebare juridică, un răspuns cu citatul oficial.</p><div class="say">„Nu inventează, citează.”</div></div>
+    <div class="tl"><span class="t">2:20 – 3:20</span><h4>Declarații și legea</h4><p>Termenele, citatul lângă cifră și PL-x 607/2026 recalculat.</p><div class="say">„Cât ai plăti dacă trece legea.”</div></div>
+    <div class="tl"><span class="t">3:20 – 4:00</span><h4>Platforme</h4><p>Cine ține banii și cine reține prea mult. Final: impactul.</p><div class="say">„Același back-office ca un festival mare.”</div></div>
   </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Demo</span><span class="n">16</span></div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Demo</span><span class="n">17</span></div>
 </section>
 
-<!-- 16 · transparență -->
+<!-- transparență -->
 <section class="s">
   <span class="k">Transparență, cum cere regulamentul</span>
   <h2>Ce am folosit și ce a făcut AI-ul.</h2>
   <div class="tgrid">
     <div class="card"><h4>Biblioteci</h4><ul>
       <li><b>Next.js 16, React 19</b>, TypeScript (MIT)</li>
-      <li><b>zod</b> validare, <b>exceljs</b> rapoarte Excel</li>
+      <li><b>zod</b> validare, <b>exceljs</b> rapoarte și exporturi Excel</li>
       <li><b>pdf-lib</b>, fontkit, fonturile DejaVu pentru documente</li>
-      <li><b>nodemailer</b> (oprit în demo), <b>tsx</b></li>
-      <li><b>@anthropic-ai/sdk</b> pentru Claude; baza e <b>node:sqlite</b></li>
+      <li><b>nodemailer</b> (oprit în demo), <b>tsx</b>, <b>node:sqlite</b></li>
+      <li>Video: <b>Remotion</b>; muzică <b>Mixkit</b> (licență liberă)</li>
     </ul></div>
     <div class="card"><h4>Date</h4><ul>
       <li>Textele legilor de pe <b>Portal Legislativ</b></li>
@@ -497,25 +534,26 @@ h2 em{font-style:normal;color:var(--accent)}
     </ul></div>
     <div class="card"><h4>AI</h4><ul>
       <li><b>În produs:</b> Claude citește rapoartele care nu sunt tabele, propune citate legale și răspunde la întrebări, cu verificare literală</li>
-      <li><b>La dezvoltare:</b> codul a fost scris de echipă cu asistența extinsă a Claude Code</li>
-      <li>Research-ul de piață și de reglementare a fost făcut cu agenți Claude, cu sursele păstrate</li>
+      <li><b>La dezvoltare:</b> cod scris de echipă cu asistența extinsă a Claude Code; research cu agenți Claude, cu sursele păstrate</li>
+      <li><b>Video:</b> vocea generată cu ElevenLabs</li>
     </ul></div>
   </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Transparență</span><span class="n">17</span></div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Transparență</span><span class="n">18</span></div>
 </section>
 
-<!-- 17 · final -->
+<!-- final -->
 <section class="s end">
   <span class="k">HubStage</span>
   <h1>Vânzarea nu înseamnă<br><em>bani în cont.</em></h1>
-  <p class="lead" style="margin-top:34px;max-width:900px;font-size:26px">HubStage îi arată organizatorului diferența: cât are, cât datorează, cât câștigă. Pe toate platformele, cu sursa lângă fiecare cifră.</p>
+  <p class="lead" style="margin-top:34px;max-width:960px;font-size:26px">HubStage îi arată organizatorului diferența: cât are, cât datorează, cât câștigă. Pe toate platformele, în orice monedă, cu sursa lângă fiecare cifră.</p>
   <div class="row">
     <div>Demo live<b>hubstage.dinedroid.com</b></div>
-    <div>Cont demo<b>evenimente fictive, gata populate</b></div>
+    <div>Video<b>docs/prezentare/HubStage.mp4</b></div>
     <div>Track<b>Live &amp; Festivals</b></div>
   </div>
-  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">HACKSTAGE 2026</span><span class="n">18</span></div>
+  <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">HACKSTAGE 2026</span><span class="n">19</span></div>
 </section>
 
 </body>
+
 </html>
