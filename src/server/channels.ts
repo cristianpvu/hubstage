@@ -8,7 +8,6 @@ import { renderDoc } from "./filings/pdf.ts";
 import { organizationOf } from "./company.ts";
 import { dateRo, lei, money, num1 } from "../components/format.ts";
 import { t } from "../i18n.ts";
-import { demoMode } from "./demo-mode.ts";
 import { avgDelay, payoutLabel, redFlags, type Party, type PayoutMode, type Terms } from "./calc/broker.ts";
 
 // Canalele de vânzare ale unui eveniment, fără nicio dependență externă:
@@ -263,23 +262,6 @@ function saveOffer(offerId: number, i: OfferInput, simulated: 0 | 1) {
     i.rebate_pct ?? null, i.advance ?? null, i.advance ? i.advance_recoup ?? "din_vanzari" : null, i.exclusivity_pct ?? null, i.term_years ?? null,
     b(i.auto_renew), i.refund_liability ?? null, i.chargeback ?? null, b(i.data_export), b(i.segregated), offerId,
   );
-}
-
-/** Datele demo: răspunsuri variate ale platformelor la o cerere de ofertă (folosit doar de seed-ul demo). */
-export function simulateOffers(rfqId: number) {
-  if (!demoMode()) return;
-  const db = getDb();
-  const rows = db.prepare("SELECT id FROM offers WHERE rfq_id = ? AND status = 'asteptare'").all(rfqId) as { id: number }[];
-  // Profiluri variate: una corectă și rapidă, una cu plăți săptămânale, una ieftină în aparență dar plină de
-  // clauze de risc și cu avans, una cu taxa pe bilet suportată de organizator și rabat, una cu plata târzie.
-  const P: OfferInput[] = [
-    { commission: 5.5, buyer_fee: 3, fee_payer: "cumparator", payout_mode: "dupa_eveniment", payout_days: 7, rebate_pct: 0, exclusivity_pct: 0, term_years: 1, auto_renew: false, refund_liability: "platforma", chargeback: "platforma", data_export: true, segregated: true, notes: "" },
-    { commission: 6.5, buyer_fee: 4.5, fee_payer: "cumparator", payout_mode: "saptamanal", payout_days: 3, rebate_pct: 0, exclusivity_pct: 50, term_years: 2, auto_renew: false, refund_liability: "impartit", chargeback: "platforma", data_export: true, segregated: true, notes: "" },
-    { commission: 3.9, buyer_fee: 6, fee_payer: "cumparator", payout_mode: "dupa_eveniment", payout_days: 45, advance: 50000, advance_recoup: "din_vanzari", exclusivity_pct: 100, term_years: 5, auto_renew: true, refund_liability: "organizator", chargeback: "organizator", data_export: false, segregated: false, notes: "" },
-    { commission: 7, buyer_fee: 2.5, fee_payer: "organizator", payout_mode: "lunar", payout_days: 10, rebate_pct: 1.5, exclusivity_pct: 0, term_years: 3, auto_renew: false, refund_liability: "platforma", chargeback: "impartit", data_export: true, segregated: true, notes: "" },
-    { commission: 6, buyer_fee: 5, fee_payer: "cumparator", payout_mode: "dupa_eveniment", payout_days: 30, rebate_pct: 2, exclusivity_pct: 80, term_years: 3, auto_renew: false, refund_liability: "platforma", chargeback: "platforma", data_export: true, segregated: false, notes: "" },
-  ];
-  rows.forEach(({ id }, i) => saveOffer(id, P[(rfqId - 1 + i) % P.length], 0));
 }
 
 /**

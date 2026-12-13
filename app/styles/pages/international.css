@@ -33,3 +33,4 @@
 .pg-international .add .ck input{accent-color:var(--accent)}
 .pg-international .add .acts{grid-column:4/-1}
 @media (max-width:1000px){.pg-international .add{grid-template-columns:1fr 1fr}.pg-international .add .ck,.pg-international .add .acts{grid-column:1/-1}}
+.pg-intl .arts .miss,.arts .miss{display:block;margin-top:6px;max-width:360px;color:var(--amb);font-size:12px;line-height:1.45;white-space:normal}

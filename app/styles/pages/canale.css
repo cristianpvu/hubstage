@@ -95,3 +95,6 @@
 .pg-canale .rec-form summary{cursor:pointer;color:var(--d);font-size:12px}
 .pg-canale .terms-grid{grid-template-columns:repeat(3,minmax(150px,1fr));margin-top:10px;min-width:520px}
 .pg-canale .terms-grid .wide{grid-column:1/-1}
+.pg-canale .pn{font-weight:600;padding-left:10px;box-shadow:inset 3px 0 0 var(--c)}
+.pg-canale .ch .nm small{padding-left:10px}
+.pg-canale .pick .pn{font-weight:500;margin-left:2px}

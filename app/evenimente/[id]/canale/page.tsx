@@ -99,7 +99,7 @@ export default async function Canale({ params, searchParams }: { params: Promise
               return (
                 <details key={c.id} className="ch">
                   <summary>
-                    <span className="nm"><i className="dot" style={{ background: c.color ?? "var(--accent)" }} /><b>{c.name}</b><small>{kind}</small></span>
+                    <span className="nm"><b className="pn" style={{ ["--c" as string]: c.color ?? "var(--accent)" }}>{c.name}</b><small>{kind}</small></span>
                     <span className="n">{s ? lei(s.tickets) : "—"}</span>
                     <span className="n">{s ? lei(s.gross) : "—"}</span>
                     <span className="sh"><i style={{ width: `${share}%`, background: c.color ?? "var(--accent)" }} /><em>{share}%</em></span>
@@ -207,7 +207,7 @@ export default async function Canale({ params, searchParams }: { params: Promise
             <div className="fld"><span>{t("Către", "To")}</span>
               <div className="picks">
                 {catalog(user.id).filter((c) => c.kind === "platforma").map((c) => (
-                  <label key={c.id} className="pick"><input type="checkbox" name="platforms" value={c.id} defaultChecked={!channels.some((x) => x.id === c.id)} /><i className="dot" style={{ background: c.color ?? "var(--accent)" }} />{c.name}</label>
+                  <label key={c.id} className="pick"><input type="checkbox" name="platforms" value={c.id} defaultChecked={!channels.some((x) => x.id === c.id)} /><span className="pn" style={{ ["--c" as string]: c.color ?? "var(--accent)" }}>{c.name}</span></label>
                 ))}
               </div>
             </div>

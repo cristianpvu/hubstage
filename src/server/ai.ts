@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { runOnBridge, aiPausedUntilTs } from "./ai-bridge.ts";
+import { locale, t as tr } from "../i18n.ts";
 
 // Stratul AI al aplicației. Restul codului cere doar două lucruri, indiferent cine răspunde:
 //   citedAnswer()  răspuns cu citate exacte din documentele date (asistentul juridic)
@@ -47,7 +48,7 @@ export function aiAvailable(): boolean {
 export function providerLabel(): string {
   const paused = aiPausedUntil();
   const base = { api: "Claude API", bridge: "Claude Code (punte)", off: "AI oprit" }[provider()];
-  return paused ? `${base} · limita abonamentului atinsă, se reia după ${new Date(paused).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}` : base;
+  return paused ? `${base} · ${tr("limita abonamentului atinsă, se reia după", "plan limit reached, resumes after")} ${new Date(paused).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}` : base;
 }
 
 // ───────────── API ─────────────
@@ -165,7 +166,7 @@ export async function citedAnswer(system: string, documents: Doc[], question: st
       };
     }
     case "off":
-      throw new Error("AI oprit (AI_PROVIDER=off sau fără cheie)");
+      throw new Error(tr("AI oprit (AI_PROVIDER=off sau fără cheie)", "AI is off (AI_PROVIDER=off or no key)"));
   }
 }
 
@@ -181,7 +182,7 @@ export async function structured<T extends z.ZodType>(
       return parsed.success ? parsed.data : null;
     }
     case "off":
-      throw new Error("AI oprit (AI_PROVIDER=off sau fără cheie)");
+      throw new Error(tr("AI oprit (AI_PROVIDER=off sau fără cheie)", "AI is off (AI_PROVIDER=off or no key)"));
   }
 }
 

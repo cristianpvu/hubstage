@@ -151,7 +151,7 @@ export default async function International({ params, searchParams }: { params: 
                 <tbody>
                   {ws.map((w) => (
                     <tr key={w.eng.id}>
-                      <td className="l"><b className="nm">{w.eng.name}</b><span className="sub2">{w.eng.kind === "firma" ? t("firmă", "company") : t("persoană fizică", "individual")} · {w.eng.paid_on ? t(`plătit ${dateRo(w.eng.paid_on)}`, `paid ${dateRo(w.eng.paid_on)}`) : t("neplătit încă", "not paid yet")}</span></td>
+                      <td className="l"><b className="nm">{w.eng.name}</b><span className="sub2">{w.eng.kind === "firma" ? t("firmă", "company") : t("persoană fizică", "individual")} · {w.eng.paid_on ? t(`plătit ${dateRo(w.eng.paid_on)}`, `paid ${dateRo(w.eng.paid_on)}`) : t("neplătit încă", "not paid yet")}</span>{w.applies && w.missing.length ? <span className="miss">{t("Lipsește", "Missing")}: {w.missing.join("; ")}</span> : null}</td>
                       <td className="l">{countryName(w.eng.country)}</td>
                       <td>{money(w.eng.fee, w.eng.currency, true)}</td>
                       <td className="l">
@@ -164,7 +164,6 @@ export default async function International({ params, searchParams }: { params: 
                         {!w.applies ? <span className="sub2">{w.reason}</span>
                           : w.ok ? <><b>{money(w.tax ?? 0, w.currency, true)}</b><span className="sub2">{t(`${w.rate}% din ${money(w.base ?? 0, w.currency, true)}`, `${w.rate}% of ${money(w.base ?? 0, w.currency, true)}`)}</span></>
                           : <span className="tag">{t("în pregătire", "being prepared")}</span>}
-                        {w.applies && w.missing.length ? <span className="sub2 warn">{t("lipsește", "missing")}: {w.missing.join("; ")}</span> : null}
                       </td>
                       <td className="l">{w.due ? dateRo(w.due) : "—"}</td>
                       <td><form action={removeArtistAction.bind(null, id, w.eng.id)}><button className="x" aria-label={t(`Șterge ${w.eng.name}`, `Remove ${w.eng.name}`)}>×</button></form></td>

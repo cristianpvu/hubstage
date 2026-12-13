@@ -56,7 +56,7 @@ export function seedMarketingDemo(db: DatabaseSync) {
     for (let i = 0; i < 2500; i++) {
       const f = pick(FIRST), l = pick(LAST);
       const consent = r() < 0.6 ? 1 : 0;
-      const id = Number(insC.run(`${ascii(f)}.${ascii(l)}${i}@example.com`, f, l, pick(CITIES), consent, consent ? "export platformă (demo)" : null).lastInsertRowid);
+      const id = Number(insC.run(`${ascii(f)}.${ascii(l)}${i}@example.com`, f, l, pick(CITIES), consent, consent ? "export platformă" : null).lastInsertRowid);
       // 1–3 evenimente; o parte cumpără același eveniment pe două platforme.
       const x = r();
       for (const e of shuffle(events).slice(0, x < 0.65 ? 1 : x < 0.88 ? 2 : 3)) {

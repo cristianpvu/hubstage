@@ -1,5 +1,6 @@
 import { getDb, json } from "./db.ts";
 import { kvGet, kvSet } from "./kv.ts";
+import { locale, t as tr } from "../i18n.ts";
 
 // Coada pentru puntea AI. Serverul pune un job și așteaptă; worker-ul de pe laptop îl revendică, îl rezolvă cu
 // Claude Code și scrie rezultatul. Totul trece prin SQLite, deci merge și când cererea și worker-ul ajung în procese
@@ -17,7 +18,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function runOnBridge(kind: string, request: BridgeRequest): Promise<BridgeOutcome> {
   const paused = aiPausedUntilTs();
-  if (paused) throw new Error(`punte: limita abonamentului AI e atinsă; cererile se reiau după ${new Date(paused).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })}`);
+  if (paused) throw new Error(`${tr("punte: limita abonamentului AI e atinsă; cererile se reiau după", "bridge: AI plan limit reached; requests resume after")} ${new Date(paused).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}`);
   const db = getDb();
   const id = Number(db.prepare("INSERT INTO ai_jobs (kind, request) VALUES (?, ?)").run(kind, JSON.stringify(request)).lastInsertRowid);
   const deadline = Date.now() + timeoutMs();
@@ -37,7 +38,7 @@ export async function runOnBridge(kind: string, request: BridgeRequest): Promise
   const st = db.prepare("SELECT status FROM ai_jobs WHERE id = ?").get(id) as { status: string };
   db.prepare("UPDATE ai_jobs SET status = 'expirat', finished_at = datetime('now') WHERE id = ? AND status IN ('queued','running')").run(id);
   throw new Error(st.status === "queued"
-    ? "punte: niciun worker nu a preluat cererea (pornește npm run ai:bridge pe laptop)"
+    ? tr("punte: niciun worker nu a preluat cererea (pornește npm run ai:bridge pe laptop)", "bridge: no worker picked up the request (run npm run ai:bridge on the laptop)")
     : "punte: worker-ul nu a terminat la timp");
 }
 

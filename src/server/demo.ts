@@ -52,7 +52,7 @@ const EVENTS: DemoEvent[] = [
     ],
     from: "2026-11-13", to: "2026-12-12", peak: "2026-12-01", momente: [{ data: "2026-11-30", eticheta: "Reclamă Meta, 2 zile" }], pendingPlatforms: ["roticket"], reviewLast: "roticket",
     buget: {
-      deal: { tip: "procent", garantie: 0, procent: 55, avans: 20000, artist: "Ansamblu invitat (demo)" },
+      deal: { tip: "procent", garantie: 0, procent: 55, avans: 20000, artist: "Ansamblu invitat" },
       costuri: [
         { id: "b1", categorie: "Sală", nume: "Chirie Sala Palatului", suma: 38000, platit: true },
         { id: "b2", categorie: "Producție (sunet, lumini, scenă)", nume: "Sunet și lumini", suma: 9000, platit: false },
@@ -77,13 +77,13 @@ const EVENTS: DemoEvent[] = [
     from: "2026-10-20", to: "2026-12-12", peak: "2026-11-28",
     momente: [{ data: "2026-11-27", eticheta: "Black Friday −15%" }, { data: "2026-12-05", eticheta: "Newsletter Moș Nicolae" }],
     buget: {
-      deal: { tip: "procent", garantie: 0, procent: 60, avans: 30000, artist: "Cor și orchestră (demo)" },
+      deal: { tip: "procent", garantie: 0, procent: 60, avans: 30000, artist: "Cor și orchestră" },
       costuri: [
         { id: "g1", categorie: "Sală", nume: "Chirie Ateneu", suma: 42000, platit: true },
         { id: "g2", categorie: "Personal și securitate", nume: "Plasatori și pază", suma: 6500, platit: false },
         { id: "g3", categorie: "Marketing", nume: "Campanie Black Friday", suma: 7000, platit: true },
       ],
-      venituri: [{ id: "gv1", nume: "Sponsor de Crăciun (demo)", suma: 25000, incasat: true }],
+      venituri: [{ id: "gv1", nume: "Sponsor de Crăciun", suma: 25000, incasat: true }],
     },
     tinta: { bilete: 800 }
   },
@@ -104,14 +104,14 @@ const EVENTS: DemoEvent[] = [
     ],
     from: "2026-11-20", to: "2026-12-12", peak: "2026-11-27",
     buget: {
-      deal: { tip: "fix", garantie: 420000, procent: 0, avans: 150000, artist: "Line-up 18 trupe (demo)" },
+      deal: { tip: "fix", garantie: 420000, procent: 0, avans: 150000, artist: "Line-up 18 trupe" },
       costuri: [
         { id: "j1", categorie: "Sală", nume: "Teren și autorizări", suma: 60000, platit: true },
         { id: "j2", categorie: "Producție (sunet, lumini, scenă)", nume: "2 scene, sunet, lumini", suma: 310000, platit: false },
         { id: "j3", categorie: "Personal și securitate", nume: "Pază, prim-ajutor, voluntari", suma: 95000, platit: false },
         { id: "j4", categorie: "Asigurare", nume: "Anulare din cauza vremii", suma: 22000, platit: true },
       ],
-      venituri: [{ id: "w1", nume: "Grant cultural (demo)", suma: 120000, incasat: false }, { id: "w2", nume: "Sponsori (demo)", suma: 90000, incasat: true }],
+      venituri: [{ id: "w1", nume: "Grant cultural", suma: 120000, incasat: false }, { id: "w2", nume: "Sponsori", suma: 90000, incasat: true }],
     },
     installments: 140, momente: [{ data: "2026-11-26", eticheta: "Anunț line-up" }], tinta: { bilete: 10000, lei: 2200000 },
   },
@@ -130,7 +130,7 @@ const EVENTS: DemoEvent[] = [
     ],
     from: "2026-11-25", to: "2026-12-12",
     buget: {
-      deal: { tip: "versus", garantie: 12000, procent: 60, avans: 5000, artist: "Trupa din turneu (demo)" },
+      deal: { tip: "versus", garantie: 12000, procent: 60, avans: 5000, artist: "Trupa din turneu" },
       costuri: [
         { id: "o1", categorie: "Sală", nume: "Chirie TNB, Sala Mare", suma: 9000, platit: true },
         { id: "o2", categorie: "Producție (sunet, lumini, scenă)", nume: "Backline și sunet", suma: 4500, platit: false },
@@ -155,7 +155,7 @@ const EVENTS: DemoEvent[] = [
     ],
     from: "2026-11-01", to: "2026-12-12", peak: "2026-11-15",
     buget: {
-      deal: { tip: "versus", garantie: 90000, procent: 55, avans: 45000, artist: "Artist principal (demo)" },
+      deal: { tip: "versus", garantie: 90000, procent: 55, avans: 45000, artist: "Artist principal" },
       costuri: [
         { id: "d1", categorie: "Sală", nume: "Chirie pavilion", suma: 85000, platit: true },
         { id: "d2", categorie: "Producție (sunet, lumini, scenă)", nume: "Sunet, lumini, LED", suma: 120000, platit: false },
@@ -163,7 +163,7 @@ const EVENTS: DemoEvent[] = [
         { id: "d4", categorie: "Asigurare", nume: "Răspundere civilă eveniment", suma: 6500, platit: true },
         { id: "d5", categorie: "Transport și cazare artiști", nume: "Zboruri și hotel", suma: 14000, platit: false },
       ],
-      venituri: [{ id: "v1", nume: "Sponsor principal (demo)", suma: 40000, incasat: true }, { id: "v2", nume: "Bar și garderobă (estimat)", suma: 35000, incasat: false }],
+      venituri: [{ id: "v1", nume: "Sponsor principal", suma: 40000, incasat: true }, { id: "v2", nume: "Bar și garderobă (estimat)", suma: 35000, incasat: false }],
     },
     installments: 90, tinta: { bilete: 11000 }, momente: [{ data: "2026-11-14", eticheta: "Anunț headliner" }, { data: "2026-12-01", eticheta: "Early bird aproape gata" }],
   },
@@ -182,13 +182,13 @@ const EVENTS: DemoEvent[] = [
     ],
     from: "2026-08-20", to: "2026-10-12",
     buget: {
-      deal: { tip: "fix", garantie: 70000, procent: 0, avans: 70000, artist: "Orchestră invitată (demo)" },
+      deal: { tip: "fix", garantie: 70000, procent: 0, avans: 70000, artist: "Orchestră invitată" },
       costuri: [
         { id: "s1", categorie: "Sală", nume: "Chirie Operă", suma: 42000, platit: true },
         { id: "s2", categorie: "Producție (sunet, lumini, scenă)", nume: "Amplificare orchestră", suma: 21000, platit: true },
         { id: "s3", categorie: "Marketing", nume: "Afișaj și radio", suma: 15000, platit: true },
       ],
-      venituri: [{ id: "sv1", nume: "Grant municipal (demo)", suma: 30000, incasat: true }],
+      venituri: [{ id: "sv1", nume: "Grant municipal", suma: 30000, incasat: true }],
     }
   },
   {
@@ -199,7 +199,7 @@ const EVENTS: DemoEvent[] = [
     sales: [{ platform: "iabilet", tickets: 2340, retained: 5.5, kind: "link" }],
     from: "2026-09-15", to: "2026-10-28", pendingPlatforms: ["iabilet"],
     buget: {
-      deal: { tip: "fix", garantie: 65000, procent: 0, avans: 40000, artist: "9 trupe (demo)" },
+      deal: { tip: "fix", garantie: 65000, procent: 0, avans: 40000, artist: "9 trupe" },
       costuri: [
         { id: "t1", categorie: "Sală", nume: "Grădina Botanică, 2 zile", suma: 14000, platit: true },
         { id: "t2", categorie: "Producție (sunet, lumini, scenă)", nume: "Scenă și sunet", suma: 52000, platit: true },
@@ -320,6 +320,9 @@ export function seedDemo(db: DatabaseSync) {
     if ((hasReports.get(e.id) as { n: number }).n === 0) seedSales(db, e);
     if (e.installments && (db.prepare("SELECT COUNT(*) n FROM installment_plans WHERE event_id = ?").get(e.id) as { n: number }).n === 0) seedInstallments(db, e);
   }
+  // Bazele mai vechi aveau sufixul „(demo)” în numele artiștilor și sursa consimțământului: îl scoatem.
+  db.prepare("UPDATE artist_engagements SET name = replace(name, ' (demo)', '') WHERE name LIKE '% (demo)'").run();
+  db.prepare("UPDATE contacts SET consent_source = 'export platformă' WHERE consent_source = 'export platformă (demo)'").run();
   seedArtists(db);
   seedOffers(db);
   seedMarketingDemo(db);
@@ -415,11 +418,11 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
 function seedArtists(db: DatabaseSync) {
   const ins = db.prepare("INSERT INTO artist_engagements (event_id, name, country, kind, fee, currency, residence_cert, paid_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
   const rows: [string, string, string, string, number, string, number, string | null][] = [
-    ["nopti-albe", "DJ invitat, headliner (demo)", "DE", "persoana_fizica", 9000, "EUR", 1, null],
-    ["nopti-albe", "Duo live (demo)", "NL", "firma", 6500, "EUR", 0, null],
-    ["jazz-in-the-park", "Cvartet de jazz (demo)", "FR", "firma", 12000, "EUR", 1, "2026-12-05"],
-    ["jazz-in-the-park", "Solistă invitată (demo)", "GB", "persoana_fizica", 4500, "EUR", 0, null],
-    ["best-of-vienna", "Ansamblu invitat (demo)", "AT", "firma", 32000, "EUR", 1, "2026-12-10"],
+    ["nopti-albe", "DJ invitat, headliner", "DE", "persoana_fizica", 9000, "EUR", 1, null],
+    ["nopti-albe", "Duo live", "NL", "firma", 6500, "EUR", 0, null],
+    ["jazz-in-the-park", "Cvartet de jazz", "FR", "firma", 12000, "EUR", 1, "2026-12-05"],
+    ["jazz-in-the-park", "Solistă invitată", "GB", "persoana_fizica", 4500, "EUR", 0, null],
+    ["best-of-vienna", "Ansamblu invitat", "AT", "firma", 32000, "EUR", 1, "2026-12-10"],
   ];
   for (const r of rows) {
     if (!db.prepare("SELECT 1 FROM events WHERE id = ?").get(r[0])) continue;
@@ -433,14 +436,16 @@ function seedArtists(db: DatabaseSync) {
 // ieftină în aparență, dar cu clauze riscante și avans.
 function seedOffers(db: DatabaseSync) {
   const id = "om-la-luna";
+  // Bazele mai vechi aveau o etichetă de test în notele ofertelor demo: o scoatem.
+  db.prepare("UPDATE offers SET notes = substr(notes, length('ofertă simulată pentru demo · ') + 1) WHERE notes LIKE 'ofertă simulată pentru demo · %'").run();
   const e = db.prepare("SELECT name, venue, city, capacity, starts_at, meta FROM events WHERE id = ?").get(id) as { name: string; venue: string; city: string; capacity: number; starts_at: string; meta: string } | undefined;
   if (!e || (db.prepare("SELECT COUNT(*) n FROM rfqs WHERE event_id = ?").get(id) as { n: number }).n > 0) return;
   const brief = { eveniment: e.name, data: e.starts_at.slice(0, 10), loc: [e.venue, e.city].filter(Boolean).join(", "), capacitate: e.capacity, categorii: JSON.parse(e.meta).categories ?? [], nota: "control acces inclus, plata cât mai repede după eveniment" };
   const rfq = Number(db.prepare("INSERT INTO rfqs (event_id, brief, created_by, created_at) VALUES (?, ?, 'demo', '2026-12-08 10:15:00')").run(id, JSON.stringify(brief)).lastInsertRowid);
   const ins = db.prepare(`INSERT INTO offers (rfq_id, platform_id, status, commission, buyer_fee, payout_days, notes, simulated, payout_mode, fee_payer, rebate_pct, advance, advance_recoup,
     exclusivity_pct, term_years, auto_renew, refund_liability, chargeback, data_export, segregated) VALUES (?, ?, 'primita', ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  ins.run(rfq, "iabilet", 5.5, 3, 7, "ofertă simulată pentru demo · control acces inclus", "dupa_eveniment", "cumparator", 0, null, null, 0, 1, 0, "platforma", "platforma", 1, 1);
-  ins.run(rfq, "eventim", 6.5, 4.5, 3, "ofertă simulată pentru demo · campanie pe newsletterul platformei", "saptamanal", "cumparator", 0, null, null, 50, 2, 0, "impartit", "platforma", 1, 1);
-  ins.run(rfq, "roticket", 3.9, 6, 45, "ofertă simulată pentru demo · avans la semnare", "dupa_eveniment", "cumparator", 0, 50000, "din_vanzari", 100, 5, 1, "organizator", "organizator", 0, 0);
+  ins.run(rfq, "iabilet", 5.5, 3, 7, "control acces inclus", "dupa_eveniment", "cumparator", 0, null, null, 0, 1, 0, "platforma", "platforma", 1, 1);
+  ins.run(rfq, "eventim", 6.5, 4.5, 3, "campanie pe newsletterul platformei", "saptamanal", "cumparator", 0, null, null, 50, 2, 0, "impartit", "platforma", 1, 1);
+  ins.run(rfq, "roticket", 3.9, 6, 45, "avans la semnare", "dupa_eveniment", "cumparator", 0, 50000, "din_vanzari", 100, 5, 1, "organizator", "organizator", 0, 0);
   db.prepare("INSERT INTO offers (rfq_id, platform_id, status) VALUES (?, 'entertix', 'asteptare')").run(rfq);
 }
