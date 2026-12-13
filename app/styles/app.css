@@ -288,3 +288,17 @@ details.up summary{cursor:pointer;color:var(--m);font-size:12.5px;list-style:non
 details.up summary::before{content:"+ "}
 label.file{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--l);border-radius:8px;padding:5px 10px;font-size:12.5px;color:var(--m);cursor:pointer}
 label.file input{display:none}
+/* Telefon: grilele pe o coloană, copiii grilelor se pot îngusta, tabelele fără container de scroll derulează singure. */
+@media (max-width:720px){
+  .g2,.g3,.g3b,.kpis,.grid2{grid-template-columns:1fr!important}
+  .g2>*,.g3>*,.g3b>*,.kpis>*,.wrap>*{min-width:0}
+  .panel{min-width:0;max-width:100%}
+  table.dt{display:block;max-width:100%;overflow-x:auto}
+  .scroll{max-width:100%}
+  .ph{flex-direction:column;align-items:flex-start;gap:10px}
+  .ph>div[style]{text-align:left!important}
+  .ph .big{font-size:40px!important}
+  .ph2{flex-wrap:wrap;gap:6px}
+  .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .seg>*{white-space:nowrap;flex:0 0 auto}
+}
