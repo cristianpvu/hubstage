@@ -177,8 +177,13 @@ header a.ev:hover{background:rgba(255,255,255,.04)}header a.ev::after{content:""
 
 /* ── Adăugate pentru aplicație: proveniența juridică ── */
 .gap{color:var(--bad);font-size:12.5px}
-.prov{color:var(--m);font-size:12px;line-height:1.5}
-.prov q{color:var(--t);font-style:italic}
+.prov{color:var(--m);font-size:12px;line-height:1.5;white-space:normal}
+.dt .prov,.dt .gap,.dt .src{max-width:760px;white-space:normal}
+.dt.ob td.l:first-child{white-space:normal;min-width:380px}
+.dt.ob td.l:not(:first-child){vertical-align:top;padding-top:14px}
+.prov q{color:var(--t);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.85}
+.prov:hover q{-webkit-line-clamp:unset}
+.prov .pv-src{display:block}
 .prov a{border-bottom:1px solid var(--accent)}
 .quote{background:var(--s2);border-left:3px solid var(--accent);border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.5}
 .quote.bad{border-left-color:var(--bad)}
@@ -276,7 +281,8 @@ header>:not(nav){flex-shrink:0}
 header nav a.grp{margin-left:8px;position:relative}header nav a.grp::before{content:"";position:absolute;left:-13px;top:4px;bottom:8px;width:1px;background:var(--l)}
 /* Capul tabelului rămâne fix doar într-un container care derulează; altfel se suprapunea peste rânduri la scroll. */
 .dt th{position:static}
-.scroll .dt th{position:sticky;top:0;z-index:1}
+.scroll .dt th{position:sticky;top:0;z-index:1;background:var(--s1)}
+.scroll:has(.dt.ob){max-height:none}
 /* Încărcare discretă: un link care se deschide, câmp de fișier stilizat ca buton */
 details.up summary{cursor:pointer;color:var(--m);font-size:12.5px;list-style:none}
 details.up summary::before{content:"+ "}

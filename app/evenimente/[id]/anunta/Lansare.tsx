@@ -26,17 +26,24 @@ export function Lansare({ event, userId, now }: { event: EventRow; userId: numbe
     <section id="lansare" className="lans">
       <div className="panel lans-card">
         <div>
-          <span className="sub">Lansare</span>
-          <b className="big-l">{live}<small> / {views.length} canale live</small></b>
+          <span className="sub">{live === views.length && views.length ? "Live peste tot" : "Canale live"}</span>
+          <b className="big-l">{live}<small> din {views.length}</small></b>
+        </div>
+        <div className="lans-ch">
+          {views.map((v) => (
+            <div key={v.channel.id} className={`lc ${TONE[v.pub.status] ?? ""}`}>
+              <span><i />{v.channel.name}</span>
+              <b>{v.pub.status === "live" ? `${lei(v.sold)} bilete` : statusLabel(v.pub.status)}</b>
+            </div>
+          ))}
         </div>
         <div className="lans-steps">
-          <span className={`tag ${blocking.length ? "bad" : "ok"}`}>{blocking.length ? `${blocking.length} de rezolvat înainte de publicare` : "gata de publicare"}</span>
+          {blocking.length ? <span className="tag bad">{blocking.length} de rezolvat înainte de publicare</span> : live < views.length ? <span className="tag ok">gata de publicare</span> : null}
           {warn.length ? <span className="tag warn">{warn.length} recomandări</span> : null}
-          {views.filter((v) => v.pub.status !== "live").map((v) => <span key={v.channel.id} className="chip">{v.channel.name}: {statusLabel(v.pub.status)}</span>)}
+          {views.some((v) => v.pub.status === "ceruta") ? (
+            <form action={simulateRepliesAction.bind(null, id)}><button className="btn sm">Simulează răspunsurile platformelor</button></form>
+          ) : null}
         </div>
-        {views.some((v) => v.pub.status === "ceruta") ? (
-          <form action={simulateRepliesAction.bind(null, id)}><button className="btn sm">Simulează răspunsurile platformelor</button></form>
-        ) : null}
       </div>
 
       <div className="lans-g">
@@ -88,7 +95,7 @@ export function Lansare({ event, userId, now }: { event: EventRow; userId: numbe
                 <tr key={v.channel.id}>
                   <td className="l"><i className="dot" style={{ background: v.channel.color ?? "var(--accent)" }} />{v.channel.name}{v.pub.at ? <span className="sub2">{dayMonth(v.pub.at)}</span> : null}</td>
                   <td className="l"><span className={`tag ${TONE[v.pub.status]}`}>{statusLabel(v.pub.status)}</span>{v.pub.motiv ? <span className="sub2">{v.pub.motiv}</span> : null}</td>
-                  <td className="l">{v.missing.length ? <span className="sub2" style={{ color: "var(--amb)" }}>{v.missing.join(", ")}</span> : <span className="sub2">nimic</span>}</td>
+                  <td className="l">{v.missing.length ? <span className="sub2" style={{ color: "var(--amb)" }}>{v.missing.join(", ")}</span> : <span className="sub2">complet</span>}</td>
                   <td className="l">{v.pub.url ? <a href={v.pub.url} target="_blank" rel="noreferrer" className="sub2">{v.pub.url.replace(/^https?:\/\//, "").slice(0, 38)}</a> : "—"}{v.link ? <span className="sub2">hubstage /l/{v.link.code}</span> : null}</td>
                   <td>{v.link ? lei(v.link.clicks) : "—"}</td>
                   <td className="l">
@@ -121,7 +128,7 @@ export function Lansare({ event, userId, now }: { event: EventRow; userId: numbe
                     <td><input className="in q" name={`cota:${r.id}`} defaultValue={r.cota ?? ""} placeholder="fără" inputMode="numeric" aria-label={`Cota ${r.name}`} /></td>
                     <td>{lei(r.sold)}</td>
                     <td>{r.pct == null ? "—" : <><span className="mini"><i style={{ width: `${r.pct}%` }} /></span>{r.pct}%</>}</td>
-                    <td>{Math.round(r.rate14 * 10) / 10}</td>
+                    <td>{(Math.round(r.rate14 * 10) / 10).toLocaleString("ro-RO")}</td>
                     <td>+{lei(r.expected)}</td>
                     <td className="l">{r.soldOutIn == null ? <span className="sub2">—</span> : r.soldOutIn === 0 ? <span className="tag bad">epuizată</span> : r.soldOutIn <= daysLeft ? <span className="tag warn">în ~{r.soldOutIn} zile</span> : <span className="sub2">nu înainte de eveniment</span>}</td>
                   </tr>
@@ -139,6 +146,8 @@ export function Lansare({ event, userId, now }: { event: EventRow; userId: numbe
                 </div>
               ))}
             </div>
+          ) : alloc.rows.length && alloc.rows.every((r) => r.soldOutIn != null && r.soldOutIn <= daysLeft) ? (
+            <p className="sub" style={{ marginTop: 8 }}>Toate canalele rămân fără cotă înainte de eveniment: la ritmul de acum sala se vinde cu ~{Math.max(0, daysLeft - Math.max(...alloc.rows.map((r) => r.soldOutIn ?? 0)))} zile înainte. E momentul pentru următorul val de preț, nu pentru mutat bilete.</p>
           ) : views.some((v) => v.pub.cota != null) ? <p className="sub" style={{ marginTop: 8 }}>Cotele arată echilibrate față de ritmul fiecărui canal.</p> : null}
         </div>
       ) : null}

@@ -4,6 +4,7 @@ import { computeDeclarations } from "./declaratii.ts";
 import { pace } from "./insights.ts";
 import { metaOf } from "./sales.ts";
 import { saveMeta } from "../channels.ts";
+import { lei } from "../../components/format.ts";
 
 // Bugetul evenimentului: venituri și costuri, acum (din ce s-a vândut), la eveniment (după prognoză) și la sală plină.
 // Ce știm din date intră singur: încasările, comisioanele platformelor, taxele și drepturile din Declarații, bugetul de
@@ -77,7 +78,7 @@ export function budgetReport(e: EventRow, now: string): BudgetReport {
     budget: b, columns, perTicketNet, breakEven, sold: rep.totals.tickets, capacity, daysToBreakEven, taxShare, commissionShare, adSpend, taxGaps: rep.gaps,
     settlement: {
       nbor, artist, avans: b.deal.avans, rest: artist - b.deal.avans,
-      basis: b.deal.tip === "fix" ? "onorariu fix" : b.deal.tip === "procent" ? `${b.deal.procent}% din încasările nete` : `cel mai mare dintre ${Math.round(b.deal.garantie)} lei și ${b.deal.procent}% din încasările nete`,
+      basis: b.deal.tip === "fix" ? "onorariu fix" : b.deal.tip === "procent" ? `${b.deal.procent}% din încasările nete` : `cel mai mare dintre ${lei(Math.round(b.deal.garantie))} lei și ${b.deal.procent}% din încasările nete`,
     },
   };
 }

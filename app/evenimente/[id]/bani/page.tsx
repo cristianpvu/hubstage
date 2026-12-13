@@ -59,9 +59,9 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
             <p>Câți bani ai acum din {event.name}, unde sunt restul și când vin. Vânzarea nu înseamnă bani în cont.</p>
           </div>
           <div style={{ textAlign: "right" }}>
-            <span className="sub">Poți cheltui acum</span>
-            <div className="big" style={{ fontSize: 56, color: c.free >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(c.free))} lei</div>
-            <span className="sub">{c.taxGaps ? "cel mult · " : ""}din {lei(Math.round(c.inBank))} în cont, după ce pui deoparte {lei(Math.round(c.setAside))}</span>
+            <span className="sub">În cont acum</span>
+            <div className="big" style={{ fontSize: 56 }}>{lei(Math.round(c.inBank))} lei</div>
+            <span className="sub">liber de cheltuit, după ce pui deoparte {lei(Math.round(c.setAside))}: <b style={{ color: c.free >= 0 ? "var(--ok)" : "var(--bad)" }}>{c.taxGaps ? "cel mult " : ""}{lei(Math.round(c.free))} lei</b></span>
           </div>
         </div>
         {eroare ? <p className="tag bad" style={{ marginBottom: 12 }}>{eroare}</p> : null}
@@ -98,7 +98,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
         ) : null}
         <div className="g1">
           <div className="panel">
-            <div className="ph2"><h3>Prognoza contului</h3><div className="r"><span className="sub">săptămână cu săptămână, până la 45 de zile după eveniment</span></div></div>
+            <div className="ph2"><h3>Prognoza contului</h3><div className="r"><span className="sub">din biletele vândute până azi, săptămână cu săptămână, până la 45 de zile după eveniment</span></div></div>
             {flow.length ? (
               <svg className="flow" viewBox={`0 0 ${W} ${H + 24}`} preserveAspectRatio="none" role="img" aria-label="Intrări, ieșiri și soldul contului pe săptămâni">
                 <line x1={PAD} x2={W - PAD} y1={mid} y2={mid} stroke="#2E2735" />
@@ -116,7 +116,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
             ) : null}
             <div className="leg">
               <span><i className="dot" style={{ background: "var(--ok)" }} />intră (viramente, rate)</span>
-              <span><i className="dot" style={{ background: "var(--bad)" }} />iese (taxe și drepturi la termen)</span>
+              <span><i className="dot" style={{ background: "var(--bad)" }} />iese (taxe la termen, furnizori, artist)</span>
               <span><i className="dot" style={{ background: "#E9E4EF" }} />soldul contului</span>
             </div>
             <p className={neg ? "warnline" : "sub"} style={{ marginTop: 10 }}>
