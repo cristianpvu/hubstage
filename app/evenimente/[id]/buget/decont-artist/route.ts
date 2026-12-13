@@ -1,5 +1,5 @@
 import { currentUser } from "@/server/session";
-import { getEvent } from "@/server/events";
+import { ownEvent } from "@/server/events";
 import { budgetReport } from "@/server/calc/buget";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { renderDoc } from "@/server/filings/pdf";
@@ -12,7 +12,7 @@ import { unit } from "@/money";
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await currentUser())) return new Response(t("neautentificat", "not signed in"), { status: 401 });
   const { id } = await params;
-  const e = getEvent(id);
+  const e = await ownEvent(id);
   if (!e) return new Response(t("nu există", "not found"), { status: 404 });
   const now = today();
   const r = budgetReport(e, now);

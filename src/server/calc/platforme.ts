@@ -17,7 +17,7 @@ export type PlatformScore = {
 
 const ron = (amount: number, cur: string, day: string) => { const c = convert(amount, cur, "RON", day); return c.ok ? c.amount : 0; };
 
-export function platformScores(now: string): { rows: PlatformScore[]; best: { hold?: PlatformScore; cheapest?: PlatformScore; growing?: PlatformScore } } {
+export function platformScores(now: string, ownerId: number): { rows: PlatformScore[]; best: { hold?: PlatformScore; cheapest?: PlatformScore; growing?: PlatformScore } } {
   const db = getDb();
   const by = new Map<string, PlatformScore>();
   const get = (id: string, name: string, color: string | null) => {
@@ -31,8 +31,9 @@ export function platformScores(now: string): { rows: PlatformScore[]; best: { ho
        SUM(CASE WHEN l.sold_on > date(?, '-30 days') THEN l.tickets ELSE 0 END) l30,
        SUM(CASE WHEN l.sold_on > date(?, '-60 days') AND l.sold_on <= date(?, '-30 days') THEN l.tickets ELSE 0 END) p30
      FROM sales_lines l JOIN sales_reports r ON r.id = l.report_id AND r.status = 'confirmat' JOIN platforms p ON p.id = l.platform_id
+       JOIN events e ON e.id = l.event_id AND e.owner_id = ?
      GROUP BY l.platform_id, l.currency`,
-  ).all(now, now, now) as { id: string; name: string; color: string | null; cur: string; ev: number; t: number; g: number; l30: number; p30: number }[];
+  ).all(now, now, now, ownerId) as { id: string; name: string; color: string | null; cur: string; ev: number; t: number; g: number; l30: number; p30: number }[];
   for (const s of sales) {
     const r = get(s.id, s.name, s.color);
     r.events = Math.max(r.events, s.ev); r.tickets += s.t; r.gross += ron(s.g, s.cur, now); r.last30 += s.l30; r.prev30 += s.p30;
@@ -41,7 +42,7 @@ export function platformScores(now: string): { rows: PlatformScore[]; best: { ho
   // Comision real față de contract și zilele de ținere, ponderate cu încasările.
   const w = new Map<string, { ret: number; g: number; con: number; cg: number; hold: number; hg: number }>();
   const acc = (id: string) => { let x = w.get(id); if (!x) w.set(id, (x = { ret: 0, g: 0, con: 0, cg: 0, hold: 0, hg: 0 })); return x; };
-  for (const e of listEvents()) {
+  for (const e of listEvents(ownerId)) {
     for (const p of decont(e).platforms) {
       if (!p.gross) continue;
       const r = get(p.platformId, p.name, p.color), x = acc(p.platformId);
@@ -59,7 +60,7 @@ export function platformScores(now: string): { rows: PlatformScore[]; best: { ho
       }
     }
   }
-  const late = db.prepare("SELECT platform_id id, COUNT(*) n, SUM(amount) a, currency cur FROM payouts WHERE received_on IS NULL AND due_on < ? GROUP BY platform_id, currency").all(now) as { id: string; n: number; a: number; cur: string }[];
+  const late = db.prepare("SELECT p.platform_id id, COUNT(*) n, SUM(p.amount) a, p.currency cur FROM payouts p JOIN events e ON e.id = p.event_id AND e.owner_id = ? WHERE p.received_on IS NULL AND p.due_on < ? GROUP BY p.platform_id, p.currency").all(ownerId, now) as { id: string; n: number; a: number; cur: string }[];
   for (const l of late) { const r = by.get(l.id); if (r) { r.latePayouts += l.n; r.lateAmount += ron(l.a, l.cur, now); } }
 
   const total = [...by.values()].reduce((a, r) => a + r.gross, 0);

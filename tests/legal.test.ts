@@ -26,7 +26,7 @@ Sumele se virează până la data de 25 a lunii următoare celei în care au fos
 ${"Text de umplutură pentru lungime. ".repeat(10)}`;
 
 before(() => {
-  seed();
+  seed({ demo: true });
   mkdirSync(manualDir, { recursive: true });
   writeFileSync(path.join(manualDir, "test-timbru.txt"), LAW_V1);
   const db = getDb();

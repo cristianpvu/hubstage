@@ -1,6 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
 import { venuesFile, zoneCapacities } from "./venues.ts";
-import { seedMarketingDemo } from "./marketing-demo.ts";
 import { demoPublicare } from "./publicare.ts";
 
 // Datele demo din design (design/design/*.html): evenimente, vânzări pe zile și categorii, rapoarte, viramente.
@@ -17,7 +16,7 @@ type Contract = { procent: number; ref: string; moneda?: string };
  * moneda ei), stabilite de organizator pe categorie; viramentele vin în moneda contractului.
  */
 type PlatformSales = { platform: string; tickets: number; retained: number; kind: "link" | "pdf" | "xls" | "captura"; currency?: string; prices?: Record<string, number> };
-type DemoEvent = {
+export type DemoEvent = {
   id: string; name: string; venue: string; city: string; starts_at: string; capacity: number; accent: string;
   kind: string; outdoor: number; status: "vanzare" | "presale" | "inchis" | "decont_deschis"; poster: string; tagline: string;
   categories: Cat[]; contracts: Record<string, Contract>; sales: PlatformSales[]; from: string; to: string; peak?: string;
@@ -30,11 +29,20 @@ type DemoEvent = {
   installments?: number;
   /** Sala cu loc numerotat: categoriile sunt zonele ei, cu prețul de aici și locurile din hartă. */
   hall?: { id: string; prices: Record<string, number> };
+  /** Afișul (o imagine din public/) și linkurile publice pe canale (platformă → URL). */
+  image?: string; urls?: Record<string, string>;
+  /** Artiștii străini: nume, țara rezidenței fiscale, formă, onorariu, monedă, certificat de rezidență, ziua plății. */
+  artists?: [string, string, "persoana_fizica" | "firma", number, string, 0 | 1, string | null][];
+  /** O cerere de ofertă trimisă platformelor noi, cu răspunsurile primite (pentru comparatorul de oferte). */
+  rfq?: { note: string; at: string };
+  /** Rapoartele programate către parteneri (agent, sponsor). */
+  share?: { email: string; scope: string; freq: string }[];
 };
 
-const EVENTS: DemoEvent[] = [
+export const LEGACY_EVENTS: DemoEvent[] = [
   {
     id: "best-of-vienna", name: "Best of Vienna", venue: "Sala Palatului", city: "București", starts_at: "2026-12-16T19:30:00",
+    artists: [["Ansamblu invitat", "AT", "firma", 32000, "EUR", 1, "2026-12-10"]],
     capacity: 4000, accent: "#7B5CFF", kind: "concert", outdoor: 0, status: "vanzare", poster: "rings", tagline: "Johann Strauss Ensemble",
     hall: { id: "sala-palatului", prices: { "Cat. 1": 390, "Cat. 2": 290, "Cat. 3": 200, Balcon: 150 } },
     categories: [],
@@ -89,6 +97,7 @@ const EVENTS: DemoEvent[] = [
   },
   {
     id: "jazz-in-the-park", name: "Jazz in the Park", venue: "Parcul Etnografic", city: "Cluj-Napoca", starts_at: "2027-06-26T18:00:00",
+    artists: [["Cvartet de jazz", "FR", "firma", 12000, "EUR", 1, "2026-12-05"], ["Solistă invitată", "GB", "persoana_fizica", 4500, "EUR", 0, null]],
     capacity: 12000, accent: "#12A877", kind: "festival", outdoor: 1, status: "presale", poster: "sun", tagline: "3 zile · 18 trupe",
     categories: [{ name: "Abonament 3 zile", price: 290, capacity: 6000 }, { name: "O zi", price: 150, capacity: 6000 }],
     contracts: {
@@ -117,6 +126,7 @@ const EVENTS: DemoEvent[] = [
   },
   {
     id: "om-la-luna", name: "Om la Lună", venue: "TNB, Sala Mare", city: "București", starts_at: "2027-02-14T19:00:00",
+    rfq: { note: "control acces inclus, plata cât mai repede după eveniment", at: "2026-12-08 10:15:00" },
     capacity: 700, accent: "#FF6B1A", kind: "concert", outdoor: 0, status: "presale", poster: "block", tagline: "Turneul „Acasă”",
     hall: { id: "tnb-sala-mare", prices: { Parter: 150, Balcon: 120 } },
     categories: [],
@@ -141,6 +151,8 @@ const EVENTS: DemoEvent[] = [
   },
   {
     id: "nopti-albe", name: "Nopți Albe", venue: "Romexpo, Pavilion B2", city: "București", starts_at: "2027-02-28T22:00:00",
+    artists: [["DJ invitat, headliner", "DE", "persoana_fizica", 9000, "EUR", 1, null], ["Duo live", "NL", "firma", 6500, "EUR", 0, null]],
+    share: [{ email: "agent@artist.example", scope: "bilete", freq: "luni" }, { email: "parteneriate@sponsor.example", scope: "vanzari", freq: "luni" }],
     capacity: 12000, accent: "#3D6BFF", kind: "concert", outdoor: 0, status: "vanzare", poster: "grid", tagline: "techno · 22:00 – 08:00",
     categories: [{ name: "Early bird", price: 60, capacity: 3000 }, { name: "General", price: 85, capacity: 9000 }],
     contracts: {
@@ -272,7 +284,21 @@ function split(total: number, weights: number[]): number[] {
 const MONTHS = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
 const dShort = (d: string) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
 
-export function seedDemo(db: DatabaseSync) {
+/**
+ * Evenimentele demo, cu vânzări, viramente, rate, artiști și oferte. `owner`: contul care le primește (null = fără cont,
+ * doar pentru teste). `platformIds` traduce platformele logice din definiții (ex. „eventbook”) în id-urile reale ale
+ * contului. Idempotent pe eveniment: unul care are deja rapoarte nu primește a doua oară vânzări.
+ */
+export function seedDemo(db: DatabaseSync, opts: { owner?: number | null; events?: DemoEvent[]; platformIds?: Record<string, string> } = {}) {
+  const owner = opts.owner ?? null;
+  const map = (pid: string) => opts.platformIds?.[pid] ?? pid;
+  const source = (opts.events ?? LEGACY_EVENTS).map((d) => ({
+    ...d,
+    contracts: Object.fromEntries(Object.entries(d.contracts).map(([k, v]) => [map(k), v])),
+    sales: d.sales.map((x) => ({ ...x, platform: map(x.platform) })),
+    pendingPlatforms: d.pendingPlatforms?.map(map), reviewLast: d.reviewLast ? map(d.reviewLast) : undefined,
+    urls: d.urls ? Object.fromEntries(Object.entries(d.urls).map(([k, v]) => [map(k), v])) : undefined,
+  }));
   const platforms = [
     ["iabilet", "iaBilet", null],
     ["eventim", "Eventim", "#7CC8FF"],
@@ -284,8 +310,8 @@ export function seedDemo(db: DatabaseSync) {
 
   // Datele demo vechi (versiunea 1: un rând total pe platformă) se înlocuiesc; datele reale nu se ating.
   const stale = db
-    .prepare("SELECT id FROM events WHERE json_extract(meta,'$.demo') = 1 AND COALESCE(json_extract(meta,'$.demoVersion'),1) < ?")
-    .all(DEMO_VERSION) as { id: string }[];
+    .prepare("SELECT id FROM events WHERE json_extract(meta,'$.demo') = 1 AND COALESCE(json_extract(meta,'$.demoVersion'),1) < ? AND owner_id IS ?")
+    .all(DEMO_VERSION, owner) as { id: string }[];
   for (const { id } of stale) {
     db.prepare("DELETE FROM payouts WHERE event_id = ?").run(id);
     db.prepare("DELETE FROM sales_lines WHERE report_id IN (SELECT id FROM sales_reports WHERE event_id = ? AND json_extract(extraction,'$.demo') = 1)").run(id);
@@ -293,39 +319,41 @@ export function seedDemo(db: DatabaseSync) {
   }
 
   const insEvent = db.prepare(
-    `INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta, venue_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta, venue_id, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET meta = excluded.meta, venue = excluded.venue, city = excluded.city, capacity = excluded.capacity,
-       venue_id = excluded.venue_id WHERE json_extract(events.meta,'$.demo') = 1`,
+       venue_id = excluded.venue_id WHERE json_extract(events.meta,'$.demo') = 1 AND events.owner_id IS excluded.owner_id`,
   );
   const hasReports = db.prepare("SELECT COUNT(*) n FROM sales_reports WHERE event_id = ?");
   const halls = venuesFile();
-  for (const d of EVENTS) {
+  for (const d of source) {
     const v = d.hall ? halls.find((h) => h.id === d.hall!.id) : undefined;
     const e: DemoEvent = v
       ? { ...d, venue: v.name, city: v.city, categories: zoneCapacities(v.zones).map((z) => ({ ...z, price: d.hall!.prices[z.name] })) }
       : d;
     if (v) e.capacity = e.categories.reduce((a, c) => a + c.capacity, 0);
     const meta = {
-      demo: true, demoVersion: DEMO_VERSION, status: e.status, poster: e.poster, tagline: e.tagline,
+      demo: true, demoVersion: DEMO_VERSION, status: e.status, poster: e.poster, tagline: e.tagline, ...(e.image ? { image: e.image } : {}),
       categories: e.categories, ...(e.momente ? { momente: e.momente } : {}), ...(e.buget ? { buget: e.buget } : {}), ...(e.tinta ? { tinta: e.tinta } : {}),
       // Adresele demo sunt pe domeniul rezervat .example: nu ajung la nimeni.
-      contracts: Object.fromEntries(Object.entries(e.contracts).map(([pid, c]) => [pid, { ...c, email: `decontari@${pid}.example`, plata_zile: PAYOUT_DAYS[pid] ?? 14 }])),
+      contracts: Object.fromEntries(Object.entries(e.contracts).map(([pid, c]) => [pid, { ...c, email: `decontari@${pid.replace(/-u\d+$/, "")}.example`, plata_zile: PAYOUT_DAYS[pid] ?? 7 }])),
       // Publicarea demo: canalele live pe linkuri fictive (.example), cote pe canal proporționale cu vânzările.
-      publicare: demoPublicare(e),
+      publicare: demoPublicare(e, e.urls),
       ...(e.kind === "festival" || e.capacity >= 10000 ? { rezerva_retur: 2 } : {}),
       // Rapoarte programate demo (adrese .example, nu pleacă nimic): agentul artistului și sponsorul.
-      ...(e.id === "nopti-albe" ? { share_emails: [{ email: "agent@artist.example", scope: "bilete", freq: "luni" }, { email: "parteneriate@sponsor.example", scope: "vanzari", freq: "luni" }] } : {}),
+      ...(e.share ? { share_emails: e.share } : {}),
     };
-    insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta), v?.id ?? null);
+    insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta), v?.id ?? null, owner);
+    if ((db.prepare("SELECT owner_id FROM events WHERE id = ?").get(e.id) as { owner_id: number | null }).owner_id !== owner) continue;
     if ((hasReports.get(e.id) as { n: number }).n === 0) seedSales(db, e);
     if (e.installments && (db.prepare("SELECT COUNT(*) n FROM installment_plans WHERE event_id = ?").get(e.id) as { n: number }).n === 0) seedInstallments(db, e);
   }
   // Bazele mai vechi aveau sufixul „(demo)” în numele artiștilor și sursa consimțământului: îl scoatem.
   db.prepare("UPDATE artist_engagements SET name = replace(name, ' (demo)', '') WHERE name LIKE '% (demo)'").run();
   db.prepare("UPDATE contacts SET consent_source = 'export platformă' WHERE consent_source = 'export platformă (demo)'").run();
-  seedArtists(db);
-  seedOffers(db);
-  seedMarketingDemo(db);
+  for (const e of source) {
+    if (e.artists) seedArtists(db, e.id, e.artists);
+    if (e.rfq) seedOffers(db, e.id, e.rfq, map);
+  }
 }
 
 function seedSales(db: DatabaseSync, e: DemoEvent) {
@@ -365,8 +393,8 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
       const fileName =
         s.kind === "link" ? "iaBilet · link public"
         : s.kind === "pdf" ? `Eventim_Settlement_${dShort(end).replace(" ", "")}.pdf`
-        : s.kind === "xls" ? `raport_${s.platform}_${dShort(end).replace(" ", "")}.xlsx`
-        : `${s.platform}_captura_${dShort(end).replace(" ", "")}.png`;
+        : s.kind === "xls" ? `raport_${s.platform.replace(/-u\d+$/, "")}_${dShort(end).replace(" ", "")}.xlsx`
+        : `${s.platform.replace(/-u\d+$/, "")}_captura_${dShort(end).replace(" ", "")}.png`;
 
       // Rândurile raportului: pe zi și categorie.
       const rows: { cat: Cat; day: string; tickets: number }[] = [];
@@ -414,38 +442,29 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
   }
 }
 
-// Artiști străini fictivi (fără nume reale): doar țara, forma (persoană / firmă), onorariul și certificatul de rezidență.
-function seedArtists(db: DatabaseSync) {
+// Artiștii străini ai evenimentului: țara, forma (persoană / firmă), onorariul și certificatul de rezidență.
+function seedArtists(db: DatabaseSync, eventId: string, rows: NonNullable<DemoEvent["artists"]>) {
   const ins = db.prepare("INSERT INTO artist_engagements (event_id, name, country, kind, fee, currency, residence_cert, paid_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-  const rows: [string, string, string, string, number, string, number, string | null][] = [
-    ["nopti-albe", "DJ invitat, headliner", "DE", "persoana_fizica", 9000, "EUR", 1, null],
-    ["nopti-albe", "Duo live", "NL", "firma", 6500, "EUR", 0, null],
-    ["jazz-in-the-park", "Cvartet de jazz", "FR", "firma", 12000, "EUR", 1, "2026-12-05"],
-    ["jazz-in-the-park", "Solistă invitată", "GB", "persoana_fizica", 4500, "EUR", 0, null],
-    ["best-of-vienna", "Ansamblu invitat", "AT", "firma", 32000, "EUR", 1, "2026-12-10"],
-  ];
   for (const r of rows) {
-    if (!db.prepare("SELECT 1 FROM events WHERE id = ?").get(r[0])) continue;
-    if (db.prepare("SELECT 1 FROM artist_engagements WHERE event_id = ? AND name = ?").get(r[0], r[1])) continue;
-    ins.run(...r);
+    if (db.prepare("SELECT 1 FROM artist_engagements WHERE event_id = ? AND name = ?").get(eventId, r[0])) continue;
+    ins.run(eventId, ...r);
   }
 }
 
 // O cerere de ofertă deja trimisă pentru „Om la Lună”, cu răspunsuri primite (simulate, marcate ca atare), ca brokerul să
 // se vadă fără pași în plus. Profilurile sunt cele din simularea ofertelor: una curată, una cu plăți săptămânale, una
 // ieftină în aparență, dar cu clauze riscante și avans.
-function seedOffers(db: DatabaseSync) {
-  const id = "om-la-luna";
+function seedOffers(db: DatabaseSync, id: string, rfqDef: NonNullable<DemoEvent["rfq"]>, map: (pid: string) => string) {
   // Bazele mai vechi aveau o etichetă de test în notele ofertelor demo: o scoatem.
   db.prepare("UPDATE offers SET notes = substr(notes, length('ofertă simulată pentru demo · ') + 1) WHERE notes LIKE 'ofertă simulată pentru demo · %'").run();
   const e = db.prepare("SELECT name, venue, city, capacity, starts_at, meta FROM events WHERE id = ?").get(id) as { name: string; venue: string; city: string; capacity: number; starts_at: string; meta: string } | undefined;
   if (!e || (db.prepare("SELECT COUNT(*) n FROM rfqs WHERE event_id = ?").get(id) as { n: number }).n > 0) return;
-  const brief = { eveniment: e.name, data: e.starts_at.slice(0, 10), loc: [e.venue, e.city].filter(Boolean).join(", "), capacitate: e.capacity, categorii: JSON.parse(e.meta).categories ?? [], nota: "control acces inclus, plata cât mai repede după eveniment" };
-  const rfq = Number(db.prepare("INSERT INTO rfqs (event_id, brief, created_by, created_at) VALUES (?, ?, 'demo', '2026-12-08 10:15:00')").run(id, JSON.stringify(brief)).lastInsertRowid);
+  const brief = { eveniment: e.name, data: e.starts_at.slice(0, 10), loc: [e.venue, e.city].filter(Boolean).join(", "), capacitate: e.capacity, categorii: JSON.parse(e.meta).categories ?? [], nota: rfqDef.note };
+  const rfq = Number(db.prepare("INSERT INTO rfqs (event_id, brief, created_by, created_at) VALUES (?, ?, 'demo', ?)").run(id, JSON.stringify(brief), rfqDef.at).lastInsertRowid);
   const ins = db.prepare(`INSERT INTO offers (rfq_id, platform_id, status, commission, buyer_fee, payout_days, notes, simulated, payout_mode, fee_payer, rebate_pct, advance, advance_recoup,
     exclusivity_pct, term_years, auto_renew, refund_liability, chargeback, data_export, segregated) VALUES (?, ?, 'primita', ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  ins.run(rfq, "iabilet", 5.5, 3, 7, "control acces inclus", "dupa_eveniment", "cumparator", 0, null, null, 0, 1, 0, "platforma", "platforma", 1, 1);
-  ins.run(rfq, "eventim", 6.5, 4.5, 3, "campanie pe newsletterul platformei", "saptamanal", "cumparator", 0, null, null, 50, 2, 0, "impartit", "platforma", 1, 1);
-  ins.run(rfq, "roticket", 3.9, 6, 45, "avans la semnare", "dupa_eveniment", "cumparator", 0, 50000, "din_vanzari", 100, 5, 1, "organizator", "organizator", 0, 0);
-  db.prepare("INSERT INTO offers (rfq_id, platform_id, status) VALUES (?, 'entertix', 'asteptare')").run(rfq);
+  ins.run(rfq, map("iabilet"), 5.5, 3, 7, "control acces inclus", "dupa_eveniment", "cumparator", 0, null, null, 0, 1, 0, "platforma", "platforma", 1, 1);
+  ins.run(rfq, map("eventim"), 6.5, 4.5, 3, "campanie pe newsletterul platformei", "saptamanal", "cumparator", 0, null, null, 50, 2, 0, "impartit", "platforma", 1, 1);
+  ins.run(rfq, map("roticket"), 3.9, 6, 45, "avans la semnare", "dupa_eveniment", "cumparator", 0, 50000, "din_vanzari", 100, 5, 1, "organizator", "organizator", 0, 0);
+  db.prepare("INSERT INTO offers (rfq_id, platform_id, status) VALUES (?, ?, 'asteptare')").run(rfq, map("entertix"));
 }

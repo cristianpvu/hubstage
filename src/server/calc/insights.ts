@@ -122,7 +122,7 @@ export function pace(e: EventRow, now: string): Pace {
 /** Forma vânzărilor evenimentelor încheiate: (fracțiune din perioada de vânzare, fracțiune din totalul vândut). */
 function pastShapes(e: EventRow, now: string): { name: string; pts: [number, number][] }[] {
   // Doar evenimente încheiate (vânzarea lor e completă), altfel forma ar fi trunchiată.
-  return listEvents().filter((x) => x.id !== e.id && x.starts_at.slice(0, 10) < now.slice(0, 10)).map((x) => {
+  return listEvents(e.owner_id ?? null).filter((x) => x.id !== e.id && x.starts_at.slice(0, 10) < now.slice(0, 10)).map((x) => {
     const rows = perDay(x.id);
     if (rows.length < 5) return null;
     const total = rows.reduce((a, r) => a + r.t, 0);
@@ -162,7 +162,7 @@ export function comparables(e: EventRow): { e: EventRow; score: number }[] {
   const words = (s: string) => new Set(s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").split(/[^a-z0-9]+/).filter((w) => w.length > 3));
   const mine = words(e.name);
   const withSales = new Set((getDb().prepare(`SELECT DISTINCT l.event_id id FROM sales_lines l ${CONFIRMED}`).all() as { id: string }[]).map((r) => r.id));
-  return listEvents()
+  return listEvents(e.owner_id ?? null)
     .filter((x) => x.id !== e.id && withSales.has(x.id))
     .map((x) => ({ e: x, score: [...words(x.name)].filter((w) => mine.has(w)).length * 10 + (x.kind === e.kind ? 3 : 0) + (x.starts_at < e.starts_at ? 2 : 0) }))
     .sort((a, b) => b.score - a.score || b.e.starts_at.localeCompare(a.e.starts_at));

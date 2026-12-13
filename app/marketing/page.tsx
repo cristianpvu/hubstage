@@ -26,7 +26,7 @@ export default async function Marketing({ searchParams }: { searchParams: Promis
   const back = "/marketing";
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost"}`;
-  const events = listEvents();
+  const events = listEvents(user.id);
   const ename = (id: string) => events.find((e) => e.id === id)?.name ?? id;
   const plats = catalog(user.id);
   const all = profiles(user.id);

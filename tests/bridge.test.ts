@@ -23,7 +23,7 @@ Articolul 1
 ${"Text de umplutură pentru lungime. ".repeat(10)}`;
 
 before(async () => {
-  seed();
+  seed({ demo: true });
   const manual = path.resolve("data/legal/manual");
   mkdirSync(manual, { recursive: true });
   writeFileSync(path.join(manual, "test-punte.txt"), LAW);

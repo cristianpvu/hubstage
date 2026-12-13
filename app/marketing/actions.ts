@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
-import { getEvent } from "@/server/events";
+import { getEvent, ownEvent } from "@/server/events";
 import { today } from "@/server/legal/rules";
 import { t } from "@/i18n";
 import {
@@ -32,7 +32,7 @@ export async function uploadAudienceAction(form: FormData) {
   const user = await requireUser();
   await run(form, async () => {
     const eventId = String(form.get("event") ?? "");
-    if (!getEvent(eventId)) throw new Error(t("Alege evenimentul la care au cumpărat.", "Choose the event they bought for."));
+    if (!(await ownEvent(eventId))) throw new Error(t("Alege evenimentul la care au cumpărat.", "Choose the event they bought for."));
     const file = form.get("file");
     if (!(file instanceof File) || !file.size) throw new Error(t("Alege fișierul exportat din platformă (CSV sau XLSX).", "Choose the file exported from the platform (CSV or XLSX)."));
     const text = await fileToText(file.name, Buffer.from(await file.arrayBuffer()));
@@ -82,10 +82,10 @@ export async function spendAction(id: number, form: FormData) {
 
 export async function campaignAction(form: FormData) {
   const user = await requireUser();
-  await run(form, () => {
+  await run(form, async () => {
     const eventId = String(form.get("event") ?? "") || null;
     const segId = String(form.get("segment") ?? "");
-    const ev = eventId ? getEvent(eventId) : undefined;
+    const ev = eventId ? await ownEvent(eventId) : undefined;
     // Fără eveniment, opțiunea „” = filtrul curent din pagina de segmente (câmpurile f_*).
     const fromPage = filtersFrom((k) => String(form.get(`f_${k}`) ?? ""));
     let filters: Filters = eventId ? { eveniment: eventId } : fromPage;

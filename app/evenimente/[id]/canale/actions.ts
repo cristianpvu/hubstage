@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
-import { getEvent } from "@/server/events";
+import { getEvent, requireChild, requireEvent } from "@/server/events";
 import {
   acceptOffer, addChannel, ownKindName, addManualSales, createRfq, draftCounter, recordOffer, rejectOffer, removeChannel, requestReports, saveChannelTerms,
 } from "@/server/channels";
@@ -20,6 +20,7 @@ async function run(id: string, f: () => unknown | Promise<unknown>, anchor = "")
 }
 
 export async function addChannelAction(id: string, form: FormData) {
+  await requireEvent(id);
   const user = await requireUser();
   const pick = String(form.get("pick") ?? "");
   await run(id, () => pick === "__nou" || pick === "__propriu"
@@ -30,16 +31,19 @@ export async function addChannelAction(id: string, form: FormData) {
 }
 
 export async function removeChannelAction(id: string, platformId: string) {
+  await requireEvent(id);
   await requireUser();
   await run(id, () => removeChannel(id, platformId), "#canale");
 }
 
 export async function saveTermsAction(id: string, platformId: string, form: FormData) {
+  await requireEvent(id);
   await requireUser();
   await run(id, () => saveChannelTerms(id, platformId, { email: String(form.get("email") ?? ""), procent: num(form.get("procent")) }), "#canale");
 }
 
 export async function manualSalesAction(id: string, form: FormData) {
+  await requireEvent(id);
   const user = await requireUser();
   await run(id, () => addManualSales(id, String(form.get("platform") ?? ""), user, {
     category: String(form.get("category") ?? ""), tickets: Number(form.get("tickets")), price: num(form.get("price")) ?? NaN,
@@ -48,12 +52,14 @@ export async function manualSalesAction(id: string, form: FormData) {
 }
 
 export async function requestReportsAction(id: string, form: FormData) {
+  await requireEvent(id);
   const user = await requireUser();
   const e = getEvent(id)!;
   await run(id, () => requestReports(e, user, { from: String(form.get("from") ?? ""), to: String(form.get("to") ?? "") }, user.id), "#mesaje");
 }
 
 export async function createRfqAction(id: string, form: FormData) {
+  await requireEvent(id);
   const user = await requireUser();
   const e = getEvent(id)!;
   const picked = form.getAll("platforms").map(String);
@@ -66,6 +72,8 @@ export async function createRfqAction(id: string, form: FormData) {
 }
 
 export async function recordOfferAction(id: string, offerId: number, form: FormData) {
+  await requireEvent(id);
+  requireChild("offer", offerId, id);
   await requireUser();
   const pick = <T extends string>(k: string, ok: readonly T[]) => { const v = String(form.get(k) ?? ""); return (ok as readonly string[]).includes(v) ? (v as T) : null; };
   const yes = (k: string) => { const v = String(form.get(k) ?? ""); return v === "da" ? true : v === "nu" ? false : null; };
@@ -80,16 +88,22 @@ export async function recordOfferAction(id: string, offerId: number, form: FormD
 }
 
 export async function counterOfferAction(id: string, offerId: number) {
+  await requireEvent(id);
+  requireChild("offer", offerId, id);
   const user = await requireUser();
   await run(id, () => draftCounter(offerId, user, user.id), "#broker");
 }
 
 export async function acceptOfferAction(id: string, offerId: number) {
+  await requireEvent(id);
+  requireChild("offer", offerId, id);
   const user = await requireUser();
   await run(id, () => acceptOffer(offerId, user, user.id), "#broker");
 }
 
 export async function rejectOfferAction(id: string, offerId: number) {
+  await requireEvent(id);
+  requireChild("offer", offerId, id);
   await requireUser();
   await run(id, () => rejectOffer(offerId), "#broker");
 }

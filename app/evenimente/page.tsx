@@ -11,6 +11,7 @@ import { cash } from "@/server/calc/bani";
 import { periodOf, previous, stats } from "@/server/calc/perioade";
 import { PeriodCompare } from "@/components/PeriodCompare";
 import { getDb } from "@/server/db";
+import { requireUser } from "@/server/session";
 import { today } from "@/server/legal/rules";
 import { dateRo, daysBetween, dayMonth, lei, moneyList } from "@/components/format";
 import { convert } from "@/server/fx";
@@ -40,7 +41,8 @@ function summary(e: EventRow) {
 export default async function Evenimente({ searchParams }: { searchParams: Promise<{ f?: string; q?: string; per?: string; de?: string; pana?: string }> }) {
   const sp = await searchParams;
   const now = today();
-  const events = listEvents();
+  const me = await requireUser();
+  const events = listEvents(me.id);
   const upcoming = events.filter((e) => e.starts_at.slice(0, 10) >= now);
   const past = events.filter((e) => e.starts_at.slice(0, 10) < now).reverse();
   const drafts = upcoming.filter((e) => metaOf(e).status === "ciorna");
@@ -98,6 +100,26 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
     for (const [k, v] of Object.entries(m)) if (v) u.set(k, v);
     return `/evenimente${u.size ? `?${u}` : ""}`;
   };
+
+  // Cont nou, fără niciun eveniment: doar primul pas, fără cifre goale.
+  if (!events.length) {
+    return (
+      <>
+        <Header active="evenimente" />
+        <div className="wrap pg-evenimente">
+          <div className="ph"><div><h1>{t("Evenimente", "Events")}</h1><p>{t("Încă nu ai niciun eveniment.", "You don't have any events yet.")}</p></div></div>
+          <div className="panel welcome">
+            <h2>{t("Adaugă primul tău eveniment", "Add your first event")}</h2>
+            <p>{t("Pornește de la afiș, de la emailul sălii sau de la un brief: completăm formularul din el. Apoi aduci rapoartele de pe platforme și HubStage calculează vânzările, banii, taxele și decontul.", "Start from the poster, the venue's email or a brief: we fill in the form from it. Then bring in the platform reports and HubStage works out sales, cash, taxes and settlement.")}</p>
+            <div className="acts" style={{ justifyContent: "flex-start" }}>
+              <Link className="btn" href="/evenimente/nou">{t("Adaugă eveniment", "Add event")}</Link>
+              <Link className="btn ghost" href="/evenimente/nou/inbox">{t("Din emailul primit", "From an email")}</Link>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

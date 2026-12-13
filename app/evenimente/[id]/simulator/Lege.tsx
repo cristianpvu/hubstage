@@ -18,7 +18,7 @@ export function Lege({ event, sp }: { event: EventRow; sp: SP }) {
     : list.find((x) => x.id === sid) ?? list[0];
   const passes = typeof sp.ab === "string" ? sp.ab.split("|").filter(Boolean) : undefined;
   const d = compare(event, { overrides: def.overrides }, passes);
-  const pf = portfolio({ overrides: def.overrides });
+  const pf = portfolio({ overrides: def.overrides }, event.owner_id ?? null);
   const avg = d.tickets ? d.gross / d.tickets : 0;
   const perNow = d.tickets ? d.now / d.tickets : 0, perThen = d.tickets ? d.then / d.tickets : 0;
   const rules = editableRules(event.kind);

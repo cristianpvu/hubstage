@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
-import { getEvent, type EventRow } from "@/server/events";
+import { getEvent, requireEvent, type EventRow } from "@/server/events";
 import { sendAnnouncements } from "@/server/announce";
 import { savePublicare, setChannelStatus, setQuota, type ChannelStatus } from "@/server/publicare";
 import { t } from "@/i18n";
@@ -11,6 +11,7 @@ import { metaOf } from "@/server/calc/sales";
 
 // Un singur buton: mesajele bifate se salvează în istoric, gata de deschis în email și trimis.
 export async function announceAction(id: string, form: FormData) {
+  await requireEvent(id);
   const user = await requireUser();
   const e = getEvent(id);
   if (!e) redirect("/evenimente");
@@ -43,6 +44,7 @@ async function lansare(id: string, f: (e: EventRow, user: { id: number }) => str
 }
 
 export async function descriptionAction(id: string, form: FormData) {
+  await requireEvent(id);
   await lansare(id, () => {
     const d = String(form.get("descriere") ?? "").trim().slice(0, 5000);
     const varsta = String(form.get("varsta") ?? "").trim().slice(0, 40);
@@ -53,6 +55,7 @@ export async function descriptionAction(id: string, form: FormData) {
 }
 
 export async function channelStatusAction(id: string, platformId: string, form: FormData) {
+  await requireEvent(id);
   await lansare(id, (e, user) => {
     const status = String(form.get("status") ?? "") as ChannelStatus;
     if (!["ceruta", "configurata", "live", "respinsa"].includes(status)) throw new Error(t("Alege stadiul din listă.", "Choose a status from the list."));
@@ -62,6 +65,7 @@ export async function channelStatusAction(id: string, platformId: string, form: 
 }
 
 export async function quotaAction(id: string, form: FormData) {
+  await requireEvent(id);
   await lansare(id, () => {
     for (const [k, v] of form.entries()) {
       if (!k.startsWith("cota:")) continue;
@@ -73,6 +77,7 @@ export async function quotaAction(id: string, form: FormData) {
 }
 
 export async function moveQuotaAction(id: string, from: string, to: string, tickets: number) {
+  await requireEvent(id);
   await lansare(id, (e) => {
     const canale = (metaOf(e) as { publicare?: { canale?: Record<string, { cota?: number }> } }).publicare?.canale ?? {};
     setQuota(id, from, Math.max(0, (canale[from]?.cota ?? 0) - tickets));

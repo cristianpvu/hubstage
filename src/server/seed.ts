@@ -12,7 +12,11 @@ import { seedPacks } from "./legal/jurisdictions.ts";
 
 const read = (f: string) => JSON.parse(readFileSync(path.resolve("data/legal", f), "utf8"));
 
-export function seed() {
+/**
+ * Schema, sursele și regulile legale, sălile, platformele din catalog. Evenimentele demo fără cont (`demo: true`) sunt
+ * doar pentru teste: în aplicație, datele demo stau în contul demo (scripts/seed.ts).
+ */
+export function seed(opts: { demo?: boolean } = {}) {
   const sources = read("sources.json") as Record<string, unknown>[];
   const { rules, retrase = [] } = read("rules.json") as { rules: Record<string, unknown>[]; retrase?: string[] };
   const { permits } = read("permits.json") as { permits: Record<string, unknown>[] };
@@ -77,6 +81,9 @@ export function seed() {
     // Regulile deja verificate (înghețate în repo) intră doar dacă textul oficial e identic și conține citatul.
     importSnapshot(db);
 
-    seedDemo(db);
+    // Platformele din catalog (fără proprietar): le vede orice cont.
+    const p = db.prepare("INSERT OR IGNORE INTO platforms (id, name, color) VALUES (?, ?, ?)");
+    for (const [id, name, color] of [["iabilet", "iaBilet", null], ["eventim", "Eventim", "#7CC8FF"], ["entertix", "Entertix", "#FFB86B"], ["roticket", "Roticket", "#5FE0B5"]]) p.run(id, name, color);
+    if (opts.demo) seedDemo(db);
   });
 }

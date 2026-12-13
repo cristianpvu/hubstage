@@ -23,3 +23,5 @@
 .ps-block{background:var(--pa);color:color-mix(in srgb,var(--pa) 15%,#000)}
 .ps-block .blk{left:22px;right:22px;top:60px;height:38%;background:color-mix(in srgb,var(--pa) 15%,#000);border-radius:4px}
 .ps-block h3{font-size:70px}
+.ps.ps-img{padding:0;background:#16121b}
+.ps.ps-img img{width:100%;height:100%;object-fit:cover;object-position:left center;display:block}
