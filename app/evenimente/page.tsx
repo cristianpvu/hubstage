@@ -83,6 +83,7 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
     e: s.e, dec: s.dec, reviews: s.reviews, cash: cashOf.get(s.e.id),
     deadlines: dl.filter((x) => x.d.ok && x.l && s.rep.lines.includes(x.l)).map((x) => ({ label: x.l.label, date: (x.d as { date: string }).date })),
   })), now);
+  const urgent = todo.filter((x) => x.level === "bad").length;
 
   // Comparație pe perioade, pe toate evenimentele (viitoare și trecute).
   const perKind = ["7", "30", "luna", "90", "custom"].includes(sp.per ?? "") ? sp.per! : "30";
@@ -164,30 +165,30 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           </div>
         </section>
 
-        <section className="money-strip" aria-label="Bani acum">
-          <div className="ms-h"><b>Bani acum</b><span>din toate evenimentele</span></div>
-          <div><span>În cont</span><b>{lei(Math.round(money.bank))}</b></div>
-          <div><span>La platforme</span><b>{lei(Math.round(money.plat))}</b>{nextIn ? nextIn.ch.nextPayout! < now ? <em className="dn">{nextIn.ch.name} întârzie din {dayMonth(nextIn.ch.nextPayout!)} ({nextIn.e.name})</em> : <em>următorul: {nextIn.ch.name}, {dayMonth(nextIn.ch.nextPayout!)}</em> : null}</div>
-          <div><span>Din rate</span><b>{lei(Math.round(money.rate))}</b>{overdue ? <em className="dn">{overdue} întârziate</em> : null}</div>
-          <div><span>De pus deoparte</span><b>{lei(Math.round(money.aside))}</b><em>taxe, drepturi, retururi</em></div>
-          <div className="fr"><span>Poți cheltui</span><b style={{ color: money.free >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(money.free))}</b>
-            <em title={live.filter(({ c }) => c.free < 0).map(({ e }) => e.name).join(", ")}>{(() => { const n = live.filter(({ c }) => c.free < 0).length; return n ? `${n} ${n === 1 ? "eveniment" : "evenimente"} pe minus până vin viramentele` : "lei, după taxe și costuri"; })()}</em></div>
+        <section className="money-strip" aria-label={t("Bani acum", "Cash now")}>
+          <div className="ms-h"><b>{t("Bani acum", "Cash now")}</b><span>{t("din toate evenimentele, în lei", "across all events, in RON")}</span></div>
+          <div><span>{t("În cont", "In the bank")}</span><b>{lei(Math.round(money.bank))}</b></div>
+          <div><span>{t("La platforme", "Held by platforms")}</span><b>{lei(Math.round(money.plat))}</b>{nextIn ? nextIn.ch.nextPayout! < now ? <em className="dn">{t(`${nextIn.ch.name} întârzie din ${dayMonth(nextIn.ch.nextPayout!)}`, `${nextIn.ch.name} late since ${dayMonth(nextIn.ch.nextPayout!)}`)} ({nextIn.e.name})</em> : <em>{t("următorul", "next")}: {nextIn.ch.name}, {dayMonth(nextIn.ch.nextPayout!)}</em> : null}</div>
+          <div><span>{t("Din rate", "From instalments")}</span><b>{lei(Math.round(money.rate))}</b>{overdue ? <em className="dn">{overdue} {t("întârziate", "overdue")}</em> : null}</div>
+          <div><span>{t("De pus deoparte", "To set aside")}</span><b>{lei(Math.round(money.aside))}</b><em>{t("taxe, drepturi, retururi", "taxes, royalties, refunds")}</em></div>
+          <div className="fr"><span>{t("Poți cheltui", "You can spend")}</span><b style={{ color: money.free >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(money.free))}</b>
+            <em title={live.filter(({ c }) => c.free < 0).map(({ e }) => e.name).join(", ")}>{(() => { const n = live.filter(({ c }) => c.free < 0).length; return n ? t(`${n} ${n === 1 ? "eveniment" : "evenimente"} pe minus până vin viramentele`, `${n} ${n === 1 ? "event" : "events"} below zero until payouts arrive`) : t("după taxe și costuri", "after taxes and costs"); })()}</em></div>
         </section>
 
         {todo.length ? (
-          <section className="panel todo" aria-label="De făcut azi">
-            <div className="ph2"><h3>De făcut azi</h3><div className="r"><span className="sub">{todo.filter((t) => t.level === "bad").length ? `${todo.filter((t) => t.level === "bad").length} urgente · ` : ""}{todo.length} în total, din toate evenimentele</span></div></div>
+          <section className="panel todo" aria-label={t("De făcut azi", "Today's to-dos")}>
+            <div className="ph2"><h3>{t("De făcut azi", "Today's to-dos")}</h3><div className="r"><span className="sub">{urgent ? t(`${urgent} urgente · `, `${urgent} urgent · `) : ""}{t(`${todo.length} în total, din toate evenimentele`, `${todo.length} in total, across all events`)}</span></div></div>
             <ul>
-              {todo.slice(0, 6).map((t, i) => (
-                <li key={i} className={t.level}>
-                  <i /><span className="ev">{t.event}</span><span className="tx">{t.text}</span><Link className="btn sm ghost" href={t.href}>{t.cta}</Link>
+              {todo.slice(0, 6).map((x, i) => (
+                <li key={i} className={x.level}>
+                  <i /><span className="ev">{x.event}</span><span className="tx">{x.text}</span><Link className="btn sm ghost" href={x.href}>{x.cta}</Link>
                 </li>
               ))}
             </ul>
             {todo.length > 6 ? (
-              <details><summary>încă {todo.length - 6}</summary><ul>
-                {todo.slice(6).map((t, i) => (
-                  <li key={i} className={t.level}><i /><span className="ev">{t.event}</span><span className="tx">{t.text}</span><Link className="btn sm ghost" href={t.href}>{t.cta}</Link></li>
+              <details><summary>{t(`încă ${todo.length - 6}`, `${todo.length - 6} more`)}</summary><ul>
+                {todo.slice(6).map((x, i) => (
+                  <li key={i} className={x.level}><i /><span className="ev">{x.event}</span><span className="tx">{x.text}</span><Link className="btn sm ghost" href={x.href}>{x.cta}</Link></li>
                 ))}
               </ul></details>
             ) : null}

@@ -6,3 +6,5 @@
 .pg-plat .share-l i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .pg-plat .share-l b{color:var(--t);margin-left:4px}
 .pg-plat .panel{margin-bottom:18px}
+.pg-plat .pn{font-weight:600;padding-left:10px;box-shadow:inset 3px 0 0 var(--c)}
+.pg-plat .dt td .sub2{display:block}

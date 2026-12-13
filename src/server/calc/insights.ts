@@ -204,7 +204,7 @@ export function platformTrends(e: EventRow, lastDay: string): PlatformTrend[] {
   return rows.map((r) => ({ ...r, share: (r.week / tot) * 100, growth: r.prev ? ((r.week - r.prev) / r.prev) * 100 : null })).sort((a, b) => b.week - a.week);
 }
 
-export type Observation = { tone: "ok" | "warn" | "bad" | "info"; text: string };
+export type Observation = { tone: "ok" | "warn" | "bad" | "info"; text: string; /** Pentru „De făcut azi”: ce fel de semnal e. */ kind?: "sub_tinta" | "prea_ieftin"; days?: number };
 const dm = dayMonth;
 
 /** Ce ar observa un om care se uită la cifre: ritm, țintă, categorii, platforme, ziua bună, efectul unui moment de marketing. */
@@ -220,12 +220,15 @@ export function observations(e: EventRow, now: string, cmp?: EventRow | null): O
   if (p.daysLeft > 0 && p.target) {
     if (p.rateNeeded == null) out.push({ tone: "ok", text: tr(`Ținta de ${fmt(p.target)} bilete e atinsă.`, `The ${fmt(p.target)}-ticket target is reached.`) });
     else if (p.rate7 >= p.rateNeeded) out.push({ tone: "ok", text: tr(`Pe drumul bun: vinzi ${fmt(p.rate7)} pe zi, ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} ca să ajungi la ${fmt(p.target)}.`, `On track: you sell ${fmt(p.rate7)} a day and need ${fmt(Math.ceil(p.rateNeeded))} to reach ${fmt(p.target)}.`) });
-    else out.push({ tone: "warn", text: tr(`Sub țintă: la ${fmt(p.rate7)} bilete pe zi ajungi la ~${fmt(p.projected)}. Pentru ${fmt(p.target)} ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} pe zi, adică ×${(p.rateNeeded / Math.max(p.rate7, 0.1)).toFixed(1)}.`, `Behind target: at ${fmt(p.rate7)} tickets a day you reach ~${fmt(p.projected)}. For ${fmt(p.target)} you need ${fmt(Math.ceil(p.rateNeeded))} a day, i.e. ×${(p.rateNeeded / Math.max(p.rate7, 0.1)).toFixed(1)}.`) });
+    else out.push({ tone: "warn", kind: "sub_tinta", text: tr(`Sub țintă: la ${fmt(p.rate7)} bilete pe zi ajungi la ~${fmt(p.projected)}. Pentru ${fmt(p.target)} ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} pe zi, adică ×${(p.rateNeeded / Math.max(p.rate7, 0.1)).toFixed(1)}.`, `Behind target: at ${fmt(p.rate7)} tickets a day you reach ~${fmt(p.projected)}. For ${fmt(p.target)} you need ${fmt(Math.ceil(p.rateNeeded))} a day, i.e. ×${(p.rateNeeded / Math.max(p.rate7, 0.1)).toFixed(1)}.`) });
   }
   // Preț prea mic (Leslie & Sorensen 2014: vânzările rapide și sold-out-urile timpurii semnalează un preț sub cerere).
   if (p.soldOutChance != null && p.soldOutChance >= 0.75 && p.daysLeft > 30 && p.capacity) {
     const dayOut = p.forecast.find((f) => f.t >= p.capacity * 0.98)?.day;
-    if (dayOut && (at(e.starts_at) - at(dayOut)) / DAY > 14) out.push({ tone: "warn", text: `Se pare că vinzi prea ieftin: după ${p.method === "pickup" ? `forma vânzărilor la ${p.basis.join(", ")}` : "ritmul actual"}, biletele se termină în jur de ${dm(dayOut)}, cu ${Math.round((at(e.starts_at) - at(dayOut)) / DAY)} zile înainte de eveniment. Ai loc pentru o treaptă de preț mai scumpă.` });
+    const early = Math.round((at(e.starts_at) - at(dayOut ?? e.starts_at)) / DAY);
+    if (dayOut && early > 14) out.push({ tone: "warn", kind: "prea_ieftin", days: early, text: tr(
+      `Se pare că vinzi prea ieftin: după ${p.method === "pickup" ? `forma vânzărilor la ${p.basis.join(", ")}` : "ritmul actual"}, biletele se termină în jur de ${dm(dayOut)}, cu ${early} zile înainte de eveniment. Ai loc pentru o treaptă de preț mai scumpă.`,
+      `You may be underpricing: based on ${p.method === "pickup" ? `the sales curve of ${p.basis.join(", ")}` : "the current pace"}, tickets run out around ${dm(dayOut)}, ${early} days before the event. There's room for a pricier tier.`) });
   }
   for (const c of categoryForecast(e, now)) {
     if (c.sold >= c.capacity && c.capacity) out.push({ tone: "ok", text: tr(`${c.name} e sold-out. Poți deschide o categorie nouă sau crește prețul la următoarea.`, `${c.name} is sold out. Open a new category or raise the price on the next one.`) });

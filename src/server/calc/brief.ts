@@ -5,7 +5,8 @@ import { engagementsOf } from "./artisti-straini.ts";
 import { metaOf } from "./sales.ts";
 import type { Decont } from "./decont.ts";
 import type { Cash } from "./bani.ts";
-import { dayMonth, lei } from "../../components/format.ts";
+import { dayMonth, money } from "../../components/format.ts";
+import { plural, t } from "../../i18n.ts";
 
 // „De făcut azi”: ce cere atenție pe tot portofoliul, din toate sursele pe care HubStage le vede deja (rapoarte, contracte,
 // bani, termene, artiști). Fiecare punct duce în pagina unde se rezolvă. Nimic nou calculat aici: doar adunat și ordonat.
@@ -30,18 +31,18 @@ export function brief(rows: BriefInput[], now: string): BriefItem[] {
       out.push({ level, eventId: e.id, event: e.name, text, href: base + path, cta, sort });
 
     for (const p of dec?.platforms ?? []) {
-      if (p.status === "diferenta" && p.diff < 0) push("bad", `${p.name} a reținut ${lei(Math.round(-p.diff))} ${dec!.currency === "RON" ? "lei" : dec!.currency} peste contract.`, "/decont", "Cere banii");
+      if (p.status === "diferenta" && p.diff < 0) push("bad", t(`${p.name} a reținut ${money(Math.round(-p.diff), dec!.currency)} peste contract.`, `${p.name} withheld ${money(Math.round(-p.diff), dec!.currency)} above the contract.`), "/decont", t("Cere banii", "Claim it"));
     }
-    if (reviews) push("warn", `${reviews === 1 ? "Un raport așteaptă" : `${reviews} rapoarte așteaptă`} o confirmare înainte să intre în cifre.`, "/rapoarte", "Verifică");
+    if (reviews) push("warn", t(`${reviews === 1 ? "Un raport așteaptă" : `${reviews} rapoarte așteaptă`} o confirmare înainte să intre în cifre.`, `${reviews === 1 ? "A report is" : `${reviews} reports are`} waiting for confirmation before counting.`), "/rapoarte", t("Verifică", "Review"));
 
     if (cash?.minBalance && cash.minBalance.balance < 0 && upcoming)
-      push(at(cash.minBalance.week) - at(now) <= 30 * DAY ? "bad" : "warn", `Contul ar coborî la ${lei(Math.round(cash.minBalance.balance))} lei în săptămâna de ${dayMonth(cash.minBalance.week)}, înainte să vină viramentele.`, "/bani", "Vezi prognoza", cash.minBalance.week);
-    if (cash?.rates.overdue) push("warn", `${cash.rates.overdue} ${cash.rates.overdue === 1 ? "rată întârziată" : "rate întârziate"} la cumpărători (${lei(Math.round(cash.rates.overdueAmount))} lei).`, "/bani", "Vezi ratele");
-    if (cash?.missingTerms.length && upcoming) push("warn", `Lipsește termenul de plată pentru ${cash.missingTerms.join(", ")}: prognoza banilor e incompletă.`, "/bani#termeni", "Completează");
+      push(at(cash.minBalance.week) - at(now) <= 30 * DAY ? "bad" : "warn", t(`Contul ar coborî la ${money(Math.round(cash.minBalance.balance))} în săptămâna de ${dayMonth(cash.minBalance.week)}, înainte să vină viramentele.`, `The account would drop to ${money(Math.round(cash.minBalance.balance))} in the week of ${dayMonth(cash.minBalance.week)}, before payouts arrive.`), "/bani", t("Vezi prognoza", "See forecast"), cash.minBalance.week);
+    if (cash?.rates.overdue) push("warn", `${cash.rates.overdue} ${plural(cash.rates.overdue, ["rată întârziată", "rate întârziate"], ["overdue instalment", "overdue instalments"])} ${t("la cumpărători", "from buyers")} (${money(Math.round(cash.rates.overdueAmount))}).`, "/bani", t("Vezi ratele", "See instalments"));
+    if (cash?.missingTerms.length && upcoming) push("warn", t(`Lipsește termenul de plată pentru ${cash.missingTerms.join(", ")}: prognoza banilor e incompletă.`, `Payout terms are missing for ${cash.missingTerms.join(", ")}: the cash forecast is incomplete.`), "/bani#termeni", t("Completează", "Fill in"));
 
     for (const d of deadlines ?? []) {
       const days = Math.round((at(d.date) - at(now)) / DAY);
-      if (days >= 0 && days <= 7) push(days <= 2 ? "bad" : "warn", `${d.label}: termen ${days === 0 ? "azi" : days === 1 ? "mâine" : `pe ${dayMonth(d.date)}, în ${days} zile`}.`, "/declaratii", "Pregătește", d.date);
+      if (days >= 0 && days <= 7) push(days <= 2 ? "bad" : "warn", `${d.label}: ${days === 0 ? t("termen azi", "due today") : days === 1 ? t("termen mâine", "due tomorrow") : t(`termen pe ${dayMonth(d.date)}, în ${days} zile`, `due ${dayMonth(d.date)}, in ${days} days`)}.`, "/declaratii", t("Pregătește", "Prepare"), d.date);
     }
 
     if (upcoming) {
@@ -50,16 +51,15 @@ export function brief(rows: BriefInput[], now: string): BriefItem[] {
         `SELECT p.name, MAX(r.received_at) last FROM sales_reports r JOIN platforms p ON p.id = r.platform_id
          WHERE r.event_id = ? GROUP BY r.platform_id HAVING julianday(?) - julianday(MAX(r.received_at)) > 8`,
       ).all(e.id, now) as { name: string; last: string }[];
-      for (const s of stale) push("warn", `Ultimul raport de la ${s.name} e din ${dayMonth(s.last)}: cifrele de acolo pot fi vechi.`, "/canale", "Cere raportul");
+      for (const s of stale) push("warn", t(`Ultimul raport de la ${s.name} e din ${dayMonth(s.last)}: cifrele de acolo pot fi vechi.`, `The last report from ${s.name} is from ${dayMonth(s.last)}: those figures may be out of date.`), "/canale", t("Cere raportul", "Request report"));
 
       for (const o of observations(e, now)) {
-        const early = o.text.match(/prea ieftin.*?cu (\d+) zile înainte/);
-        if (o.tone === "warn" && early) push("warn", `Vinzi prea ieftin: la ritmul de acum biletele se termină cu ${early[1]} de zile înainte de eveniment. Ai loc de o treaptă de preț.`, "/tablou", "Vezi ritmul");
+        if (o.kind === "prea_ieftin") push("warn", t(`Vinzi prea ieftin: la ritmul de acum biletele se termină cu ${o.days} de zile înainte de eveniment. Ai loc de o treaptă de preț.`, `You're underpricing: at the current pace tickets run out ${o.days} days before the event. There's room for a price tier.`), "/tablou", t("Vezi ritmul", "See pace"));
         // „Sub țintă” doar când organizatorul și-a pus o țintă (altfel ținta implicită e sala plină).
-        else if (o.tone === "warn" && /^Sub țintă/.test(o.text) && metaOf(e).tinta) push("warn", o.text, "/tablou", "Vezi ritmul");
+        else if (o.kind === "sub_tinta" && metaOf(e).tinta) push("warn", o.text, "/tablou", t("Vezi ritmul", "See pace"));
       }
       for (const g of engagementsOf(e.id)) {
-        if (!g.residence_cert && !g.paid_on) push("warn", `${g.name}: lipsește certificatul de rezidență fiscală. Fără el, impozitul reținut crește.`, "/international", "Cere certificatul");
+        if (!g.residence_cert && !g.paid_on) push("warn", t(`${g.name}: lipsește certificatul de rezidență fiscală. Fără el, impozitul reținut crește.`, `${g.name}: the tax residence certificate is missing. Without it, more tax is withheld.`), "/international", t("Cere certificatul", "Request it"));
       }
     }
   }
