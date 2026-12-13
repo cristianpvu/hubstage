@@ -34,3 +34,6 @@
 .lang-sw button.on{background:var(--s2);color:var(--t)}
 .lang-sw button:not(.on):hover{color:var(--t)}
 .lang-sw button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.login .form .btn .spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;margin-right:8px;animation:hs-spin .7s linear infinite;flex:none}
+@keyframes hs-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.login .form .btn .spin{animation-duration:2s}}
