@@ -14,8 +14,8 @@ const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").to
 export const normEmail = (s: string) => s.trim().toLowerCase().replace(/^mailto:/, "");
 const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
-/** Ce vede un utilizator: contactele lui și datele demo (owner 0). */
-const OWN = "owner_id IN (0, ?)";
+/** Ce vede un utilizator: doar contactele și datele lui. */
+const OWN = "owner_id = ?";
 
 // ── Import: citirea fișierului și maparea automată a coloanelor ──
 

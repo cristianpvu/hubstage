@@ -25,7 +25,7 @@ const manual = path.resolve("data/legal/manual/test-curs.txt");
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 before(() => {
-  seed();
+  seed({ demo: true });
   // Un curs fictiv, constant, pe fiecare zi a vânzării festivalului demo (vânzările Eventim sunt în EUR).
   const rows = [];
   for (let t = Date.parse("2026-11-01"); t <= Date.parse("2026-12-31"); t += 86400000) {

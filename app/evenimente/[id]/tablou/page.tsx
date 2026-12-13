@@ -127,7 +127,8 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   // Ritm: cumulat, prognoză, țintă, altă ediție aliniată pe zile până la eveniment, momente de marketing.
   const pc = pace(event, now);
   const cmpList = comparables(event).slice(0, 4);
-  const cmp = sp.vs === "niciuna" ? null : (sp.vs ? getEvent(sp.vs) : null) ?? cmpList.find((c) => c.score >= 5)?.e ?? null;
+  const chosen = sp.vs && sp.vs !== "niciuna" ? getEvent(sp.vs) : undefined;
+  const cmp = sp.vs === "niciuna" ? null : (chosen && chosen.owner_id === event.owner_id ? chosen : null) ?? cmpList.find((c) => c.score >= 5)?.e ?? null;
   // Alertele întâi, apoi veștile bune, apoi informațiile.
   const RANK = { bad: 0, warn: 1, ok: 2, info: 3 } as const;
   const obs = observations(event, now, cmp).map((o, i) => ({ o, i })).sort((a, b) => RANK[a.o.tone] - RANK[b.o.tone] || a.i - b.i).map((x) => x.o);

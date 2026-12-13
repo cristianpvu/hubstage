@@ -1,5 +1,5 @@
 import { getDb } from "./db.ts";
-import { listEvents, type EventRow } from "./events.ts";
+import { listAllEvents, type EventRow } from "./events.ts";
 import { metaOf } from "./calc/sales.ts";
 import { pace } from "./calc/insights.ts";
 import { cash } from "./calc/bani.ts";
@@ -65,7 +65,7 @@ export function isDue(s: Subscriber, now: string): boolean {
 /** Trimite tot ce e programat pentru azi, pentru evenimentele care încă nu au trecut (plus o săptămână după). */
 export function sendDueDigests(now = today()): number {
   let n = 0;
-  for (const e of listEvents()) {
+  for (const e of listAllEvents()) {
     if (Date.parse(now) - Date.parse(e.starts_at.slice(0, 10)) > 7 * DAY) continue;
     for (const s of (metaOf(e).share_emails ?? []) as Subscriber[]) if (isDue(s, now)) { sendDigest(e, s, now); n++; }
   }

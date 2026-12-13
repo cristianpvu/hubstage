@@ -9,6 +9,7 @@ import { getDb, json, tx } from "@/server/db";
 import type { EventMeta, Extraction } from "@/server/calc/sales";
 import { extractReport, normName, replacePrevious } from "@/server/ingest/extract";
 import { t } from "@/i18n";
+import { requireEvent, requireChild } from "@/server/events";
 
 const KIND: Record<string, string> = { pdf: "pdf", xls: "xls", xlsx: "xls", csv: "xls", png: "captura", jpg: "captura", jpeg: "captura", webp: "captura", heic: "captura" };
 const MAX = 20 * 1024 * 1024;
@@ -21,6 +22,7 @@ const QUEUED = { ro: "În coadă pentru citire…", en: "Queued for reading…" 
  * cât timp raportul e „pending”. Rândurile intră în calcule doar după confirmare.
  */
 export async function uploadReports(eventId: string, form: FormData) {
+  await requireEvent(eventId);
   await requireUser();
   const platform = String(form.get("platform") ?? "");
   const link = String(form.get("link") ?? "").trim();
@@ -59,6 +61,8 @@ export async function uploadReports(eventId: string, form: FormData) {
 
 /** Organizatorul a ales categoria pentru un raport cu o categorie nouă: rândurile intră în vânzări, alegerea se ține minte. */
 export async function confirmReport(eventId: string, reportId: number, form: FormData) {
+  await requireEvent(eventId);
+  requireChild("report", reportId, eventId);
   await requireUser();
   tx((db) => {
     const r = db.prepare("SELECT extraction FROM sales_reports WHERE id = ? AND event_id = ?").get(reportId, eventId) as { extraction: string | null } | undefined;
@@ -92,6 +96,8 @@ export async function confirmReport(eventId: string, reportId: number, form: For
 
 /** Raport șters din flux: rămâne în bază ca „respins”, dar rândurile lui nu intră în calcule (care citesc doar rapoartele confirmate). */
 export async function rejectReport(eventId: string, reportId: number) {
+  await requireEvent(eventId);
+  requireChild("report", reportId, eventId);
   await requireUser();
   getDb().prepare("UPDATE sales_reports SET status = 'respins' WHERE id = ? AND event_id = ?").run(reportId, eventId);
   revalidatePath(`/evenimente/${eventId}`, "layout");
@@ -100,6 +106,8 @@ export async function rejectReport(eventId: string, reportId: number) {
 
 /** Reia extragerea unui raport încă neconfirmat (după o eroare sau dacă worker-ul AI era oprit). */
 export async function reextractReport(eventId: string, reportId: number) {
+  await requireEvent(eventId);
+  requireChild("report", reportId, eventId);
   await requireUser();
   const db = getDb();
   const r = db.prepare("SELECT status, extraction FROM sales_reports WHERE id = ? AND event_id = ?").get(reportId, eventId) as { status: string; extraction: string | null } | undefined;

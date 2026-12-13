@@ -59,9 +59,9 @@ export function compare(e: EventRow, s: Scenario, passes?: string[], on = today(
   };
 }
 
-/** Pe toate evenimentele (ale organizatorului sau ale platformei): cât s-ar economisi cu scenariul. */
-export function portfolio(s: Scenario, on = today()) {
-  const rows = listEvents().map((e) => ({ e, d: compare(e, s, undefined, on) })).filter((x) => x.d.gross > 0);
+/** Pe toate evenimentele organizatorului: cât s-ar economisi cu scenariul. */
+export function portfolio(s: Scenario, ownerId: number | null, on = today()) {
+  const rows = listEvents(ownerId).map((e) => ({ e, d: compare(e, s, undefined, on) })).filter((x) => x.d.gross > 0);
   return {
     rows,
     saved: rows.reduce((a, x) => a + x.d.saved, 0),

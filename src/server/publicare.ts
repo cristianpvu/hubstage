@@ -246,15 +246,15 @@ export function launchSummary(e: EventRow, userId: number, now: string) {
   };
 }
 
-/** Publicarea demo: canalele live cu linkuri fictive (.example) și cote proporționale cu vânzările. */
-export function demoPublicare(e: { id: string; capacity: number; sales: { platform: string; tickets: number }[] }): Publicare {
+/** Publicarea demo: canalele live (cu linkurile date sau fictive, .example) și cote proporționale cu vânzările. */
+export function demoPublicare(e: { id: string; capacity: number; sales: { platform: string; tickets: number }[] }, urls?: Record<string, string>): Publicare {
   const tot = e.sales.reduce((a, s) => a + s.tickets, 0) || 1;
   const canale: Record<string, PubChannel> = {};
   e.sales.forEach((s) => {
     canale[s.platform] = {
       // Un canal cu vânzări e, evident, live; fără vânzări încă, doar configurat.
       status: s.tickets > 0 ? "live" : "configurata",
-      url: s.tickets > 0 ? `https://bilete.example/${s.platform}/${e.id}` : undefined,
+      url: s.tickets > 0 ? urls?.[s.platform] ?? `https://bilete.example/${s.platform}/${e.id}` : undefined,
       cota: Math.floor(((e.capacity * s.tickets) / tot) / 10) * 10,
     };
   });

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { addMoment, removeMoment, setTarget } from "@/server/calc/insights";
 import { saveMeta } from "@/server/channels";
-import { getEvent } from "@/server/events";
+import { getEvent, requireEvent } from "@/server/events";
 import { metaOf } from "@/server/calc/sales";
 import { getDb } from "@/server/db";
 import { SHARE_SCOPES } from "@/server/public-link";
@@ -25,23 +25,28 @@ async function run(id: string, f: () => void, anchor = "#ritm") {
 }
 
 export async function targetAction(id: string, form: FormData) {
+  await requireEvent(id);
   await run(id, () => setTarget(id, { bilete: num(form.get("bilete")), lei: num(form.get("lei")) }));
 }
 
 export async function momentAction(id: string, form: FormData) {
+  await requireEvent(id);
   await run(id, () => addMoment(id, { data: String(form.get("data") ?? ""), eticheta: String(form.get("eticheta") ?? "") }));
 }
 
 export async function removeMomentAction(id: string, index: number) {
+  await requireEvent(id);
   await run(id, () => removeMoment(id, index));
 }
 
 // Rapoarte partajate: revocarea tuturor linkurilor și raportul săptămânal pe email.
 export async function revokeShareAction(id: string) {
+  await requireEvent(id);
   await run(id, () => saveMeta(id, (m) => { m.share_v = (m.share_v ?? 1) + 1; }), "#partajare");
 }
 
 export async function weeklyReportAction(id: string, form: FormData) {
+  await requireEvent(id);
   const user = await requireUser();
   await run(id, () => {
     const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -58,6 +63,7 @@ export async function weeklyReportAction(id: string, form: FormData) {
 }
 
 export async function sendNowAction(id: string, email: string) {
+  await requireEvent(id);
   const user = await requireUser();
   await run(id, () => {
     const e = getEvent(id)!;
@@ -68,5 +74,6 @@ export async function sendNowAction(id: string, email: string) {
 }
 
 export async function removeWeeklyAction(id: string, email: string) {
+  await requireEvent(id);
   await run(id, () => saveMeta(id, (m) => { m.share_emails = (m.share_emails ?? []).filter((x) => x.email !== email); }), "#partajare");
 }

@@ -13,9 +13,9 @@ export const dynamic = "force-dynamic";
 // Platformele de ticketing, comparate pe toate evenimentele: cine vinde, cine reține mai mult decât scrie în contract,
 // cine ține banii și cine întârzie. Datele vin din rapoartele și viramentele deja intrate în HubStage.
 export default async function Platforme() {
-  await requireUser();
+  const user = await requireUser();
   const now = today();
-  const { rows, best } = platformScores(now);
+  const { rows, best } = platformScores(now, user.id);
   const pct = (n: number | null) => (n == null ? "—" : `${lei2(Math.round(n * 10) / 10)}%`);
   const trend = (r: (typeof rows)[number]) => (r.prev30 ? Math.round(((r.last30 - r.prev30) / r.prev30) * 100) : null);
 

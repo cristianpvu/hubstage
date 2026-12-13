@@ -11,7 +11,7 @@ const { getEvent } = await import("../src/server/events.ts");
 const { listVenues, zoneCapacities, seatsOf } = await import("../src/server/venues.ts");
 const { metaOf, categorySales } = await import("../src/server/calc/sales.ts");
 
-seed();
+seed({ demo: true });
 
 test("seed-ul încarcă sălile, cu capacitatea egală cu locurile din hartă", () => {
   const venues = listVenues();

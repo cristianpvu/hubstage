@@ -24,7 +24,7 @@ Articolul 1
 ${"Text de umplutură pentru lungime. ".repeat(10)}`;
 
 before(() => {
-  seed();
+  seed({ demo: true });
   const db = getDb();
   db.prepare("INSERT INTO events (id, name, starts_at, meta, country) VALUES ('ev-ro', 'Concert RO', '2027-03-10T20:00:00', '{}', 'RO')").run();
   db.prepare("INSERT INTO events (id, name, starts_at, meta, country) VALUES ('ev-hu', 'Koncert HU', '2027-03-12T20:00:00', '{}', 'HU')").run();

@@ -2,9 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { randomBytes } from "node:crypto";
-import { authenticate, createUser, normalizeEmail } from "@/server/auth";
-import { getDb } from "@/server/db";
+import { authenticate, createUser } from "@/server/auth";
 import { demoMode } from "@/server/demo-mode";
 import { endSession, startSession } from "@/server/session";
 import { t } from "@/i18n";
@@ -55,17 +53,11 @@ export async function logout(): Promise<void> {
 }
 
 /** Contul de test din care se vede demo-ul. HUBSTAGE_DEMO_EMAIL îl schimbă; HUBSTAGE_DEMO=0 oprește intrarea fără parolă. */
-const demoEmail = () => normalizeEmail(process.env.HUBSTAGE_DEMO_EMAIL || "marian@gmail.com");
-
-/** „Vezi demo”: intră direct în contul de test (în aplicație sunt doar date de test). Dacă nu există, îl creăm cu o parolă aleatoare. */
+/** „Vezi demo”: intră în contul demo (test@hubstage.com), creat cu datele lui dacă nu există încă. */
 export async function demoLogin(): Promise<void> {
   if (!demoMode()) redirect("/login");
-  const email = demoEmail();
-  let row = getDb().prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: number } | undefined;
-  if (!row) {
-    const u = await createUser({ name: "Marian Ionescu", email, password: randomBytes(24).toString("base64url") });
-    row = u ? { id: u.id } : (getDb().prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: number });
-  }
-  await startSession(row.id);
+  const { ensureDemoAccount } = await import("@/server/demo-account");
+  const { id } = await ensureDemoAccount();
+  await startSession(id);
   redirect("/evenimente");
 }

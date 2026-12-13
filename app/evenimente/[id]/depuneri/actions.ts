@@ -7,10 +7,12 @@ import { planFilings } from "@/server/filings/plan";
 import { approveAndSend, attachUpload, markPaid, markSent } from "@/server/filings/send";
 import { t } from "@/i18n";
 import { saveOrganization } from "@/server/company";
+import { requireEvent, requireChild } from "@/server/events";
 
 const back = (id: string, q = "") => `/evenimente/${id}/depuneri${q}`;
 
 export async function planAction(eventId: string) {
+  await requireEvent(eventId);
   const user = await requireUser();
   await planFilings(eventId, user.id);
   revalidatePath(back(eventId));
@@ -19,6 +21,7 @@ export async function planAction(eventId: string) {
 
 /** Firma: organizatorul dă doar CUI-ul (și, o dată, cine semnează și emailul contabilului); restul vine de la ANAF. */
 export async function saveOrgAction(eventId: string, form: FormData) {
+  await requireEvent(eventId);
   const user = await requireUser();
   try {
     await saveOrganization(user.id, String(form.get("cui") ?? ""), {
@@ -33,6 +36,8 @@ export async function saveOrgAction(eventId: string, form: FormData) {
 }
 
 export async function approveAction(eventId: string, filingId: number) {
+  await requireEvent(eventId);
+  requireChild("filing", filingId, eventId);
   const user = await requireUser();
   const r = await approveAndSend(filingId, user);
   revalidatePath(back(eventId));
@@ -40,6 +45,8 @@ export async function approveAction(eventId: string, filingId: number) {
 }
 
 export async function uploadAction(eventId: string, filingId: number, form: FormData) {
+  await requireEvent(eventId);
+  requireChild("filing", filingId, eventId);
   await requireUser();
   const file = form.get("file");
   // „nume|||fișier”: varianta semnată a unui document generat îl înlocuiește pe acela la trimitere.
@@ -54,6 +61,8 @@ export async function uploadAction(eventId: string, filingId: number, form: Form
 }
 
 export async function markSentAction(eventId: string, filingId: number, form: FormData) {
+  await requireEvent(eventId);
+  requireChild("filing", filingId, eventId);
   const user = await requireUser();
   let q: string;
   try {
@@ -67,6 +76,8 @@ export async function markSentAction(eventId: string, filingId: number, form: Fo
 }
 
 export async function markPaidAction(eventId: string, filingId: number, form: FormData) {
+  await requireEvent(eventId);
+  requireChild("filing", filingId, eventId);
   const user = await requireUser();
   let q: string;
   try {

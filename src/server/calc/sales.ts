@@ -17,6 +17,8 @@ export type Category = { name: string; price: number; capacity: number };
 export type Contract = { procent: number; ref?: string; email?: string; moneda?: string; plata_zile?: number; avans?: number };
 export type EventMeta = {
   demo?: boolean; status?: "vanzare" | "presale" | "inchis" | "decont_deschis" | "ciorna"; poster?: string; tagline?: string;
+  /** Afișul evenimentului: o imagine servită din public/ (ex. /posters/x.webp). */
+  image?: string;
   categories?: Category[]; contracts?: Record<string, Contract>; platforms?: string[]; organizer?: string;
   /** Categorii din rapoarte potrivite o dată de organizator: numele din raport (normalizat) → categoria evenimentului. */
   aliases?: Record<string, string>;

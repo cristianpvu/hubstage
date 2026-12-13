@@ -51,7 +51,7 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
   }
   const v = r.data;
   const db = getDb();
-  const known = new Set((db.prepare("SELECT id FROM platforms").all() as { id: string }[]).map((p) => p.id));
+  const known = new Set((db.prepare("SELECT id FROM platforms WHERE owner_id IS NULL OR owner_id = ?").all(user.id) as { id: string }[]).map((p) => p.id));
   let id = slug(v.name);
   for (let n = 2; db.prepare("SELECT 1 FROM events WHERE id = ?").get(id); n++) id = `${slug(v.name)}-${n}`;
   const hall = v.venueId !== undefined ? getVenue(v.venueId) : undefined;
@@ -61,7 +61,7 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
     : v.categories;
   const capacity = hall ? hall.capacity : v.capacity ?? (v.categories.reduce((a, c) => a + c.capacity, 0) || null);
   if (!v.free && !categories.length && !v.platforms.length && !v.own && !(v.extra ?? []).length) return { error: t("Adaugă cel puțin o categorie de bilete sau bifează „Intrare liberă”.", "Add at least one ticket category or tick “Free entry”.") };
-  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta, venue_id, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
+  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta, venue_id, country, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
     id, v.name, hall?.name ?? (v.venue || null), hall?.city ?? (v.city || null), `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(), v.kind, v.outdoor ? 1 : 0,
     JSON.stringify({
       status: "ciorna", categories: v.free ? [] : categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined,
@@ -69,7 +69,7 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
       artists: v.artists?.length ? v.artists : undefined, cui: v.cui || undefined,
       intake: v.source ? { text: v.source.slice(0, 2000), at: new Date().toISOString() } : undefined,
     }),
-    hall?.id ?? null, v.country,
+    hall?.id ?? null, v.country, user.id,
   );
   // Platformele pe care nu le avem în catalog și vânzarea proprie devin canale ale evenimentului (doar numele ajunge).
   for (const name of v.extra ?? []) addChannel(id, user.id, { name });

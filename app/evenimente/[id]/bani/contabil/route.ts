@@ -1,7 +1,7 @@
 import ExcelJS from "exceljs";
 import { currentUser } from "@/server/session";
 import { getDb } from "@/server/db";
-import { getEvent } from "@/server/events";
+import { ownEvent } from "@/server/events";
 import { computeDeclarations } from "@/server/calc/declaratii";
 import { deadlineFor } from "@/server/calc/termene";
 import { withholdings } from "@/server/calc/artisti-straini";
@@ -29,7 +29,7 @@ function add(wb: ExcelJS.Workbook, title: string, header: string[], rows: Row[],
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await currentUser())) return new Response(t("Neautorizat", "Unauthorized"), { status: 401 });
   const { id } = await params;
-  const e = getEvent(id);
+  const e = await ownEvent(id);
   if (!e) return new Response(t("Evenimentul nu există", "Event not found"), { status: 404 });
   const db = getDb();
   const now = today();

@@ -3,7 +3,7 @@ import path from "node:path";
 import ExcelJS from "exceljs";
 import { currentUser } from "@/server/session";
 import { getDb, json } from "@/server/db";
-import { getEvent } from "@/server/events";
+import { ownEvent } from "@/server/events";
 import { decont } from "@/server/calc/decont";
 import { rateLabel } from "@/server/fx";
 import { t } from "@/i18n";
@@ -34,7 +34,7 @@ async function sheet(title: string, header: string[], rows: (string | number | n
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!(await currentUser())) return new Response(t("Neautorizat", "Unauthorized"), { status: 401 });
   const { id } = await params;
-  const event = getEvent(id);
+  const event = await ownEvent(id);
   if (!event) return new Response(t("Evenimentul nu există", "Event not found"), { status: 404 });
   const url = new URL(req.url);
 

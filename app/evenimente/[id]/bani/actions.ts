@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { saveMeta } from "@/server/channels";
 import { t } from "@/i18n";
+import { requireEvent } from "@/server/events";
 
 // Termenii de plată ai platformelor și rezerva pentru retururi, din ecranul Bani.
 const num = (v: FormDataEntryValue | null) => { const s = String(v ?? "").trim().replace(/\./g, "").replace(",", "."); return s === "" ? null : Number(s); };
@@ -18,6 +19,7 @@ async function run(id: string, f: () => void) {
 }
 
 export async function payoutTermsAction(id: string, platformId: string, form: FormData) {
+  await requireEvent(id);
   await run(id, () => {
     const zile = num(form.get("zile")), avans = num(form.get("avans"));
     if (zile != null && (!Number.isInteger(zile) || zile < 0 || zile > 365)) throw new Error(t("Zilele de plată: un număr întreg între 0 și 365.", "Payout days: a whole number from 0 to 365."));
@@ -32,6 +34,7 @@ export async function payoutTermsAction(id: string, platformId: string, form: Fo
 }
 
 export async function reserveAction(id: string, form: FormData) {
+  await requireEvent(id);
   await run(id, () => {
     const p = num(form.get("rezerva"));
     if (p != null && (!Number.isFinite(p) || p < 0 || p > 50)) throw new Error(t("Rezerva trebuie să fie între 0 și 50%.", "The reserve must be between 0 and 50%."));
