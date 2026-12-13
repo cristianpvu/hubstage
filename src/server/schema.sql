@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS legal_sources (
   topics        TEXT NOT NULL DEFAULT '[]',    -- JSON: ["timbre","declaratii"]
   check_every_h INTEGER NOT NULL DEFAULT 24,
   origin        TEXT,                          -- registru (data/legal) | descoperit (automat, cu link spre actul găsit)
+  jurisdiction  TEXT NOT NULL DEFAULT 'RO',    -- RO | EU | HU | DE … (pachetele din data/legal/jurisdictii)
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -81,6 +82,7 @@ CREATE TABLE IF NOT EXISTS rules (
   note          TEXT,
   verification  TEXT,                          -- JSON: cum a fost verificată (automat: pașii și modelele; manual: cine)
   presentation  TEXT,                          -- JSON: {"declaratie":"timbru-muzical","autoritate":"...","ordine":20}
+  jurisdiction  TEXT NOT NULL DEFAULT 'RO',    -- unde se aplică: RO | EU | HU | DE … (vezi data/legal/jurisdictii)
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -129,7 +131,8 @@ CREATE TABLE IF NOT EXISTS events (
   kind          TEXT NOT NULL DEFAULT 'concert', -- concert | festival | teatru | film | conferinta | sport
   outdoor       INTEGER NOT NULL DEFAULT 0,
   meta          TEXT NOT NULL DEFAULT '{}',
-  venue_id      TEXT REFERENCES venues(id) -- NULL: fără loc numerotat
+  venue_id      TEXT REFERENCES venues(id), -- NULL: fără loc numerotat
+  country       TEXT NOT NULL DEFAULT 'RO'  -- țara în care are loc (ISO): alege pachetul de obligații
 );
 
 CREATE TABLE IF NOT EXISTS platforms (
@@ -384,6 +387,161 @@ CREATE TABLE IF NOT EXISTS offers (
   notes         TEXT,
   simulated     INTEGER NOT NULL DEFAULT 0,
   contract_file TEXT,
+  -- condițiile complete ale ofertei (broker v2); NULL = nespecificat de platformă
+  payout_mode   TEXT,                          -- dupa_eveniment | saptamanal | lunar
+  fee_payer     TEXT,                          -- cumparator | organizator (cine plătește taxa pe bilet)
+  rebate_pct    REAL,                          -- % din încasări returnat organizatorului
+  advance       REAL,                          -- avans în lei
+  advance_recoup TEXT,                         -- din_vanzari | dupa_eveniment
+  exclusivity_pct REAL,                        -- % din bilete doar prin platforma asta
+  term_years    REAL,
+  auto_renew    INTEGER,
+  refund_liability TEXT,                       -- platforma | organizator | impartit
+  chargeback    TEXT,                          -- platforma | organizator | impartit
+  data_export   INTEGER,                       -- 1 = organizatorul primește exportul cumpărătorilor
+  segregated    INTEGER,                       -- 1 = banii stau într-un cont separat / escrow
+  countered_at  TEXT,                          -- când s-a cerut contraoferta
   updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (rfq_id, platform_id)
+);
+
+-- ───────────────────────── Bani: rate ─────────────────────────
+
+-- Bilete cumpărate în rate. Contează cine finanțează: în ratele proprii (organizator / platformă) banii vin pe măsură
+-- ce plătește cumpărătorul și riscul de neplată e al organizatorului; prin BNPL (TBI, Mokka…) sau rate pe card,
+-- finanțatorul plătește tot de la început și riscul e al lui. Fără date personale: doar numărul comenzii.
+CREATE TABLE IF NOT EXISTS installment_plans (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  platform_id   TEXT NOT NULL REFERENCES platforms(id),
+  category      TEXT,
+  financer      TEXT NOT NULL DEFAULT 'organizator', -- organizator | bnpl | card
+  order_ref     TEXT,
+  tickets       INTEGER NOT NULL DEFAULT 1,
+  total         REAL NOT NULL,
+  schedule      TEXT NOT NULL DEFAULT '[]',    -- JSON: [{due, amount, paid_on}]
+  status        TEXT NOT NULL DEFAULT 'in_curs', -- in_curs | achitat | anulat
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS installment_event ON installment_plans(event_id);
+
+-- ───────────────────────── Marketing: public, campanii, tracking ─────────────────────────
+
+-- Publicul organizatorului, adunat din exporturile de cumpărători ale tuturor platformelor. Un contact = un email
+-- (normalizat) per organizator; owner_id 0 = date demo vizibile tuturor. Newsletterele pleacă doar către cei cu
+-- consimțământ. În modul demo nu pleacă nimic (simulated = 1).
+CREATE TABLE IF NOT EXISTS contacts (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  email         TEXT NOT NULL,
+  first_name    TEXT, last_name TEXT, phone TEXT, city TEXT,
+  consent       INTEGER NOT NULL DEFAULT 0,
+  consent_source TEXT,                         -- de unde vine consimțământul (platforma / importul)
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (owner_id, email)
+);
+
+-- Comenzile unui contact: pe ce eveniment, prin ce platformă, cât, de unde a venit (utm / cod promo).
+CREATE TABLE IF NOT EXISTS contact_orders (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  contact_id    INTEGER NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  platform_id   TEXT,
+  order_ref     TEXT,
+  category      TEXT,
+  tickets       INTEGER NOT NULL DEFAULT 1,
+  amount        REAL NOT NULL DEFAULT 0,
+  currency      TEXT NOT NULL DEFAULT 'RON',
+  ordered_on    TEXT,
+  utm_source    TEXT, utm_medium TEXT, utm_campaign TEXT, promo_code TEXT,
+  import_id     INTEGER,
+  demo          INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS contact_orders_event ON contact_orders(event_id);
+CREATE INDEX IF NOT EXISTS contact_orders_contact ON contact_orders(contact_id);
+
+-- Un import de cumpărători: fișierul (ca text), maparea coloanelor (automată, corectabilă) și rezultatul.
+CREATE TABLE IF NOT EXISTS audience_imports (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  platform_id   TEXT,
+  file_name     TEXT,
+  raw           TEXT,                          -- conținutul, până la confirmare; golit după import
+  mapping       TEXT NOT NULL DEFAULT '{}',    -- JSON: câmp → indexul coloanei
+  status        TEXT NOT NULL DEFAULT 'previzualizare', -- previzualizare | importat
+  result        TEXT,                          -- JSON: {randuri, noi, existente, comenzi, sarite}
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS segments (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  name          TEXT NOT NULL,
+  filters       TEXT NOT NULL DEFAULT '{}',
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Linkuri de tracking HubStage: /l/<cod> → pagina de bilete (orice platformă), cu UTM adăugate; numărăm clicurile.
+CREATE TABLE IF NOT EXISTS tracking_links (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  event_id      TEXT REFERENCES events(id),
+  code          TEXT NOT NULL UNIQUE,
+  label         TEXT NOT NULL,
+  target        TEXT NOT NULL,
+  utm_source    TEXT, utm_medium TEXT, utm_campaign TEXT,
+  spend         REAL,                          -- bugetul cheltuit pe sursa asta (introdus de organizator)
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Un clic: când și de pe ce site a venit. Fără IP, fără identificatori de persoană.
+CREATE TABLE IF NOT EXISTS link_clicks (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  link_id       INTEGER NOT NULL REFERENCES tracking_links(id) ON DELETE CASCADE,
+  at            TEXT NOT NULL DEFAULT (datetime('now')),
+  referrer_host TEXT
+);
+CREATE INDEX IF NOT EXISTS link_clicks_link ON link_clicks(link_id);
+
+-- Campanii (newslettere): către un segment, doar contactele cu consimțământ; trimiterea e simulată în demo.
+CREATE TABLE IF NOT EXISTS campaigns (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id      INTEGER NOT NULL DEFAULT 0,
+  event_id      TEXT REFERENCES events(id),
+  subject       TEXT NOT NULL,
+  body          TEXT NOT NULL,
+  filters       TEXT NOT NULL DEFAULT '{}',    -- segmentul, așa cum era la trimitere
+  segment_name  TEXT,
+  status        TEXT NOT NULL DEFAULT 'ciorna', -- ciorna | programata | trimisa
+  scheduled_for TEXT,
+  sent_at       TEXT,
+  recipients    INTEGER NOT NULL DEFAULT 0,
+  excluded      INTEGER NOT NULL DEFAULT 0,    -- din segment, dar fără consimțământ
+  link_id       INTEGER REFERENCES tracking_links(id),
+  simulated     INTEGER NOT NULL DEFAULT 1,
+  demo          INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- ───────────────────────── Internațional: artiști străini ─────────────────────────
+
+-- Artiștii plătiți pentru un eveniment, cu ce trebuie pentru impozitul reținut la sursă: țara de rezidență, dacă e
+-- persoană fizică sau firmă (loan-out), onorariul în moneda contractului și dacă certificatul de rezidență fiscală e
+-- la dosar în ziua plății. Fără date personale în plus: doar numele de scenă / al firmei.
+CREATE TABLE IF NOT EXISTS artist_engagements (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id      TEXT NOT NULL REFERENCES events(id),
+  name          TEXT NOT NULL,
+  country       TEXT NOT NULL,                 -- ISO 3166-1 alpha-2, rezidența fiscală
+  kind          TEXT NOT NULL DEFAULT 'persoana_fizica', -- persoana_fizica | firma
+  fee           REAL NOT NULL,
+  currency      TEXT NOT NULL DEFAULT 'EUR',
+  residence_cert INTEGER NOT NULL DEFAULT 0,
+  paid_on       TEXT,                          -- ziua plății (cursul BNR al zilei); NULL = încă neplătit
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );

@@ -273,3 +273,124 @@ monede) sau se convertesc explicit, la un curs cu zi și sursă, iar cursul folo
   în `data/legal/rules.json`, neverificată până o confirmă ciclul juridic). Până atunci, un eveniment cu vânzări în
   valută are golul pe declarațiile calculate din încasări (cele pe bilet rămân), iar Depunerile nu pleacă.
 - **Chitanță, Simulator:** în moneda evenimentului; sumele fixe pe bilet (în lei, din lege) se arată la cursul de azi.
+
+## Bani (poziția de numerar) și rate
+
+`src/server/calc/bani.ts` răspunde la „câți bani am acum și câți pot cheltui”. Vânzarea nu e bani în cont:
+- **Unde sunt banii:** vândut = în cont + la platforme (nevirați) + la cumpărători (rate) + comisioane.
+  - *În cont* = viramentele confirmate din Decont, avansurile din contract (`meta.contracts[pid].avans`) și vânzarea proprie.
+  - *La platforme* = ce ți se cuvine minus ce ai primit.
+- **Poți cheltui** = în cont − taxele și drepturile încă neplătite (Declarații minus plățile din Depuneri) − rezerva pentru retururi (`meta.rezerva_retur`, în %).
+- **Prognoza contului:** soldul pe săptămâni, până la 45 de zile după eveniment.
+  - Intrări: viramentele programate, decontul final la `plata_zile` după eveniment și ratele ajustate cu rata de neplată observată.
+  - Ieșiri: fiecare declarație la termenul ei.
+  - Arată săptămâna în care contul ar trece pe minus.
+- **Rate** (`installment_plans`):
+  - Contează cine finanțează. La ratele proprii (modelul Untold/iaBilet, Beach Please, Electric Castle) organizatorul primește banii pe măsură ce plătește cumpărătorul și poartă riscul de neplată; biletul se activează doar după ultima rată.
+  - Prin BNPL sau rate pe card, finanțatorul plătește tot de la început.
+  - Ecranul arată ce mai e de încasat, ratele întârziate (cu numărul comenzii, fără date personale), planurile anulate și biletele inactive la intrare.
+- Termenii de plată ai platformelor sunt termeni comerciali din contract, nu reguli legale. Lipsa lor se afișează, nu se presupune în tăcere.
+- Pagina Evenimente arată „Bani acum”, însumat pe toate evenimentele care încă au bani în mișcare.
+
+## Eveniment nou din orice: citire, formular adaptat, anunț către toți
+
+- **Pornește de la orice** (`src/server/intake.ts`): un email, un mesaj, un brief, un afiș sau un contract (text, PDF, imagine).
+  - Întâi citirea deterministă, fără rețea: date în format RO/EN, ore, prețuri cu monedă, capacitate, platformele din catalog, orașe, tipul evenimentului, CUI, organizator, artiști.
+  - AI-ul (prin `ai.ts`, când e disponibil) completează doar golurile și doar cu un citat găsit în text.
+  - Fiecare câmp completat are lângă el „din text”, iar la hover se vede bucata din care l-am luat. Ce lipsește apare „lipsă”; nu ghicim nimic.
+- **Formular adaptat** după tip, țară, aer liber și intrare liberă:
+  - la intrare liberă, fără categorii de bilete;
+  - în altă țară, moneda țării, iar obligațiile apar „în pregătire” până avem pachetul țării.
+- **Ce face HubStage pentru eveniment** (`src/server/intake-plan.ts`): checklist-ul se calculează din reguli (declarații, avize) și din `permitsFor`, fără nicio valoare legală în cod. O regulă neverificată apare „în pregătire”.
+- **Anunță pe toată lumea** (`/evenimente/[id]/anunta`, `src/server/announce.ts`): după creare, mesaje gata scrise și editabile către fiecare platformă (configurare, acces la rapoarte, contract și termen de plată), contabil, locație și parteneri, trimise într-o singură acțiune.
+  - Mesajele se salvează în `messages` (kind `anunt_eveniment`) ca simulate.
+  - Adresele noi se salvează în `meta.contracts[pid].email`.
+  - Integrarea declarată se salvează în `meta.integrari`: linkul public de raport, iar din cheia API doar ultimele 4 caractere. Cheia nu se folosește.
+- **Adresa de evenimente** (`/evenimente/nou/inbox`): fiecare organizator are `evenimente+<hmac>@hubstage.example`. Un email redirecționat (în demo: lipit) devine ciornă prin același cititor (`src/server/intake-draft.ts`). E nevoie de nume și dată găsite în text; textul sursă se păstrează în `meta.intake`.
+
+## Marketing: public, segmente, newsletter, tracking
+
+Totul e la noi și nu depinde de niciun serviciu extern (`src/server/marketing.ts`, ecranele `/marketing` și tab-ul Marketing al evenimentului):
+- **Public** (`contacts`, `contact_orders`). Se importă exportul de cumpărători al oricărei platforme (CSV/XLSX):
+  - coloanele se recunosc automat după antete RO/EN/DE (email, nume, oraș, consimțământ, comandă, categorie, bilete, sumă, dată, utm_*, cod promo); maparea se poate corecta înainte de import (`audience_imports`, previzualizare → import);
+  - un contact = un email normalizat per organizator (`owner_id`; 0 = date demo vizibile tuturor), unit peste platforme;
+  - consimțământul dat o dată nu îl retrage alt export; o comandă reimportată (același nr.) nu se dublează.
+- **Segmente**: evenimentul la care au cumpărat, „n-au încă bilet la” (cross-sell), platforma, orașul, categoria, sursa, suma cheltuită, numărul de evenimente, recența și consimțământul. Mărimea se calculează în timp real; segmentele se pot salva.
+- **Newsletter** (`campaigns`):
+  - pleacă doar către contactele cu consimțământ din segment; cei excluși se numără;
+  - câmpuri {prenume} {eveniment} {link}; trimiterea e simulată (`simulated = 1`, plus un rând în `messages` pentru eveniment);
+  - linkul din mesaj devine automat un link de tracking cu sursa `newsletter`.
+- **Linkuri de tracking** (`tracking_links`, `link_clicks`):
+  - `/l/<cod>` e public, numără clicul (ora și site-ul de proveniență, fără IP) și redirecționează la pagina de bilete a oricărei platforme, cu UTM-urile adăugate;
+  - platforma raportează vânzarea pe sursa corectă, iar exportul ei o aduce înapoi în atribuire.
+- **Atribuire**:
+  - comenzile importate (utm_source/utm_campaign) unite cu clicurile pe linkurile cu aceeași campanie;
+  - pe fiecare sursă: conversie, venit pe clic și, cu bugetul introdus, ROAS și cost pe bilet;
+  - codurile promo sunt separate, iar comenzile fără sursă se arată ca procent.
+- **Pixeli** (kv `marketing.pixels.<user>`): GA4, Meta, TikTok și Google Ads, introduse o singură dată și validate ca format.
+  - Lista „lipește aceleași ID-uri în fiecare platformă” e formulată generic: nu inventăm meniurile platformelor.
+  - Fragmentul `<head>` pentru site-ul propriu conține doar pixelii configurați.
+- **Demo**: `src/server/marketing-demo.ts` creează 400 de persoane fictive (@example.com), comenzi pe evenimentele demo (unele pe două platforme), linkuri cu clicuri, două segmente și o campanie. Rulează o singură dată, în tranzacția seed-ului.
+
+## Internațional: jurisdicții și artiști străini
+
+Un eveniment are o țară (`events.country`, cod ISO, implicit RO). Obligațiile fiecărei țări vin din pachetele din
+`data/legal/jurisdictii/<cc>.json` (RO, EU, HU, BG, PL, DE, AT, GB, MD): surse oficiale și obligații (TVA pe
+bilete, taxe locale, drepturi de autor, impozitul artiștilor nerezidenți, termene), încărcate de `seedPacks()` ca
+reguli cu `jurisdiction` și `domain = 'international'`. Valorile sunt `null`: o obligație intră în calcule doar
+verificată pe citatul literal din sursa oficială, ca orice regulă. Sursele din pachete sunt doar linkurile oficiale
+deschise efectiv în cercetare; o obligație fără sursă arată „în pregătire” până o găsim.
+
+- **Ciclul juridic** (`jurisdiction-scope.ts`) sincronizează și verifică doar RO plus țările activate
+  (`kv legal.jurisdictii`), cu UE dacă vreuna e stat membru. O țară se activează din ecranul Internațional
+  („Pregătește acum”, `prepareJurisdiction`). Cu `HUBSTAGE_LEGAL_CYCLE=off` sau AI-ul în pauză, cererea doar se
+  programează pentru următoarea rulare.
+- **Eveniment în altă țară:** Declarațiile românești sunt goale (`report.country`), iar Depunerile românești nu se
+  generează. Obligațiile țării și regulile UE apar în Internațional.
+- **Artiști străini** (`artist_engagements`, `calc/artisti-straini.ts`):
+  - Impozitul reținut la sursă se calculează în țara spectacolului.
+  - În România, regula depinde de certificatul de rezidență (prezent în ziua plății) și de forma artistului:
+    `ro.artisti-straini.pf` / `.firma` / `.fara-certificat`. Altundeva: `<cc>.artisti-straini.cota`, plus pragul pe
+    reprezentație, dacă țara are unul.
+  - Onorariul în valută trece în moneda țării la cursul BNR din ziua plății (`fx.ts`). Pentru alte țări cursul e
+    încrucișat prin leu și marcat ca orientativ.
+  - Declarația impozitului reținut intră în planul de depuneri (`artisti-straini.impozit`): la contabil (D100)
+    în România, la autoritatea țării în rest.
+
+## Buget, scenarii legislative, asistent
+
+- **Buget** (`src/server/calc/buget.ts`, tab Buget):
+  - Profitul pe trei coloane: acum, la eveniment (prognoza din `insights.pace`) și la sală plină.
+  - Intră singure: încasările, comisioanele, taxele (Declarații) și bugetele de reclamă (`tracking_links.spend`). Pe scenarii, taxele și comisioanele păstrează ponderea de acum.
+  - Organizatorul adaugă costurile și alte venituri (`meta.buget`) și deal-ul cu artistul (fix / procent din încasările nete / garanție sau procent).
+  - Pragul de rentabilitate se calculează pe datele reale. Decontul cu artistul se generează ca PDF (`/buget/decont-artist`).
+  - Costurile neplătite și restul de plată către artist scad din „Poți cheltui” (Bani).
+- **Dacă se schimbă legea** (`/simulator`, deschis din Declarații și Buget):
+  - Scenariile sunt date (`data/legal/scenarii.json`): înlocuiesc valoarea unor reguli doar în calcul (`computeDeclarations(…, scenario)`).
+  - Nu ating regulile verificate, declarațiile sau depunerile.
+- **Asistentul** (`src/server/asistent.ts`, butonul din colț, pe orice pagină):
+  - **„Despre pagina asta”:** din ghid (`data/ajutor/ghid.json`), fără AI.
+  - **Întrebări despre platformă:** răspuns din ghid, cu citate verificate literal.
+  - **Întrebări de lege și birocrație:** întâi, instant, regulile verificate potrivite (valoare, articol, citat, link oficial), apoi răspunsul din textele oficiale prin `legal/ask.ts`, cu fiecare citat verificat literal. Fără sursă, răspunsul e „nu găsesc”.
+
+## Lansare (publicarea pe canale)
+
+`src/server/publicare.ts`, afișat în `/evenimente/[id]/anunta` (secțiunea Lansare), deasupra mesajelor „Anunță pe toată lumea”.
+- **Pachetul de listare:** o singură descriere (editată o dată, `meta.publicare.descriere`, plus vârsta minimă și deschiderea porților), variante pe lungimi (titlu 80, rezumat 160, standard 1000, completă 5000 de caractere), copiere și export JSON/CSV (`/anunta/listare`). Nu presupunem formularul exact al vreunei platforme.
+- **Verificări înainte de publicare** (`prepublishChecks`, funcție pură): dată, locație, capacitate, prețuri, categorii ≤ capacitate, comision și termen de plată pe fiecare platformă, cote pe canale ≤ capacitate, descriere, afiș. Sunt de bun-simț, nu valori legale.
+- **Stadiul pe canal:** cerută → configurată → live (cu linkul public de bilete) / respinsă, în `meta.publicare.canale`. La trecerea în live se creează automat un link de tracking HubStage (`createLink` din marketing). „Simulează răspunsurile” mută cererile în „configurată” (demo).
+- **Cote pe canal** (`allocation`, funcție pură): vândut din cotă, ritmul pe 14 zile, estimarea până la eveniment; sugerează mutarea biletelor care ar rămâne nevândute la un canal lent către canalul care rămâne fără, rotunjit la 10.
+- Tabloul are în „De rezolvat” canalele care nu sunt încă live.
+
+## Brokerul v2 (Canale)
+
+Ofertele platformelor au toate condițiile comerciale (tabela `offers`): comision, taxa pe bilet și cine o plătește,
+plata (după eveniment / săptămânal / lunar + zile), rabat, avans și cum se recuperează, exclusivitate, durată,
+reînnoire automată, cine face retururile și contestațiile, exportul cumpărătorilor, banii în cont separat.
+`src/server/calc/broker.ts` le compară pe vânzările estimate ale evenimentului (`broker-event.ts`, din prognoza din
+Tablou; fără vânzări, 80% din sală): **cost efectiv** = comision − rabat + taxa suportată de organizator + costul
+așteptării banilor (valoare prezentă, cost al banilor editabil, implicit 15%/an) − valoarea avansului. Arată și prețul
+plătit de fan, clauzele de risc (cu contraclauza de cerut), insigna „HubStage Fair Terms” și o recomandare explicată.
+„Cere contraofertă” scrie emailul (simulat) cu clauzele de schimbat și cele mai bune condiții primite de la alții.
+Oferta acceptată trece comisionul, termenul de plată și avansul în contractul evenimentului (Decont, Bani).
+Sunt termeni comerciali, nu reguli legale: formulele și ipotezele stau în cod și se afișează lângă cifre.

@@ -9,6 +9,7 @@ import { getVenue, zoneCapacities } from "@/server/venues";
 import { CURRENCIES } from "@/money";
 import { addChannel } from "@/server/channels";
 import { t } from "@/i18n";
+import { KINDS } from "@/server/intake";
 
 const Cat = z.object({ name: z.string().trim().min(1), price: z.number().positive(), capacity: z.number().int().nonnegative() });
 const Input = z.object({
@@ -26,6 +27,14 @@ const Input = z.object({
   currency: z.enum(CURRENCIES).default("RON"),
   extra: z.array(z.string().trim().min(2).max(60)).max(10).optional(),
   own: z.boolean().optional(),
+  kind: z.enum(KINDS).default("concert"),
+  outdoor: z.boolean().optional(),
+  free: z.boolean().optional(),
+  country: z.string().regex(/^[A-Z]{2}$/).default("RO"),
+  artists: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
+  cui: z.string().regex(/^\d{2,10}$/).optional().or(z.literal("")),
+  /** De unde a pornit formularul: textul lipit / fișierul citit (doar ca dovadă, primele caractere). */
+  source: z.string().max(2000).optional(),
 });
 
 const slug = (s: string) =>
@@ -51,14 +60,21 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
     ? zoneCapacities(hall.zones).map((z) => ({ ...z, price: v.categories.find((c) => c.name === z.name)?.price })).filter((c): c is typeof c & { price: number } => c.price !== undefined)
     : v.categories;
   const capacity = hall ? hall.capacity : v.capacity ?? (v.categories.reduce((a, c) => a + c.capacity, 0) || null);
-  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, meta, venue_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
-    id, v.name, hall?.name ?? (v.venue || null), hall?.city ?? (v.city || null), `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(),
-    JSON.stringify({ status: "ciorna", categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined, currency: v.currency === "RON" ? undefined : v.currency }),
-    hall?.id ?? null,
+  if (!v.free && !categories.length && !v.platforms.length && !v.own && !(v.extra ?? []).length) return { error: "Adaugă cel puțin o categorie de bilete sau bifează „Intrare liberă”." };
+  db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta, venue_id, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
+    id, v.name, hall?.name ?? (v.venue || null), hall?.city ?? (v.city || null), `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(), v.kind, v.outdoor ? 1 : 0,
+    JSON.stringify({
+      status: "ciorna", categories: v.free ? [] : categories, platforms: v.platforms.filter((p) => known.has(p)), organizer: v.organizer || undefined,
+      currency: v.currency === "RON" ? undefined : v.currency, country: v.country === "RO" ? undefined : v.country, gratuit: v.free || undefined,
+      artists: v.artists?.length ? v.artists : undefined, cui: v.cui || undefined,
+      intake: v.source ? { text: v.source.slice(0, 2000), at: new Date().toISOString() } : undefined,
+    }),
+    hall?.id ?? null, v.country,
   );
   // Platformele pe care nu le avem în catalog și vânzarea proprie devin canale ale evenimentului (doar numele ajunge).
   for (const name of v.extra ?? []) addChannel(id, user.id, { name });
   if (v.own) addChannel(id, user.id, { name: t("Vânzare proprie", "Direct sales"), kind: "proprie" });
   revalidatePath("/evenimente");
-  redirect(`/evenimente/${id}/tablou`);
+  // Următorul pas: un singur ecran din care anunță platformele, contabilul, sala și partenerii.
+  redirect(`/evenimente/${id}/anunta`);
 }

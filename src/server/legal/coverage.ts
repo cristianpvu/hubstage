@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { jurisdictionSql } from "./jurisdiction-scope.ts";
 import path from "node:path";
 import { getDb, json } from "../db.ts";
 import { kvGet, kvSet } from "../kv.ts";
@@ -43,7 +44,7 @@ export function computeCoverage(): Coverage {
        (SELECT fetched_at FROM legal_source_versions WHERE source_id = s.id AND is_current = 1) AS fetched,
        (SELECT MAX(started_at) FROM legal_sync_runs WHERE source_id = s.id AND outcome != 'eroare') AS last_ok,
        (SELECT outcome || ': ' || COALESCE(detail,'') FROM legal_sync_runs WHERE source_id = s.id ORDER BY id DESC LIMIT 1) AS last
-     FROM legal_sources s ORDER BY s.id`,
+     FROM legal_sources s WHERE ${jurisdictionSql("s.jurisdiction")} ORDER BY s.id`,
   ).all() as { id: string; title: string; adapter: string; fetched: string | null; last_ok: string | null; last: string | null }[];
   for (const s of sources) {
     const ageH = s.last_ok ? (Date.now() - new Date(`${s.last_ok.replace(" ", "T")}Z`).getTime()) / 3600_000 : Infinity;

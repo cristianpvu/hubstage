@@ -6,6 +6,8 @@ import { dayMonth } from "../components/format.ts";
 export type EventRow = {
   id: string; name: string; venue: string | null; city: string | null; starts_at: string;
   capacity: number | null; accent: string; kind: string; outdoor: number; meta: string; venue_id: string | null;
+  /** Țara în care are loc (ISO 3166-1 alpha-2); lipsă = RO. Alege pachetul de obligații (data/legal/jurisdictii). */
+  country?: string;
 };
 
 export function listEvents(): EventRow[] {

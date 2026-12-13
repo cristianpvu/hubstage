@@ -8,16 +8,19 @@ import { dateRo } from "./format";
  */
 export function Provenance({ from }: { from: P }) {
   return (
-    <div className="prov">
-      {from.officialUrl ? <a href={from.officialUrl} target="_blank" rel="noreferrer">{from.sourceTitle}</a> : from.sourceTitle}
-      {from.sourceRef ? `, ${from.sourceRef}` : ""}: <q>{from.quote}</q>
-      <br />
-      {from.verifiedBy === "verificare automată" ? t("verificată automat", "verified automatically") : t(`verificat de ${from.verifiedBy}`, `verified by ${from.verifiedBy}`)}, {dateRo(from.verifiedAt.slice(0, 10))}
-      {t("", " · official Romanian text")}
+    <div className="prov" title={from.quote}>
+      <span className="pv-src">
+        {from.officialUrl ? <a href={from.officialUrl} target="_blank" rel="noreferrer">{from.sourceTitle}</a> : from.sourceTitle}
+        {from.sourceRef ? `, ${from.sourceRef}` : ""} · {t("verificat pe", "verified on")} {dateRo(from.verifiedAt.slice(0, 10))}
+        {t("", " · official Romanian text")}
+      </span>
+      <q>{from.quote}</q>
     </div>
   );
 }
 
+// Ce completăm noi („în pregătire…”, „o completăm noi…”) nu e o eroare a organizatorului: se arată neutru, fără roșu.
+const OURS = /^(în pregătire|o completăm noi|legea s-a modificat recent)|nu ai nimic de făcut/i;
 export function Gap({ text }: { text: string }) {
-  return <div className="gap">[{text}]</div>;
+  return OURS.test(text) ? <div className="gap soft">{text}</div> : <div className="gap">[{text}]</div>;
 }

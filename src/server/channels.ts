@@ -8,6 +8,8 @@ import { renderDoc } from "./filings/pdf.ts";
 import { organizationOf } from "./company.ts";
 import { dateRo, lei, money, num1 } from "../components/format.ts";
 import { t } from "../i18n.ts";
+import { demoMode } from "./demo-mode.ts";
+import { avgDelay, payoutLabel, redFlags, type Party, type PayoutMode, type Terms } from "./calc/broker.ts";
 
 // Canalele de vânzare ale unui eveniment, fără nicio dependență externă:
 //   - orice platformă: din catalog, una adăugată de organizator (doar numele) sau vânzarea proprie (casă, site, intrare);
@@ -178,7 +180,28 @@ export const messagesOf = (eventId: string) => getDb().prepare("SELECT * FROM me
 
 // ── Broker: cerere de ofertă către mai multe platforme, comparare, acceptare ──
 
-export type OfferRow = { id: number; rfq_id: number; platform_id: string; status: string; commission: number | null; buyer_fee: number | null; payout_days: number | null; notes: string | null; simulated: number; contract_file: string | null; name: string };
+export type OfferRow = {
+  id: number; rfq_id: number; platform_id: string; status: string; commission: number | null; buyer_fee: number | null; payout_days: number | null;
+  notes: string | null; simulated: number; contract_file: string | null; name: string;
+  payout_mode: string | null; fee_payer: string | null; rebate_pct: number | null; advance: number | null; advance_recoup: string | null;
+  exclusivity_pct: number | null; term_years: number | null; auto_renew: number | null; refund_liability: string | null; chargeback: string | null;
+  data_export: number | null; segregated: number | null; countered_at: string | null;
+};
+
+const bool = (v: number | null) => (v == null ? null : v === 1);
+/** Condițiile unei oferte, în forma pe care o calculează brokerul (src/server/calc/broker.ts). */
+export function termsOf(o: OfferRow): Terms {
+  return {
+    commission: o.commission, buyer_fee: o.buyer_fee, fee_payer: (o.fee_payer as Terms["fee_payer"]) ?? null,
+    payout_mode: (o.payout_mode as PayoutMode) ?? null, payout_days: o.payout_days, rebate_pct: o.rebate_pct, advance: o.advance,
+    advance_recoup: (o.advance_recoup as Terms["advance_recoup"]) ?? null, exclusivity_pct: o.exclusivity_pct, term_years: o.term_years,
+    auto_renew: bool(o.auto_renew), refund_liability: (o.refund_liability as Party) ?? null, chargeback: (o.chargeback as Party) ?? null,
+    data_export: bool(o.data_export), segregated: bool(o.segregated),
+  };
+}
+
+/** Condițiile introduse de organizator pentru o ofertă (din formular); câmpurile goale rămân nespecificate. */
+export type OfferInput = { commission: number; buyer_fee: number | null; payout_days: number | null; notes: string } & Partial<Omit<Terms, "commission" | "buyer_fee" | "payout_days">>;
 
 export function createRfq(e: EventRow, user: { email: string; name: string }, platformIds: string[], note: string, userId?: number): number {
   if (!platformIds.length) throw new Error(t("Bifează cel puțin o platformă.", "Tick at least one platform."));
@@ -220,10 +243,43 @@ export function offersOf(eventId: string): { rfq: { id: number; created_at: stri
   }));
 }
 
-export function recordOffer(offerId: number, input: { commission: number; buyer_fee: number | null; payout_days: number | null; notes: string }) {
+export function recordOffer(offerId: number, input: OfferInput) {
   if (!(input.commission >= 0 && input.commission <= 50)) throw new Error(t("Comisionul trebuie să fie între 0 și 50%.", "The commission must be between 0 and 50%."));
-  getDb().prepare("UPDATE offers SET status = 'primita', commission = ?, buyer_fee = ?, payout_days = ?, notes = ?, simulated = 0, updated_at = datetime('now') WHERE id = ? AND status IN ('asteptare','primita')")
-    .run(input.commission, input.buyer_fee, input.payout_days, input.notes.trim() || null, offerId);
+  for (const [k, v, max] of [[t("rabat", "rebate"), input.rebate_pct, 50], [t("exclusivitate", "exclusivity"), input.exclusivity_pct, 100], [t("durată", "term"), input.term_years, 20]] as const) {
+    if (v != null && !(v >= 0 && v <= max)) throw new Error(t(`Valoare invalidă pentru ${k}.`, `Invalid value for ${k}.`));
+  }
+  if (input.advance != null && !(input.advance >= 0)) throw new Error(t("Avansul trebuie să fie o sumă pozitivă.", "The advance must be a positive amount."));
+  saveOffer(offerId, input, 0);
+}
+
+const b = (v: boolean | null | undefined) => (v == null ? null : v ? 1 : 0);
+function saveOffer(offerId: number, i: OfferInput, simulated: 0 | 1) {
+  getDb().prepare(
+    `UPDATE offers SET status = 'primita', commission = ?, buyer_fee = ?, payout_days = ?, notes = ?, simulated = ?, payout_mode = ?, fee_payer = ?,
+       rebate_pct = ?, advance = ?, advance_recoup = ?, exclusivity_pct = ?, term_years = ?, auto_renew = ?, refund_liability = ?, chargeback = ?,
+       data_export = ?, segregated = ?, updated_at = datetime('now') WHERE id = ? AND status IN ('asteptare','primita')`,
+  ).run(
+    i.commission, i.buyer_fee, i.payout_days, i.notes.trim() || null, simulated, i.payout_mode ?? null, i.fee_payer ?? null,
+    i.rebate_pct ?? null, i.advance ?? null, i.advance ? i.advance_recoup ?? "din_vanzari" : null, i.exclusivity_pct ?? null, i.term_years ?? null,
+    b(i.auto_renew), i.refund_liability ?? null, i.chargeback ?? null, b(i.data_export), b(i.segregated), offerId,
+  );
+}
+
+/** Datele demo: răspunsuri variate ale platformelor la o cerere de ofertă (folosit doar de seed-ul demo). */
+export function simulateOffers(rfqId: number) {
+  if (!demoMode()) return;
+  const db = getDb();
+  const rows = db.prepare("SELECT id FROM offers WHERE rfq_id = ? AND status = 'asteptare'").all(rfqId) as { id: number }[];
+  // Profiluri variate: una corectă și rapidă, una cu plăți săptămânale, una ieftină în aparență dar plină de
+  // clauze de risc și cu avans, una cu taxa pe bilet suportată de organizator și rabat, una cu plata târzie.
+  const P: OfferInput[] = [
+    { commission: 5.5, buyer_fee: 3, fee_payer: "cumparator", payout_mode: "dupa_eveniment", payout_days: 7, rebate_pct: 0, exclusivity_pct: 0, term_years: 1, auto_renew: false, refund_liability: "platforma", chargeback: "platforma", data_export: true, segregated: true, notes: "" },
+    { commission: 6.5, buyer_fee: 4.5, fee_payer: "cumparator", payout_mode: "saptamanal", payout_days: 3, rebate_pct: 0, exclusivity_pct: 50, term_years: 2, auto_renew: false, refund_liability: "impartit", chargeback: "platforma", data_export: true, segregated: true, notes: "" },
+    { commission: 3.9, buyer_fee: 6, fee_payer: "cumparator", payout_mode: "dupa_eveniment", payout_days: 45, advance: 50000, advance_recoup: "din_vanzari", exclusivity_pct: 100, term_years: 5, auto_renew: true, refund_liability: "organizator", chargeback: "organizator", data_export: false, segregated: false, notes: "" },
+    { commission: 7, buyer_fee: 2.5, fee_payer: "organizator", payout_mode: "lunar", payout_days: 10, rebate_pct: 1.5, exclusivity_pct: 0, term_years: 3, auto_renew: false, refund_liability: "platforma", chargeback: "impartit", data_export: true, segregated: true, notes: "" },
+    { commission: 6, buyer_fee: 5, fee_payer: "cumparator", payout_mode: "dupa_eveniment", payout_days: 30, rebate_pct: 2, exclusivity_pct: 80, term_years: 3, auto_renew: false, refund_liability: "platforma", chargeback: "platforma", data_export: true, segregated: false, notes: "" },
+  ];
+  rows.forEach(({ id }, i) => saveOffer(id, P[(rfqId - 1 + i) % P.length], 0));
 }
 
 /**
@@ -248,9 +304,16 @@ export async function acceptOffer(offerId: number, user: { email: string; name: 
         [t("Eveniment", "Event"), e.name], [t("Data", "Date"), dateRo(e.starts_at)], [t("Loc", "Venue"), [e.venue, e.city].filter(Boolean).join(", ")],
       ] },
       { heading: t("Condiții comerciale (din oferta acceptată)", "Commercial terms (from the accepted offer)"), rows: [
-        [t("Comision", "Commission"), t(`${num1(o.commission)}% din încasările brute`, `${num1(o.commission)}% of gross revenue`)],
+        [t("Comision", "Commission"), t(`${num1(o.commission!)}% din încasările brute`, `${num1(o.commission!)}% of gross revenue`)],
         [t("Taxa cumpărătorului", "Buyer fee"), o.buyer_fee != null ? t(`${money(o.buyer_fee, cur, true)} / bilet`, `${money(o.buyer_fee, cur, true)} per ticket`) : "—"],
-        [t("Plata banilor", "Payout"), o.payout_days != null ? t(`în ${o.payout_days} zile de la eveniment`, `within ${o.payout_days} days of the event`) : "—"],
+        [t("Plata banilor", "Payout"), payoutLabel(termsOf(o))],
+        ...(o.rebate_pct ? [[t("Rabat", "Rebate"), t(`${num1(o.rebate_pct)}% din încasări, returnat organizatorului`, `${num1(o.rebate_pct)}% of revenue, returned to the organizer`)] as [string, string]] : []),
+        ...(o.advance ? [[t("Avans", "Advance"), t(`${money(o.advance, cur)}, recuperat ${o.advance_recoup === "dupa_eveniment" ? "la decontul final" : "din vânzări"}`, `${money(o.advance, cur)}, recouped ${o.advance_recoup === "dupa_eveniment" ? "at final settlement" : "from sales"}`)] as [string, string]] : []),
+        ...(o.exclusivity_pct != null ? [[t("Exclusivitate", "Exclusivity"), o.exclusivity_pct ? t(`${o.exclusivity_pct}% din bilete`, `${o.exclusivity_pct}% of tickets`) : t("fără", "none")] as [string, string]] : []),
+        ...(o.term_years != null ? [[t("Durata", "Term"), t(`${o.term_years} ${o.term_years === 1 ? "an" : "ani"}${o.auto_renew ? ", cu reînnoire automată" : ", fără reînnoire automată"}`, `${o.term_years} ${o.term_years === 1 ? "year" : "years"}${o.auto_renew ? ", auto-renewing" : ", no auto-renewal"}`)] as [string, string]] : []),
+        ...(o.segregated != null ? [[t("Banii din bilete", "Ticket money"), o.segregated ? t("într-un cont separat (escrow)", "held in a separate (escrow) account") : t("în contul platformei", "in the platform's own account")] as [string, string]] : []),
+        ...(o.refund_liability ? [[t("Retururi la anulare", "Refunds on cancellation"), ({ platforma: t("le face platforma", "handled by the platform"), organizator: t("le face organizatorul", "handled by the organizer"), impartit: t("împărțite", "shared") } as Record<string, string>)[o.refund_liability] ?? o.refund_liability] as [string, string]] : []),
+        ...(o.data_export != null ? [[t("Datele cumpărătorilor", "Buyer data"), o.data_export ? t("export disponibil organizatorului", "exportable by the organizer") : t("rămân la platformă", "kept by the platform")] as [string, string]] : []),
         [t("Rapoarte", "Reports"), t("săptămânal și la cerere, în orice format, către organizator", "weekly and on request, in any format, to the organizer")],
       ] },
       { paragraphs: [
@@ -269,8 +332,44 @@ export async function acceptOffer(offerId: number, user: { email: string; name: 
     db.prepare("UPDATE offers SET status = 'acceptata', contract_file = ?, updated_at = datetime('now') WHERE id = ?").run(file, offerId);
     saveMeta(e.id, (m) => {
       m.platforms = [...new Set([...(m.platforms ?? []), o.platform_id])];
-      m.contracts = { ...(m.contracts ?? {}), [o.platform_id]: { ...(m.contracts?.[o.platform_id] ?? {}), procent: o.commission!, ref } };
+      // Termenul de plată și avansul ajung și în ecranul Bani (prognoza contului).
+      const plata = (o.payout_mode ?? "dupa_eveniment") === "dupa_eveniment" && o.payout_days != null ? { plata_zile: o.payout_days } : {};
+      m.contracts = { ...(m.contracts ?? {}), [o.platform_id]: { ...(m.contracts?.[o.platform_id] ?? {}), procent: o.commission!, ref, ...plata, ...(o.advance ? { avans: o.advance } : {}) } };
     });
+  });
+}
+
+/**
+ * Contraoferta: un email (simulat în demo) către platformă, cu clauzele de schimbat și cu cele mai bune condiții primite
+ * de la celelalte platforme pentru același eveniment (fără să le numim prețurile exact, doar condițiile).
+ */
+export function draftCounter(offerId: number, user: { email: string; name: string }, userId?: number): number {
+  const db = getDb();
+  const o = db.prepare("SELECT o.*, p.name, r.event_id FROM offers o JOIN platforms p ON p.id = o.platform_id JOIN rfqs r ON r.id = o.rfq_id WHERE o.id = ?").get(offerId) as (OfferRow & { event_id: string }) | undefined;
+  if (!o || o.status !== "primita") throw new Error(t("Poți cere contraofertă doar pentru o ofertă primită.", "You can only counter a received offer."));
+  const e = db.prepare("SELECT * FROM events WHERE id = ?").get(o.event_id) as EventRow;
+  const others = (db.prepare("SELECT o.*, p.name FROM offers o JOIN platforms p ON p.id = o.platform_id WHERE o.rfq_id = ? AND o.id != ? AND o.status = 'primita'").all(o.rfq_id, offerId) as OfferRow[]);
+  const tm = termsOf(o);
+  const flags = redFlags(tm);
+  const asks: string[] = flags.map((f) => `• ${f.titlu}: ${f.contraclauza}`);
+  const minCom = others.filter((x) => x.commission != null).sort((a, b2) => a.commission! - b2.commission!)[0];
+  if (minCom && tm.commission != null && minCom.commission! < tm.commission) asks.push(t(`• Comision: avem o ofertă de ${num1(minCom.commission!)}%; vă rugăm să vă aliniați.`, `• Commission: we have an offer at ${num1(minCom.commission!)}%; please match it.`));
+  const fast = others.map((x) => ({ x, d: avgDelay(termsOf(x), 60) })).sort((a, b2) => a.d - b2.d)[0];
+  if (fast && fast.d < avgDelay(tm, 60)) asks.push(t(`• Plata banilor: avem o ofertă cu plata ${payoutLabel(termsOf(fast.x))}; vă rugăm o plată cel puțin la fel de rapidă.`, `• Payout: we have an offer paying ${payoutLabel(termsOf(fast.x))}; please pay at least as fast.`));
+  if (!asks.length) throw new Error(t("Oferta nu are clauze de schimbat și e deja cea mai bună la comision și plată.", "This offer has nothing to change and is already the best on commission and payout."));
+  const org = userId ? organizationOf(userId) : undefined;
+  const subject = t(`Contraofertă ticketing: ${e.name}, ${dateRo(e.starts_at)}`, `Ticketing counter-offer: ${e.name}, ${dateRo(e.starts_at)}`);
+  const body = [
+    t("Bună ziua,", "Hello,"), "",
+    t(`Vă mulțumim pentru oferta pentru „${e.name}”. Suntem interesați să lucrăm împreună dacă puteți ajusta următoarele:`, `Thank you for your offer for “${e.name}”. We'd like to work together if you can adjust the following:`), "",
+    ...asks, "",
+    t("Restul condițiilor din oferta dumneavoastră rămân neschimbate. Așteptăm varianta revizuită.", "Everything else in your offer stays as it is. We look forward to the revised version."), "",
+    t(`Mulțumim, ${org?.denumire ?? user.name}`, `Thank you, ${org?.denumire ?? user.name}`),
+  ].join("\n");
+  return tx((d) => {
+    const mid = saveMessage(e, "contraoferta", subject, body, recipientsFor(e, [o.platform_id]), user.email);
+    d.prepare("UPDATE offers SET countered_at = datetime('now') WHERE id = ?").run(offerId);
+    return mid;
   });
 }
 

@@ -112,7 +112,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
         </div>
 
         <div className="sec">
-          <h3>{t("Toate declarațiile, în ordinea termenelor", "All tax returns, by deadline")}</h3>
+          <h3>{t("Toate declarațiile, în ordinea termenelor", "All tax returns, by deadline")} <Link href={`/evenimente/${id}/simulator`} className="btn sm" style={{ marginLeft: 10, verticalAlign: 2 }}>{t("Dacă se schimbă legea", "If the law changes")}</Link></h3>
           <span className="sub">
             {t(`${rep.lines.length} declarații`, `${rep.lines.length} returns`)} · {lei(rep.totals.tickets)} {t("bilete", "tickets")} · {rep.fxGap || Object.keys(rep.totals.by).length > 1 ? moneyList(rep.totals.by) : money(rep.totals.gross)} {t("încasați", "taken")}
             {rep.fx?.rates.length && !rep.fxGap ? t(` (în lei: ${money(rep.totals.gross)}, la cursul BNR din ziua fiecărei vânzări)`, ` (${money(rep.totals.gross)} at the BNR rate on each sale day)`) : ""}

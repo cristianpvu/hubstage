@@ -74,3 +74,26 @@
   .pg-canale .add,.pg-canale .terms{grid-template-columns:1fr 1fr}
   .kpis.k4{grid-template-columns:1fr 1fr}
 }
+
+/* Broker: comparația pe cost efectiv, recomandarea, clauzele de risc */
+.pg-canale .cmp{margin:12px 0 18px;display:flex;flex-direction:column;gap:12px}
+.pg-canale .rec{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:2px;align-items:baseline;background:color-mix(in srgb,var(--ok) 8%,transparent);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);border-radius:10px;padding:14px 16px}
+.pg-canale .rec .k{font-size:12px;color:var(--ok);font-weight:600}
+.pg-canale .rec b{font-family:var(--disp);font-size:22px;font-weight:800;line-height:1}
+.pg-canale .rec p{grid-column:1/-1;font-size:13px;color:var(--m);margin-top:6px}
+.pg-canale .fair{display:block;margin-top:3px;font-size:11px;font-weight:600;color:var(--ok)}
+.pg-canale .sub2.warn{color:var(--amb)}
+.pg-canale .assume{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--d)}
+.pg-canale .assume .ctl{width:64px;height:30px;text-align:right}
+.pg-canale .flags{border:1px solid var(--l);border-radius:10px;padding:0 14px}
+.pg-canale .flags summary{list-style:none;cursor:pointer;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 0}
+.pg-canale .flags summary::-webkit-details-marker{display:none}
+.pg-canale .flags summary>span:not(.tag){color:var(--m)}
+.pg-canale .flags ul{margin:2px 0 12px 18px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.pg-canale .flags .grav{color:var(--bad)}
+.pg-canale .flags .cl{display:block;color:var(--m);margin-top:2px}
+.pg-canale .flags form{padding-bottom:14px}
+.pg-canale .rec-form details{margin-top:6px}
+.pg-canale .rec-form summary{cursor:pointer;color:var(--d);font-size:12px}
+.pg-canale .terms-grid{grid-template-columns:repeat(3,minmax(150px,1fr));margin-top:10px;min-width:520px}
+.pg-canale .terms-grid .wide{grid-column:1/-1}

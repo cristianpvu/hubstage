@@ -33,6 +33,12 @@ export function getDb(): DatabaseSync {
   ensureColumn(db, "platforms", "email", "TEXT");
   ensureColumn(db, "sales_lines", "currency", "TEXT NOT NULL DEFAULT 'RON'");
   ensureColumn(db, "payouts", "currency", "TEXT NOT NULL DEFAULT 'RON'");
+  // Internațional: jurisdicția regulilor și a surselor, țara evenimentului.
+  ensureColumn(db, "rules", "jurisdiction", "TEXT NOT NULL DEFAULT 'RO'");
+  ensureColumn(db, "legal_sources", "jurisdiction", "TEXT NOT NULL DEFAULT 'RO'");
+  ensureColumn(db, "events", "country", "TEXT NOT NULL DEFAULT 'RO'");
+  // Brokerul v2: condițiile complete ale ofertelor.
+  for (const [c, t] of [["payout_mode", "TEXT"], ["fee_payer", "TEXT"], ["rebate_pct", "REAL"], ["advance", "REAL"], ["advance_recoup", "TEXT"], ["exclusivity_pct", "REAL"], ["term_years", "REAL"], ["auto_renew", "INTEGER"], ["refund_liability", "TEXT"], ["chargeback", "TEXT"], ["data_export", "INTEGER"], ["segregated", "INTEGER"], ["countered_at", "TEXT"]]) ensureColumn(db, "offers", c, t);
   return db;
 }
 

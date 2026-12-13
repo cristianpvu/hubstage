@@ -6,6 +6,15 @@ import { CURRENCIES, currencyName, unit } from "@/money";
 import { createEvent } from "./actions";
 import { t } from "@/i18n";
 import { lei } from "@/components/format";
+import { previewChecklist, readIntake } from "./intake-actions";
+import type { Intake } from "@/server/intake";
+import type { ChecklistItem } from "@/server/intake-plan";
+
+const KINDS: [string, string][] = [["concert", "Concert / club / DJ"], ["festival", "Festival"], ["teatru", "Teatru / stand-up / spectacol"], ["film", "Film / proiecție"], ["conferinta", "Conferință / workshop"], ["sport", "Sport"]];
+const COUNTRIES: [string, string][] = [["RO", "România"], ["MD", "Moldova"], ["HU", "Ungaria"], ["BG", "Bulgaria"], ["RS", "Serbia"], ["PL", "Polonia"], ["AT", "Austria"], ["DE", "Germania"], ["GB", "Marea Britanie"], ["CZ", "Cehia"], ["IT", "Italia"], ["ES", "Spania"], ["FR", "Franța"], ["NL", "Olanda"], ["GR", "Grecia"]];
+const COUNTRY_CUR: Record<string, string> = { RO: "RON", MD: "MDL", HU: "HUF", BG: "EUR", RS: "RSD", PL: "PLN", AT: "EUR", DE: "EUR", GB: "GBP", CZ: "CZK", IT: "EUR", ES: "EUR", FR: "EUR", NL: "EUR", GR: "EUR" };
+const ST: Record<ChecklistItem["status"], [string, string]> = { da: ["ok", "da"], nu: ["", "nu"], pregatire: ["warn", "în pregătire"] };
+const GROUP: Record<ChecklistItem["group"], string> = { declaratii: "Declarații și taxe", avize: "Avize", rapoarte: "Rapoarte și decont", tara: "Țara evenimentului" };
 
 const DEF = "#7B5CFF";
 const KIND = (): Record<string, string> => ({
@@ -69,7 +78,7 @@ function PosterPlaceholder({ name }: { name: string }) {
   );
 }
 
-export function NewEventForm({ platforms, venues }: { platforms: { id: string; name: string }[]; venues: VenueOption[] }) {
+export function NewEventForm({ platforms, venues, countries = [{ code: "RO", name: "România" }] }: { platforms: { id: string; name: string }[]; venues: VenueOption[]; countries?: { code: string; name: string }[] }) {
   const [poster, setPoster] = useState<string | null>(null);
   const [palette, setPalette] = useState<string[]>([]);
   const [accent, setAccent] = useState(DEF);
@@ -88,6 +97,28 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
   const [currency, setCurrency] = useState<string>("RON");
   const u = unit(currency);
   const [busy, start] = useTransition();
+  // Tipul și contextul: formularul cere doar ce contează pentru evenimentul ăsta.
+  const [kind, setKind] = useState("concert");
+  const [outdoor, setOutdoor] = useState(false);
+  const [free, setFree] = useState(false);
+  const [country, setCountry] = useState("RO");
+  const [artists, setArtists] = useState("");
+  const [cui, setCui] = useState("");
+  // „Pornește de la orice”: textul lipit / fișierul și, pentru fiecare câmp completat din el, bucata de text sursă.
+  const [itext, setItext] = useState("");
+  const [ifile, setIfile] = useState<File | null>(null);
+  const [src, setSrc] = useState<Record<string, string>>({});
+  const [ran, setRan] = useState<Intake | null>(null);
+  const [reading, startRead] = useTransition();
+  const [checklist, setChecklist] = useState<ChecklistItem[]>([]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      previewChecklist({ kind, outdoor, free, country, capacity: f.capacity ? num(f.capacity) : null, platforms: plats.length + (extra.trim() ? extra.split(",").filter((x) => x.trim()).length : 0), own })
+        .then(setChecklist).catch(() => setChecklist([]));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [kind, outdoor, free, country, f.capacity, plats.length, extra, own]);
 
   // Culoarea aleasă se vede imediat în toată pagina; la plecare revine la cea implicită.
   useEffect(() => { document.documentElement.style.setProperty("--accent", accent); }, [accent]);
@@ -116,6 +147,37 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
     img.src = url;
   };
 
+  const read = () => {
+    setErr(null);
+    startRead(async () => {
+      const fd = new FormData();
+      fd.set("text", itext);
+      if (ifile) fd.set("file", ifile);
+      const r = await readIntake(fd);
+      if (!r.ok) { setErr(r.error); return; }
+      const it = r.intake, s2: Record<string, string> = {};
+      const nf = { ...f };
+      const put = (k: keyof typeof f, v?: { value: string | number; from: string }) => { if (v) { nf[k] = String(v.value); s2[k] = v.from; } };
+      put("name", it.name); put("date", it.date); put("time", it.time); put("organizer", it.organizer);
+      if (it.venue || it.city || it.capacity) { toggleOpen(true); put("venue", it.venue); put("city", it.city); put("capacity", it.capacity); }
+      setF(nf);
+      if (it.kind) { setKind(it.kind.value); s2.kind = it.kind.from; }
+      if (it.outdoor) { setOutdoor(true); s2.outdoor = it.outdoor.from; }
+      if (it.free) { setFree(true); s2.free = it.free.from; }
+      if (it.country) { setCountry(it.country.value); s2.country = it.country.from; }
+      if (it.currency) { setCurrency(it.currency.value); s2.currency = it.currency.from; }
+      else if (it.country && COUNTRY_CUR[it.country.value]) setCurrency(COUNTRY_CUR[it.country.value]);
+      if (it.cui) { setCui(it.cui.value); s2.cui = it.cui.from; }
+      if (it.artists.length) { setArtists(it.artists.map((a) => a.value).join(", ")); s2.artists = it.artists[0].from; }
+      if (it.categories.length) { setCats(it.categories.map((c) => ({ name: c.name, price: String(c.price), capacity: c.capacity ? String(c.capacity) : "" }))); s2.categories = it.categories.map((c) => c.from).join(" · "); }
+      if (it.platforms.length) { setPlats([...new Set(it.platforms.map((p) => p.value))]); s2.platforms = it.platforms.map((p) => p.from).join(" · "); }
+      setSrc(s2);
+      setRan(it);
+    });
+  };
+  // Eticheta unui câmp: „din text” (cu bucata sursă la hover) sau „lipsă” dacă am citit ceva și câmpul a rămas gol.
+  const tag = (k: string, filled: boolean) => !ran ? null : src[k] ? <em title={`„${src[k]}”`}>din {ran.ai === "folosit" ? "document" : "text"}</em> : !filled ? <em className="miss">lipsă</em> : null;
+
   const submit = () => {
     setErr(null);
     start(async () => {
@@ -128,7 +190,10 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
         platforms: plats,
         currency,
         extra: extra.split(",").map((s) => s.trim()).filter(Boolean),
-        own,
+        own, kind, outdoor, free, country,
+        artists: artists.split(",").map((s) => s.trim()).filter(Boolean),
+        cui: cui.replace(/\D/g, ""),
+        source: itext.trim() ? itext.trim().slice(0, 2000) : ifile ? `fișier: ${ifile.name}` : undefined,
       });
       if (res?.error) setErr(res.error);
     });
@@ -136,6 +201,25 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
 
   return (
     <>
+      <div className="panel intake">
+        <div className="ph2"><h3>Pornește de la orice</h3><div className="r"><span className="sub">email, mesaj, brief, afiș sau contract</span></div></div>
+        <div className="intake-row">
+          <textarea className="in" rows={4} placeholder={"Lipește aici emailul de la sală, brief-ul sau anunțul. Ex.: „Festival open-air la Cluj, 3 iulie 2027, 18:00, capacitate 5000, abonament 290 lei, o zi 150 lei, vindem pe iaBilet”"} value={itext} onChange={(e) => setItext(e.target.value)} aria-label="Text din care citim evenimentul" />
+          <div className="intake-side">
+            <label className="btn ghost" htmlFor="ifile">{ifile ? ifile.name.slice(0, 26) : "Alege fișier"}</label>
+            <input id="ifile" type="file" accept="application/pdf,image/*,.txt,.eml,.csv,.md" hidden onChange={(e) => setIfile(e.target.files?.[0] ?? null)} />
+            <button type="button" className="btn" disabled={reading || (!itext.trim() && !ifile)} onClick={read}>{reading ? "Citesc…" : "Completează formularul"}</button>
+            <Link className="sub" href="/evenimente/nou/inbox">sau redirecționează emailul pe adresa ta de evenimente</Link>
+          </div>
+        </div>
+        {ran ? (
+          <div className="ai"><i>✓</i><span>
+            <b>Am completat {Object.keys(src).length} câmpuri.</b> Lângă fiecare scrie „din text”: treci cu mouse-ul ca să vezi bucata din care l-am luat. Ce scrie „lipsă” completezi tu; nu am ghicit nimic.
+            {ran.ai === "indisponibil" ? " (Citire fără AI: doar ce se recunoaște sigur din text.)" : ""}
+          </span></div>
+        ) : null}
+      </div>
+
       <div className="lay">
         <div>
           <label className="poster" htmlFor="file" style={{ cursor: "pointer", display: "block" }}>
@@ -185,11 +269,21 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
         <div className="panel">
           <div className="ph2"><h3>{t("Detalii", "Details")}</h3><div className="r"><span className={`tag ${filled >= 7 ? "ok" : ""}`}>{t(`${filled} din 9 completate`, `${filled} of 9 filled in`)}</span></div></div>
           <div className="form">
-            <div className="f w"><label htmlFor="n">{t("Numele evenimentului", "Event name")}</label><input className="in" id="n" {...field("name")} /></div>
+            <div className="f w"><label htmlFor="n">Numele evenimentului{tag("name", !!f.name)}</label><input className="in" id="n" {...field("name")} /></div>
+            <div className="f">
+              <label htmlFor="k">Tipul{tag("kind", true)}</label>
+              <select className="in" id="k" value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            </div>
+            <div className="f">
+              <label htmlFor="ct">Țara{tag("country", true)}</label>
+              <select className="in" id="ct" value={country} onChange={(e) => { setCountry(e.target.value); if (!src.currency && COUNTRY_CUR[e.target.value]) setCurrency(COUNTRY_CUR[e.target.value]); }}>{COUNTRIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            </div>
+            <label className="ga"><input type="checkbox" checked={outdoor} onChange={(e) => setOutdoor(e.target.checked)} />În aer liber</label>
+            <label className="ga"><input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} />Intrare liberă (fără bilete de vânzare)</label>
             {open ? (
               <>
-                <div className="f"><label htmlFor="s">{t("Sală", "Venue")}</label><input className="in" id="s" {...field("venue")} /></div>
-                <div className="f"><label htmlFor="o">{t("Oraș", "City")}</label><input className="in" id="o" {...field("city")} /></div>
+                <div className="f"><label htmlFor="s">{kind === "conferinta" || kind === "sport" || outdoor ? "Locația" : "Sală"}{tag("venue", !!f.venue)}</label><input className="in" id="s" {...field("venue")} /></div>
+                <div className="f"><label htmlFor="o">Oraș{tag("city", !!f.city)}</label><input className="in" id="o" {...field("city")} /></div>
               </>
             ) : (
               <>
@@ -209,18 +303,20 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
                 {t("Fără loc numerotat", "General admission (no seat numbers)")}
               </label>
             ) : null}
-            <div className="f"><label htmlFor="d">{t("Data", "Date")}</label><input className="in" id="d" type="date" {...field("date")} /></div>
-            <div className="f"><label htmlFor="h">{t("Ora", "Time")}</label><input className="in" id="h" type="time" {...field("time")} /></div>
-            <div className="f"><label htmlFor="c">{t("Capacitate", "Capacity")}</label>{open ? <input className="in" id="c" inputMode="numeric" {...field("capacity")} /> : <input className="in" id="c" value={venue ? lei(venue.capacity) : ""} readOnly tabIndex={-1} />}</div>
-            <div className="f"><label htmlFor="org">{t("Organizator", "Organizer")}</label><input className="in" id="org" {...field("organizer")} /></div>
+            <div className="f"><label htmlFor="d">Data{tag("date", !!f.date)}</label><input className="in" id="d" type="date" {...field("date")} /></div>
+            <div className="f"><label htmlFor="h">Ora{tag("time", !!f.time)}</label><input className="in" id="h" type="time" {...field("time")} /></div>
+            <div className="f"><label htmlFor="c">Capacitate{tag("capacity", !!f.capacity || !open)}</label>{open ? <input className="in" id="c" inputMode="numeric" {...field("capacity")} /> : <input className="in" id="c" value={venue ? venue.capacity.toLocaleString("ro-RO") : ""} readOnly tabIndex={-1} />}</div>
+            <div className="f"><label htmlFor="org">Organizator{tag("organizer", !!f.organizer)}</label><input className="in" id="org" {...field("organizer")} /></div>
+            <div className="f"><label htmlFor="cui">CUI (opțional){tag("cui", true)}</label><input className="in" id="cui" inputMode="numeric" value={cui} onChange={(e) => setCui(e.target.value)} /></div>
+            <div className="f w"><label htmlFor="ar">Artiști / invitați (opțional, cu virgulă){tag("artists", true)}</label><input className="in" id="ar" value={artists} onChange={(e) => setArtists(e.target.value)} /></div>
             <div className="f">
-              <label htmlFor="cur">{t("Moneda", "Currency")}</label>
+              <label htmlFor="cur">Moneda{tag("currency", true)}</label>
               <select className="in" id="cur" value={currency} onChange={(e) => setCurrency(e.target.value)}>
                 {CURRENCIES.map((c) => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}
               </select>
             </div>
-            <div className="cat">
-              <label style={{ marginBottom: 6 }}>{t("Categorii de bilete", "Ticket categories")}</label>
+            {free ? null : <div className="cat">
+              <label style={{ marginBottom: 6 }}>Categorii de bilete{tag("categories", cats.some((x) => !!x.name && !!x.price))}</label>
               {!open ? cats.map((x, i) => (
                 <div className="r" key={x.name}>
                   <input className="in" aria-label={t("Categorie", "Category")} value={x.name} readOnly tabIndex={-1} />
@@ -236,9 +332,9 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
                   <button type="button" className="more" aria-label={t("Șterge categoria", "Remove category")} onClick={() => setCats(cats.length > 1 ? cats.filter((_, j) => j !== i) : [{ name: "", price: "", capacity: "" }])}>×</button>
                 </div>
               ))}
-              {open ? <button type="button" className="addl" onClick={() => setCats([...cats, { name: "", price: "", capacity: "" }])}>{t("+ Adaugă categorie", "+ Add category")}</button> : null}
-            </div>
-            <div className="f w"><label>{t("Unde vinzi biletele", "Where you sell tickets")}</label></div>
+              {open ? <button type="button" className="addl" onClick={() => setCats([...cats, { name: "", price: "", capacity: "" }])}>+ Adaugă categorie</button> : null}
+            </div>}
+            <div className="f w"><label>{free ? "Unde se fac înscrierile (opțional)" : "Unde vinzi biletele"}{tag("platforms", plats.length > 0)}</label></div>
             <div className="plats">
               {platforms.map((p) => (
                 <label key={p.id} className="pk">
@@ -258,10 +354,26 @@ export function NewEventForm({ platforms, venues }: { platforms: { id: string; n
         </div>
       </div>
 
+      {checklist.length ? (
+        <div className="panel checklist">
+          <div className="ph2"><h3>Ce face HubStage pentru evenimentul ăsta</h3><div className="r"><span className="sub">se schimbă după tip, țară, aer liber și intrare liberă</span></div></div>
+          <div className="cl-grid">
+            {(Object.keys(GROUP) as ChecklistItem["group"][]).filter((g) => checklist.some((c) => c.group === g)).map((g) => (
+              <div key={g}>
+                <h4>{GROUP[g]}</h4>
+                {checklist.filter((c) => c.group === g).map((c, i) => (
+                  <div key={i} className={`cl ${c.status}`}><span className={`tag ${ST[c.status][0]}`}>{ST[c.status][1]}</span><div><b>{c.name}</b><span>{c.note}</span></div></div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className="bar">
-        <span className="sub" role={err ? "alert" : undefined} style={err ? { color: "var(--bad)" } : undefined}>{err ?? t("Evenimentul se salvează ca ciornă. Platformele, contractele și seriile le completezi după.", "The event is saved as a draft. You can add platforms, contracts and ticket series afterwards.")}</span>
-        <Link className="btn ghost" href="/evenimente">{t("Renunță", "Cancel")}</Link>
-        <button type="button" className="btn" disabled={busy} onClick={submit}>{busy ? t("Se salvează…", "Saving…") : t("Creează evenimentul", "Create event")}</button>
+        <span className="sub" role={err ? "alert" : undefined} style={err ? { color: "var(--bad)" } : undefined}>{err ?? "Evenimentul se salvează ca ciornă. Apoi anunți platformele, contabilul și sala dintr-un singur ecran."}</span>
+        <Link className="btn ghost" href="/evenimente">Renunță</Link>
+        <button type="button" className="btn" disabled={busy} onClick={submit}>{busy ? "Se salvează…" : "Creează evenimentul"}</button>
       </div>
     </>
   );

@@ -173,3 +173,9 @@ test("termen trimestrial fără zi fixă (Crucea Roșie): ultima zi a trimestrul
   assert.equal(dueFrom({ periodicitate: "trimestrial" }, "2026-12-16T19:30:00"), "2026-12-31");
   assert.equal(dueFrom({ periodicitate: "trimestrial" }, "2026-02-03"), "2026-03-31");
 });
+
+test("termen: ultima zi din februarie a anului următor", async () => {
+  const { dueFrom } = await import("../src/server/filings/plan.ts");
+  assert.equal(dueFrom({ zi: "ultima", luna: "februarie", an: "urmator" }, "2027-06-26"), "2028-02-29");
+  assert.equal(dueFrom({ zi: "ultima", luna: "februarie", an: "urmator" }, "2026-12-16"), "2027-02-28");
+});

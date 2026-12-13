@@ -324,6 +324,457 @@
       "source_hash": "8df8d9749cffe198522c92ee895d73907b45afc66620f373402cac16f8f58264"
     },
     {
+      "id": "de.artisti-straini.cota",
+      "kind": "cota",
+      "value": {
+        "procent": 15,
+        "solidaritate_procent_din_impozit": 5.5
+      },
+      "applies_when": {
+        "tipuri": [
+          "concert",
+          "festival",
+          "teatru",
+          "sport"
+        ]
+      },
+      "source_id": "de-bzst-abzugsteuer",
+      "source_ref": "§ 50a Abs. 1 Nr. 1 EStG (cota); § 4 Satz 1 SolzG (contribuția de solidaritate)",
+      "quote": "15 % bei Vergütungen im Sinne des § 50a Abs. 1 Nr. 1 bis 3 EStG",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:27:20",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:27:20.504Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "pagina oficială a emitentului, adusă la 2026-12-12",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "15 % bei Vergütungen im Sinne des § 50a Abs. 1 Nr. 1 bis 3 EStG",
+          "articol": "§ 50a Abs. 1 Nr. 1 EStG (cota); § 4 Satz 1 SolzG (contribuția de solidaritate)",
+          "valoare_json": "{\"procent\": 15, \"solidaritate_procent_din_impozit\": 5.5}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Sursa este pagina explicativă a BZSt, nu textul legii. Pagina rezumă § 50a EStG și SolzG.\n\nBaza: cota se aplică la onorariul brut al artistului sau sportivului nerezident („Einnahmen”). Nu se aplică la prețul biletului sau la încasările fără TVA. Legea nu spune nicăieri că suma se adaugă la preț.\n\nContribuția de solidaritate: „Der Solidaritätszuschlag beträgt 5,5 % des Steuerabzugsbetrags (§ 4 Satz 1 SolzG)”. Se calculează din impozit, nu din onorariu. Pe onorariu, sarcina efectivă este de 15,825%.\n\nDomeniu: regula privește spectacolele artistice, sportive, acrobatice, de divertisment sau similare (§ 50a Abs. 1 Nr. 1). Pentru conferințe și filme se aplică numai dacă se încadrează la Nr. 1–3.\n\nPrag de scutire (§ 50a Abs. 2 S. 3 EStG):\n- Nu se reține impozit dacă încasările pe spectacol nu depășesc 250 euro.\n- Pragul se aplică fiecărui membru, pentru partea lui (de exemplu, membrii unei trupe).\n- Pragul se aplică fiecărei apariții în parte.\n- Dacă onorariul îl primește o persoană juridică (de exemplu, o orchestră sau un club), suma nu se împarte între membri.\n\nVariante de calcul:\n- Acord net (impozitul îl plătește organizatorul): 17,82% plus 0,98% contribuție de solidaritate, aplicate la suma plătită plus costurile preluate.\n- Cu deducerea cheltuielilor, beneficiar persoană fizică: 30% din venitul net, conform § 50a Abs. 3 S. 4. În acord net: 43,89% plus 2,41%.\n- Cu deducerea cheltuielilor, beneficiar persoană juridică: 15% din venitul net. În acord net: 17,82% plus 0,98%.\n\nConvenții de evitare a dublei impuneri: impozitul se poate reduce numai pe baza unui certificat de scutire sau prin opțiunea de scutire din § 50c EStG. Reducerea se aplică întâi la contribuția de solidaritate."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "15 % bei Vergütungen im Sinne des § 50a Abs. 1 Nr. 1 bis 3 EStG",
+          "articol": "§ 50a Abs. 1 Nr. 1 bis 3 EStG (coroborat cu § 3 Abs. 1 Nr. 6 și § 4 Satz 1 SolzG pentru contribuția de solidaritate)",
+          "valoare_json": "{\"procent\": 15}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Sursa nu este textul legii, ci o pagină explicativă a BZSt care rezumă § 50a EStG și SolzG. Cota de 15% se aplică la încasări (onorariul brut, „Bemessungsgrundlage”). Nu se aplică la prețul biletului și nu se adaugă la preț, de aceea cheia „baza” nu a fost completată. Pagina nu spune nimic despre TVA. Se adaugă contribuția de solidaritate: 5,5% din impozitul reținut (§ 4 Satz 1 SolzG). Rezultă o sarcină efectivă de 15,825% din onorariu, de exemplu 600 € + 33 € la 4.000 €.\n\nPrag de scutire (Freigrenze, § 50a Abs. 2 S. 3 EStG): impozitul nu se reține dacă încasările pe reprezentație nu depășesc 250 €. Nu este o tranșă scutită: peste prag se impozitează totul. Pragul se aplică:\n- separat pentru fiecare membru al unei formații;\n- separat pentru fiecare reprezentație, chiar dacă sunt mai multe în aceeași zi;\n- nu se aplică atunci când creditorul este o persoană juridică (club, cor, orchestră, agenție);\n- doar la încasările directe din reprezentații în Germania, nu la valorificarea lor.\n\nVariante de calcul:\n- Dacă se deduc cheltuielile (§ 50a Abs. 3 S. 4): 30% din încasările nete pentru persoane fizice, 15% pentru persoane juridice.\n- Dacă organizatorul suportă impozitul (Nettovereinbarung), cotele se aplică la suma plătită plus costurile preluate: 17,82% + 0,98% SolZ, fără deducerea cheltuielilor. Cu deducerea cheltuielilor: 43,89% + 2,41% SolZ pentru persoane fizice, respectiv 17,82% + 0,98% pentru persoane juridice.\n- Pentru indemnizațiile din consiliile de supraveghere cota este de 30%, dar nu e relevantă aici.\n\nConvențiile de evitare a dublei impuneri (DBA) pot reduce impozitul doar dacă există certificat de scutire sau dacă se alege opțiunea din § 50c. Reducerea se aplică întâi contribuției de solidaritate.\n\nDomeniu de aplicare: pagina nu definește § 50a Abs. 1 Nr. 1–3. Pragul de scutire vorbește despre reprezentații artistice, sportive, acrobatice, de divertisment „sau similare”. Am ales tipurile pe această bază. Nu reiese explicit dacă sunt incluse filmul sau conferințele; formularea „similare” lasă loc de interpretare."
+        },
+        "articole": [
+          "preambul (partea 1)",
+          "preambul (partea 2)",
+          "preambul (partea 3)"
+        ]
+      },
+      "source_hash": "d201a1f63b50b510a00c6231c3014f931b4e9524396a5d72a39bbbd2a329016c"
+    },
+    {
+      "id": "de.artisti-straini.prag",
+      "kind": "prag",
+      "value": {
+        "valoare": 250,
+        "unitate": "EUR pe reprezentație (Einnahmen je Darbietung)"
+      },
+      "applies_when": {
+        "tipuri": [
+          "concert",
+          "festival",
+          "teatru",
+          "sport"
+        ]
+      },
+      "source_id": "de-bzst-abzugsteuer",
+      "source_ref": "§ 50a Abs. 2 S. 3 EStG",
+      "quote": "Gemäß § 50a Abs. 2 S. 3 EStG wird bei künstlerischen, sportlichen, artistischen, unterhaltenden oder ähnlichen Darbietungen ein Steuerabzug nicht erhoben, wenn die Einnahmen je Darbietung 250 Euro nicht übersteigen.",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:27:34",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:27:34.251Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "pagina oficială a emitentului, adusă la 2026-12-12",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "Gemäß § 50a Abs. 2 S. 3 EStG wird bei künstlerischen, sportlichen, artistischen, unterhaltenden oder ähnlichen Darbietungen ein Steuerabzug nicht erhoben, wenn die Einnahmen je Darbietung 250 Euro nicht übersteigen.",
+          "articol": "§ 50a Abs. 2 S. 3 EStG",
+          "valoare_json": "{\"valoare\": 250, \"unitate\": \"EUR pe reprezentație (Einnahmen je Darbietung)\"}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Sursa este pagina informativă a BZSt, nu textul legii. Pagina citează § 50a Abs. 2 S. 3 EStG. Pragul include valoarea de 250 EUR: impozitul nu se reține dacă încasările pe reprezentație „nu depășesc” 250 EUR. Pagina numește pragul „Freigrenze”, adică prag de scutire, nu sumă deductibilă. Textul nu spune explicit ce se întâmplă când pragul e depășit. Condiții de pe pagină: (1) Prin reprezentație se înțelege fiecare apariție separată. Dacă sunt mai multe apariții în aceeași zi, pragul se aplică fiecăreia. (2) Dacă onorariul revine mai multor persoane (de ex. o trupă), pragul se aplică fiecărei persoane, pentru partea ei. (3) Dacă onorariul revine unei persoane juridice nerezidente (club, cor, orchestră, agenție de artiști), onorariul nu se poate împărți pe artiști. (4) Pragul privește doar încasările directe din reprezentații ținute în Germania. Încasările din exploatarea reprezentațiilor nu intră sub prag. (5) Pragul se aplică doar cazurilor din § 50a Abs. 1 Nr. 1 EStG și sumei de dinainte de scăderea cheltuielilor. Domeniul acoperă reprezentațiile artistice, sportive, acrobatice, de divertisment sau similare. Filmul și conferințele nu sunt menționate explicit. Ar putea intra doar dacă sunt considerate reprezentații „de divertisment sau similare”."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "Gemäß § 50a Abs. 2 S. 3 EStG wird bei künstlerischen, sportlichen, artistischen, unterhaltenden oder ähnlichen Darbietungen ein Steuerabzug nicht erhoben, wenn die Einnahmen je Darbietung 250 Euro nicht übersteigen.",
+          "articol": "§ 50a Abs. 2 S. 3 EStG",
+          "valoare_json": "{\"valoare\": 250, \"unitate\": \"EUR per reprezentație\"}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Sursa este o pagină informativă a BZSt, nu textul legii. Pagina citează § 50a Abs. 2 S. 3 EStG. Pragul este o „Freigrenze”: nu se reține impozit dacă încasările pe reprezentație nu trec de 250 EUR, adică sunt de cel mult 250 EUR inclusiv. Pagina nu spune explicit ce se întâmplă peste prag. Condiții precizate în text: (1) Când mai multe persoane primesc plata pentru aceeași reprezentație (de ex. o trupă), pragul se aplică fiecărei persoane, pe partea care îi revine. (2) Când plata o primește o persoană juridică nerezidentă (club de fotbal, cor, orchestră, agenție de artiști), suma nu se poate împărți între artiști. (3) „Darbietung” înseamnă o singură apariție pe scenă; dacă sunt mai multe apariții în aceeași zi, pragul se aplică fiecăreia. (4) Pragul privește doar încasările directe din reprezentații ținute în Germania; încasările din valorificarea reprezentațiilor nu intră sub prag. Domeniu: textul spune „künstlerische, sportliche, artistische, unterhaltende oder ähnliche Darbietungen”. Nu menționează explicit conferințele sau filmul, așa că nu le-am inclus. Tabelul pentru acordurile nete arată 0 % la încasări de până la 250 EUR pe reprezentație, dar doar pentru cazurile din § 50a Abs. 1 Nr. 1 EStG, înainte de deducerea cheltuielilor."
+        },
+        "articole": [
+          "preambul (partea 3)",
+          "preambul (partea 1)",
+          "preambul (partea 2)"
+        ]
+      },
+      "source_hash": "d201a1f63b50b510a00c6231c3014f931b4e9524396a5d72a39bbbd2a329016c"
+    },
+    {
+      "id": "de.drepturi-autor",
+      "kind": "cerinta",
+      "value": {
+        "obligatoriu": true,
+        "moment": "vorher (înainte de utilizarea muzicii)"
+      },
+      "applies_when": {},
+      "source_id": "de-gema-tarife",
+      "source_ref": null,
+      "quote": "Eine geplante Musiknutzung muss vorher bei uns angemeldet werden. Mit der anschließenden Bezahlung der Urhebervergütung besitzen Sie die Lizenz der GEMA zur Musiknutzung.",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:28:13",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:28:13.239Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "pagina oficială a emitentului, adusă la 2026-12-12",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "Eine geplante Musiknutzung muss vorher bei uns angemeldet werden. Mit der anschließenden Bezahlung der Urhebervergütung besitzen Sie die Lizenz der GEMA zur Musiknutzung.",
+          "articol": "",
+          "valoare_json": "{\"obligatoriu\": true, \"moment\": \"vorher (înainte de utilizarea muzicii)\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Sursa nu e un act normativ, ci pagina GEMA cu lista tarifelor (Tarifübersicht). Nu are articole numerotate. Obligația legală vine din dreptul german de autor (UrhG/VGG), care nu e reprodus aici. Textul cere înregistrarea prealabilă pentru orice utilizare de muzică, deci se aplică oricărui eveniment cu muzică, nu doar concertelor. Exemple de tarife din pagină: U-K (concerte de muzică de divertisment, festivaluri, cabaret), E (muzică cultă), M-SP (evenimente sportive), BM (teatru dramatic), T (proiecții de film). Lista pieselor interpretate (Musikfolge) apare doar în lista de linkuri: „Musikfolgen – Auszufüllende Playlisten für Liveauftritte (online)”. Formula „auszufüllende” („de completat”) sugerează că lista e obligatorie pentru spectacolele live și se depune online. Totuși, pagina nu spune explicit că lista e obligatorie, nici când trebuie depusă. Pagina nu dă praguri, de exemplu de capacitate minimă, și nici excepții. Excepția sugerată ar fi licența fără plată („Vergütungsfreie Lizenz”), care e doar menționată, fără detalii."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "Eine geplante Musiknutzung muss vorher bei uns angemeldet werden.",
+          "articol": "",
+          "valoare_json": "{\"obligatoriu\": true, \"moment\": \"inainte de utilizarea muzicii\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Documentul este pagina web cu prezentarea tarifelor GEMA, nu un act normativ. Nu are articole numerotate.\n\n1) Înregistrarea: obligația de a declara în prealabil orice utilizare planificată a muzicii este formulată explicit („muss vorher ... angemeldet werden”). Fraza imediat următoare spune că licența GEMA se obține abia după plata remunerației de autor: „Mit der anschließenden Bezahlung der Urhebervergütung besitzen Sie die Lizenz der GEMA zur Musiknutzung.” Textul nu restrânge regula la anumite tipuri de evenimente: se aplică oricărei utilizări a muzicii. De aceea domeniul este „toate”. Concertele și festivalurile intră sub Tarif U-K („Konzert, Festival, Kabarett”). Sportul (Tarif M-SP), teatrul (Tarif BM, U-Büh) și filmul (Tarif T, T-R, T-F) au tarife proprii.\n\n2) Lista pieselor (Musikfolge): apare doar ca rubrică, „Musikfolgen – Auszufüllende Playlisten für Liveauftritte (online)”, adică liste de redare de completat online pentru spectacolele live. „Auszufüllende” („de completat”) sugerează o obligație, dar textul nu o formulează explicit ca regulă. Nu precizează nici termenul, nici sancțiunea, nici condițiile de aplicare.\n\n3) Textul nu dă praguri: nicio capacitate minimă și nicio altă condiție de aplicare."
+        },
+        "articole": [
+          "preambul (partea 1)",
+          "preambul (partea 4)",
+          "preambul (partea 3)",
+          "preambul (partea 2)"
+        ]
+      },
+      "source_hash": "2f069715cc65fce4702838c70f451185d7407a1d7c5c1af966614af1d98b9696"
+    },
+    {
+      "id": "eu.tva.loc-prestare",
+      "kind": "cerinta",
+      "value": {
+        "obligatoriu": true,
+        "loc_prestare": "locul unde are loc efectiv evenimentul",
+        "client": "persoană impozabilă",
+        "include_servicii_accesorii_accesului": true,
+        "participare": "fizică"
+      },
+      "applies_when": {},
+      "source_id": "eu-directiva-tva",
+      "source_ref": "art. 53 primul paragraf (Directiva 2006/112/CE)",
+      "quote": "The place of supply of services in respect of admission to cultural, artistic, sporting, scientific, educational, entertainment or similar events, such as fairs and exhibitions, and of ancillary services related to the admission, supplied to a taxable person, shall be the place where those events actually take place.",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:25:21",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:25:21.545Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "pagina oficială a emitentului, adusă la 2026-12-12",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "The place of supply of services in respect of admission to cultural, artistic, sporting, scientific, educational, entertainment or similar events, such as fairs and exhibitions, and of ancillary services related to the admission, supplied to a taxable person, shall be the place where those events actually take place.",
+          "articol": "art. 53 primul paragraf (Directiva 2006/112/CE)",
+          "valoare_json": "{\"obligatoriu\": true, \"loc_prestare\": \"locul unde are loc efectiv evenimentul\", \"client\": \"persoană impozabilă\", \"include_servicii_accesorii_accesului\": true, \"participare\": \"fizică\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "1. Art. 53 se aplică doar când clientul care cumpără accesul este persoană impozabilă (B2B). Indiciul trimite și la art. 54 alin. (1), pentru clienții persoane neimpozabile (B2C), dar acel articol nu se află printre textele furnizate. De aceea regula pentru B2C nu este confirmată aici.\n2. Al doilea paragraf al art. 53 (introdus prin M32, Directiva (UE) 2022/542) exclude explicit participarea virtuală: „This Article shall not apply to admission to the events referred to in the first paragraph where the attendance is virtual.” Regula acoperă deci doar participarea fizică.\n3. Textul enumeră evenimente culturale, artistice, sportive, științifice, educaționale, de divertisment sau similare, inclusiv târguri și expoziții. Asta acoperă toate tipurile HubStage.\n4. Regula se aplică și serviciilor accesorii accesului. Textul nu prevede praguri și nici condiții de capacitate."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "The place of supply of services in respect of admission to cultural, artistic, sporting, scientific, educational, entertainment or similar events, such as fairs and exhibitions, and of ancillary services related to the admission, supplied to a taxable person, shall be the place where those events actually take place.",
+          "articol": "art. 53 din Directiva 2006/112/CE",
+          "valoare_json": "{\"obligatoriu\": true, \"loc_prestare\": \"locul unde evenimentele au loc efectiv\", \"beneficiar\": \"persoana impozabila\", \"include_servicii_accesorii_accesului\": true, \"exclus_participare_virtuala\": true}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "1. Regula se aplică doar când serviciul de acces (și serviciile accesorii accesului) este prestat către o persoană impozabilă, adică în relații B2B. Fragmentele primite nu spun care este regula pentru vânzarea de bilete către persoane neimpozabile (B2C).\n2. Al doilea paragraf exclude din regulă accesul la evenimente cu participare virtuală: „This Article shall not apply to admission to the events referred to in the first paragraph where the attendance is virtual.”\n3. Textul nu pune nicio condiție de capacitate sau de prag.\n4. Am ales domeniul „toate” pentru că textul acoperă evenimente culturale, artistice, sportive, științifice, educaționale, de divertisment „or similar events” (inclusiv târguri și expoziții), deci toate tipurile HubStage."
+        },
+        "articole": [
+          "art. 53",
+          "art. 53",
+          "art. 414 alin. (3)",
+          "art. 105a (partea 2)",
+          "art. 414 alin. (4)",
+          "art. 412",
+          "preambul (partea 1)",
+          "art. 130",
+          "art. 383",
+          "art. 383",
+          "art. 414 alin. (4)",
+          "art. 125",
+          "art. 407",
+          "art. 414 alin. (13)"
+        ]
+      },
+      "source_hash": "837f6d8905e3d896ee0532841bfcecb48a89be9d8e642a0d83535588e504d98b"
+    },
+    {
+      "id": "eu.tva.online",
+      "kind": "cerinta",
+      "value": {
+        "obligatoriu": true,
+        "beneficiar": "persoana neimpozabilă",
+        "locul_prestarii": "locul unde persoana neimpozabilă este stabilită, își are adresa permanentă sau reședința obișnuită",
+        "aplicabil_de_la": "2025-01-01"
+      },
+      "applies_when": {},
+      "source_id": "eu-directiva-2022-542",
+      "source_ref": "art. 1 pct. (2) din Directiva (UE) 2022/542 (introduce un paragraf nou la art. 54 alin. (1) din Directiva 2006/112/CE); aplicare: art. 3 alin. (1)",
+      "quote": "Where the services and ancillary services relate to activities which are streamed or otherwise made virtually available, the place of supply shall, however, be the place where the non-taxable person is established, has his permanent address or usually resides.",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:26:00",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:26:00.916Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "pagina oficială a emitentului, adusă la 2026-12-12",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "Where the services and ancillary services relate to activities which are streamed or otherwise made virtually available, the place of supply shall, however, be the place where the non-taxable person is established, has his permanent address or usually resides.",
+          "articol": "art. 1 pct. (2) din Directiva (UE) 2022/542 (introduce un paragraf nou la art. 54 alin. (1) din Directiva 2006/112/CE); aplicare: art. 3 alin. (1)",
+          "valoare_json": "{\"obligatoriu\": true, \"beneficiar\": \"persoana neimpozabilă\", \"locul_prestarii\": \"locul unde persoana neimpozabilă este stabilită, își are adresa permanentă sau reședința obișnuită\", \"aplicabil_de_la\": \"2025-01-01\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "1. Regula se aplică doar serviciilor prestate către persoane neimpozabile (B2C) și doar activităților transmise în direct (streamed) sau puse la dispoziție virtual în alt mod.\n2. Art. 3 alin. (1) le cere statelor membre să adopte măsurile de transpunere pentru art. 1 pct. (2) până la 31 decembrie 2024 și să le aplice de la 1 ianuarie 2025.\n3. Fragmentele de document nu reproduc lista de activități din art. 54 alin. (1) al Directivei 2006/112/CE. Textul citat vorbește doar de „activities”, fără să enumere tipuri de evenimente, așa că domeniul l-am pus „toate”. În Directiva 2006/112/CE, art. 54 alin. (1) acoperă activitățile culturale, artistice, sportive, științifice, educative, de divertisment și altele similare, dar asta nu reiese din fragmentele primite.\n4. Pentru clienții persoane impozabile (B2B), art. 1 pct. (1) prevede altceva: art. 53 nu se aplică accesului la evenimente când participarea este virtuală.\n5. Textul nu prevede nicio capacitate minimă și niciun alt prag.\n6. Directiva se adresează statelor membre (art. 6). Regula are efect prin legea națională de transpunere, de exemplu Codul fiscal în România."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "Where the services and ancillary services relate to activities which are streamed or otherwise made virtually available, the place of supply shall, however, be the place where the non-taxable person is established, has his permanent address or usually resides.",
+          "articol": "art. 1 pct. (2) din Directiva (UE) 2022/542 (subparagraf adăugat la art. 54 alin. (1) din Directiva 2006/112/CE)",
+          "valoare_json": "{\"obligatoriu\": true, \"beneficiar\": \"persoana neimpozabila\", \"locul_prestarii\": \"locul unde persoana neimpozabila este stabilita, isi are domiciliul permanent sau resedinta obisnuita\", \"aplicare_de_la\": \"2025-01-01\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Textul se referă la „non-taxable person” (persoană neimpozabilă), nu la „persoane fizice”. Persoanele neimpozabile includ persoanele fizice, dar noțiunea e mai largă. Locul prestării se stabilește după cele trei criterii alternative din text (sediu, domiciliu permanent sau reședință obișnuită), nu după „țara cumpărătorului” în sens general. Termenul de aplicare vine din art. 3 alin. (1): statele membre transpun până la 31.12.2024 și aplică de la 1.01.2025 (art. 1 pct. (2) e inclus în listă). Domeniul: primul subparagraf din art. 54 alin. (1) din Directiva 2006/112/CE, care enumeră tipurile de activități vizate (în Directiva 2006/112/CE sunt activitățile culturale, artistice, sportive, științifice, educaționale, de divertisment), nu apare în fragmentele primite. De aceea am trecut „toate”. Fragmentul citat spune doar „activities which are streamed or otherwise made virtually available”. Pentru relațiile între firme (B2B), art. 1 pct. (1) arată că art. 53 nu se aplică accesului la evenimente când participarea e virtuală. Pentru firme, regula de bază nu e dată în aceste articole."
+        },
+        "articole": [
+          "art. 3",
+          "art. 104 alin. (15) (partea 2)",
+          "preambul",
+          "art. 1",
+          "preambul alin. (24)",
+          "art. 104 alin. (15) (partea 1)",
+          "art. 101a",
+          "preambul alin. (13)",
+          "art. 105b",
+          "art. 6",
+          "preambul alin. (23)",
+          "preambul alin. (25)"
+        ]
+      },
+      "source_hash": "562e9a411e69fa4f16bc046cba0673260f20fbb7dc402f275806e5a9059ceca4"
+    },
+    {
+      "id": "eu.tva.scutire-culturala",
+      "kind": "cerinta",
+      "value": {
+        "obligatoriu": true,
+        "prestator": [
+          "organisme de drept public",
+          "alte organisme culturale recunoscute de statul membru în cauză"
+        ],
+        "include_bunuri_strans_legate": true
+      },
+      "applies_when": {
+        "tipuri": [
+          "concert",
+          "festival",
+          "teatru",
+          "film"
+        ]
+      },
+      "source_id": "eu-directiva-tva",
+      "source_ref": "art. 132 alin. (1) lit. (n)",
+      "quote": "the supply of certain cultural services, and the supply of goods closely linked thereto, by bodies governed by public law or by other cultural bodies recognised by the Member State concerned;",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:26:37",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:26:37.953Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "pagina oficială a emitentului, adusă la 2026-12-12",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "the supply of certain cultural services, and the supply of goods closely linked thereto, by bodies governed by public law or by other cultural bodies recognised by the Member State concerned;",
+          "articol": "art. 132 alin. (1) lit. (n)",
+          "valoare_json": "{\"obligatoriu\": true, \"prestator\": [\"organisme de drept public\", \"alte organisme culturale recunoscute de statul membru în cauză\"], \"include_bunuri_strans_legate\": true}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "film"
+          ],
+          "observatii": "Obligația din directivă se adresează statelor membre („Member States shall exempt”). Organizatorii nu o pot invoca direct: se aplică prin transpunerea în dreptul național (în România, Codul fiscal, care nu apare în documentele primite). Textul scutește doar „certain cultural services” („anumite servicii culturale”) și nu spune care sunt. Lista concretă și recunoașterea organismelor culturale rămân la statul membru. Scutirea depinde de cine prestează serviciul, nu de tipul evenimentului. Nu o primesc organizatorii comerciali, ci doar organismele de drept public sau organismele culturale recunoscute. Domeniul ales e o deducție: textul spune doar „cultural services”, iar eu l-am interpretat ca spectacole culturale și artistice (concert, festival, teatru, film). Sportul are o scutire separată, la lit. (m), pentru servicii prestate de organizații non-profit celor care fac sport. Mai există lit. (o): scutire pentru evenimentele de strângere de fonduri organizate exclusiv în beneficiul acestor organisme, cu condiția să nu denatureze concurența. Textul nu impune nicio condiție de capacitate sau alt prag numeric."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "(n)\nthe supply of certain cultural services, and the supply of goods closely linked thereto, by bodies governed by public law or by other cultural bodies recognised by the Member State concerned;",
+          "articol": "art. 132 alin. (1) lit. (n)",
+          "valoare_json": "{\"obligatoriu\": true, \"prestator\": [\"organisme de drept public\", \"alte organisme culturale recunoscute de statul membru în cauză\"], \"obiect\": [\"anumite servicii culturale\", \"livrări de bunuri strâns legate de acestea\"]}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "film"
+          ],
+          "observatii": "1. Obligația de a scuti („Member States shall exempt”) le revine statelor membre. Nu se aplică direct organizatorului. Regimul concret depinde de cum a transpus-o fiecare stat.\n2. Textul scutește doar „certain cultural services”, adică anumite servicii culturale, fără să spună care. Nici prestatorul nu e definit în articol: recunoașterea ca „organism cultural” o face statul membru.\n3. Textul nu fixează praguri numerice, cum ar fi o capacitate minimă.\n4. Domeniul e dedus din termenul „cultural”, pentru că textul nu enumeră tipuri de evenimente. Am exclus sportul, care are o scutire separată la lit. (m), pentru organizații non-profit. Am exclus și conferințele, care nu sunt menționate.\n5. Scutirea poate acoperi și strângerile de fonduri organizate exclusiv în beneficiul acestor organisme, conform lit. (o). Condiția este să nu distorsioneze concurența."
+        },
+        "articole": [
+          "art. 414 alin. (4)",
+          "art. 414 alin. (7)",
+          "art. 52",
+          "art. 54",
+          "art. 53",
+          "art. 132 (partea 1)",
+          "art. 339",
+          "art. 338",
+          "art. 414 alin. (3)",
+          "art. 105a (partea 2)",
+          "art. 412",
+          "art. 414 alin. (4)"
+        ]
+      },
+      "source_hash": "837f6d8905e3d896ee0532841bfcecb48a89be9d8e642a0d83535588e504d98b"
+    },
+    {
+      "id": "gb.tva.scutire-culturala",
+      "kind": "cerinta",
+      "value": {
+        "obligatoriu": true,
+        "organizatie_non_profit": true,
+        "profit_reinvestit_in_facilitati": true,
+        "conducere_esential_voluntara_fara_interes_financiar": true
+      },
+      "applies_when": {
+        "tipuri": [
+          "teatru",
+          "concert",
+          "festival"
+        ]
+      },
+      "source_id": "uk-vat-70147",
+      "source_ref": "VAT Notice 701/47, para. 4.1 (cf. Schedule 9, Group 13, Item 2(b) VAT Act 1994)",
+      "quote": "To exempt admission charges to qualifying activities, an organisation must, as an eligible body, satisfy all of the following conditions. It must:\nbe a non-profit making organisation\napply any profits made from exempt admission fees under this provision to the continuance or improvement of the facilities - see paragraph 4.5\nbe managed and administered on an essentially voluntary basis, and by people who have no direct or indirect financial interest in the activities of the body",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:30:54",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:30:54.066Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "pagina oficială a emitentului, adusă la 2026-12-12",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "To exempt admission charges to qualifying activities, an organisation must, as an eligible body, satisfy all of the following conditions. It must:\nbe a non-profit making organisation\napply any profits made from exempt admission fees under this provision to the continuance or improvement of the facilities - see paragraph 4.5\nbe managed and administered on an essentially voluntary basis, and by people who have no direct or indirect financial interest in the activities of the body",
+          "articol": "VAT Notice 701/47, para. 4.1 (cf. Schedule 9, Group 13, Item 2(b) VAT Act 1994)",
+          "valoare_json": "{\"obligatoriu\": true, \"organizatie_non_profit\": true, \"profit_reinvestit_in_facilitati\": true, \"conducere_esential_voluntara_fara_interes_financiar\": true}",
+          "domeniu": [
+            "teatru",
+            "concert",
+            "festival"
+          ],
+          "observatii": "Baza legală este reprodusă în secțiunea 7: „2.The supply by an eligible body of a right of admission to - (a) a museum, gallery, art exhibition or zoo, or (b) a theatrical, musical or choreographic performance of a cultural nature.” Se aplică doar spectacolelor de teatru, muzică sau dans „de natură culturală”. Fiecare eveniment se judecă separat (para. 2.4), iar spectacolele live sunt considerate în general culturale. Filmul, conferințele și sportul nu sunt menționate. Muzeele, galeriile, expozițiile de artă și grădinile zoologice sunt și ele acoperite, dar ies din tipologia HubStage.\n\nCele trei condiții trebuie îndeplinite cumulativ. Para. 4.3 dă exemple de situații în care organizația pierde scutirea: distribuie profit către terți, inclusiv către companii-mamă sau asociate; folosește profitul din bilete în alte scopuri; o persoană din conducerea de la cel mai înalt nivel primește remunerație la nivel comercial.\n\nIndiciul nu se confirmă pentru organismele eligibile. Pierderea scutirii în cazul unui joint venture cu un promotor comercial (intermediere de bilete sau împărțirea profitului) apare la para. 3.2 și privește doar organismele publice. Tot doar la organismele publice se aplică testul de denaturare a concurenței. De asemenea, nota (4) din secțiunea 7 cere ca spectacolul să fie susținut exclusiv de organisme publice și/sau eligibile, dar se referă doar la Item 1(b), adică la organismele publice. Pentru organismele publice, scutirea pare opțională (para. 3.7). Pentru organismele eligibile, textul nu prevede o astfel de opțiune.\n\nTextul nu prevede nicio capacitate minimă și niciun prag numeric. Sursa este un ghid HMRC, nu legea propriu-zisă, deși reproduce Group 13 din VAT Act 1994."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "2.The supply by an eligible body of a right of admission to -\n(a) a museum, gallery, art exhibition or zoo, or\n(b) a theatrical, musical or choreographic performance of a cultural nature.",
+          "articol": "VAT Act 1994, Schedule 9, Group 13, Item 2(b) (reprodus în VAT Notice 701/47, secț. 7); condițiile sunt la par. 4.1",
+          "valoare_json": "{\"obligatoriu\": true, \"furnizor\": \"eligible body\", \"natura_spectacol\": \"theatrical, musical or choreographic performance of a cultural nature\", \"conditii_organism_eligibil\": [\"non-profit making organisation\", \"apply any profits made from exempt admission fees to the continuance or improvement of the facilities\", \"managed and administered on an essentially voluntary basis, by people who have no direct or indirect financial interest in the activities of the body\"]}",
+          "domeniu": [
+            "teatru",
+            "concert",
+            "festival"
+          ],
+          "observatii": "1) Organismul trebuie să îndeplinească toate cele trei condiții de la par. 4.1 („satisfy all of the following conditions”): să fie fără scop lucrativ (par. 4.4), să folosească profitul doar pentru menținerea sau îmbunătățirea facilităților ori pentru activități culturale conexe (par. 4.5) și să fie condus „essentially voluntary” de persoane fără interes financiar (par. 4.6–4.12). Dacă o persoană care conduce organismul la cel mai înalt nivel primește remunerație, organismul nu se califică (par. 4.12).\n2) „Of a cultural nature” se apreciază pentru fiecare eveniment în parte. Piesele de teatru, dansul și muzica live considerate culturale se califică (par. 2.4).\n3) Scutirea acoperă doar dreptul de acces (admission charges) (par. 2.2). Separat, Item 2(a) acoperă muzee, galerii, expoziții de artă și grădini zoologice; acestea nu corespund niciunui tip HubStage.\n4) Nota (4), care cere ca spectacolul să fie susținut exclusiv de organisme publice sau eligibile, se referă expres doar la Item 1(b) (organisme publice), nu la Item 2. Celelalte note sunt trunchiate în textul primit („Notes:(1)”), deci definiția legală completă a „eligible body” din note nu este disponibilă.\n5) Organismele eligibile pot scuti și evenimentele de strângere de fonduri organizate exclusiv în beneficiul lor (secț. 5, Group 12).\n6) Ca domeniu, am inclus festival pentru că textul se aplică spectacolelor muzicale, teatrale și coregrafice în general. Film, conferință și sport nu sunt acoperite.\n7) Sursa este un ghid HMRC pentru TVA din Regatul Unit, nu o normă românească. Nu impune nicio capacitate minimă."
+        },
+        "articole": [
+          "preambul (partea 2)",
+          "preambul (partea 1)",
+          "preambul (partea 6)",
+          "preambul (partea 4)",
+          "preambul (partea 5)",
+          "preambul alin. (4)",
+          "preambul (partea 3)"
+        ]
+      },
+      "source_hash": "206495ac8c0ae7fe1c103121e622513b738e0fb7050f44d0523ef66b72cc4d35"
+    },
+    {
       "id": "impozit.spectacole.cota",
       "kind": "cota",
       "value": {
@@ -669,6 +1120,420 @@
         "importat_din": "data/legal/verificate.json"
       },
       "source_hash": "5277f5134cc4db0399bd60cedd1daefdd9bf2a13128f2bc7f87968a73014a592"
+    },
+    {
+      "id": "ro.artisti-straini.curs",
+      "kind": "cerinta",
+      "value": {
+        "obligatoriu": true,
+        "curs": "cursul de schimb al pieței valutare comunicat de BNR",
+        "data_cursului": "ziua în care se efectuează plata venitului către nerezidenți",
+        "moneda_plata_impozit": "lei"
+      },
+      "applies_when": {},
+      "source_id": "legea-227-2015",
+      "source_ref": "art. 224 alin. (5)",
+      "quote": "Impozitul se calculează, se reține, se declară și se plătește, în lei, la bugetul de stat, la cursul de schimb al pieței valutare comunicat de Banca Națională a României, pentru ziua în care se efectuează plata venitului către nerezidenți.",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:11:17",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:11:17.465Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2026-10-25; niciun act modificator în vigoare după ea; modificări viitoare: lege nr. 213 (în vigoare 2027-01-01)",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "Impozitul se calculează, se reține, se declară și se plătește, în lei, la bugetul de stat, la cursul de schimb al pieței valutare comunicat de Banca Națională a României, pentru ziua în care se efectuează plata venitului către nerezidenți.",
+          "articol": "art. 224 alin. (5)",
+          "valoare_json": "{\"obligatoriu\": true, \"curs\": \"cursul de schimb al pieței valutare comunicat de BNR\", \"data_cursului\": \"ziua în care se efectuează plata venitului către nerezidenți\", \"moneda_plata_impozit\": \"lei\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Regula se referă la impozitul pe veniturile obținute din România de nerezidenți (Titlul VI din Codul fiscal) și privește toate veniturile plătite nerezidenților, nu doar onorariile. Art. 227 alin. (1), indicat în indiciu, nu apare în documentele primite, așa că nu l-am verificat. Regula generală de la art. 9 alin. (3) lit. b) și alin. (4) duce la același rezultat: cursul BNR de la data la care se primesc sau se plătesc sumele."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "Impozitul se calculează, se reține, se declară și se plătește, în lei, la bugetul de stat, la cursul de schimb al pieței valutare comunicat de Banca Națională a României, pentru ziua în care se efectuează plata venitului către nerezidenți.",
+          "articol": "art. 224 alin. (5)",
+          "valoare_json": "{\"obligatoriu\": true, \"curs\": \"BNR\", \"data_curs\": \"ziua în care se efectuează plata venitului către nerezidenți\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Textul se referă la conversia impozitului reținut la sursă pe veniturile nerezidenților. Nu se referă la transformarea onorariului în sine. Nu folosește termenul „onorarii”, ci vorbește generic despre veniturile plătite nerezidenților. Tipul de venit și aplicarea unei convenții de evitare a dublei impuneri nu reies din acest pasaj. Regula generală din art. 9 alin. (3) lit. b) și alin. (4) duce la aceeași soluție: cursul BNR de la data la care se primesc sau se plătesc sumele."
+        },
+        "articole": [
+          "art. 131 alin. (6)",
+          "art. 84^1 alin. (2)",
+          "art. 315 alin. (12)",
+          "art. 315^2 alin. (22)",
+          "art. 290",
+          "art. 9",
+          "art. 25 alin. (3) (partea 3)",
+          "art. 312 alin. (1) (partea 1)",
+          "art. 53 alin. (2)",
+          "art. 310^1 alin. (15)",
+          "art. 282 alin. (9)",
+          "art. 224 alin. (5)"
+        ]
+      },
+      "source_hash": "4ff5b4c6e706591871eda8df0dddd3073a27c184e30dda55336779b5518e7692"
+    },
+    {
+      "id": "ro.artisti-straini.declaratie-anuala",
+      "kind": "termen",
+      "value": {
+        "zi": "ultima",
+        "luna": "februarie",
+        "an": "urmator"
+      },
+      "applies_when": {},
+      "source_id": "legea-227-2015",
+      "source_ref": "art. 231 alin. (1)",
+      "quote": "(1) Plătitorii de venituri cu regim de reținere la sursă a impozitelor, cu excepția plătitorilor de venituri din salarii, conform prezentului titlu, au obligația să depună o declarație privind calcularea și reținerea impozitului pentru fiecare beneficiar de venit la organul fiscal competent, până în ultima zi a lunii februarie inclusiv a anului curent pentru anul expirat.",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:15:18",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:15:18.263Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2026-10-25; niciun act modificator în vigoare după ea; modificări viitoare: lege nr. 213 (în vigoare 2027-01-01)",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "(1) Plătitorii de venituri cu regim de reținere la sursă a impozitelor, cu excepția plătitorilor de venituri din salarii, conform prezentului titlu, au obligația să depună o declarație privind calcularea și reținerea impozitului pentru fiecare beneficiar de venit la organul fiscal competent, până în ultima zi a lunii februarie inclusiv a anului curent pentru anul expirat.",
+          "articol": "art. 231 alin. (1)",
+          "valoare_json": "{\"zi\": \"ultima\", \"luna\": \"februarie\", \"an\": \"urmator\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Textul nu spune „formularul 207”. Vorbește despre „declarația privind calcularea și reținerea impozitului pentru fiecare beneficiar de venit”, pe care trebuie să o depună plătitorii de venituri nerezidenților (Titlul VI). Codul formularului este stabilit prin ordin ANAF, nu prin lege. Textul spune „a anului curent pentru anul expirat”. Asta înseamnă același lucru ca „anul următor” celui în care s-au plătit veniturile. Excepție: plătitorii de venituri din salarii. Potrivit alin. (1^1), obligația se aplică și atunci când plătitorul de venit suportă impozitul datorat de nerezident. Termenul se aplică oricărui eveniment la care se plătesc venituri unor nerezidenți (de exemplu, artiști sau sportivi străini)."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "(1) Plătitorii de venituri cu regim de reținere la sursă a impozitelor, cu excepția plătitorilor de venituri din salarii, conform prezentului titlu, au obligația să depună o declarație privind calcularea și reținerea impozitului pentru fiecare beneficiar de venit la organul fiscal competent, până în ultima zi a lunii februarie inclusiv a anului curent pentru anul expirat.",
+          "articol": "art. 231 alin. (1)",
+          "valoare_json": "{\"zi\": \"ultima\", \"luna\": \"februarie\", \"an\": \"urmator\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "1. Textul nu pomenește „formularul 207”. Legătura cu acest formular vine din context: articolul se află în Titlul VI, care privește veniturile obținute din România de nerezidenți. Numărul formularului nu apare în lege.\n2. Excepție: plătitorii de venituri din salarii nu au această obligație.\n3. Termenul este „inclusiv”. În lege apare formularea „anul curent pentru anul expirat”, pe care am trecut-o ca „an următor”.\n4. Potrivit alin. (1^1), obligația există și atunci când impozitul datorat de nerezident este suportat de plătitorul de venit.\n5. Textul nu face nicio distincție după tipul de eveniment."
+        },
+        "articole": [
+          "art. 230",
+          "art. 230 alin. (1)",
+          "art. 230 alin. (2)",
+          "art. 230",
+          "art. 230",
+          "art. 230",
+          "art. 41 alin. (8)",
+          "art. 231",
+          "art. 42^9",
+          "art. 237",
+          "art. 132",
+          "art. 42 alin. (2)",
+          "art. 96^1",
+          "art. 42 alin. (1)",
+          "art. 230",
+          "art. 224 alin. (5)"
+        ]
+      },
+      "source_hash": "4ff5b4c6e706591871eda8df0dddd3073a27c184e30dda55336779b5518e7692"
+    },
+    {
+      "id": "ro.artisti-straini.fara-certificat",
+      "kind": "cota",
+      "value": {
+        "procent": 16
+      },
+      "applies_when": {
+        "tipuri": [
+          "concert",
+          "festival",
+          "teatru",
+          "sport"
+        ]
+      },
+      "source_id": "legea-227-2015",
+      "source_ref": "art. 224 alin. (4) lit. d) coroborat cu art. 230 alin. (2) și art. 223 alin. (1) lit. h)",
+      "quote": "d) 16% în cazul oricăror altor venituri impozabile obținute din România, așa cum sunt enumerate la art. 223 alin. (1) .",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:22:09",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:22:09.269Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2026-10-25; niciun act modificator în vigoare după ea; modificări viitoare: lege nr. 213 (în vigoare 2027-01-01)",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "d) 16% în cazul oricăror altor venituri impozabile obținute din România, așa cum sunt enumerate la art. 223 alin. (1) .",
+          "articol": "art. 224 alin. (4) lit. d) coroborat cu art. 230 alin. (2) și art. 223 alin. (1) lit. h)",
+          "valoare_json": "{\"procent\": 16}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Cota de 16% nu este scrisă direct pentru artiștii fără certificat. Ea rezultă din coroborarea a trei texte. (1) Art. 230 alin. (2) spune: „Dacă certificatul de rezidență fiscală [...] nu se prezintă în acest termen, se aplică prevederile prezentului titlu”. (2) Veniturile artiștilor sunt venituri impozabile potrivit art. 223 alin. (1) lit. h): „venituri din activități sportive și de divertisment desfășurate în România”. (3) Cota redusă de 10% (art. 224 alin. (4) lit. c^1), la care trimite art. 227 alin. (1) pentru persoanele fizice) cere ca persoana să fie rezidentă în UE sau într-un stat cu convenție. Art. 227 alin. (1) cere în plus „în condițiile prevăzute în convenție”. Fără certificat, rezidența nu este dovedită și rămâne cota generală de 16% de la lit. d). Pentru persoanele juridice cota este tot 16% (lit. d), chiar și cu certificat, potrivit art. 227 alin. (1). Baza este venitul brut („aplicarea următoarelor cote asupra veniturilor brute”), nu prețul biletului și nici încasările fără TVA. Impozitul se reține la plată și se plătește până pe 25 a lunii următoare. Dacă certificatul este prezentat mai târziu, impozitul se regularizează în termenul de prescripție (art. 230 alin. (2)), iar suma reținută în plus se restituie (art. 230 alin. (4)). Legea nu spune că impozitul se adaugă la preț. Textul se aplică artiștilor de spectacol și sportivilor. Nu restrânge tipul de eveniment și nu menționează explicit conferințele sau filmul."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "d) 16% în cazul oricăror altor venituri impozabile obținute din România, așa cum sunt enumerate la art. 223 alin. (1) .",
+          "articol": "art. 224 alin. (4) lit. d), coroborat cu art. 230 alin. (2) și art. 223 alin. (1) lit. h)",
+          "valoare_json": "{\"procent\": 16}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Cota de 16% rezultă din mai multe articole citite împreună, nu dintr-o singură frază. Art. 230 alin. (2) spune: „Dacă certificatul de rezidență fiscală [...] nu se prezintă în acest termen, se aplică prevederile prezentului titlu”. Art. 223 alin. (1) lit. h) încadrează la venituri impozabile „venituri din activități sportive și de divertisment desfășurate în România”. Art. 224 alin. (4) lit. d) dă cota de 16% asupra veniturilor brute. Prin urmare, convenția de evitare a dublei impuneri nu se aplică, iar cotele de la art. 227 alin. (1) (10% persoane fizice / 16% persoane juridice „în condițiile prevăzute în convenție”) nu se pot invoca fără certificat.\nAmbiguitate: art. 224 alin. (4) lit. c^1) prevede 10% pentru veniturile de la art. 223 alin. (1) lit. h) obținute de persoane fizice rezidente în UE sau într-un stat cu convenție. Textul lui c^1) nu cere expres certificatul, dar rezidența se dovedește prin certificat (art. 230 alin. (2), art. 59 alin. (6)). Fără certificat, se aplică cota generală de 16% de la lit. d).\nImpozitul se reține la plata venitului de către plătitor, asupra veniturilor brute. Textul nu spune că se adaugă la preț și nu se raportează la prețul biletului sau la încasări fără TVA.\nDacă certificatul se prezintă ulterior, impozitul se regularizează în termenul de prescripție (art. 230 alin. (2)). Suma reținută peste cota din convenție se restituie (art. 230 alin. (4)).\nCota de 50% de la lit. c) nu privește veniturile de la lit. h).\nDomeniul cuprinde activitățile de divertisment și sportive, adică spectacole artistice și sport. Textul nu menționează filmul sau conferințele."
+        },
+        "articole": [
+          "art. 230 alin. (2)",
+          "art. 230 alin. (2)",
+          "art. 224 alin. (4)",
+          "art. 224 alin. (4)",
+          "art. 223 alin. (1)",
+          "art. 233",
+          "art. 234",
+          "art. 225",
+          "art. 226",
+          "art. 230",
+          "art. 232",
+          "art. 227",
+          "art. 125 alin. (9)",
+          "art. 101",
+          "art. 59",
+          "art. 224 alin. (6)"
+        ]
+      },
+      "source_hash": "4ff5b4c6e706591871eda8df0dddd3073a27c184e30dda55336779b5518e7692"
+    },
+    {
+      "id": "ro.artisti-straini.firma",
+      "kind": "cota",
+      "value": {
+        "procent": 16
+      },
+      "applies_when": {
+        "tipuri": [
+          "concert",
+          "festival",
+          "teatru",
+          "sport"
+        ]
+      },
+      "source_id": "legea-227-2015",
+      "source_ref": "art. 224 alin. (4) lit. d) (coroborat cu art. 227 alin. (1) și art. 223 alin. (1) lit. h))",
+      "quote": "d) 16% în cazul oricăror altor venituri impozabile obținute din România, așa cum sunt enumerate la art. 223 alin. (1) .",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:23:06",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:23:06.957Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2026-10-25; niciun act modificator în vigoare după ea; modificări viitoare: lege nr. 213 (în vigoare 2027-01-01)",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "d) 16% în cazul oricăror altor venituri impozabile obținute din România, așa cum sunt enumerate la art. 223 alin. (1) .",
+          "articol": "art. 224 alin. (4) lit. d) (coroborat cu art. 227 alin. (1) și art. 223 alin. (1) lit. h))",
+          "valoare_json": "{\"procent\": 16}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Cota se aplică asupra veniturilor brute. Art. 227 alin. (1) prevede explicit că veniturile artiștilor sau sportivilor persoane juridice rezidente în UE sau într-un stat cu convenție de evitare a dublei impuneri „se impun cu cota prevăzută la art. 224 alin. (4) lit. d), aplicată asupra veniturilor brute”. Cota de 10% de la lit. c^1) e doar pentru persoanele fizice. Pentru firmele din alte state se aplică tot lit. d), ca regulă generală pentru veniturile de la art. 223 alin. (1) lit. h) („venituri din activități sportive și de divertisment desfășurate în România”); cota de 50% de la lit. c) nu vizează lit. h). Impozitul se calculează și se reține de plătitorul venitului la momentul plății, în lei, la cursul BNR din ziua plății, și se declară și se plătește până pe 25 inclusiv a lunii următoare. Art. 227 alin. (2): firma din UE sau dintr-un stat cu convenție poate opta pentru regularizare prin impozit pe profit (titlul II); impozitul reținut la sursă e plată anticipată. Art. 223 alin. (4): dacă plătitorul venitului se află în străinătate, firma își calculează, declară și plătește singură impozitul, după regulile de la titlul II. Pot exista cote mai favorabile din convențiile de evitare a dublei impuneri, aplicabile doar pe bază de certificat de rezidență fiscală. Acest impozit nu se confundă cu impozitul local pe spectacole (art. 480)."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "Veniturile obținute de artiști sau sportivi, persoane juridice rezidente întrun stat membru al Uniunii Europene sau într-un stat cu care România are încheiată o convenție pentru evitarea dublei impuneri, pentru activitățile desfășurate în această calitate în România și în condițiile prevăzute în convenție se impun cu cota prevăzută la art. 224 alin. (4) lit. d) , aplicată asupra veniturilor brute.",
+          "articol": "art. 227 alin. (1) coroborat cu art. 224 alin. (4) lit. d)",
+          "valoare_json": "{\"procent\": 16}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Cota de 16% vine din art. 224 alin. (4) lit. d): „16% în cazul oricăror altor venituri impozabile obținute din România, așa cum sunt enumerate la art. 223 alin. (1)”. Baza de calcul sunt veniturile brute. Textul nu spune că baza este prețul biletului sau încasările fără TVA și nu spune că impozitul se adaugă la preț. Impozitul se reține la sursă de plătitorul venitului în momentul plății și se declară și se plătește la bugetul de stat, în lei, până pe data de 25 inclusiv a lunii următoare. Art. 227 alin. (2): firma poate opta pentru regularizare prin impozitul pe profit (titlul II), iar impozitul reținut este plată anticipată. Art. 227 se referă la firme din UE sau din state cu convenție de evitare a dublei impuneri, iar impozitarea se face „în condițiile prevăzute în convenție”, care nu se află în articolele primite. Pentru firme din alte state, veniturile din activități de divertisment intră la art. 223 alin. (1) lit. h) și li se aplică tot lit. d) de 16%; cota de 50% de la lit. c) nu acoperă lit. h). Art. 223 alin. (4): dacă plătitorul venitului se află într-un stat străin, artistul sau firma calculează, declară și plătește singur impozitul, după titlul II sau IV. Domeniul vizează artiștii și sportivii; filmul și conferințele nu reies explicit din text."
+        },
+        "articole": [
+          "art. 224 alin. (4)",
+          "art. 224 alin. (4)",
+          "art. 223 alin. (1)",
+          "art. 227",
+          "art. 494 alin. (8)",
+          "art. 223 alin. (4)",
+          "art. 220^8",
+          "art. 233",
+          "art. 234",
+          "art. 480",
+          "art. 127",
+          "art. 126",
+          "art. 229 alin. (1) (partea 2)",
+          "art. 58",
+          "art. 12"
+        ]
+      },
+      "source_hash": "4ff5b4c6e706591871eda8df0dddd3073a27c184e30dda55336779b5518e7692"
+    },
+    {
+      "id": "ro.artisti-straini.pf",
+      "kind": "cota",
+      "value": {
+        "procent": 10
+      },
+      "applies_when": {
+        "tipuri": [
+          "concert",
+          "festival",
+          "teatru",
+          "sport"
+        ]
+      },
+      "source_id": "legea-227-2015",
+      "source_ref": "art. 224 alin. (4) lit. c^1), coroborat cu art. 227 alin. (1) și art. 223 alin. (1) lit. h)",
+      "quote": "c^1) 10% în cazul veniturilor impozabile enumerate la art. 223 alin. (1) lit. b)- i) și k)-p) obținute din România de persoane fizice rezidente într-un stat membru al Uniunii Europene sau întrun stat cu care România are încheiată o convenție de evitare a dublei impuneri;",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:19:00",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:19:00.437Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2026-10-25; niciun act modificator în vigoare după ea; modificări viitoare: lege nr. 213 (în vigoare 2027-01-01)",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "c^1) 10% în cazul veniturilor impozabile enumerate la art. 223 alin. (1) lit. b)- i) și k)-p) obținute din România de persoane fizice rezidente într-un stat membru al Uniunii Europene sau întrun stat cu care România are încheiată o convenție de evitare a dublei impuneri;",
+          "articol": "art. 224 alin. (4) lit. c^1), coroborat cu art. 227 alin. (1) și art. 223 alin. (1) lit. h)",
+          "valoare_json": "{\"procent\": 10}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "Art. 227 alin. (1) trimite expres la cota de la art. 224 alin. (4) lit. c^1) pentru artiștii sau sportivii persoane fizice rezidente în UE ori într-un stat cu convenție de evitare a dublei impuneri. Cota se aplică asupra veniturilor brute ale artistului. Textul nu leagă cota de prețul biletului sau de încasările fără TVA și nu spune că se adaugă la preț. Art. 227 cere ca activitatea să fie desfășurată „în condițiile prevăzute în convenție”. Certificatul de rezidență fiscală trebuie prezentat plătitorului în momentul plății (art. 230 alin. (2)). Fără el se aplică regimul general al titlului VI. Regularizarea se poate face ulterior, în termenul de prescripție. Pentru artiștii persoane juridice se aplică cota de la lit. d), adică 16%. Plătitorul de venit calculează, reține, declară și plătește impozitul în lei, până la data de 25 a lunii următoare plății. Persoana fizică poate opta pentru regularizare prin declararea impozitului pe venit (art. 227 alin. (3)). Textul vorbește de „artiști”, „artiști de spectacol” și „sportivi”. Filmul nu e numit expres; regula se aplică doar dacă artiști nerezidenți prestează în România."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "Veniturile obținute de artiști sau sportivi, persoane fizice rezidente într-un stat membru al Uniunii Europene sau într-un stat cu care România are încheiată o convenție pentru evitarea dublei impuneri, pentru activitățile desfășurate în această calitate în România și în condițiile prevăzute în convenție se impun cu cota prevăzută la art. 224 alin. (4), lit. c^1) , aplicată asupra veniturilor brute.",
+          "articol": "art. 227 alin. (1) coroborat cu art. 224 alin. (4) lit. c^1)",
+          "valoare_json": "{\"procent\": 10}",
+          "domeniu": [
+            "concert",
+            "festival",
+            "teatru",
+            "sport"
+          ],
+          "observatii": "1. Cota de 10% nu apare în art. 227. Ea vine din art. 224 alin. (4) lit. c^1), la care trimite art. 227: „10% în cazul veniturilor impozabile enumerate la art. 223 alin. (1) lit. b)- i) și k)-p) obținute din România de persoane fizice rezidente într-un stat membru al Uniunii Europene sau întrun stat cu care România are încheiată o convenție de evitare a dublei impuneri”.\n\n2. Cota se aplică asupra „veniturilor brute” ale artistului. Legea nu o leagă de prețul biletului și nici de încasările fără TVA, deci câmpul „baza” nu a fost completat. Legea nu spune nici că impozitul se adaugă la preț. Este un impozit reținut la sursă de plătitorul venitului.\n\n3. Momentul și termenul: impozitul se reține la plata venitului. Se declară și se plătește până pe data de 25 inclusiv a lunii următoare, în lei, la cursul BNR din ziua plății.\n\n4. Condiția certificatului (art. 230 alin. (2)): nerezidentul prezintă certificatul de rezidență fiscală plătitorului, în momentul plății. Dacă nu îl prezintă, se aplică regulile titlului VI. Când certificatul este prezentat ulterior, impozitul se regularizează în termenul de prescripție.\n\n5. Excepții și opțiuni:\n- Dacă artistul este persoană juridică (alin. (1), a doua frază), se aplică cota de la lit. d), adică 16%.\n- Persoana fizică poate opta pentru regularizare prin titlul IV (alin. (3)).\n- Cota se aplică „în condițiile prevăzute în convenție”, deci convenția aplicabilă poate schimba tratamentul.\n\n6. Domeniul: textul vorbește de „artiști sau sportivi” și, la alin. (3), de „artist de spectacol”. Nu limitează explicit tipurile de evenimente. Am inclus concert, festival, teatru și sport. Filmul și conferința nu reies clar din text. Filmul ar intra doar dacă la eveniment participă artiști de spectacol."
+        },
+        "articole": [
+          "art. 223 alin. (1)",
+          "art. 224 alin. (4)",
+          "art. 224 alin. (4)",
+          "art. 230 alin. (2)",
+          "art. 230 alin. (2)",
+          "art. 230",
+          "art. 226",
+          "art. 234",
+          "art. 59",
+          "art. 225",
+          "art. 233",
+          "art. 227",
+          "art. 58",
+          "art. 59",
+          "art. 232",
+          "art. 131 alin. (1)"
+        ]
+      },
+      "source_hash": "4ff5b4c6e706591871eda8df0dddd3073a27c184e30dda55336779b5518e7692"
+    },
+    {
+      "id": "ro.artisti-straini.termen",
+      "kind": "termen",
+      "value": {
+        "zi": 25,
+        "luna": "urmatoare"
+      },
+      "applies_when": {},
+      "source_id": "legea-227-2015",
+      "source_ref": "art. 224 alin. (5)",
+      "quote": "Impozitul se calculează, respectiv se reține în momentul plății venitului, se declară și se plătește la bugetul de stat până la data de 25 inclusiv a lunii următoare celei în care s-a plătit venitul.",
+      "verified_by": "verificare automată",
+      "verified_at": "2026-12-12 23:12:33",
+      "verification": {
+        "rezultat": "verificat",
+        "la": "2026-12-12T23:12:33.949Z",
+        "pasi": [
+          "sursă la zi",
+          "citat literal (A și B)",
+          "cifre scrise în citat",
+          "doi cititori independenți de acord"
+        ],
+        "prospetime": "consolidată pe 2026-10-25; niciun act modificator în vigoare după ea; modificări viitoare: lege nr. 213 (în vigoare 2027-01-01)",
+        "cititor_a": {
+          "gasit": true,
+          "citat": "Impozitul se calculează, respectiv se reține în momentul plății venitului, se declară și se plătește la bugetul de stat până la data de 25 inclusiv a lunii următoare celei în care s-a plătit venitul.",
+          "articol": "art. 224 alin. (5)",
+          "valoare_json": "{\"zi\": 25, \"luna\": \"urmatoare\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Art. 224 se află în Titlul VI din Legea 227/2015 (Codul fiscal), titlul despre impozitul pe veniturile obținute din România de nerezidenți. Termenul de 25 se calculează de la luna în care s-a plătit venitul, nu de la luna pentru care se datorează. Impozitul se calculează și se plătește în lei, la cursul BNR din ziua plății către nerezident. Excepție pentru dividende: dacă au fost distribuite, dar nu au fost plătite până la sfârșitul anului în care s-a aprobat distribuirea, impozitul se declară și se plătește până la 25 ianuarie a anului următor (sau până la 25 a primei luni a anului fiscal modificat). Pentru dividendele distribuite și neplătite nu se datorează impozit dacă beneficiarul îndeplinește condițiile de la art. 229 alin. (1) lit. c) sau c^1). Aceasta nu este o excepție pentru luna decembrie a termenului general, așa că nu am pus-o în valoare. Pentru dobânzile bancare plătite nerezidenților, art. 224 alin. (6) leagă termenul (25 a lunii următoare) de luna înregistrării/răscumpărării. Art. 227 nu era printre textele primite. Denumirea „D100” nu apare în textul articolului."
+        },
+        "cititor_b": {
+          "gasit": true,
+          "citat": "Impozitul se calculează, respectiv se reține în momentul plății venitului, se declară și se plătește la bugetul de stat până la data de 25 inclusiv a lunii următoare celei în care s-a plătit venitul.",
+          "articol": "art. 224 alin. (5)",
+          "valoare_json": "{\"zi\": 25, \"luna\": \"urmatoare\"}",
+          "domeniu": [
+            "toate"
+          ],
+          "observatii": "Art. 224 face parte din Titlul VI (impozitul pe veniturile obținute din România de nerezidenți), așa că se aplică veniturilor plătite nerezidenților. Textul primit nu numește formularul D100; legătura cu D100 nu reiese din articole. Impozitul se calculează și se plătește în lei, la cursul BNR din ziua plății venitului. Excepție: pentru dividendele distribuite, dar neplătite până la sfârșitul anului în care s-a aprobat distribuirea, impozitul se declară și se plătește până la 25 ianuarie a anului următor (sau până la 25 a primei luni a anului fiscal modificat). Aceasta nu este o excepție generală pentru luna decembrie. Nu se datorează impozit pe aceste dividende dacă beneficiarul îndeplinește condițiile art. 229 alin. (1) lit. c) sau c^1). Pentru dobânzile la depozite bancare, art. 224 alin. (6) leagă termenul de înregistrare/răscumpărare: plata și declararea se fac lunar, până la data de 25 inclusiv a lunii următoare înregistrării/răscumpărării."
+        },
+        "articole": [
+          "art. 101",
+          "art. 110 alin. (6)",
+          "art. 151 alin. (8)",
+          "art. 174^1 alin. (5)",
+          "art. 224 alin. (5)",
+          "art. 84^1 alin. (6)",
+          "art. 224 alin. (6)",
+          "art. 97 alin. (3)",
+          "art. 132",
+          "art. 41 alin. (8)",
+          "art. 80",
+          "art. 78"
+        ]
+      },
+      "source_hash": "4ff5b4c6e706591871eda8df0dddd3073a27c184e30dda55336779b5518e7692"
     },
     {
       "id": "timbru.cinematografic.cota",

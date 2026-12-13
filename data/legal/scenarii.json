@@ -1,0 +1,35 @@
+{
+  "_citeste": "Scenarii de calcul: legi în dezbatere sau ipoteze. Nu sunt reguli: nu ating regulile verificate și nu ajung în declarații sau depuneri. Fiecare înlocuiește, doar în simulator, valoarea unor reguli. Sursele sunt cele de unde vine propunerea (presă, până aducem textul oficial al proiectului).",
+  "scenarii": [
+    {
+      "id": "plx-607-2026",
+      "titlu": "PL-x 607/2026: timbrul muzical devine sumă fixă",
+      "scurt": "2 lei pe bilet, 5 lei pe abonament, cel mult 5% din preț",
+      "stare": "proiect de lege: adoptat tacit de Senat (21.09.2026), aviz favorabil al Guvernului (05.10.2026), în dezbatere la Camera Deputaților",
+      "tip": "proiect",
+      "overrides": { "timbru.muzical.cota": { "lei_per_bilet": 2, "lei_per_abonament": 5, "plafon_procent": 5 } },
+      "surse": [
+        { "titlu": "Mediafax: discuțiile industriei cu partidele despre taxarea evenimentelor", "url": "https://www.mediafax.ro/stirile-zilei/selly-discutii-cu-pnl-psd-usr-si-aur-privind-taxarea-industriei-de-evenimente-cultura-este-mai-impozitata-decat-jocurile-de-noroc-23856212" },
+        { "titlu": "Gândul: peste 40% din prețul unui bilet merge pe taxe", "url": "https://www.gandul.ro/actualitate/selly-la-discutii-cu-partidele-ce-a-discutat-cu-pnl-psd-usr-si-aur-cultura-e-impozitata-mai-mult-decat-jocurile-de-noroc-peste-40-din-pretul-unui-bilet-merge-pe-taxe-industria-21084778" }
+      ]
+    },
+    {
+      "id": "fara-timbru-muzical",
+      "titlu": "Fără timbru muzical",
+      "scurt": "timbrul muzical eliminat",
+      "stare": "ipoteză (cerută de industrie; timbrul muzical mai există în UE doar în Franța, potrivit organizatorilor)",
+      "tip": "ipoteza",
+      "overrides": { "timbru.muzical.cota": { "lei_per_bilet": 0 } },
+      "surse": [{ "titlu": "HotNews: întâlnirea industriei cu președintele Camerei Deputaților (8.12.2026)", "url": "https://hotnews.ro/selly-co-fondatorul-nibiru-s-a-intalnit-cu-sorin-grindeanu-la-parlament-ce-au-discutat-2425658" }]
+    },
+    {
+      "id": "tva-9",
+      "titlu": "TVA la bilete 9%",
+      "scurt": "cota dinainte de august 2025",
+      "stare": "ipoteză (cota redusă care se aplica biletelor până la 1 august 2025)",
+      "tip": "ipoteza",
+      "overrides": { "tva.bilete.cota": { "procent": 9 } },
+      "surse": []
+    }
+  ]
+}

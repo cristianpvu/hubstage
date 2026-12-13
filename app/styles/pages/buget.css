@@ -1,0 +1,29 @@
+/* Buget: venituri și costuri, prag, deal și decont artist */
+.pg-buget .g2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
+.pg-buget .dt th .sub2{font-weight:400}
+.pg-buget tr.tot td{border-top:1px solid var(--l)}
+.pg-buget .be-n{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}
+.pg-buget .be-n b{font-family:var(--disp);font-size:48px;font-weight:900;line-height:.9}
+.pg-buget .be-n span{color:var(--m);font-size:12.5px}
+.pg-buget .be-bar{position:relative;height:12px;background:var(--s2);border-radius:99px;margin-bottom:12px}
+.pg-buget .be-bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:99px}
+.pg-buget .be-bar b{position:absolute;top:-5px;width:3px;height:22px;background:var(--amb);border-radius:2px}
+.pg-buget p.ok{color:var(--ok);font-size:13px}
+.pg-buget .warnline{color:var(--amb);font-size:13px}
+.pg-buget .fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.pg-buget label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--m)}
+.pg-buget input,.pg-buget select{background:var(--s2);border:1px solid var(--l);border-radius:8px;color:var(--t);padding:7px 9px;font:inherit;font-size:13px}
+.pg-buget .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pg-buget .st div{background:var(--s2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.pg-buget .st span{color:var(--m);font-size:11.5px}
+.pg-buget .st b{font-family:var(--disp);font-size:22px;font-weight:800}
+.pg-buget .st em{font-style:normal;color:var(--m);font-size:11.5px}
+.pg-buget .st .res{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 45%,transparent)}
+.pg-buget .adds{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.pg-buget .adds form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pg-buget .adds input[name=nume]{flex:1;min-width:180px}
+.pg-buget .adds input[name=suma]{width:110px}
+.pg-buget .ck{flex-direction:row;align-items:center;gap:6px}
+.pg-buget .x{background:none;border:0;color:var(--m);cursor:pointer;font-size:16px}
+.pg-buget .chip{cursor:pointer;font:inherit;font-size:12px}
+@media (max-width:900px){.pg-buget .g2,.pg-buget .fg,.pg-buget .st{grid-template-columns:1fr}}

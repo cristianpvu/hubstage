@@ -4,13 +4,15 @@ import { Header } from "@/components/Header";
 import { requireUser } from "@/server/session";
 import { requireEvent, pill } from "@/server/events";
 import { eventCurrency, eventTotals, metaOf, platformSales } from "@/server/calc/sales";
-import { catalog, eventChannels, messagesOf, offersOf, OWN_KINDS, ownKindName, type OfferRow } from "@/server/channels";
+import { catalog, eventChannels, messagesOf, offersOf, OWN_KINDS, ownKindName, termsOf, type OfferRow } from "@/server/channels";
+import { effectiveCost, fairTerms, payoutLabel, recommend, redFlags, type Ranked } from "@/server/calc/broker";
+import { brokerScenario } from "@/server/calc/broker-event";
 import { today } from "@/server/legal/rules";
 import { dateRo, lei, money, num1 } from "@/components/format";
 import { unit } from "@/money";
 import { plural, t } from "@/i18n";
 import {
-  acceptOfferAction, addChannelAction, createRfqAction, manualSalesAction, recordOfferAction, rejectOfferAction, removeChannelAction,
+  acceptOfferAction, addChannelAction, counterOfferAction, createRfqAction, manualSalesAction, recordOfferAction, rejectOfferAction, removeChannelAction,
   requestReportsAction, saveTermsAction,
 } from "./actions";
 
@@ -27,9 +29,9 @@ const offerState = (s: string) => ({
 const mailto = (to: string[], subject: string, body: string) =>
   `mailto:${to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-export default async function Canale({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ eroare?: string }> }) {
+export default async function Canale({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ eroare?: string; dobanda?: string }> }) {
   const { id } = await params;
-  const { eroare } = await searchParams;
+  const { eroare, dobanda } = await searchParams;
   const event = await requireEvent(id);
   const user = await requireUser();
   const meta = metaOf(event);
@@ -47,6 +49,9 @@ export default async function Canale({ params, searchParams }: { params: Promise
   const ticketing = channels.filter((c) => c.kind === "platforma");
   const own = channels.length - ticketing.length;
   const withContract = ticketing.filter((c) => contracts[c.id]?.procent != null && contracts[c.id]!.procent > 0);
+  // Brokerul compară ofertele pe vânzările estimate ale evenimentului; costul banilor (%/an) e o ipoteză editabilă.
+  const rate = Math.min(60, Math.max(0, Number(String(dobanda ?? "").replace(",", ".")) || 15));
+  const sc = brokerScenario(event, now, rate);
   const missingContact = ticketing.filter((c) => !(contracts[c.id]?.email ?? c.email));
 
   return (
@@ -181,7 +186,7 @@ export default async function Canale({ params, searchParams }: { params: Promise
                     <li key={m.id}>
                       <details>
                         <summary>
-                          <span className="ic">{m.kind === "cerere_oferta" ? "RFP" : "@"}</span>
+                          <span className="ic">{m.kind === "cerere_oferta" ? "RFP" : m.kind === "contraoferta" ? "↺" : "@"}</span>
                           <span className="tx"><b>{m.subject}</b><small>{dateRo(m.created_at)} · {to.length ? to.map((r) => r.nume).join(", ") : t("fără destinatari", "no recipients")}</small></span>
                           {to.length ? <a className="btn ghost sm" href={mailto(to.map((r) => r.email), m.subject, m.body)}>{t("Deschide în email", "Open in email")}</a> : null}
                         </summary>
@@ -215,10 +220,73 @@ export default async function Canale({ params, searchParams }: { params: Promise
           <p className="note">{t("Același brief (eveniment, dată, sală, categorii, prețuri) pentru toate platformele bifate. Notezi ofertele aici, le compari, iar cea acceptată devine contractul evenimentului.", "The same brief (event, date, venue, categories, prices) for every ticked platform. Record the offers here, compare them, and the accepted one becomes the event contract.")}</p>
 
           {rfqs.map(({ rfq, offers }) => {
-            const best = Math.min(...offers.filter((o) => o.commission != null && o.status !== "respinsa").map((o) => o.commission!));
+            const received = offers.filter((o) => o.status === "primita" || o.status === "acceptata");
+            const ranked: Ranked<OfferRow>[] = received.filter((o) => o.commission != null)
+              .map((o) => ({ item: o, cost: effectiveCost(termsOf(o), sc), flags: redFlags(termsOf(o)), fair: fairTerms(termsOf(o)) }))
+              .sort((a, b) => a.cost.total - b.cost.total);
+            const rec = recommend(ranked, (o) => o.name, termsOf);
+            const yn = (name: string, label: string) => (
+              <label className="fld"><span>{label}</span>
+                <select className="ctl" name={name} defaultValue=""><option value="">{t("nespecificat", "not stated")}</option><option value="da">{t("da", "yes")}</option><option value="nu">{t("nu", "no")}</option></select></label>
+            );
+            const who = (name: string, label: string) => (
+              <label className="fld"><span>{label}</span>
+                <select className="ctl" name={name} defaultValue=""><option value="">{t("nespecificat", "not stated")}</option><option value="platforma">{t("platforma", "the platform")}</option><option value="impartit">{t("împărțit", "shared")}</option><option value="organizator">{t("organizatorul", "the organizer")}</option></select></label>
+            );
             return (
               <div key={rfq.id} className="rfq-res">
                 <div className="rfq-h"><b>{t(`Cererea din ${dateRo(rfq.created_at)}`, `Request of ${dateRo(rfq.created_at)}`)}</b><span className="tag">{offers.length} {plural(offers.length, ["platformă", "platforme"], ["platform", "platforms"])}</span></div>
+
+                {ranked.length ? (
+                  <div className="cmp">
+                    {rec ? (
+                      <div className="rec">
+                        <span className="k">{t("Recomandat", "Recommended")}</span>
+                        <b>{rec.best.item.name}</b>
+                        <p>{rec.why.charAt(0).toUpperCase() + rec.why.slice(1)}.</p>
+                      </div>
+                    ) : null}
+                    <div className="scroll">
+                      <table className="dt">
+                        <thead><tr>
+                          <th className="l">{t("Platformă", "Platform")}</th><th>{t("Cost efectiv", "Effective cost")}</th><th>{t("Comision", "Commission")}</th><th>{t("Rabat", "Rebate")}</th>
+                          <th>{t("Așteptarea banilor", "Waiting for money")}</th><th>{t("Avans", "Advance")}</th><th>{t("Fanul plătește", "Fan pays")}</th><th className="l">{t("Plata", "Payout")}</th><th className="l">{t("Riscuri", "Risks")}</th>
+                        </tr></thead>
+                        <tbody>
+                          {ranked.map((r) => (
+                            <tr key={r.item.id} className={rec?.best === r ? "best" : undefined}>
+                              <td className="l"><b className="pn">{r.item.name}</b>{r.fair ? <span className="fair">HubStage Fair Terms</span> : null}</td>
+                              <td><b className="big">{lei(Math.round(r.cost.total))}</b><span className="sub2">{t(`${num1(r.cost.pct)}% din încasări`, `${num1(r.cost.pct)}% of revenue`)}</span></td>
+                              <td>{lei(Math.round(r.cost.commission))}<span className="sub2">{num1(r.item.commission ?? 0)}%</span></td>
+                              <td>{r.cost.rebate ? `−${lei(Math.round(r.cost.rebate))}` : "—"}</td>
+                              <td>{lei(Math.round(r.cost.waiting))}<span className="sub2">{t(`~${r.cost.avgDelayDays} zile în medie`, `~${r.cost.avgDelayDays} days on average`)}</span></td>
+                              <td>{r.cost.advanceValue ? `−${lei(Math.round(r.cost.advanceValue))}` : "—"}{r.item.advance ? <span className="sub2">{t(`${money(r.item.advance, cur)} primiți înainte`, `${money(r.item.advance, cur)} paid upfront`)}</span> : null}</td>
+                              <td>{money(Math.round(r.cost.fanPrice), cur)}<span className="sub2">{r.item.fee_payer === "organizator" ? t(`taxa de ${money(r.item.buyer_fee ?? 0, cur, true)} o plătești tu`, `you pay the ${money(r.item.buyer_fee ?? 0, cur, true)} fee`) : r.item.buyer_fee ? t(`+${money(r.item.buyer_fee, cur, true)} taxă`, `+${money(r.item.buyer_fee, cur, true)} fee`) : t("fără taxă", "no fee")}</span></td>
+                              <td className="l">{payoutLabel(termsOf(r.item))}{r.item.segregated === 0 ? <span className="sub2 warn">{t("banii nu stau separat", "money not kept separate")}</span> : null}</td>
+                              <td className="l">{r.flags.length ? <span className={`tag ${r.flags.some((f) => f.grav) ? "bad" : "warn"}`}>{r.flags.length} {plural(r.flags.length, ["clauză", "clauze"], ["clause", "clauses"])}</span> : <span className="tag ok">{t("fără", "none")}</span>}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <form method="get" className="assume">
+                      <span>{t(`Costuri în ${unit(cur)}, calculate pe ${sc.basis}; vânzare uniformă în ${sc.sellDays} zile; costul banilor`, `Costs in ${unit(cur)}, based on ${sc.basis}; even sales over ${sc.sellDays} days; cost of money`)}</span>
+                      <input className="ctl" type="text" name="dobanda" inputMode="decimal" defaultValue={String(rate)} aria-label={t("Costul banilor, % pe an", "Cost of money, % per year")} />
+                      <span>{t("% pe an", "% a year")}</span>
+                      <button className="btn ghost sm">{t("Recalculează", "Recalculate")}</button>
+                    </form>
+                    {ranked.filter((r) => r.flags.length && r.item.status === "primita").map((r) => (
+                      <details key={r.item.id} className="flags">
+                        <summary><b>{r.item.name}</b><span>{r.flags.map((f) => f.titlu.toLowerCase()).join(", ")}</span>{r.item.countered_at ? <span className="tag">{t("contraofertă cerută", "counter-offer requested")}</span> : null}</summary>
+                        <ul>
+                          {r.flags.map((f) => <li key={f.id}><b className={f.grav ? "grav" : undefined}>{f.titlu}.</b> {f.explicatie}<span className="cl">{t("Cere în schimb", "Ask instead for")}: {f.contraclauza}</span></li>)}
+                        </ul>
+                        <form action={counterOfferAction.bind(null, id, r.item.id)}><button className="btn sm">{t("Pregătește contraoferta", "Prepare a counter-offer")}</button></form>
+                      </details>
+                    ))}
+                  </div>
+                ) : null}
+
                 <div className="scroll">
                   <table className="dt offers">
                     <thead><tr><th className="l">{t("Platformă", "Platform")}</th><th>{t("Comision", "Commission")}</th><th>{t("Taxa cumpărătorului", "Buyer fee")}</th><th>{t("Plata banilor", "Payout")}</th><th className="l">{t("Stare", "Status")}</th><th className="l" /></tr></thead>
@@ -226,20 +294,39 @@ export default async function Canale({ params, searchParams }: { params: Promise
                       {offers.map((o: OfferRow) => {
                         const st = offerState(o.status);
                         return (
-                          <tr key={o.id} className={o.commission === best && o.status === "primita" ? "best" : undefined}>
+                          <tr key={o.id}>
                             <td className="l"><b className="pn">{o.name}</b>{o.notes ? <span className="sub2">{o.notes}</span> : null}</td>
-                            <td>{o.commission != null ? <b className="big">{num1(o.commission)}%</b> : "—"}</td>
+                            <td>{o.commission != null ? <b>{num1(o.commission)}%</b> : "—"}</td>
                             <td>{o.buyer_fee != null ? money(o.buyer_fee, cur, true) : "—"}</td>
-                            <td>{o.payout_days != null ? t(`${o.payout_days} zile`, `${o.payout_days} days`) : "—"}</td>
+                            <td>{o.payout_days != null || o.payout_mode ? payoutLabel(termsOf(o)) : "—"}</td>
                             <td className="l"><span className={`tag ${st.tag}`}>{st.label}</span></td>
                             <td className="l">
                               {o.status === "asteptare" ? (
-                                <form action={recordOfferAction.bind(null, id, o.id)} className="offer-in">
-                                  <input className="ctl" type="text" name="commission" inputMode="decimal" placeholder={t("comision %", "commission %")} required aria-label={t("Comision", "Commission")} />
-                                  <input className="ctl" type="text" name="buyer_fee" inputMode="decimal" placeholder={t(`taxă, ${unit(cur)}`, `fee, ${unit(cur)}`)} aria-label={t("Taxa cumpărătorului", "Buyer fee")} />
-                                  <input className="ctl" type="text" name="payout_days" inputMode="numeric" placeholder={t("zile", "days")} aria-label={t("Zile până la plată", "Days to payout")} />
-                                  <input type="hidden" name="notes" value="" />
-                                  <button className="btn ghost sm">{t("Notează", "Record")}</button>
+                                <form action={recordOfferAction.bind(null, id, o.id)} className="rec-form">
+                                  <div className="offer-in">
+                                    <input className="ctl" type="text" name="commission" inputMode="decimal" placeholder={t("comision %", "commission %")} required aria-label={t("Comision", "Commission")} />
+                                    <input className="ctl" type="text" name="buyer_fee" inputMode="decimal" placeholder={t(`taxă, ${unit(cur)}`, `fee, ${unit(cur)}`)} aria-label={t("Taxa cumpărătorului", "Buyer fee")} />
+                                    <input className="ctl" type="text" name="payout_days" inputMode="numeric" placeholder={t("zile", "days")} aria-label={t("Zile până la plată", "Days to payout")} />
+                                    <button className="btn ghost sm">{t("Notează oferta", "Record offer")}</button>
+                                  </div>
+                                  <details>
+                                    <summary>{t("Toate condițiile (opțional)", "All terms (optional)")}</summary>
+                                    <div className="fields terms-grid">
+                                      <label className="fld"><span>{t("Plata", "Payout")}</span><select className="ctl" name="payout_mode" defaultValue="dupa_eveniment"><option value="dupa_eveniment">{t("după eveniment", "after the event")}</option><option value="saptamanal">{t("săptămânal", "weekly")}</option><option value="lunar">{t("lunar", "monthly")}</option></select></label>
+                                      <label className="fld"><span>{t("Taxa pe bilet o plătește", "Ticket fee paid by")}</span><select className="ctl" name="fee_payer" defaultValue="cumparator"><option value="cumparator">{t("cumpărătorul", "the buyer")}</option><option value="organizator">{t("organizatorul", "the organizer")}</option></select></label>
+                                      <label className="fld"><span>{t("Rabat, % din încasări", "Rebate, % of revenue")}</span><input className="ctl" type="text" name="rebate_pct" inputMode="decimal" /></label>
+                                      <label className="fld"><span>{t("Avans", "Advance")}, {unit(cur)}</span><input className="ctl" type="text" name="advance" inputMode="numeric" /></label>
+                                      <label className="fld"><span>{t("Avansul se recuperează", "Advance recouped")}</span><select className="ctl" name="advance_recoup" defaultValue="din_vanzari"><option value="din_vanzari">{t("din vânzări", "from sales")}</option><option value="dupa_eveniment">{t("la decontul final", "at final settlement")}</option></select></label>
+                                      <label className="fld"><span>{t("Exclusivitate, % din bilete", "Exclusivity, % of tickets")}</span><input className="ctl" type="text" name="exclusivity_pct" inputMode="numeric" /></label>
+                                      <label className="fld"><span>{t("Durata, ani", "Term, years")}</span><input className="ctl" type="text" name="term_years" inputMode="decimal" /></label>
+                                      {yn("auto_renew", t("Reînnoire automată", "Automatic renewal"))}
+                                      {who("refund_liability", t("Retururi la anulare", "Refunds on cancellation"))}
+                                      {who("chargeback", t("Contestații la plată", "Chargebacks"))}
+                                      {yn("data_export", t("Exportul cumpărătorilor", "Buyer data export"))}
+                                      {yn("segregated", t("Banii în cont separat", "Money in a separate account"))}
+                                      <label className="fld wide"><span>{t("Alte condiții", "Other terms")}</span><input className="ctl" type="text" name="notes" /></label>
+                                    </div>
+                                  </details>
                                 </form>
                               ) : o.status === "primita" ? (
                                 <div className="acts" style={{ justifyContent: "flex-start" }}>

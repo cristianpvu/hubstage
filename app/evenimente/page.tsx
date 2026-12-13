@@ -7,6 +7,9 @@ import { computeDeclarations } from "@/server/calc/declaratii";
 import { decont } from "@/server/calc/decont";
 import { deadlineFor } from "@/server/calc/termene";
 import { dailyTotals, eventCurrency, eventTotals, metaOf } from "@/server/calc/sales";
+import { cash } from "@/server/calc/bani";
+import { periodOf, previous, stats } from "@/server/calc/perioade";
+import { PeriodCompare } from "@/components/PeriodCompare";
 import { getDb } from "@/server/db";
 import { today } from "@/server/legal/rules";
 import { dateRo, daysBetween, dayMonth, lei, moneyList } from "@/components/format";
@@ -33,7 +36,7 @@ function summary(e: EventRow) {
   return { e, rep, dec, reviews, alerts: dec.diffs + reviews, meta: metaOf(e), own, ron, toRecoverRon };
 }
 
-export default async function Evenimente({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
+export default async function Evenimente({ searchParams }: { searchParams: Promise<{ f?: string; q?: string; per?: string; de?: string; pana?: string }> }) {
   const sp = await searchParams;
   const now = today();
   const events = listEvents();
@@ -67,9 +70,22 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
   const soon = dl.filter((x) => x.d.ok && daysBetween(now, x.d.date) >= 0 && daysBetween(now, x.d.date) <= 14).sort((a, b) => (a.d.ok && b.d.ok ? a.d.date.localeCompare(b.d.date) : 0));
   const unknown = dl.filter((x) => !x.d.ok).length;
 
+  // Bani acum, pe toate evenimentele cu bani încă în mișcare (viitoare + cele terminate în ultimele 60 de zile).
+  const live = [...upcoming, ...past.filter((e) => daysBetween(e.starts_at, now) <= 60)].map((e) => ({ e, c: cash(e, now) }));
+  const money = live.reduce((a, { c }) => ({ bank: a.bank + c.inBank, plat: a.plat + c.atPlatform, rate: a.rate + c.outstanding, aside: a.aside + c.setAside, free: a.free + c.free }), { bank: 0, plat: 0, rate: 0, aside: 0, free: 0 });
+  const nextIn = live.flatMap(({ e, c }) => c.channels.filter((ch) => ch.atPlatform > 0 && ch.nextPayout).map((ch) => ({ e, ch }))).sort((a, b) => a.ch.nextPayout!.localeCompare(b.ch.nextPayout!))[0];
+  const overdue = live.reduce((a, { c }) => a + c.rates.overdue, 0);
+
+  // Comparație pe perioade, pe toate evenimentele (viitoare și trecute).
+  const perKind = ["7", "30", "luna", "90", "custom"].includes(sp.per ?? "") ? sp.per! : "30";
+  const curP = periodOf(perKind, now, sp.de, sp.pana);
+  const allIds = events.map((e) => e.id);
+  const pcCur = stats(allIds, curP), pcPrev = stats(allIds, previous(curP));
+  const names = Object.fromEntries(events.map((e) => [e.id, e.name]));
+
   const link = (o: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
-    const m = { f: f === "viitoare" ? undefined : f, ...o };
+    const m = { f: f === "viitoare" ? undefined : f, per: sp.per, de: sp.de, pana: sp.pana, ...o };
     for (const [k, v] of Object.entries(m)) if (v) u.set(k, v);
     return `/evenimente${u.size ? `?${u}` : ""}`;
   };
@@ -140,6 +156,16 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           </div>
         </section>
 
+        <section className="money-strip" aria-label="Bani acum">
+          <div className="ms-h"><b>Bani acum</b><span>din toate evenimentele</span></div>
+          <div><span>În cont</span><b>{lei(Math.round(money.bank))}</b></div>
+          <div><span>La platforme</span><b>{lei(Math.round(money.plat))}</b>{nextIn ? nextIn.ch.nextPayout! < now ? <em className="dn">{nextIn.ch.name} întârzie din {dayMonth(nextIn.ch.nextPayout!)} ({nextIn.e.name})</em> : <em>următorul: {nextIn.ch.name}, {dayMonth(nextIn.ch.nextPayout!)}</em> : null}</div>
+          <div><span>Din rate</span><b>{lei(Math.round(money.rate))}</b>{overdue ? <em className="dn">{overdue} întârziate</em> : null}</div>
+          <div><span>De pus deoparte</span><b>{lei(Math.round(money.aside))}</b><em>taxe, drepturi, retururi</em></div>
+          <div className="fr"><span>Poți cheltui</span><b style={{ color: money.free >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(money.free))}</b>
+            <em title={live.filter(({ c }) => c.free < 0).map(({ e }) => e.name).join(", ")}>{(() => { const n = live.filter(({ c }) => c.free < 0).length; return n ? `${n} ${n === 1 ? "eveniment" : "evenimente"} pe minus până vin viramentele` : "lei, după taxe și costuri"; })()}</em></div>
+        </section>
+
         <div className="toolbar">
           <div className="seg">
             <Link href={link({ f: undefined })} className={f === "viitoare" ? "on" : undefined}>{t("Viitoare", "Upcoming")} {upcoming.length}</Link>
@@ -184,6 +210,9 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           ) : null}
         </div>
         <p className="sub" id="grid-empty" hidden={shown.length > 0} style={{ marginTop: 8 }}>{t("Niciun eveniment nu se potrivește filtrelor.", "No events match these filters.")}</p>
+        <div style={{ marginTop: 22 }}>
+          <PeriodCompare cur={pcCur} prev={pcPrev} kind={perKind} names={names} href={(o) => `${link(o)}#perioade`} hidden={f === "viitoare" ? {} : { f }} />
+        </div>
       </div>
     </>
   );

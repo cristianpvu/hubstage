@@ -46,3 +46,27 @@ Baza de pe server e cea comună: acolo se confirmă regulile.
 - Sincronizarea legilor: deocamdată manuală (`npm run legal:sync` pe server, sau butonul din `/surse`). Crontab-ul
   userului `cristi` e blocat pe server; după deblocare: `17 * * * * /var/www/hubstage/scripts/cron-sync.sh >> ~/hubstage-sync.log 2>&1`
 - Cheia Claude: `ANTHROPIC_API_KEY` în `/var/www/hubstage/.env.local` pe server, apoi `pm2 reload hubstage --update-env`
+
+## HACKSTAGE 2026: biblioteci, date și AI folosite
+
+Cerut de regulament (componente open-source, seturi de date, instrumente AI și ce parte e generată sau asistată de AI).
+
+**Biblioteci open-source:** Next.js 16 și React 19 (MIT), TypeScript, zod (validare), exceljs (citirea rapoartelor
+Excel), pdf-lib + @pdf-lib/fontkit și fonturile DejaVu (documente PDF), nodemailer (trimiterea emailurilor, oprită în
+demo), tsx (rulare scripturi și teste), @anthropic-ai/sdk (apelurile către Claude). Baza de date e `node:sqlite`, inclusă
+în Node. Graficele sunt SVG scris de mână, fără bibliotecă de grafice.
+
+**Date:**
+- Textele legilor de pe Portal Legislativ (legislatie.just.ro), aduse și verificate de aplicație.
+- Registrul public ANAF (datele firmei după CUI) și cursurile de referință BNR.
+- Paginile oficiale ale instituțiilor (adrese de depunere).
+- Evenimentele, vânzările, clienții, ratele și contractele din demo sunt **fictive**, generate de `src/server/demo.ts`.
+  Adresele de email demo sunt pe domenii rezervate (`.example`) și nu se trimite nimic real.
+
+**Instrumente AI:**
+- În produs: Claude (Anthropic) citește rapoartele care nu sunt tabele, caută și propune citatul oficial pentru
+  reguli și răspunde la întrebări juridice. Orice citat e verificat literal în textul oficial înainte de a fi folosit,
+  iar rapoartele Excel/CSV se citesc direct, fără AI.
+- La dezvoltare: codul a fost scris de echipă cu asistența extinsă a Claude Code (Anthropic). Research-ul de piață și
+  de reglementare a fost făcut cu agenți Claude, cu sursele păstrate.
+- Nu folosim voci, imagini sau nume de artiști generate cu AI.

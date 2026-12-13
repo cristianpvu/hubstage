@@ -41,3 +41,35 @@
 .pg-simulator .fisc b{color:var(--ok);font-weight:600}
 @media (max-width:1000px){.pg-simulator .simgrid,.pg-simulator .hero{grid-template-columns:1fr}
 .pg-simulator .stubs{grid-template-columns:1fr}}
+/* Moduri și „Dacă se schimbă legea” */
+.pg-simulator .sim-modes{padding:18px 40px 0}
+.pg-simulator .lege{padding:18px 40px 60px;display:flex;flex-direction:column;gap:16px}
+.pg-simulator .lg-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pg-simulator .lg-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:end;padding:6px 0 4px}
+.pg-simulator .lg-hero h2{font-family:var(--disp);font-weight:900;font-size:clamp(34px,4vw,56px);line-height:.95;margin:8px 0}
+.pg-simulator .big-n{display:flex;flex-direction:column;gap:4px;text-align:right}
+.pg-simulator .big-n b{font-family:var(--disp);font-weight:900;font-size:clamp(48px,6vw,90px);line-height:.9}
+.pg-simulator .big-n b.none{font-size:40px;color:var(--m)}
+.pg-simulator .tk{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.pg-simulator .tk-row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;font-size:13px;color:var(--m)}
+.pg-simulator .tk-bar{position:relative;height:26px;background:var(--s2);border-radius:7px}
+.pg-simulator .tk-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--bad),var(--amb));border-radius:7px;opacity:.85}
+.pg-simulator .tk-bar em{position:absolute;top:4px;margin-left:10px;font-style:normal;color:var(--t);font-weight:600;white-space:nowrap}
+.pg-simulator .g2l{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.pg-simulator .pf-big{display:flex;flex-direction:column;gap:2px;margin:4px 0 10px}
+.pg-simulator .pf-big b{font-family:var(--disp);font-size:40px;font-weight:900}
+.pg-simulator .ab{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:12.5px}
+.pg-simulator .ab label{display:flex;gap:5px;align-items:center}
+.pg-simulator .own-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:8px 0 12px}
+.pg-simulator .own label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--m)}
+.pg-simulator .own input{background:var(--s2);border:1px solid var(--l);border-radius:8px;color:var(--t);padding:7px 9px;font:inherit}
+.pg-simulator .src ul{margin:6px 0 8px 18px;font-size:13px}
+.pg-simulator .src a{color:var(--lav)}
+.pg-simulator .btn.sm{padding:5px 10px;font-size:12px}
+@media (max-width:900px){.pg-simulator .lg-hero,.pg-simulator .g2l{grid-template-columns:1fr}.pg-simulator .big-n{text-align:left}.pg-simulator .lege,.pg-simulator .sim-modes{padding-left:16px;padding-right:16px}}
+@media print{header,.sim-modes,.lg-top,.own,.ab{display:none!important}body{background:#fff;color:#000}.pg-simulator .panel{break-inside:avoid}}
+.pg-simulator .ctrl .seg button{background:none;border:0;font:inherit;cursor:pointer;border-radius:6px;padding:0 10px;height:26px;font-size:12.5px;font-weight:500;color:var(--m)}
+.pg-simulator .ctrl .seg button.on{background:rgba(255,255,255,.09);color:var(--t)}
+.pg-simulator .scen h3{font-size:15px}
+.pg-simulator .scen p{color:var(--m);font-size:13px;margin:2px 0 10px}
+.pg-simulator .scen p.s2{margin-top:10px}

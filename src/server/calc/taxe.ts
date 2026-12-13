@@ -15,6 +15,8 @@ import { appliesTo, type Provenance } from "../legal/rules.ts";
 export type Tier = { pana_la: number | null; procent: number };
 export type TaxValue = {
   procent?: number; procent_max?: number; baza?: string; se_adauga_la_pret?: boolean; lei_per_bilet?: number;
+  // Sumă fixă diferită pentru abonamente și plafonată la un procent din prețul fiecărui bilet (forma din PL-x 607/2026).
+  lei_per_abonament?: number; plafon_procent?: number;
   // Cote pe trepte (ex. metodologia UCMR-ADA): „pe_transe” = fiecare tranșă cu cota ei (ca la impozitul progresiv);
   // „pe_total” = cota treptei în care cade întreaga bază.
   trepte?: Tier[]; mod_trepte?: "pe_transe" | "pe_total";
@@ -37,7 +39,11 @@ export function tieredAmount(base: number, tiers: Tier[], mode: "pe_transe" | "p
   }
   return { amount: round2(amount), formula: parts.join(" + ") };
 }
-export type TaxInput = { gross: number; tickets: number; vatBase: number | null; eventKind?: string };
+export type TaxInput = {
+  gross: number; tickets: number; vatBase: number | null; eventKind?: string;
+  /** Vânzările pe categorii (în lei), pentru sumele fixe care depind de tipul biletului sau sunt plafonate la preț. */
+  categories?: { name: string; tickets: number; gross: number; pass: boolean }[];
+};
 export type TaxResult =
   | { ok: true; amount: number; formula: string; pct: number | null; applies: boolean; bound?: boolean }
   | { ok: false; gap: string };
@@ -48,6 +54,19 @@ function fmt(n: number) { return n.toLocaleString("ro-RO", { maximumFractionDigi
 export function computeTax(v: TaxValue, from: Pick<Provenance, "appliesTo">, x: TaxInput): TaxResult {
   if (!appliesTo(from, x.eventKind)) {
     return { ok: true, amount: 0, pct: v.procent ?? null, applies: false, formula: `nu se aplică (${x.eventKind ?? "tip necunoscut"}); legea o prevede pentru: ${from.appliesTo.join(", ")}` };
+  }
+  if (v.lei_per_bilet != null && x.categories?.length && (v.lei_per_abonament != null || v.plafon_procent != null)) {
+    let amount = 0;
+    const parts: string[] = [];
+    for (const c of x.categories) {
+      if (!c.tickets) continue;
+      const price = c.gross / c.tickets;
+      const fixed = c.pass && v.lei_per_abonament != null ? v.lei_per_abonament : v.lei_per_bilet;
+      const per = v.plafon_procent != null ? Math.min(fixed, (price * v.plafon_procent) / 100) : fixed;
+      amount += c.tickets * per;
+      parts.push(`${c.name}: ${fmt(c.tickets)} × ${fmt(round2(per))} lei${per < fixed ? ` (plafonat la ${fmt(v.plafon_procent!)}% din ${fmt(round2(price))})` : ""}`);
+    }
+    return { ok: true, amount: round2(amount), pct: null, applies: true, formula: parts.join(" + ") };
   }
   if (v.lei_per_bilet != null) {
     return { ok: true, amount: round2(x.tickets * v.lei_per_bilet), pct: null, applies: true, formula: `${fmt(x.tickets)} bilete × ${fmt(v.lei_per_bilet)} lei` };

@@ -40,6 +40,15 @@ async function compute(sourceId: string): Promise<Freshness> {
   ).get(sourceId) as { adapter: string; locator: string; in_force_from: string | null } | undefined;
   const fail = (detail: string): Freshness => ({ ok: false, detail, pending: [], ccrBlocking: [] });
   if (!s) return fail("sursa nu e sincronizată");
+  if (s.adapter === "http") {
+    // Pagini oficiale din afara Portalului (EUR-Lex, gov.uk, autorități fiscale străine): emitentul le ține la zi, iar
+    // noi le aducem direct. Le socotim la zi doar dacă ultima sincronizare reușită e din ultimele 7 zile.
+    const run = db.prepare(
+      `SELECT started_at FROM legal_sync_runs WHERE source_id = ? AND outcome IN ('nou', 'schimbat', 'neschimbat') ORDER BY id DESC LIMIT 1`,
+    ).get(sourceId) as { started_at: string } | undefined;
+    if (!run || Date.now() - Date.parse(`${run.started_at.replace(" ", "T")}Z`) > 7 * 86400000) return fail("pagina oficială nu a mai fost adusă de peste 7 zile");
+    return { ok: true, detail: `pagina oficială a emitentului, adusă la ${run.started_at.slice(0, 10)}`, upcoming: [] };
+  }
   if (s.adapter !== "portal_legislativ" && s.adapter !== "portal_link") return fail("sursă din afara Portalului Legislativ: prospețimea nu se poate verifica automat");
   if (!s.in_force_from) return fail("nu știm data consolidării");
   const loc = json<{ numar?: number; an?: number; titlu_referinta?: string }>(s.locator, {});

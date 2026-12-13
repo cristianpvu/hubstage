@@ -6,6 +6,7 @@ import { chunkByArticle, containsQuote, htmlToText, normalize, sha256 } from "./
 import { recordChange } from "./changes.ts";
 import { CHUNKER_VERSION } from "./text.ts";
 import { kvGet, kvSet } from "../kv.ts";
+import { jurisdictionSql } from "./jurisdiction-scope.ts";
 
 // Sincronizarea cu realitatea: pentru fiecare sursă din registru aducem textul oficial actual, îl comparăm (hash) cu
 // ultima versiune și, dacă s-a schimbat, salvăm versiunea nouă, o reindexăm și verificăm fiecare regulă sprijinită pe
@@ -201,7 +202,7 @@ export async function syncDue(force = false): Promise<SyncResult[]> {
     .prepare(
       `SELECT s.id FROM legal_sources s
        LEFT JOIN (SELECT source_id, MAX(started_at) last FROM legal_sync_runs GROUP BY source_id) r ON r.source_id = s.id
-       WHERE ? OR r.last IS NULL OR r.last < datetime('now', '-' || s.check_every_h || ' hours')`,
+       WHERE ${jurisdictionSql("s.jurisdiction")} AND (? OR r.last IS NULL OR r.last < datetime('now', '-' || s.check_every_h || ' hours'))`,
     )
     .all(force ? 1 : 0) as { id: string }[];
   const out: SyncResult[] = [];

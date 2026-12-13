@@ -35,7 +35,7 @@ export default async function Avize({ params }: { params: Promise<{ id: string }
         <div className="kpis" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
           <div className="kpi"><span>Avize posibile</span><b>{items.length}</b><em>după tipul și locul evenimentului</em></div>
           <div className="kpi"><span>Obligatorii</span><b>{confirmed}</b><em>{confirmed ? "confirmate pe textul oficial" : "în pregătire"}</em></div>
-          <Link className={`kpi${items.length - confirmed ? " hot" : ""}`} href={admin ? `/evenimente/${event.id}/surse` : "#"}><span>În pregătire</span><b>{items.length - confirmed}</b><em className={items.length - confirmed ? "dn" : undefined}>{items.length - confirmed ? "le completăm noi" : "toate gata"}</em></Link>
+          <Link className="kpi" href={admin ? `/evenimente/${event.id}/surse` : "#"}><span>În pregătire</span><b>{items.length - confirmed}</b><em>{items.length - confirmed ? "le completăm noi" : "toate gata"}</em></Link>
         </div>
 
         <div className="panel">

@@ -1,0 +1,48 @@
+/* Bani: unde sunt banii, ce poți cheltui, prognoza contului, rate */
+.pg-bani .where{display:flex;height:34px;border-radius:9px;overflow:hidden;gap:2px;margin:8px 0 12px}
+.pg-bani .where div{min-width:4px}
+.pg-bani .bank{background:var(--ok)}
+.pg-bani .plat{background:var(--accent)}
+.pg-bani .rate{background:var(--amb)}
+.pg-bani .fee{background:#4A4152}
+.pg-bani .where-leg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pg-bani .where-leg div{display:grid;grid-template-columns:12px 1fr auto;gap:2px 8px;align-items:center;font-size:12.5px;color:var(--m)}
+.pg-bani .where-leg i{width:10px;height:10px;border-radius:3px}
+.pg-bani .where-leg b{grid-column:2;color:var(--t);font-family:var(--disp);font-size:20px;font-weight:800}
+.pg-bani .where-leg em{grid-column:3;grid-row:1;font-style:normal}
+.pg-bani .aside{display:flex;align-items:stretch;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--l);flex-wrap:wrap}
+.pg-bani .aside>div:not(.op){flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px;background:var(--s2);border-radius:10px;padding:10px 12px}
+.pg-bani .aside span{color:var(--m);font-size:11.5px}
+.pg-bani .aside b{font-family:var(--disp);font-size:22px;font-weight:800}
+.pg-bani .aside .op{display:grid;place-items:center;color:var(--m);font-size:20px;font-weight:700}
+.pg-bani .aside .res{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 45%,transparent)}
+.pg-bani .warnline{margin-top:12px;color:var(--amb);font-size:13px}
+.pg-bani .g2b{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin:16px 0;align-items:start}
+.pg-bani .flow{width:100%;height:250px;display:block}
+.pg-bani .leg{display:flex;gap:16px;color:var(--m);font-size:12px;margin-top:6px;flex-wrap:wrap}
+.pg-bani .rk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pg-bani .rk div{background:var(--s2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.pg-bani .rk div.hot{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amb) 50%,transparent)}
+.pg-bani .rk span{color:var(--m);font-size:11.5px}
+.pg-bani .rk b{font-family:var(--disp);font-size:22px;font-weight:800}
+.pg-bani .rk b small{font-family:inherit;font-size:12px;color:var(--m);font-weight:500}
+.pg-bani .h4{margin:14px 0 4px;font-size:13px}
+.pg-bani .terms{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pg-bani .terms input,.pg-bani .reserve input{width:64px;background:var(--s2);border:1px solid var(--l);border-radius:7px;color:var(--t);padding:5px 7px;font:inherit;font-size:12.5px}
+.pg-bani .terms span{color:var(--m);font-size:11.5px}
+.pg-bani .reserve{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;font-size:12.5px}
+.pg-bani .reserve label{display:flex;align-items:center;gap:8px;color:var(--m)}
+@media (max-width:900px){.pg-bani .g2b{grid-template-columns:1fr}.pg-bani .where-leg{grid-template-columns:1fr 1fr}}
+.pg-bani .btn.sm{padding:5px 10px;font-size:12px}
+.pg-bani .g1{margin:16px 0}
+.pg-bani .rates-mini{margin-bottom:16px;padding:12px 18px}
+.pg-bani .rates-mini summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap;cursor:pointer;list-style:none;font-size:13px}
+.pg-bani .rates-mini summary::-webkit-details-marker{display:none}
+.pg-bani .rates-mini summary span{color:var(--m)}
+.pg-bani .rates-mini summary em{font-style:normal;color:var(--t);font-weight:600}
+.pg-bani .rates-mini .more{margin-left:auto;color:var(--m);font-size:12px}
+.pg-bani .proj-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0 0}
+.pg-bani .proj-strip div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--l);border-radius:12px;padding:12px 14px}
+.pg-bani .proj-strip span{color:var(--m);font-size:11.5px}
+.pg-bani .proj-strip b{font-family:var(--disp);font-size:22px;font-weight:800}
+.pg-bani .proj-strip em{font-style:normal;color:var(--m);font-size:11.5px}

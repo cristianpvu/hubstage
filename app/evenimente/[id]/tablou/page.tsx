@@ -13,8 +13,13 @@ import { daysBetween, dayMonth, lei, lei2, money, moneyList, num1, signed } from
 import { today } from "@/server/legal/rules";
 import { categoryForecast, comparables, curveByT, observations, pace, platformTrends, weekdayMix } from "@/server/calc/insights";
 
-import { targetAction, momentAction, removeMomentAction } from "./actions";
+import { targetAction, momentAction, removeMomentAction, revokeShareAction, weeklyReportAction, removeWeeklyAction } from "./actions";
 import { plural, t } from "@/i18n";
+import { shareToken, SHARE_SCOPES } from "@/server/public-link";
+import { periodOf, previous, stats } from "@/server/calc/perioade";
+import { PeriodCompare } from "@/components/PeriodCompare";
+import { launchSummary } from "@/server/publicare";
+import { currentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +36,7 @@ function Spark({ values, color }: { values: number[]; color: string }) {
   return <svg viewBox="0 0 72 30" aria-hidden="true"><polyline fill="none" stroke={color} strokeWidth="2" points={pts} /></svg>;
 }
 
-export default async function Tablou({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ zile?: string; unit?: string; p?: string; vs?: string; eroare?: string }> }) {
+export default async function Tablou({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ zile?: string; unit?: string; p?: string; vs?: string; eroare?: string; per?: string; de?: string; pana?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const event = await requireEvent(id);
@@ -120,7 +125,9 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   const pc = pace(event, now);
   const cmpList = comparables(event).slice(0, 4);
   const cmp = sp.vs === "niciuna" ? null : (sp.vs ? getEvent(sp.vs) : null) ?? cmpList.find((c) => c.score >= 5)?.e ?? null;
-  const obs = observations(event, now, cmp);
+  // Alertele întâi, apoi veștile bune, apoi informațiile.
+  const RANK = { bad: 0, warn: 1, ok: 2, info: 3 } as const;
+  const obs = observations(event, now, cmp).map((o, i) => ({ o, i })).sort((a, b) => RANK[a.o.tone] - RANK[b.o.tone] || a.i - b.i).map((x) => x.o);
   const moments = metaOf(event).momente ?? [];
   const catF = categoryForecast(event, now);
   const wd = weekdayMix(id);
@@ -142,6 +149,13 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   const wk = pc.prevWeek.t ? ((pc.week.t - pc.prevWeek.t) / pc.prevWeek.t) * 100 : null;
   const TONE: Record<string, string> = { ok: "var(--ok)", warn: "var(--amb)", bad: "var(--bad)", info: "var(--m)" };
 
+  // Comparație pe perioade: perioada aleasă față de cea anterioară de aceeași lungime.
+  const perKind = ["7", "30", "luna", "90", "custom"].includes(sp.per ?? "") ? sp.per! : "7";
+  const curP = periodOf(perKind, now, sp.de, sp.pana);
+  const pcCur = stats([id], curP), pcPrev = stats([id], previous(curP));
+  const nextN = Math.min(pcCur.days, pc.forecast.length);
+  const pcNext = nextN && perKind !== "custom" ? { days: nextN, tickets: pc.forecast[nextN - 1].t - pc.sold, gross: (pc.forecast[nextN - 1].t - pc.sold) * pc.avgPrice } : null;
+
   // De rezolvat
   type Todo = { href: string; ic: string; tone: "p" | "a" | "o"; title: string; sub: string; tag: string; tagTone: string };
   const todos: Todo[] = [];
@@ -162,6 +176,11 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   }
   for (const p of dec.platforms.filter((x) => x.status === "fara_contract")) {
     todos.push({ href: `/evenimente/${id}/decont`, ic: "%", tone: "o", title: t(`${p.name}: lipsește comisionul din contract`, `${p.name}: contract commission missing`), sub: t("Fără el nu putem verifica decontul", "We need it to check the settlement"), tag: "contract", tagTone: "" });
+  }
+  // Lansarea: canalele care nu vând încă (cerute, configurate sau respinse).
+  const launch = upcoming ? launchSummary(event, (await currentUser())?.id ?? 0, now) : null;
+  if (launch?.notLive.length) {
+    todos.push({ href: `/evenimente/${id}/anunta#lansare`, ic: String(launch.notLive.length), tone: "a", title: `${launch.notLive.join(", ")}: nu e încă live`, sub: launch.blocking ? `${launch.blocking} lucruri de rezolvat înainte de publicare` : "Pune linkul de bilete când platforma confirmă", tag: "lansare", tagTone: "warn" });
   }
 
   const q = (o: Record<string, string | number | undefined>) => {
@@ -246,21 +265,30 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             <div className="pace-k">
               <div><span>{t("Ritm 7 zile", "7-day pace")}</span><b>{lei(Math.round(pc.rate7))}<small> {t("bilete/zi", "tickets/day")}</small></b>{wk != null ? <em className={wk >= 0 ? "up" : "dn"}>{signed(Math.round(wk))}% {t("vs săpt. trecută", "vs last week")}</em> : null}</div>
               <div><span>{t("Necesar pentru țintă", "Needed for target")}</span><b>{pc.rateNeeded == null ? "—" : lei(Math.ceil(pc.rateNeeded))}<small>{pc.rateNeeded == null ? "" : ` ${t("bilete/zi", "tickets/day")}`}</small></b><em className={onTrack ? "up" : "dn"}>{pc.rateNeeded == null ? (pc.daysLeft ? t("țintă atinsă", "target reached") : t("vânzare încheiată", "sales closed")) : onTrack ? t("pe drumul bun", "on track") : t("sub ritm", "behind pace")}</em></div>
-              <div><span>{t("Prognoză la eveniment", "Forecast at event")}</span><b>{lei(Math.round(pc.projected))}<small>{pc.target ? ` / ${lei(pc.target)}` : ""}</small></b><em>{pc.target ? t(`${Math.round((pc.projected / pc.target) * 100)}% din țintă`, `${Math.round((pc.projected / pc.target) * 100)}% of target`) : ""}</em></div>
+              <div title={pc.method === "pickup" ? t(`După forma vânzărilor la: ${pc.basis.join(", ")}`, `Based on the sales curve of: ${pc.basis.join(", ")}`) : t("La ritmul ultimei săptămâni", "At last week's pace")}><span>{t("Prognoză la eveniment", "Forecast at event")}</span><b>{lei(Math.round(pc.projected))}<small>{pc.target ? ` / ${lei(pc.target)}` : ""}</small></b><em>{Math.round(pc.high) > Math.round(pc.low) ? t(`între ${lei(Math.round(pc.low))} și ${lei(Math.round(pc.high))} · `, `${lei(Math.round(pc.low))}–${lei(Math.round(pc.high))} · `) : ""}{pc.soldOutChance != null ? t(`sold-out: ${Math.round(pc.soldOutChance * 100)}% din scenarii`, `sell-out in ${Math.round(pc.soldOutChance * 100)}% of scenarios`) : pc.target ? t(`${Math.round((pc.projected / pc.target) * 100)}% din țintă`, `${Math.round((pc.projected / pc.target) * 100)}% of target`) : ""}</em></div>
               <div><span>{t("Preț mediu", "Average price")}</span><b>{lei2(pc.avgPrice)}<small> {unit(cur)}</small></b><em>{pc.targetLei ? t(`${Math.round((pc.gross / pc.targetLei) * 100)}% din ținta de ${money(pc.targetLei, cur)}`, `${Math.round((pc.gross / pc.targetLei) * 100)}% of the ${money(pc.targetLei, cur)} target`) : t(`${money(pc.gross, cur)} încasat`, `${money(pc.gross, cur)} taken`)}</em></div>
             </div>
             {pc.points.length ? (
               <svg className="pace" viewBox={`0 0 ${RW} ${RH}`} preserveAspectRatio="none" role="img" aria-label={t(`Bilete cumulate: ${pc.sold}, prognoză ${Math.round(pc.projected)}, țintă ${pc.target}`, `Cumulative tickets: ${pc.sold}, forecast ${Math.round(pc.projected)}, target ${pc.target}`)}>
                 {[0.25, 0.5, 0.75].map((g) => <line key={g} x1={PAD} x2={RW - PAD} y1={Y(yMax * g)} y2={Y(yMax * g)} stroke="#2E2735" />)}
                 {capacity && capacity !== pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(capacity)} y2={Y(capacity)} stroke="#635A6C" strokeDasharray="2 4" /><text x={RW - PAD} y={Y(capacity) - 5} textAnchor="end" fill="#635A6C" fontSize="11">{t("capacitate", "capacity")} {lei(capacity)}</text></> : null}
-                {pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(pc.target)} y2={Y(pc.target)} stroke="var(--amb)" strokeDasharray="6 5" /><text x={PAD + 4} y={Y(pc.target) - 6} fill="var(--amb)" fontSize="11">{t("țintă", "target")} {lei(pc.target)}</text></> : null}
+                {pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(pc.target)} y2={Y(pc.target)} stroke="var(--amb)" strokeDasharray="6 5" /><text x={RW - PAD} y={Y(pc.target) + 14} textAnchor="end" fill="var(--amb)" fontSize="11">{t("țintă", "target")} {lei(pc.target)}</text></> : null}
                 {cmpCurve.length > 1 ? <path d={path(cmpCurve)} fill="none" stroke="#8A8194" strokeWidth="1.6" strokeDasharray="1 0" opacity=".7" /> : null}
                 <path d={areaPath} fill="var(--accent)" opacity=".12" />
                 <path d={actualPath} fill="none" stroke="var(--accent)" strokeWidth="2.6" />
                 {fcPath ? <path d={fcPath} fill="none" stroke="var(--accent)" strokeWidth="2" strokeDasharray="5 5" opacity=".8" /> : null}
-                {moments.filter((mo) => mo.data >= firstDay && mo.data <= eventDay).map((mo, i) => (
-                  <g key={i}><line x1={X(mo.data)} x2={X(mo.data)} y1={16} y2={RH - 18} stroke="var(--pink)" strokeDasharray="3 3" /><circle cx={X(mo.data)} cy={16} r="4" fill="var(--pink)" /><text x={X(mo.data) + 7} y={20 + (i % 3) * 13} fill="var(--pink)" fontSize="11">{mo.eticheta}</text></g>
-                ))}
+                {moments.filter((mo) => mo.data >= firstDay && mo.data <= eventDay).map((mo, i) => {
+                  // Etichetele momentelor: pe rânduri diferite, în jos de la marginea de sus, cu fundal, ca să nu se suprapună.
+                  const x = X(mo.data), y = RH - 30 - i * 18, w = mo.eticheta.length * 6.2 + 12, right = x + w + 8 > RW;
+                  return (
+                    <g key={i}>
+                      <line x1={x} x2={x} y1={24} y2={RH - 18} stroke="var(--pink)" strokeDasharray="2 4" opacity=".6" />
+                      <circle cx={x} cy={Y(pc.points.find((p) => p.day >= mo.data)?.t ?? 0)} r="4" fill="var(--pink)" />
+                      <rect x={right ? x - w - 6 : x + 6} y={y - 12} width={w} height={17} rx="4" fill="#1B1520" stroke="var(--pink)" strokeOpacity=".5" />
+                      <text x={(right ? x - w - 6 : x + 6) + 6} y={y} fill="var(--t)" fontSize="11">{mo.eticheta}</text>
+                    </g>
+                  );
+                })}
                 {pc.points.length ? <circle cx={X(pc.points[pc.points.length - 1].day)} cy={Y(pc.sold)} r="4.5" fill="var(--accent)" /> : null}
                 <text x={PAD} y={RH - 3} fill="#635A6C" fontSize="11">{dayMonth(firstDay)}</text>
                 <text x={RW - PAD} y={RH - 3} textAnchor="end" fill="#635A6C" fontSize="11">{dayMonth(eventDay)} · {t("eveniment", "event")}</text>
@@ -268,7 +296,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             ) : <p className="sub" style={{ padding: "40px 0" }}>{t("Curba apare după primul raport confirmat.", "The curve appears after the first confirmed report.")}</p>}
             <div className="leg">
               <span><i className="dot" style={{ background: "var(--accent)" }} />{t("vândut", "sold")}</span>
-              {fcPath ? <span><i className="dot proj" />{t("prognoză la ritmul ultimei săptămâni", "forecast at last week's pace")}</span> : null}
+              {fcPath ? <span><i className="dot proj" />{pc.method === "pickup" ? t(`prognoză după forma vânzărilor la ${pc.basis.length} evenimente încheiate`, `forecast from the sales curve of ${pc.basis.length} past events`) : t("prognoză la ritmul ultimei săptămâni", "forecast at last week's pace")}</span> : null}
               {cmp && cmpCurve.length > 1 ? <span><i className="dot" style={{ background: "#8A8194" }} />{cmp.name}, {t("aliniat pe zile până la eveniment", "aligned on days to event")}</span> : null}
               {moments.length ? <span><i className="dot" style={{ background: "var(--pink)" }} />{t("momente de marketing", "marketing moments")}</span> : null}
             </div>
@@ -298,49 +326,14 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           <div className="panel">
             <div className="ph2"><h3>{t("Ce se vede în cifre", "What the numbers say")}</h3><div className="r"><span className="tag">{obs.length}</span></div></div>
             <ul className="obs">
-              {obs.map((o, i) => <li key={i}><i style={{ background: TONE[o.tone] }} />{o.text}</li>)}
+              {obs.slice(0, 5).map((o, i) => <li key={i}><i style={{ background: TONE[o.tone] }} />{o.text}</li>)}
             </ul>
+            {obs.length > 5 ? (
+              <details className="obs-more"><summary>încă {obs.length - 5}</summary><ul className="obs">{obs.slice(5).map((o, i) => <li key={i}><i style={{ background: TONE[o.tone] }} />{o.text}</li>)}</ul></details>
+            ) : null}
           </div>
         </div>
 
-        <div className="g3b">
-          <div className="panel">
-            <div className="ph2"><h3>{t("Categorii: când se termină", "Categories: when they sell out")}</h3></div>
-            <table className="dt">
-              <thead><tr><th className="l">{t("Categorie", "Category")}</th><th>{t("Vândut", "Sold")}</th><th>{t("Ritm/zi", "Per day")}</th><th className="l">Sold-out</th></tr></thead>
-              <tbody>
-                {catF.map((c) => (
-                  <tr key={c.name}>
-                    <td className="l">{c.name}<span className="sub2">{money(c.price, cur)}</span></td>
-                    <td><span className="mini"><i style={{ width: `${Math.min(100, Math.round(c.pct))}%` }} /></span>{Math.round(c.pct)}%</td>
-                    <td>{num1(c.rate)}</td>
-                    <td className="l">{c.sold >= c.capacity && c.capacity ? <span className="tag ok">sold-out</span> : c.soldOutOn ? <span className="tag warn">~{dayMonth(c.soldOutOn)}</span> : <span className="sub2">{t("nu înainte de eveniment", "not before the event")}</span>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="panel">
-            <div className="ph2"><h3>{t("Ziua săptămânii", "Day of the week")}</h3></div>
-            <div className="wd">
-              {wd.map((d) => <div key={d.day}><i style={{ height: `${Math.max(3, (d.t / wdMax) * 100)}%`, background: d.t === wdMax ? "var(--pink)" : undefined }} /><span>{t(d.day.slice(0, 2), d.day.slice(0, 3))}</span><b>{lei(d.t)}</b></div>)}
-            </div>
-          </div>
-          <div className="panel">
-            <div className="ph2"><h3>{t("Canale, ultimele 7 zile", "Channels, last 7 days")}</h3></div>
-            <div className="ptr">
-              {pTrend.map((p) => (
-                <div key={p.pid}>
-                  <span><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</span>
-                  <b>{lei(p.week)}</b>
-                  <em className={p.growth == null ? "" : p.growth >= 0 ? "up" : "dn"}>{p.growth == null ? t("nou", "new") : `${signed(Math.round(p.growth))}%`}</em>
-                  <i className="bar" style={{ ["--p" as string]: `${Math.round(p.share)}%`, ["--c" as string]: colorOf(p.color) }} />
-                </div>
-              ))}
-              {!pTrend.length ? <p className="sub">{t("Fără vânzări în ultima săptămână.", "No sales in the last week.")}</p> : null}
-            </div>
-          </div>
-        </div>
         <div className="g2">
           <div className="panel">
             <div className="ph2">
@@ -463,6 +456,68 @@ export default async function Tablou({ params, searchParams }: { params: Promise
           </div>
         </div>
 
+
+        <PeriodCompare cur={pcCur} prev={pcPrev} kind={perKind} next={pcNext} href={(o) => `${q(o)}#perioade`} hidden={Object.fromEntries(Object.entries({ zile: sp.zile, unit: sp.unit, vs: sp.vs }).filter(([, v]) => v)) as Record<string, string>} />
+
+        <div className="g3b">
+          <div className="panel">
+            <div className="ph2"><h3>Categorii: când se termină</h3></div>
+            <table className="dt">
+              <thead><tr><th className="l">Categorie</th><th>Vândut</th><th>Ritm/zi</th><th className="l">Sold-out</th></tr></thead>
+              <tbody>
+                {catF.map((c) => (
+                  <tr key={c.name}>
+                    <td className="l">{c.name}<span className="sub2">{money(c.price, cur)}</span></td>
+                    <td><span className="mini"><i style={{ width: `${Math.min(100, Math.round(c.pct))}%` }} /></span>{Math.round(c.pct)}%</td>
+                    <td>{num1(c.rate)}</td>
+                    <td className="l">{c.sold >= c.capacity && c.capacity ? <span className="tag ok">sold-out</span> : c.soldOutOn ? <span className="tag warn">~{dayMonth(c.soldOutOn)}</span> : <span className="sub2">nu înainte de eveniment</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="panel">
+            <div className="ph2"><h3>Ziua săptămânii</h3></div>
+            <div className="wd">
+              {wd.map((d) => <div key={d.day}><i style={{ height: `${Math.max(3, (d.t / wdMax) * 100)}%`, background: d.t === wdMax ? "var(--pink)" : undefined }} /><span>{d.day.slice(0, 2)}</span><b>{lei(d.t)}</b></div>)}
+            </div>
+          </div>
+          <div className="panel">
+            <div className="ph2"><h3>Canale, ultimele 7 zile</h3></div>
+            <div className="ptr">
+              {pTrend.map((p) => (
+                <div key={p.pid}>
+                  <span><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</span>
+                  <b>{lei(p.week)}</b>
+                  <em className={p.growth == null ? "" : p.growth >= 0 ? "up" : "dn"}>{p.growth == null ? "nou" : `${signed(Math.round(p.growth))}%`}</em>
+                  <i className="bar" style={{ ["--p" as string]: `${Math.round(p.share)}%`, ["--c" as string]: colorOf(p.color) }} />
+                </div>
+              ))}
+              {!pTrend.length ? <p className="sub">Fără vânzări în ultima săptămână.</p> : null}
+            </div>
+          </div>
+        </div>
+        <div className="panel share" id="partajare">
+          <div className="ph2"><h3>Trimite raportul</h3><div className="r"><span className="sub">fără cont, actualizat live; fiecare vede doar ce îi dai voie</span></div></div>
+          <div className="share-grid">
+            {SHARE_SCOPES.map((sc) => {
+              const href = `/raport/${id}/${sc}/${shareToken(id, sc, metaOf(event).share_v ?? 1)}`;
+              const who = { bilete: ["Artiști, agenți, manageri", "bilete, ritm, categorii; fără bani"], vanzari: ["Sponsori, sală, parteneri", "plus încasări și canale"], complet: ["Co-promotori, investitori", "plus bani: cont, platforme, taxe"] }[sc];
+              return <a key={sc} className="share-c" href={href} target="_blank" rel="noreferrer"><b>{who[0]}</b><span>{who[1]}</span><code>{href.slice(0, 34)}…</code></a>;
+            })}
+          </div>
+          <div className="share-mail">
+            <form action={weeklyReportAction.bind(null, id)}>
+              <input name="email" type="email" placeholder="email@partener.ro" required aria-label="Email" />
+              <select name="scope" aria-label="Ce vede">{SHARE_SCOPES.map((sc) => <option key={sc} value={sc}>{sc === "bilete" ? "doar bilete" : sc === "vanzari" ? "vânzări" : "complet"}</option>)}</select>
+              <button className="btn">Trimite în fiecare luni</button>
+            </form>
+            {(metaOf(event).share_emails ?? []).map((x) => (
+              <span key={x.email} className="chip on">{x.email} · {x.scope}<form action={removeWeeklyAction.bind(null, id, x.email)}><button className="x" aria-label={`Oprește pentru ${x.email}`}>×</button></form></span>
+            ))}
+            <form action={revokeShareAction.bind(null, id)} className="rev"><button className="btn">Revocă toate linkurile</button></form>
+          </div>
+        </div>
         <div className="panel">
           <div className="ph2"><h3>{t("Ultimele vânzări", "Latest sales")}</h3></div>
           <div className="scroll">

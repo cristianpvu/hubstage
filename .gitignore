@@ -11,3 +11,4 @@ data/uploads/
 next-env.d.ts
 node_modules/
 data/filings/
+.claude/worktrees/

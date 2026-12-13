@@ -1,0 +1,67 @@
+{
+  "_citeste": "Pachet de obligații pentru o jurisdicție. Valorile NU se scriu aici: fiecare obligație e o regulă neverificată (valoare null) care devine verificată doar prin ciclul juridic, cu citatul literal din sursa oficială. Sursele sunt doar linkuri oficiale deschise efectiv în cercetare; o obligație fără sursă rămâne „în pregătire” până o găsim. 'tip': tva | taxa_locala | drepturi_autor | artisti_straini | raportare | moneda.",
+  "tara": "RO",
+  "nume": "România",
+  "moneda": "RON",
+  "ue": true,
+  "curs": {
+    "banca": "BNR",
+    "url": "https://curs.bnr.ro/nbrfxrates.xml"
+  },
+  "surse": [],
+  "obligatii": [
+    {
+      "id": "ro.artisti-straini.pf",
+      "tip": "artisti_straini",
+      "label": "Impozitul pe veniturile artiștilor nerezidenți persoane fizice, din state UE sau cu convenție (cu certificat de rezidență)",
+      "kind": "cota",
+      "source_id": "legea-227-2015",
+      "autoritate": "ANAF · D100",
+      "note": "Indiciu din cercetare (de confirmat pe text): art. 223 alin. (1) lit. h), art. 224 alin. (4) lit. c^1) și art. 227 alin. (1) din Codul fiscal; certificatul de rezidență prezentat în momentul plății (art. 230 alin. (2))."
+    },
+    {
+      "id": "ro.artisti-straini.firma",
+      "tip": "artisti_straini",
+      "label": "Impozitul pe veniturile artiștilor nerezidenți persoane juridice (firme)",
+      "kind": "cota",
+      "source_id": "legea-227-2015",
+      "autoritate": "ANAF · D100",
+      "note": "Indiciu din cercetare (de confirmat pe text): art. 224 alin. (4) lit. d) din Codul fiscal, pentru veniturile enumerate la art. 223 alin. (1) (activități artistice și sportive)."
+    },
+    {
+      "id": "ro.artisti-straini.fara-certificat",
+      "tip": "artisti_straini",
+      "label": "Impozitul reținut artiștilor nerezidenți fără certificat de rezidență fiscală la data plății",
+      "kind": "cota",
+      "source_id": "legea-227-2015",
+      "autoritate": "ANAF · D100",
+      "note": "Indiciu din cercetare (de confirmat pe text): art. 230 alin. (2) (fără certificat se aplică prevederile titlului), deci cota din art. 224 alin. (4) pentru veniturile de la art. 223 alin. (1); vezi și art. 227 alin. (1)."
+    },
+    {
+      "id": "ro.artisti-straini.termen",
+      "tip": "artisti_straini",
+      "label": "Termenul de declarare și plată a impozitului reținut nerezidenților (D100)",
+      "kind": "termen",
+      "source_id": "legea-227-2015",
+      "autoritate": "ANAF · D100",
+      "note": "Indiciu din cercetare (de confirmat pe text): art. 224 alin. (5) / art. 227 din Codul fiscal: până la data de 25 inclusiv a lunii următoare celei în care s-a plătit venitul."
+    },
+    {
+      "id": "ro.artisti-straini.declaratie-anuala",
+      "tip": "artisti_straini",
+      "label": "Declarația informativă anuală privind impozitul reținut nerezidenților (formularul 207)",
+      "kind": "termen",
+      "source_id": "legea-227-2015",
+      "autoritate": "ANAF · formularul 207",
+      "note": "Indiciu din cercetare (de confirmat pe text): art. 230/231 din Codul fiscal: până în ultima zi a lunii februarie a anului următor."
+    },
+    {
+      "id": "ro.artisti-straini.curs",
+      "tip": "artisti_straini",
+      "label": "Cursul folosit pentru onorariile în valută ale nerezidenților: cursul BNR din ziua plății",
+      "kind": "cerinta",
+      "source_id": "legea-227-2015",
+      "note": "Indiciu din cercetare (de confirmat pe text): art. 224 alin. (5) și art. 227 alin. (1) din Codul fiscal."
+    }
+  ]
+}
