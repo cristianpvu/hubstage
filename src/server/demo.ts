@@ -59,8 +59,7 @@ const EVENTS: DemoEvent[] = [
         { id: "b3", categorie: "Transport și cazare artiști", nume: "Autocar și hotel", suma: 12000, platit: false },
       ],
       venituri: [{ id: "bv1", nume: "Program de sală vândut (estimat)", suma: 4000, incasat: false }],
-    },
-    tinta: { bilete: 2000 }
+    }
   },
   {
     id: "gala-de-craciun", name: "Gala de Crăciun", venue: "Ateneul Român", city: "București", starts_at: "2026-12-22T19:00:00",
@@ -314,6 +313,8 @@ export function seedDemo(db: DatabaseSync) {
       // Publicarea demo: canalele live pe linkuri fictive (.example), cote pe canal proporționale cu vânzările.
       publicare: demoPublicare(e),
       ...(e.kind === "festival" || e.capacity >= 10000 ? { rezerva_retur: 2 } : {}),
+      // Rapoarte programate demo (adrese .example, nu pleacă nimic): agentul artistului și sponsorul.
+      ...(e.id === "nopti-albe" ? { share_emails: [{ email: "agent@artist.example", scope: "bilete", freq: "luni" }, { email: "parteneriate@sponsor.example", scope: "vanzari", freq: "luni" }] } : {}),
     };
     insEvent.run(e.id, e.name, e.venue, e.city, e.starts_at, e.capacity, e.accent, e.kind, e.outdoor, JSON.stringify(meta), v?.id ?? null);
     if ((hasReports.get(e.id) as { n: number }).n === 0) seedSales(db, e);

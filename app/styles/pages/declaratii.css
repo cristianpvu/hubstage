@@ -68,3 +68,8 @@
   .pg-declaratii .hero,.pg-declaratii .list{grid-template-columns:1fr}
   .pg-declaratii .next .days{font-size:120px}
 }
+@media (max-width:720px){
+  .pg-declaratii .list{grid-template-columns:1fr}
+  .pg-declaratii .it summary{grid-template-columns:52px 1fr auto;gap:10px;padding:12px 14px}
+  .pg-declaratii .it summary .go{grid-column:2 / -1;justify-self:start}
+}

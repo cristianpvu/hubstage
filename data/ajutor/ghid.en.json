@@ -1,174 +1,187 @@
 {
-  "_citeste": "English version of the HubStage guide (same sections and ids as ghid.json). Keep both files in step.",
-  "sectiuni": [
-    {
-      "id": "evenimente",
-      "pagina": "/evenimente",
-      "titlu": "Events: everything in one place",
-      "text": "The Events page shows all your events. At the top you see revenue from upcoming events, tickets sold, deadlines in the next 14 days and money to recover from platforms. The Cash now strip adds up, across all events, what's in your account, what's held by platforms, what's still due from instalments, what to set aside and how much you can spend. Below, Period comparison shows the chosen period against the previous period of the same length, by channel and by event. Click an event to open its Dashboard.",
-      "intrebari": [
-        "What does Cash now mean?",
-        "How do I compare this month with last month?"
-      ]
-    },
-    {
-      "id": "eveniment-nou",
-      "pagina": "/evenimente/nou",
-      "titlu": "New event",
-      "text": "To add an event, paste an email, a message or a brief, or upload the poster or the contract, then click Fill in the form. HubStage reads the name, date, time, venue, city, capacity, categories with prices and platforms. Next to each filled-in field it says from the text; anything marked missing you fill in yourself, we don't guess. The form adapts: for free entry it doesn't ask for prices, and for an event abroad it asks for the country and currency. The list What HubStage does for this event shows the tax returns, permits and filings that apply. After creating the event you land on the Launch screen. You can also forward an email to your events address: it becomes a draft.",
-      "intrebari": [
-        "How do I add an event from an email?",
-        "What do I do if a field shows as missing?"
-      ]
-    },
-    {
-      "id": "anunta",
-      "pagina": "/anunta",
-      "titlu": "Launch: publishing on every channel",
-      "text": "Launch takes you from a created event to tickets on sale everywhere. At the top you see how many channels are live and what's blocking publication: date, venue, capacity, prices, commission and payout terms for each platform, quotas that don't exceed capacity, description and poster. The listing pack has one description, written once, with length variants and a JSON or CSV export for platforms. Each channel has a status: requested, set up, live (with the ticket link) or rejected; when it goes live, HubStage automatically creates a tracking link for marketing. Channel quotas show how much each channel has sold and suggest moving tickets from slow channels to the ones selling out. Further down, ready-written messages to platforms, your accountant, the venue and partners go out with a single button.",
-      "intrebari": [
-        "How do I publish the event on every platform?",
-        "How do I split tickets between platforms?"
-      ]
-    },
-    {
-      "id": "tablou",
-      "pagina": "/tablou",
-      "titlu": "Dashboard",
-      "text": "The Dashboard is an event's main page. Pace vs target shows cumulative tickets sold, the forecast up to the event day, the target and, for reference, another event aligned on days to the event. The forecast uses the sales curve of finished events, with a range and the chance of selling out; without finished events it uses last week's pace. You add the target and marketing moments (line-up announcement, campaigns) under Target and marketing moments; the effect of each moment appears in What the numbers show. Further down: period comparison, categories with their estimated sell-out date, day of the week, channels over the last 7 days, daily sales, platforms, To do and Share the report. Export CSV downloads all confirmed sales.",
-      "intrebari": [
-        "How is the forecast calculated?",
-        "How do I add a marketing moment?"
-      ]
-    },
-    {
-      "id": "partajare",
-      "pagina": "/tablou",
-      "titlu": "Share the report (no account needed)",
-      "text": "On the Dashboard, the Share the report section gives three live links that open without an account: for artists and agents (tickets, pace and categories only, no money), for sponsors and the venue (plus revenue and channels) and for co-promoters (plus the money: account, platforms, taxes). You can email the report every Monday, choosing what each recipient sees. Revoke all links stops the old links from working.",
-      "intrebari": [
-        "How do I send the artist the sales without showing the money?"
-      ]
-    },
-    {
-      "id": "bani",
-      "pagina": "/bani",
-      "titlu": "Cash",
-      "text": "The Cash page answers how much money you have right now. A sale isn't money in the bank: part of it sits with platforms until settlement, part is still with buyers if you sell in instalments, and commissions stay with the platforms. You can spend = what's in your account minus taxes and royalties still unpaid minus the refund reserve. In the bank means payouts confirmed in Settlement, contract advances and your direct sales. The account forecast shows the balance week by week and warns you if you'd go negative. By channel you see what each platform owes you, what you've received, what it still holds, how many days on average it keeps your money and the payout terms from the contract, which you can fill in. Own instalment plans only appear if you have them; BNPL or card instalments are paid to you in full.",
-      "intrebari": [
-        "What does You can spend mean?",
-        "Why is money held by platforms?",
-        "What are own instalment plans?"
-      ]
-    },
-    {
-      "id": "buget",
-      "pagina": "/buget",
-      "titlu": "Budget",
-      "text": "The Budget shows what you make or lose on the event, in three columns: now (from what's sold), at the event (from the forecast) and with a full house. Revenue from every platform, commissions, taxes and royalties from Taxes and ad budgets from tracking links come in automatically. You add costs (venue, production, staff and security, insurance, travel) and other income (sponsors, grants, bar), marked paid or to pay. The artist deal can be a flat fee, a percentage of net revenue or a guarantee or percentage, whichever is higher. Break-even is calculated on real data and tells you how many more tickets you need and in how many days at the current pace. Artist settlement shows net revenue, what the artist is owed, the advance and the balance to pay, and Settlement (PDF) generates it ready to sign.",
-      "intrebari": [
-        "How do I know if I'll make a profit?",
-        "How do I settle with the artist after the show?",
-        "What is a guarantee or percentage deal?"
-      ]
-    },
-    {
-      "id": "rapoarte",
-      "pagina": "/rapoarte",
-      "titlu": "Sales reports",
-      "text": "Under Reports you upload platform reports: Excel, CSV, PDF, a screenshot or a public link. Excel and CSV files are read directly, without AI; PDFs and screenshots are read by AI, and every figure transcribed must appear in the file. A report that doesn't add up or a new category shows under To check: you choose the match once and HubStage remembers it next time. Only confirmed reports count in the Dashboard, Cash and Taxes.",
-      "intrebari": [
-        "How do I upload a platform report?",
-        "What do I do with a report to check?"
-      ]
-    },
-    {
-      "id": "canale",
-      "pagina": "/canale",
-      "titlu": "Sales channels and the ticketing broker",
-      "text": "Under Channels you add any channel: a catalog platform, a platform you type in yourself or your direct sales (box office, website, door sales, guest list). For each channel you enter the contract commission and the settlement email address. Sales without a report you add by hand or through the CSV template. A single message to every platform requests all the reports at once. The broker sends one request for proposal to several platforms; you compare the offers (commission, buyer fee, how many days until they pay) and the accepted offer becomes the event's contract, as a PDF. The offer comparison doesn't only look at the commission: it calculates the effective cost over the whole event (commission minus rebate, plus any fee you pay, plus the cost of waiting for the money, minus the value of the advance), the final price the fan pays and the risks (automatic renewal, full exclusivity, contracts over 4 years, no data export, refunds on the organizer, money not kept separate, payout after more than 30 days). The recommended offer comes with a written explanation, and Prepare a counter-offer sends the platform the clauses to fix and the best terms received from the others. Offers without risks get the HubStage Fair Terms badge.",
-      "intrebari": [
-        "How do I get offers from several platforms?",
-        "Which offer is actually cheaper?",
-        "Which clauses should I avoid in a ticketing contract?"
-      ]
-    },
-    {
-      "id": "marketing",
-      "pagina": "/marketing",
-      "titlu": "Marketing",
-      "text": "Marketing gathers your audience from every platform's buyer exports. Contacts are merged by email, and consent given once is kept. Segments filter by event, platform, city, category, amount spent and recency. Newsletters go only to people who gave consent and automatically get a tracking link. HubStage tracking links count clicks and send people to any platform's ticket page, with UTM tags. Under Pixels you enter your GA4, Meta, TikTok and Google Ads IDs once; you get the steps for each platform and the code for your own website. Attribution shows, by source and campaign, clicks, orders, revenue, conversion and, if you enter the budget, ROAS and cost per ticket.",
-      "intrebari": [
-        "How do I import customers from the platforms?",
-        "What is ROAS?",
-        "How do I add the pixel to every platform?"
-      ]
-    },
-    {
-      "id": "declaratii",
-      "pagina": "/declaratii",
-      "titlu": "Taxes",
-      "text": "Tax returns are calculated from confirmed sales on every platform, based on the type of company (VAT-registered or not, from the ANAF register) and the type of event. Every amount shows its formula and its official source: the act, the article and the exact quote. A return that can't be calculated yet shows as being prepared: the HubStage team is completing it from the official source and there's nothing for you to do. The calendar shows the deadlines.",
-      "intrebari": [
-        "Where do the rates come from?",
-        "What does being prepared mean?"
-      ]
-    },
-    {
-      "id": "depuneri",
-      "pagina": "/depuneri",
-      "titlu": "Filings",
-      "text": "Filings prepares everything that has to be sent: reports to the copyright societies, local tax returns and payments. Documents are filled in from your sales and the rules, and recipients are taken from the institutions' official pages. You just approve.",
-      "intrebari": [
-        "How do I send the report to UCMR-ADA?"
-      ]
-    },
-    {
-      "id": "decont",
-      "pagina": "/decont",
-      "titlu": "Settlement",
-      "text": "Settlement compares, for each payout, what you should have received (gross minus the contract commission) with what you received. If a platform withheld more, the difference appears under To recover, and the claim email is already written. Without the contract commission it can't be checked, so enter it under Channels.",
-      "intrebari": [
-        "How do I recover money withheld in excess?"
-      ]
-    },
-    {
-      "id": "simulator",
-      "pagina": "/simulator",
-      "titlu": "If the law changes",
-      "text": "If the law changes opens from Taxes or Budget. You pick a scenario (for example bill PL-x 607/2026, which turns the music stamp duty into a fixed amount per ticket, or 9% VAT) or build your own with your own rates, and see the difference on each tax return, per ticket and across all your events. Season passes are recognised by name and you can tick them. Scenarios don't change your real tax returns: those only apply the law in force. The page link keeps the scenario, and Export for a brief prints it on one page.",
-      "intrebari": [
-        "How much would I save if PL-x 607 passes?",
-        "How do I build my own scenario?"
-      ]
-    },
-    {
-      "id": "artisti",
-      "pagina": "/artisti",
-      "titlu": "Artists",
-      "text": "Artists shows how much the creators of the music get from the event, through the collecting societies (composers and lyricists, performers, record producers), from sales on every platform, with the deadline and the status of each report.",
-      "intrebari": [
-        "How much do artists get from my tickets?"
-      ]
-    },
-    {
-      "id": "international",
-      "pagina": "/international",
-      "titlu": "International",
-      "text": "International is for events in another country and for foreign artists. You choose the event's country and see that country's obligations, with their official source and status. For foreign artists you enter the country of residence, the fee, the currency and whether you have the tax residence certificate; HubStage calculates the tax withheld at the BNR rate of the payment day and prepares the return. Prepare now starts completing a country's obligations from its official sources.",
-      "intrebari": [
-        "What do I need to do for a foreign artist?",
-        "I'm running an event in Hungary, what changes?"
-      ]
-    },
-    {
-      "id": "avize",
-      "pagina": "/avize",
-      "titlu": "Permits",
-      "text": "Permits lists the approvals the event needs, based on its type, location and whether it's outdoors, with the institution and the steps.",
-      "intrebari": [
-        "Which permits do I need?"
-      ]
-    }
-  ]
+ "_citeste": "English version of the HubStage guide (same sections and ids as ghid.json). Keep both files in step.",
+ "sectiuni": [
+  {
+   "id": "evenimente",
+   "pagina": "/evenimente",
+   "titlu": "Events: everything in one place",
+   "text": "The Events page shows all your events. At the top you see revenue from upcoming events, tickets sold, deadlines in the next 14 days and money to recover from platforms. The Cash now strip adds up, across all events, what's in your account, what's held by platforms, what's still due from instalments, what to set aside and how much you can spend. Below, Period comparison shows the chosen period against the previous period of the same length, by channel and by event. The Today's to-dos panel gathers, across all events, what needs attention: commission withheld above the contract, weeks when the account would go negative, overdue instalments, deadlines in the next 7 days, stale reports, underpriced tickets and missing residence certificates. Each row has a button that takes you where it gets fixed. Click an event to open its Dashboard.",
+   "intrebari": [
+    "What does Cash now mean?",
+    "How do I compare this month with last month?",
+    "What is the Today's to-dos panel?"
+   ]
+  },
+  {
+   "id": "platforme",
+   "pagina": "/platforme",
+   "titlu": "Platforms: compared across the portfolio",
+   "text": "The Platforms page compares every platform you sell on, across all events. You see how much revenue comes from each, the average price, the commission actually withheld vs the contract rate, any differences from the contract, how many days they hold the money from sale to payout, how much they still hold and which payouts are late. At the top are three conclusions: who holds the money for the shortest time, who withholds the least and who is growing fastest. It's useful when negotiating the next contract; new offers are compared under Channels.",
+   "intrebari": [
+    "What does real commission mean?",
+    "How is Holds money calculated?"
+   ]
+  },
+  {
+   "id": "eveniment-nou",
+   "pagina": "/evenimente/nou",
+   "titlu": "New event",
+   "text": "To add an event, paste an email, a message or a brief, or upload the poster or the contract, then click Fill in the form. HubStage reads the name, date, time, venue, city, capacity, categories with prices and platforms. Next to each filled-in field it says from the text; anything marked missing you fill in yourself, we don't guess. The form adapts: for free entry it doesn't ask for prices, and for an event abroad it asks for the country and currency. The list What HubStage does for this event shows the tax returns, permits and filings that apply. After creating the event you land on the Launch screen. You can also forward an email to your events address: it becomes a draft.",
+   "intrebari": [
+    "How do I add an event from an email?",
+    "What do I do if a field shows as missing?"
+   ]
+  },
+  {
+   "id": "anunta",
+   "pagina": "/anunta",
+   "titlu": "Launch: publishing on every channel",
+   "text": "Launch takes you from a created event to tickets on sale everywhere. At the top you see how many channels are live and what's blocking publication: date, venue, capacity, prices, commission and payout terms for each platform, quotas that don't exceed capacity, description and poster. The listing pack has one description, written once, with length variants and a JSON or CSV export for platforms. Each channel has a status: requested, set up, live (with the ticket link) or rejected; when it goes live, HubStage automatically creates a tracking link for marketing. Channel quotas show how much each channel has sold and suggest moving tickets from slow channels to the ones selling out. Further down, ready-written messages to platforms, your accountant, the venue and partners go out with a single button.",
+   "intrebari": [
+    "How do I publish the event on every platform?",
+    "How do I split tickets between platforms?"
+   ]
+  },
+  {
+   "id": "tablou",
+   "pagina": "/tablou",
+   "titlu": "Dashboard",
+   "text": "The Dashboard is an event's main page. Pace vs target shows cumulative tickets sold, the forecast up to the event day, the target and, for reference, another event aligned on days to the event. The forecast uses the sales curve of finished events, with a range and the chance of selling out; without finished events it uses last week's pace. You add the target and marketing moments (line-up announcement, campaigns) under Target and marketing moments; the effect of each moment appears in What the numbers show. Further down: period comparison, categories with their estimated sell-out date, day of the week, channels over the last 7 days, daily sales, platforms, To do and Share the report. Export CSV downloads all confirmed sales.",
+   "intrebari": [
+    "How is the forecast calculated?",
+    "How do I add a marketing moment?"
+   ]
+  },
+  {
+   "id": "partajare",
+   "pagina": "/tablou",
+   "titlu": "Share the report (no account needed)",
+   "text": "On the Dashboard, the Share the report section gives three live links that open without an account: for artists and agents (tickets, pace and categories only, no money), for sponsors and the venue (plus revenue and channels) and for co-promoters (plus the money: account, platforms, taxes). Revoke all links stops the old links from working. You can schedule the report by email for each partner: choose what they see (tickets only, sales or full) and how often (Mondays or daily). The email has the main figures (tickets, last 7 days, the forecast and, depending on the level, revenue, the account and the next deadline), with the live link. The first one goes out right away, and Send now resends it at any time. The last email sent is shown right below the list.",
+   "intrebari": [
+    "How do I send the artist the sales without showing the money?",
+    "How do I schedule the report for a sponsor?"
+   ]
+  },
+  {
+   "id": "bani",
+   "pagina": "/bani",
+   "titlu": "Cash",
+   "text": "The Cash page answers how much money you have right now. A sale isn't money in the bank: part of it sits with platforms until settlement, part is still with buyers if you sell in instalments, and commissions stay with the platforms. You can spend = what's in your account minus taxes and royalties still unpaid minus the refund reserve. In the bank means payouts confirmed in Settlement, contract advances and your direct sales. The account forecast shows the balance week by week and warns you if you'd go negative. By channel you see what each platform owes you, what you've received, what it still holds, how many days on average it keeps your money and the payout terms from the contract, which you can fill in. Own instalment plans only appear if you have them; BNPL or card instalments are paid to you in full. The Accountant package button downloads an Excel file with sales by month and platform, payouts, declarations with their deadline and legal basis, tax withheld from foreign artists and the costs from Budget.",
+   "intrebari": [
+    "What does You can spend mean?",
+    "Why is money held by platforms?",
+    "What are own instalment plans?",
+    "What does the accountant get?"
+   ]
+  },
+  {
+   "id": "buget",
+   "pagina": "/buget",
+   "titlu": "Budget",
+   "text": "The Budget shows what you make or lose on the event, in three columns: now (from what's sold), at the event (from the forecast) and with a full house. Revenue from every platform, commissions, taxes and royalties from Taxes and ad budgets from tracking links come in automatically. You add costs (venue, production, staff and security, insurance, travel) and other income (sponsors, grants, bar), marked paid or to pay. The artist deal can be a flat fee, a percentage of net revenue or a guarantee or percentage, whichever is higher. Break-even is calculated on real data and tells you how many more tickets you need and in how many days at the current pace. Artist settlement shows net revenue, what the artist is owed, the advance and the balance to pay, and Settlement (PDF) generates it ready to sign.",
+   "intrebari": [
+    "How do I know if I'll make a profit?",
+    "How do I settle with the artist after the show?",
+    "What is a guarantee or percentage deal?"
+   ]
+  },
+  {
+   "id": "rapoarte",
+   "pagina": "/rapoarte",
+   "titlu": "Sales reports",
+   "text": "Under Reports you upload platform reports: Excel, CSV, PDF, a screenshot or a public link. Excel and CSV files are read directly, without AI; PDFs and screenshots are read by AI, and every figure transcribed must appear in the file. A report that doesn't add up or a new category shows under To check: you choose the match once and HubStage remembers it next time. Only confirmed reports count in the Dashboard, Cash and Taxes.",
+   "intrebari": [
+    "How do I upload a platform report?",
+    "What do I do with a report to check?"
+   ]
+  },
+  {
+   "id": "canale",
+   "pagina": "/canale",
+   "titlu": "Sales channels and the ticketing broker",
+   "text": "Under Channels you add any channel: a catalog platform, a platform you type in yourself or your direct sales (box office, website, door sales, guest list). For each channel you enter the contract commission and the settlement email address. Sales without a report you add by hand or through the CSV template. A single message to every platform requests all the reports at once. The broker sends one request for proposal to several platforms; you compare the offers (commission, buyer fee, how many days until they pay) and the accepted offer becomes the event's contract, as a PDF. The offer comparison doesn't only look at the commission: it calculates the effective cost over the whole event (commission minus rebate, plus any fee you pay, plus the cost of waiting for the money, minus the value of the advance), the final price the fan pays and the risks (automatic renewal, full exclusivity, contracts over 4 years, no data export, refunds on the organizer, money not kept separate, payout after more than 30 days). The recommended offer comes with a written explanation, and Prepare a counter-offer sends the platform the clauses to fix and the best terms received from the others. Offers without risks get the HubStage Fair Terms badge.",
+   "intrebari": [
+    "How do I get offers from several platforms?",
+    "Which offer is actually cheaper?",
+    "Which clauses should I avoid in a ticketing contract?"
+   ]
+  },
+  {
+   "id": "marketing",
+   "pagina": "/marketing",
+   "titlu": "Marketing",
+   "text": "Marketing gathers your audience from every platform's buyer exports. Contacts are merged by email, and consent given once is kept. Segments filter by event, platform, city, category, amount spent and recency. Newsletters go only to people who gave consent and automatically get a tracking link. HubStage tracking links count clicks and send people to any platform's ticket page, with UTM tags. Under Pixels you enter your GA4, Meta, TikTok and Google Ads IDs once; you get the steps for each platform and the code for your own website. Attribution shows, by source and campaign, clicks, orders, revenue, conversion and, if you enter the budget, ROAS and cost per ticket.",
+   "intrebari": [
+    "How do I import customers from the platforms?",
+    "What is ROAS?",
+    "How do I add the pixel to every platform?"
+   ]
+  },
+  {
+   "id": "declaratii",
+   "pagina": "/declaratii",
+   "titlu": "Taxes",
+   "text": "Tax returns are calculated from confirmed sales on every platform, based on the type of company (VAT-registered or not, from the ANAF register) and the type of event. Every amount shows its formula and its official source: the act, the article and the exact quote. A return that can't be calculated yet shows as being prepared: the HubStage team is completing it from the official source and there's nothing for you to do. The calendar shows the deadlines.",
+   "intrebari": [
+    "Where do the rates come from?",
+    "What does being prepared mean?"
+   ]
+  },
+  {
+   "id": "depuneri",
+   "pagina": "/depuneri",
+   "titlu": "Filings",
+   "text": "Filings prepares everything that has to be sent: reports to the copyright societies, local tax returns and payments. Documents are filled in from your sales and the rules, and recipients are taken from the institutions' official pages. You just approve.",
+   "intrebari": [
+    "How do I send the report to UCMR-ADA?"
+   ]
+  },
+  {
+   "id": "decont",
+   "pagina": "/decont",
+   "titlu": "Settlement",
+   "text": "Settlement compares, for each payout, what you should have received (gross minus the contract commission) with what you received. If a platform withheld more, the difference appears under To recover, and the claim email is already written. Without the contract commission it can't be checked, so enter it under Channels.",
+   "intrebari": [
+    "How do I recover money withheld in excess?"
+   ]
+  },
+  {
+   "id": "simulator",
+   "pagina": "/simulator",
+   "titlu": "If the law changes",
+   "text": "If the law changes opens from Taxes or Budget. You pick a scenario (for example bill PL-x 607/2026, which turns the music stamp duty into a fixed amount per ticket, or 9% VAT) or build your own with your own rates, and see the difference on each tax return, per ticket and across all your events. Season passes are recognised by name and you can tick them. Scenarios don't change your real tax returns: those only apply the law in force. The page link keeps the scenario, and Export for a brief prints it on one page.",
+   "intrebari": [
+    "How much would I save if PL-x 607 passes?",
+    "How do I build my own scenario?"
+   ]
+  },
+  {
+   "id": "artisti",
+   "pagina": "/artisti",
+   "titlu": "Artists",
+   "text": "Artists shows how much the creators of the music get from the event, through the collecting societies (composers and lyricists, performers, record producers), from sales on every platform, with the deadline and the status of each report.",
+   "intrebari": [
+    "How much do artists get from my tickets?"
+   ]
+  },
+  {
+   "id": "international",
+   "pagina": "/international",
+   "titlu": "International",
+   "text": "International is for events in another country and for foreign artists. You choose the event's country and see that country's obligations, with their official source and status. For foreign artists you enter the country of residence, the fee, the currency and whether you have the tax residence certificate; HubStage calculates the tax withheld at the BNR rate of the payment day and prepares the return. Prepare now starts completing a country's obligations from its official sources.",
+   "intrebari": [
+    "What do I need to do for a foreign artist?",
+    "I'm running an event in Hungary, what changes?"
+   ]
+  },
+  {
+   "id": "avize",
+   "pagina": "/avize",
+   "titlu": "Permits",
+   "text": "Permits lists the approvals the event needs, based on its type, location and whether it's outdoors, with the institution and the steps.",
+   "intrebari": [
+    "Which permits do I need?"
+   ]
+  }
+ ]
 }

@@ -50,6 +50,7 @@ export async function Header({ event, active }: { event?: EventPill; active?: st
           : (
             <>
               <Link href="/evenimente" className={active === "evenimente" ? "on" : undefined}>{t("Evenimente", "Events")}</Link>
+              <Link href="/platforme" className={active === "platforme" ? "on" : undefined}>{t("Platforme", "Platforms")}</Link>
               <Link href="/marketing" className={active === "marketing" ? "on" : undefined}>Marketing</Link>
             </>
           )}

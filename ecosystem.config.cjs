@@ -11,7 +11,7 @@ module.exports = {
       script: "node_modules/next/dist/bin/next",
       args: "start -p 4200 -H 127.0.0.1",
       interpreter: path.join(NODE_BIN, "node"),
-      env: { NODE_ENV: "production", PATH: `${NODE_BIN}:${process.env.PATH}` },
+      env: { NODE_ENV: "production", HUBSTAGE_URL: "https://hubstage.dinedroid.com", PATH: `${NODE_BIN}:${process.env.PATH}` },
       max_memory_restart: "800M",
     },
   ],

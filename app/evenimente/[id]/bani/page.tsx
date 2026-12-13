@@ -58,6 +58,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
           <div>
             <h1>{t("Bani", "Cash")}</h1>
             <p>{t(`Câți bani ai acum din ${event.name}, unde sunt restul și când vin. Vânzarea nu înseamnă bani în cont.`, `How much money you have from ${event.name} right now, where the rest is and when it arrives. A sale isn't money in the bank.`)}</p>
+            <a className="btn sm ghost" style={{ marginTop: 12 }} href={`/evenimente/${id}/bani/contabil`}>{t("Pachet pentru contabil (Excel)", "Accountant package (Excel)")}</a>
           </div>
           <div style={{ textAlign: "right" }}>
             <span className="sub">{t("În cont acum", "In the bank now")}</span>

@@ -75,3 +75,14 @@
 .pg-evenimente .money-strip .fr{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 40%,transparent)}
 @media (max-width:900px){.pg-evenimente .money-strip{grid-template-columns:1fr 1fr}}
 .pg-evenimente .money-strip em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.pg-evenimente .money-strip>div{min-width:0}
+
+.todo{margin-bottom:18px}
+.todo ul{list-style:none}
+.todo li{display:grid;grid-template-columns:10px 170px 1fr auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--l)}
+.todo li:first-child{border-top:none}
+.todo li i{width:8px;height:8px;border-radius:50%;background:var(--amb)}
+.todo li.bad i{background:var(--bad)}
+.todo .ev{color:var(--m);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todo .tx{font-size:14px}
+.todo details summary{cursor:pointer;color:var(--m);font-size:13px;padding:8px 0 2px}
+@media (max-width:720px){.todo li{grid-template-columns:10px 1fr;}.todo .ev{grid-column:2}.todo .tx{grid-column:2}.todo li .btn{grid-column:2;justify-self:start}}

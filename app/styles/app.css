@@ -325,3 +325,17 @@ textarea.ctl{height:auto;min-height:78px;padding:9px 11px;resize:vertical;line-h
 @media (max-width:1100px){.kpis.k4,.kpis.k3{grid-template-columns:1fr 1fr}}
 /* Meniul evenimentului: 13 secțiuni; mai strâns ca să încapă fără derulare pe ecranele obișnuite */
 @media (max-width:1560px){header nav{gap:13px;font-size:13px}header nav a.grp{margin-left:5px}header nav a.grp::before{left:-10px}}
+/* Telefon: grilele pe o coloană, copiii grilelor se pot îngusta, tabelele fără container de scroll derulează singure. */
+@media (max-width:720px){
+  .g2,.g3,.g3b,.kpis,.grid2{grid-template-columns:1fr!important}
+  .g2>*,.g3>*,.g3b>*,.kpis>*,.wrap>*{min-width:0}
+  .panel{min-width:0;max-width:100%}
+  table.dt{display:block;max-width:100%;overflow-x:auto}
+  .scroll{max-width:100%}
+  .ph{flex-direction:column;align-items:flex-start;gap:10px}
+  .ph>div[style]{text-align:left!important}
+  .ph .big{font-size:40px!important}
+  .ph2{flex-wrap:wrap;gap:6px}
+  .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .seg>*{white-space:nowrap;flex:0 0 auto}
+}

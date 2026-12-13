@@ -13,7 +13,8 @@ import { daysBetween, dayMonth, lei, lei2, money, moneyList, num1, signed } from
 import { today } from "@/server/legal/rules";
 import { categoryForecast, comparables, curveByT, observations, pace, platformTrends, weekdayMix } from "@/server/calc/insights";
 
-import { targetAction, momentAction, removeMomentAction, revokeShareAction, weeklyReportAction, removeWeeklyAction } from "./actions";
+import { targetAction, momentAction, removeMomentAction, revokeShareAction, weeklyReportAction, removeWeeklyAction, sendNowAction } from "./actions";
+import { getDb } from "@/server/db";
 import { plural, t } from "@/i18n";
 import { shareToken, SHARE_SCOPES } from "@/server/public-link";
 import { periodOf, previous, stats } from "@/server/calc/perioade";
@@ -516,13 +517,35 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             <form action={weeklyReportAction.bind(null, id)}>
               <input name="email" type="email" placeholder={t("email@partener.ro", "email@partner.com")} required aria-label="Email" />
               <select name="scope" aria-label={t("Ce vede", "What they see")}>{SHARE_SCOPES.map((sc) => <option key={sc} value={sc}>{scopeName(sc)}</option>)}</select>
-              <button className="btn">{t("Trimite în fiecare luni", "Send every Monday")}</button>
+              <select name="freq" aria-label={t("Cât de des", "How often")}><option value="luni">{t("în fiecare luni", "every Monday")}</option><option value="zilnic">{t("zilnic", "daily")}</option></select>
+              <button className="btn">{t("Programează", "Schedule")}</button>
             </form>
-            {(metaOf(event).share_emails ?? []).map((x) => (
-              <span key={x.email} className="chip on">{x.email} · {scopeName(x.scope)}<form action={removeWeeklyAction.bind(null, id, x.email)}><button className="x" aria-label={t(`Oprește pentru ${x.email}`, `Stop for ${x.email}`)}>×</button></form></span>
-            ))}
-            <form action={revokeShareAction.bind(null, id)} className="rev"><button className="btn ghost">{t("Revocă toate linkurile", "Revoke all links")}</button></form>
+            <form action={revokeShareAction.bind(null, id)} className="rev"><button className="btn ghost sm">{t("Revocă toate linkurile", "Revoke all links")}</button></form>
           </div>
+          {(metaOf(event).share_emails ?? []).length ? (
+            <table className="dt subs">
+              <tbody>
+                {(metaOf(event).share_emails ?? []).map((x) => (
+                  <tr key={x.email}>
+                    <td className="l">{x.email}</td>
+                    <td className="l"><span className="tag">{scopeName(x.scope)}</span></td>
+                    <td className="l sub2">{x.freq === "zilnic" ? t("zilnic", "daily") : t("lunea", "Mondays")}{x.last ? t(` · ultimul pe ${dayMonth(x.last)}`, ` · last sent ${dayMonth(x.last)}`) : ""}</td>
+                    <td><form action={sendNowAction.bind(null, id, x.email)}><button className="btn sm ghost">{t("Trimite acum", "Send now")}</button></form></td>
+                    <td><form action={removeWeeklyAction.bind(null, id, x.email)}><button className="x" aria-label={t(`Oprește pentru ${x.email}`, `Stop for ${x.email}`)}>×</button></form></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
+          {(() => {
+            const m = getDb().prepare("SELECT subject, body, recipients, created_at FROM messages WHERE event_id = ? AND kind = 'raport_programat' ORDER BY id DESC LIMIT 1").get(id) as { subject: string; body: string; recipients: string; created_at: string } | undefined;
+            return m ? (
+              <details className="last-mail">
+                <summary>{t("Ultimul email trimis", "Last email sent")}: <b>{m.subject}</b> <span className="sub2">{dayMonth(m.created_at)}</span></summary>
+                <pre>{m.body}</pre>
+              </details>
+            ) : null;
+          })()}
         </div>
         <div className="panel">
           <div className="ph2"><h3>{t("Ultimele vânzări", "Latest sales")}</h3></div>

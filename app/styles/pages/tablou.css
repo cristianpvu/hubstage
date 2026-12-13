@@ -74,3 +74,11 @@
 .pg-tablou .share-mail .rev{margin-left:auto}
 @media (max-width:900px){.pg-tablou .share-grid{grid-template-columns:1fr}}
 .pg-tablou .obs-more summary{cursor:pointer;color:var(--m);font-size:12px;padding:8px 0 0}
+
+.pg-tablou .subs{margin-top:10px}
+.pg-tablou .subs td{padding:7px 10px}
+.pg-tablou .last-mail{margin-top:10px;font-size:13px}
+.pg-tablou .last-mail summary{cursor:pointer;color:var(--m)}
+.pg-tablou .last-mail summary b{color:var(--t);font-weight:600}
+.pg-tablou .last-mail pre{white-space:pre-wrap;font-family:inherit;background:var(--s2);border:1px solid var(--l);border-radius:10px;padding:14px 16px;margin-top:8px;line-height:1.55;color:var(--t)}
+.pg-tablou .subs .x{background:none;border:0;color:var(--m);cursor:pointer;font-size:16px}

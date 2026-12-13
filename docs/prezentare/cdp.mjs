@@ -60,6 +60,8 @@ async function shots(base, token, only) {
     ["artisti-straini", "/evenimente/nopti-albe/international", "h3:Artiști străini"],
     ["avize", "/evenimente/nopti-albe/avize"],
     ["artisti", "/evenimente/nopti-albe/artisti"],
+    ["platforme", "/platforme"],
+    ["azi", "/evenimente", "h3:De făcut azi"],
   ];
   for (const [name, path, anchor] of list.filter(([n]) => !only || only.split(",").includes(n))) {
     const loaded = c.waitLoad();
