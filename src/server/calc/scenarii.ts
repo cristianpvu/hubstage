@@ -4,6 +4,7 @@ import { listEvents, type EventRow } from "../events.ts";
 import { categoryTotals, computeDeclarations, type Scenario } from "./declaratii.ts";
 import { declarationRules, resolveRule, today } from "../legal/rules.ts";
 import type { TaxValue } from "./taxe.ts";
+import { t } from "../../i18n.ts";
 
 // Simulatorul de legislație: aceleași declarații, calculate o dată cu regulile de azi și o dată cu valorile unui
 // scenariu (lege în dezbatere, ipoteză sau scenariul organizatorului). Diferența, pe eveniment și pe toate evenimentele.
@@ -16,14 +17,15 @@ export type ScenarioDef = {
 let cache: ScenarioDef[] | null = null;
 export function scenarios(): ScenarioDef[] {
   if (!cache) cache = (JSON.parse(readFileSync(path.join(process.cwd(), "data/legal/scenarii.json"), "utf8")) as { scenarii: ScenarioDef[] }).scenarii;
-  return cache;
+  // Titlul și descrierile au și varianta în engleză (titlu_en, scurt_en, stare_en), aleasă după limba utilizatorului.
+  return cache.map((x) => { const en = x as ScenarioDef & { titlu_en?: string; scurt_en?: string; stare_en?: string }; return { ...x, titlu: t(x.titlu, en.titlu_en ?? x.titlu), scurt: t(x.scurt, en.scurt_en ?? x.scurt), stare: t(x.stare, en.stare_en ?? x.stare) }; });
 }
 
 /** Regulile de cotă pe care organizatorul le poate modifica în scenariul propriu: cele care se aplică evenimentului. */
 export function editableRules(kind: string | null): { ruleId: string; label: string; value: TaxValue }[] {
   const out: { ruleId: string; label: string; value: TaxValue }[] = [];
   const vat = resolveRule<TaxValue>("tva.bilete.cota");
-  if (vat.ok) out.push({ ruleId: "tva.bilete.cota", label: "TVA", value: vat.value });
+  if (vat.ok) out.push({ ruleId: "tva.bilete.cota", label: t("TVA", "VAT"), value: vat.value });
   for (const d of declarationRules()) {
     const r = resolveRule<TaxValue>(d.ruleId);
     if (!r.ok || (r.from.appliesTo.length && kind && !r.from.appliesTo.includes(kind))) continue;

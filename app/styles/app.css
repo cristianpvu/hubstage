@@ -339,3 +339,4 @@ textarea.ctl{height:auto;min-height:78px;padding:9px 11px;resize:vertical;line-h
   .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
   .seg>*{white-space:nowrap;flex:0 0 auto}
 }
+.pg-art .kpis{margin-bottom:16px}.pg-art .kpi em a{color:var(--m);border-bottom:1px solid color-mix(in srgb,var(--accent) 60%,transparent)}
