@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from "remotion";
 import { Captions, clamp } from "./kit";
-import { Bani, Broker, Central, Decont, Finale, Hook, Lege, Platforms, Reveal, Tablou, Taxes } from "./scenes";
+import { Bani, Broker, Central, Decont, Finale, Hook, Impact, Lege, Platforms, Reveal, Surse, Tablou, Taxes } from "./scenes";
 import VO from "./vo.json";
 import { LINES } from "./lines";
 
@@ -18,7 +18,9 @@ const SCENES: Scene[] = [
   { id: "v07", C: Decont, sfx: "kaching.wav" },
   { id: "v08", C: Broker, sfx: "woosh.mp3" },
   { id: "v09", C: Lege, sfx: "woosh.mp3" },
+  { id: "v09b", C: Surse, sfx: "woosh.mp3" },
   { id: "v10", C: Central, sfx: "woosh.mp3" },
+  { id: "v10b", C: Impact, sfx: "ding.wav", extra: 20 },
   { id: "v11", C: Finale, sfx: "success.mp3", extra: 150 },
 ];
 const durOf = (s: Scene) => LEAD + Math.ceil((VO as Record<string, number>)[s.id] * FPS) + TAIL + (s.extra ?? 0);

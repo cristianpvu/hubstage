@@ -15,12 +15,13 @@ const SHOTS = [
   ["evenimente", "/evenimente", null, { sum: [".summary, section", "Încasat din"], money: [".money-strip", ""] }],
   ["azi", "/evenimente", "h3:De făcut azi", { panel: [".todo", ""] }],
   ["tablou", "/evenimente/nopti-albe/tablou", null, { kpis: [".kpis", ""], obs: [".panel", "Ce se vede în cifre"], ritm: [".panel", "Ritm față de țintă"] }],
-  ["bani", "/evenimente/nopti-albe/bani", null, { hero: [".ph > div:last-child", ""], split: [".panel", "Unde sunt cei"], eq: [".eq, .equation, .panel .row", ""] }],
+  ["bani", "/evenimente/nopti-albe/bani", null, { hero: [".ph > div:last-child", ""], split: [".panel", "Unde sunt cei"], eq: [".aside", ""], free: [".aside .res", ""] }],
   ["bani-prog", "/evenimente/nopti-albe/bani", "h3:Prognoza contului", { chart: [".panel", "Prognoza contului"] }],
-  ["decont", "/evenimente/nopti-albe/decont", null, { kpi: [".kpi, .hero", "De recuperat"], mail: [".mail, aside, .panel", "Către"] }],
-  ["broker", "/evenimente/om-la-luna/canale", "h3:Cererea din", { rec: [".rec, .reco, div", "Recomandat"], table: ["table.offers, table", "Platformă"] }],
+  ["decont", "/evenimente/nopti-albe/decont", null, { kpi: ["div", "De recuperat"], mail: [".mail, aside, .panel", "Către"] }],
+  ["broker", "/evenimente/om-la-luna/canale", ".rfq-h:Cererea din", { rec: [".cmp .rec", ""], table: [".cmp table", ""], row1: [".cmp tbody tr:first-child", ""] }],
   ["declaratii", "/evenimente/nopti-albe/declaratii", null, {}],
-  ["lege", "/evenimente/nopti-albe/simulator?mod=lege", null, { hero: [".ph > div:last-child, .hero", ""] }],
+  ["lege", "/evenimente/nopti-albe/simulator?mod=lege", null, { hero: ["div", "Ai plăti mai puțin"] }],
+  ["surse", "/evenimente/nopti-albe/declaratii", null, { item: ["details.it[open]", ""], prov: ["details.it[open] .prov", ""] }],
   ["artisti", "/evenimente/nopti-albe/international", "h3:Artiști străini", { table: [".panel", "Artiști străini"] }],
   ["platforme", "/platforme", null, { kpis: [".kpis", ""], table: [".panel", "Fișa fiecărei"] }],
   ["rapoarte", "/evenimente/nopti-albe/rapoarte", null, {}],
@@ -38,6 +39,7 @@ const send = (method, params = {}) => new Promise((res) => { const i = ++id; pen
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
 await send("Network.enable");
 await send("Network.setCookie", { name: "hs_session", value: token, url: base });
+await send("Network.setCookie", { name: "hs_lang", value: "ro", url: base });
 const rects = {};
 for (const [name, path, anchor, targets] of SHOTS) {
   await send("Page.navigate", { url: base + path });
@@ -45,6 +47,7 @@ for (const [name, path, anchor, targets] of SHOTS) {
   const [tag, text] = anchor ? anchor.split(":") : [];
   const expr = `(() => {
     document.querySelectorAll('nextjs-portal, .as-fab').forEach(e => e.remove());
+    ${name === "surse" ? `const d = [...document.querySelectorAll('details.it')].find(x => x.querySelector('.prov')) || document.querySelector('details.it'); if (d) { d.open = true; window.scrollTo(0, d.getBoundingClientRect().top + scrollY - 120); }` : ""}
     ${anchor ? `const a = [...document.querySelectorAll(${JSON.stringify(tag)})].find(e => e.textContent.startsWith(${JSON.stringify(text)})); if (a) window.scrollTo(0, a.getBoundingClientRect().top + scrollY - 24);` : ""}
     const T = ${JSON.stringify(targets)}, out = {};
     for (const [k, [sel, txt]] of Object.entries(T)) {

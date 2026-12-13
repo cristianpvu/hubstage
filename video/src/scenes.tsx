@@ -166,8 +166,7 @@ export const Tablou: React.FC<S> = ({ dur }) => {
 // 6 · Bani
 export const Bani: React.FC<S> = ({ dur }) => {
   const k = r.bani;
-  const eq: Box = { x: 56, y: 383, w: 1328, h: 95 };
-  const free: Box = { x: 1144, y: 385, w: 240, h: 90 };
+  const eq = k.eq, free = k.free;
   const sw = at(dur, 0.68);
   return (
     <Bg>
@@ -187,7 +186,7 @@ export const Bani: React.FC<S> = ({ dur }) => {
 
 // 7 · Decont
 export const Decont: React.FC<S> = ({ dur }) => {
-  const kpi: Box = { x: 40, y: 204, w: 427, h: 145 };
+  const kpi = r.decont.kpi;
   const mail = r.decont.mail;
   return (
     <Bg>
@@ -202,7 +201,7 @@ export const Decont: React.FC<S> = ({ dur }) => {
 // 8 · broker
 export const Broker: React.FC<S> = ({ dur }) => {
   const k = r.broker;
-  const row: Box = { x: k.table.x, y: k.table.y + 36, w: k.table.w, h: 58 };
+  const row = k.row1;
   return (
     <Bg>
       <Shot src="broker" keys={[{ at: 0, v: FULL }, { at: at(dur, 0.15), v: fit({ x: k.rec.x, y: k.rec.y, w: k.rec.w, h: k.table.y + k.table.h - k.rec.y }, 30) }]}
@@ -216,7 +215,7 @@ export const Broker: React.FC<S> = ({ dur }) => {
 // 9 · Declarații și legea
 export const Lege: React.FC<S> = ({ dur }) => {
   const sw = at(dur, 0.5);
-  const hero: Box = { x: 1100, y: 200, w: 330, h: 135 };
+  const hero = r.lege.hero;
   return (
     <Bg>
       <Sequence durationInFrames={sw + 8}>
@@ -227,6 +226,19 @@ export const Lege: React.FC<S> = ({ dur }) => {
       </Sequence>
       <Tag k="Declarații" t="Calculate, cu legea lângă cifră" />
       <Meter on={["taxe"]} />
+    </Bg>
+  );
+};
+
+// 9b · sursele: citatul din lege lângă sumă
+export const Surse: React.FC<S> = ({ dur }) => {
+  const k = r.surse;
+  return (
+    <Bg>
+      <Shot src="surse" keys={[{ at: 0, v: FULL }, { at: at(dur, 0.2), v: fit(k.item, 60) }]}
+        marks={[{ box: k.prov, from: at(dur, 0.42), label: "citatul exact, din textul oficial", color: C.ok, side: "top" }]} />
+      <Tag k="Surse verificate" t="Nicio cifră fără lege lângă ea" />
+      <Meter on={["taxe"]} note="fiecare leu de taxă, cu sursa lui" />
     </Bg>
   );
 };
@@ -245,6 +257,40 @@ export const Central: React.FC<S> = ({ dur }) => {
       </Sequence>
       <Tag k="Platforme · De făcut azi" t="Ce nu-ți arată nicio platformă" />
       <Meter note="toate platformele, toate evenimentele" />
+    </Bg>
+  );
+};
+
+// 10b · impactul: tu faci evenimentul, HubStage face restul
+const YOU = ["artistul", "scena", "publicul"];
+const HUB = ["banii, pe toate platformele", "taxele și declarațiile", "decontul cu platformele", "artiștii străini și avizele", "rapoartele pentru parteneri"];
+export const Impact: React.FC<S> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const end = at(dur, 0.66);
+  const q = interpolate(f, [end, end + 18], [0, 1], { ...clamp, easing: ease });
+  return (
+    <Bg>
+      <AbsoluteFill style={{ padding: "130px 140px", flexDirection: "row", gap: 60, alignItems: "flex-start", opacity: 1 - q * 0.85, transform: `translateY(${-q * 40}px)` }}>
+        <div style={{ flex: 1 }}>
+          <Kicker>Tu</Kicker>
+          {YOU.map((x, i) => <Rise key={x} delay={8 + i * 8}><div style={{ fontFamily: DISP, fontWeight: 900, fontSize: 104, lineHeight: 1.05 }}>{x}</div></Rise>)}
+        </div>
+        <div style={{ width: 3, alignSelf: "stretch", background: C.l }} />
+        <div style={{ flex: 1.4 }}>
+          <Kicker>HubStage</Kicker>
+          {HUB.map((x, i) => (
+            <Rise key={x} delay={at(dur, 0.3) + i * 9}>
+              <div style={{ display: "flex", alignItems: "center", gap: 22, fontSize: 46, fontWeight: 600, padding: "14px 0", borderBottom: `1px solid ${C.l}` }}>
+                <span style={{ width: 40, height: 40, borderRadius: 20, background: C.accent, display: "grid", placeItems: "center", fontSize: 26, color: "#fff", flex: "none" }}>✓</span>{x}
+              </div>
+            </Rise>
+          ))}
+        </div>
+      </AbsoluteFill>
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", opacity: q, transform: `translateY(${(1 - q) * 30}px)` }}>
+        <div style={{ fontFamily: DISP, fontWeight: 900, fontSize: 110, textAlign: "center", lineHeight: 1 }}>Un organizator mic,</div>
+        <div style={{ fontFamily: DISP, fontWeight: 900, fontSize: 110, textAlign: "center", lineHeight: 1.05, color: C.accent }}>același back-office ca un festival mare.</div>
+      </AbsoluteFill>
     </Bg>
   );
 };
