@@ -2,6 +2,7 @@ import { getDb, json } from "../db.ts";
 import { comparable, containsQuote, quoteIn } from "./text.ts";
 import { t } from "../../i18n.ts";
 import { dateRo } from "../../components/format.ts";
+import { authorityName, declarationName } from "../../i18n-data.ts";
 
 // Textul unei versiuni de lege nu se mai schimbă după ce e salvat (o modificare = versiune nouă), așa că forma lui
 // normalizată se calculează o singură dată pe proces. Fără asta, fiecare citire de regulă normaliza din nou tot actul.
@@ -42,7 +43,7 @@ export function declarationRules(): { declId: string; ruleId: string; label: str
     .map((r) => ({ r, p: json<Presentation>(r.presentation, {}) }))
     .filter(({ p }) => typeof p.declaratie === "string" && p.declaratie !== "tva")
     .sort((a, b) => (a.p.ordine ?? 999) - (b.p.ordine ?? 999) || a.r.id.localeCompare(b.r.id))
-    .map(({ r, p }) => ({ declId: p.declaratie as string, ruleId: r.id, label: p.eticheta ?? shortLabel(r.label), authority: p.autoritate ?? "" }));
+    .map(({ r, p }) => ({ declId: p.declaratie as string, ruleId: r.id, label: declarationName(p.declaratie as string, p.eticheta ?? shortLabel(r.label)), authority: authorityName(p.autoritate) ?? "" }));
 }
 
 /** Regula de termen a unei declarații (kind = termen, aceeași declarație în prezentare). */

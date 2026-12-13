@@ -36,7 +36,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
   const SENT = new Set(["aprobat", "trimis", "confirmat"]);
 
   const items = rep.lines.map((l) => ({
-    l, d: deadlineFor(l.id, event), na: l.ok && l.formula.startsWith("nu se aplică"),
+    l, d: deadlineFor(l.id, event), na: l.ok && !!l.na,
   }));
   const dated = items.flatMap((x) => (!x.na && x.d.ok ? [{ ...x, date: x.d.date }] : []));
   const order = (x: (typeof items)[number]) => (x.na ? "9" : x.d.ok ? `0${x.d.date}` : "5");

@@ -23,6 +23,8 @@ import { currentUser } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
+const scopeName = (sc: string) => (sc === "bilete" ? t("doar bilete", "tickets only") : sc === "vanzari" ? t("vânzări", "sales") : t("complet", "full"));
+
 const RANGES = ["1", "7", "30", "0"] as const;
 const rangeLabel = (v: string) => ({ "1": t("Azi", "Today"), "7": t("7 zile", "7 days"), "30": t("30 de zile", "30 days"), "0": t("Toată vânzarea", "All time") })[v];
 const KIND = (): Record<string, string> => ({ link: t("link public", "public link"), pdf: "PDF", xls: "XLS", captura: t("captură", "screenshot"), manual: t("de mână", "manual") });
@@ -180,7 +182,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   // Lansarea: canalele care nu vând încă (cerute, configurate sau respinse).
   const launch = upcoming ? launchSummary(event, (await currentUser())?.id ?? 0, now) : null;
   if (launch?.notLive.length) {
-    todos.push({ href: `/evenimente/${id}/anunta#lansare`, ic: String(launch.notLive.length), tone: "a", title: `${launch.notLive.join(", ")}: nu e încă live`, sub: launch.blocking ? `${launch.blocking} lucruri de rezolvat înainte de publicare` : "Pune linkul de bilete când platforma confirmă", tag: "lansare", tagTone: "warn" });
+    todos.push({ href: `/evenimente/${id}/anunta#lansare`, ic: String(launch.notLive.length), tone: "a", title: t(`${launch.notLive.join(", ")}: nu e încă live`, `${launch.notLive.join(", ")}: not live yet`), sub: launch.blocking ? t(`${launch.blocking} lucruri de rezolvat înainte de publicare`, `${launch.blocking} things to fix before publishing`) : t("Pune linkul de bilete când platforma confirmă", "Add the ticket link once the platform confirms"), tag: t("lansare", "launch"), tagTone: "warn" });
   }
 
   const q = (o: Record<string, string | number | undefined>) => {
@@ -329,7 +331,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
               {obs.slice(0, 5).map((o, i) => <li key={i}><i style={{ background: TONE[o.tone] }} />{o.text}</li>)}
             </ul>
             {obs.length > 5 ? (
-              <details className="obs-more"><summary>încă {obs.length - 5}</summary><ul className="obs">{obs.slice(5).map((o, i) => <li key={i}><i style={{ background: TONE[o.tone] }} />{o.text}</li>)}</ul></details>
+              <details className="obs-more"><summary>{t(`încă ${obs.length - 5}`, `${obs.length - 5} more`)}</summary><ul className="obs">{obs.slice(5).map((o, i) => <li key={i}><i style={{ background: TONE[o.tone] }} />{o.text}</li>)}</ul></details>
             ) : null}
           </div>
         </div>
@@ -461,61 +463,65 @@ export default async function Tablou({ params, searchParams }: { params: Promise
 
         <div className="g3b">
           <div className="panel">
-            <div className="ph2"><h3>Categorii: când se termină</h3></div>
+            <div className="ph2"><h3>{t("Categorii: când se termină", "Categories: when they sell out")}</h3></div>
             <table className="dt">
-              <thead><tr><th className="l">Categorie</th><th>Vândut</th><th>Ritm/zi</th><th className="l">Sold-out</th></tr></thead>
+              <thead><tr><th className="l">{t("Categorie", "Category")}</th><th>{t("Vândut", "Sold")}</th><th>{t("Ritm/zi", "Per day")}</th><th className="l">Sold-out</th></tr></thead>
               <tbody>
                 {catF.map((c) => (
                   <tr key={c.name}>
                     <td className="l">{c.name}<span className="sub2">{money(c.price, cur)}</span></td>
                     <td><span className="mini"><i style={{ width: `${Math.min(100, Math.round(c.pct))}%` }} /></span>{Math.round(c.pct)}%</td>
                     <td>{num1(c.rate)}</td>
-                    <td className="l">{c.sold >= c.capacity && c.capacity ? <span className="tag ok">sold-out</span> : c.soldOutOn ? <span className="tag warn">~{dayMonth(c.soldOutOn)}</span> : <span className="sub2">nu înainte de eveniment</span>}</td>
+                    <td className="l">{c.sold >= c.capacity && c.capacity ? <span className="tag ok">sold-out</span> : c.soldOutOn ? <span className="tag warn">~{dayMonth(c.soldOutOn)}</span> : <span className="sub2">{t("nu înainte de eveniment", "not before the event")}</span>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="panel">
-            <div className="ph2"><h3>Ziua săptămânii</h3></div>
+            <div className="ph2"><h3>{t("Ziua săptămânii", "Day of the week")}</h3></div>
             <div className="wd">
-              {wd.map((d) => <div key={d.day}><i style={{ height: `${Math.max(3, (d.t / wdMax) * 100)}%`, background: d.t === wdMax ? "var(--pink)" : undefined }} /><span>{d.day.slice(0, 2)}</span><b>{lei(d.t)}</b></div>)}
+              {wd.map((d) => <div key={d.day}><i style={{ height: `${Math.max(3, (d.t / wdMax) * 100)}%`, background: d.t === wdMax ? "var(--pink)" : undefined }} /><span>{t(d.day.slice(0, 2), d.day.slice(0, 3))}</span><b>{lei(d.t)}</b></div>)}
             </div>
           </div>
           <div className="panel">
-            <div className="ph2"><h3>Canale, ultimele 7 zile</h3></div>
+            <div className="ph2"><h3>{t("Canale, ultimele 7 zile", "Channels, last 7 days")}</h3></div>
             <div className="ptr">
               {pTrend.map((p) => (
                 <div key={p.pid}>
                   <span><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</span>
                   <b>{lei(p.week)}</b>
-                  <em className={p.growth == null ? "" : p.growth >= 0 ? "up" : "dn"}>{p.growth == null ? "nou" : `${signed(Math.round(p.growth))}%`}</em>
+                  <em className={p.growth == null ? "" : p.growth >= 0 ? "up" : "dn"}>{p.growth == null ? t("nou", "new") : `${signed(Math.round(p.growth))}%`}</em>
                   <i className="bar" style={{ ["--p" as string]: `${Math.round(p.share)}%`, ["--c" as string]: colorOf(p.color) }} />
                 </div>
               ))}
-              {!pTrend.length ? <p className="sub">Fără vânzări în ultima săptămână.</p> : null}
+              {!pTrend.length ? <p className="sub">{t("Fără vânzări în ultima săptămână.", "No sales in the last week.")}</p> : null}
             </div>
           </div>
         </div>
         <div className="panel share" id="partajare">
-          <div className="ph2"><h3>Trimite raportul</h3><div className="r"><span className="sub">fără cont, actualizat live; fiecare vede doar ce îi dai voie</span></div></div>
+          <div className="ph2"><h3>{t("Trimite raportul", "Share the report")}</h3><div className="r"><span className="sub">{t("fără cont, actualizat live; fiecare vede doar ce îi dai voie", "no account needed, updated live; each person sees only what you allow")}</span></div></div>
           <div className="share-grid">
             {SHARE_SCOPES.map((sc) => {
               const href = `/raport/${id}/${sc}/${shareToken(id, sc, metaOf(event).share_v ?? 1)}`;
-              const who = { bilete: ["Artiști, agenți, manageri", "bilete, ritm, categorii; fără bani"], vanzari: ["Sponsori, sală, parteneri", "plus încasări și canale"], complet: ["Co-promotori, investitori", "plus bani: cont, platforme, taxe"] }[sc];
+              const who = {
+                bilete: [t("Artiști, agenți, manageri", "Artists, agents, managers"), t("bilete, ritm, categorii; fără bani", "tickets, pace, categories; no money")],
+                vanzari: [t("Sponsori, sală, parteneri", "Sponsors, venue, partners"), t("plus încasări și canale", "plus revenue and channels")],
+                complet: [t("Co-promotori, investitori", "Co-promoters, investors"), t("plus bani: cont, platforme, taxe", "plus money: account, platforms, taxes")],
+              }[sc];
               return <a key={sc} className="share-c" href={href} target="_blank" rel="noreferrer"><b>{who[0]}</b><span>{who[1]}</span><code>{href.slice(0, 34)}…</code></a>;
             })}
           </div>
           <div className="share-mail">
             <form action={weeklyReportAction.bind(null, id)}>
-              <input name="email" type="email" placeholder="email@partener.ro" required aria-label="Email" />
-              <select name="scope" aria-label="Ce vede">{SHARE_SCOPES.map((sc) => <option key={sc} value={sc}>{sc === "bilete" ? "doar bilete" : sc === "vanzari" ? "vânzări" : "complet"}</option>)}</select>
-              <button className="btn">Trimite în fiecare luni</button>
+              <input name="email" type="email" placeholder={t("email@partener.ro", "email@partner.com")} required aria-label="Email" />
+              <select name="scope" aria-label={t("Ce vede", "What they see")}>{SHARE_SCOPES.map((sc) => <option key={sc} value={sc}>{scopeName(sc)}</option>)}</select>
+              <button className="btn">{t("Trimite în fiecare luni", "Send every Monday")}</button>
             </form>
             {(metaOf(event).share_emails ?? []).map((x) => (
-              <span key={x.email} className="chip on">{x.email} · {x.scope}<form action={removeWeeklyAction.bind(null, id, x.email)}><button className="x" aria-label={`Oprește pentru ${x.email}`}>×</button></form></span>
+              <span key={x.email} className="chip on">{x.email} · {scopeName(x.scope)}<form action={removeWeeklyAction.bind(null, id, x.email)}><button className="x" aria-label={t(`Oprește pentru ${x.email}`, `Stop for ${x.email}`)}>×</button></form></span>
             ))}
-            <form action={revokeShareAction.bind(null, id)} className="rev"><button className="btn">Revocă toate linkurile</button></form>
+            <form action={revokeShareAction.bind(null, id)} className="rev"><button className="btn ghost">{t("Revocă toate linkurile", "Revoke all links")}</button></form>
           </div>
         </div>
         <div className="panel">

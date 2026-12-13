@@ -3,6 +3,8 @@ import { appliesTo, declarationRules, resolveRule as resolveRuleBase, today, typ
 import { computeTax, type TaxValue } from "./taxe.ts";
 import { rateOn, type Rate } from "../fx.ts";
 import { addTo, BASE, type Money } from "../../money.ts";
+import { t } from "../../i18n.ts";
+import { num1 } from "../../components/format.ts";
 
 // Calculul declarațiilor pentru un eveniment, din vânzările confirmate de pe toate platformele.
 // Determinist: aceleași vânzări și aceleași reguli verificate dau aceeași sumă. Fiecare sumă vine cu proveniența
@@ -22,7 +24,7 @@ export const FX_RULE = "curs.valutar.vanzari";
 export type FxUse = { currencies: string[]; rates: Rate[]; from: Provenance | null } | null;
 
 export type DeclarationLine =
-  | { id: string; label: string; authority: string; ok: true; amount: number; formula: string; byPlatform: Record<string, number>; from: Provenance }
+  | { id: string; label: string; authority: string; ok: true; amount: number; formula: string; byPlatform: Record<string, number>; from: Provenance; /** Nu se aplică evenimentului (tip de eveniment, firmă neplătitoare de TVA). */ na?: boolean }
   | { id: string; label: string; authority: string; ok: false; gap: string; ruleId: string };
 
 export type DeclarationsReport = {
@@ -71,10 +73,10 @@ export function platformTotals(eventId: string, on: string = today()): { platfor
   let dayFor: ((d: string) => string) | null = null;
   if (foreign.length) {
     const rule = resolveRuleBase<{ zi?: string }>(FX_RULE, on);
-    if (!rule.ok) fxGap = `vânzările în ${foreign.join(", ")} nu se pot trece în lei: regula cursului de schimb e ${rule.gap}`;
+    if (!rule.ok) fxGap = t(`vânzările în ${foreign.join(", ")} nu se pot trece în lei: regula cursului de schimb e ${rule.gap}`, `sales in ${foreign.join(", ")} can't be converted to RON: the exchange-rate rule is ${rule.gap}`);
     else if (rule.value.zi === "ziua_vanzarii") dayFor = (d) => d;
     else if (rule.value.zi === "ziua_bancara_anterioara") dayFor = prevDay;
-    else fxGap = `regula cursului de schimb are o formă necunoscută (${JSON.stringify(rule.value)})`;
+    else fxGap = t("cursul de schimb e în pregătire", "the exchange rate is being prepared");
     fx = { currencies: foreign, rates: [], from: rule.ok ? rule.from : null };
   }
 
@@ -86,7 +88,7 @@ export function platformTotals(eventId: string, on: string = today()): { platfor
     if (r.currency === BASE) { p.gross += r.gross; p.commission += r.commission; }
     else if (dayFor && !fxGap) {
       const rate = rateOn(r.currency, dayFor(r.day));
-      if (!rate.ok) fxGap = `vânzările în ${r.currency} nu se pot trece în lei: ${rate.gap}`;
+      if (!rate.ok) fxGap = t(`vânzările în ${r.currency} nu se pot trece în lei: ${rate.gap}`, `sales in ${r.currency} can't be converted to RON: ${rate.gap}`);
       else {
         p.gross += r.gross * rate.ron;
         p.commission += r.commission * rate.ron;
@@ -161,7 +163,7 @@ export function computeDeclarations(eventId: string, on: string = today(), scena
     ? { ok: true as const, value: totals.gross, from: null }
     : vat.ok
       ? { ok: true as const, value: round2(totals.gross / (1 + vat.value.procent / 100)), from: vat.from }
-      : { ok: false as const, gap: `TVA: ${vat.gap}` };
+      : { ok: false as const, gap: `${t("TVA", "VAT")}: ${vat.gap}` };
 
   const kind = ev?.kind;
   // O declarație poate avea câte o regulă pe tip de eveniment (ex. UCMR-ADA: spectacol / festival): păstrăm, pentru
@@ -174,18 +176,18 @@ export function computeDeclarations(eventId: string, on: string = today(), scena
     if (fxGap && r.value.lei_per_bilet == null && appliesTo(r.from, kind)) return { ...base, ok: false, gap: fxGap, ruleId: FX_RULE, applies: true };
     const tax = computeTax(r.value, r.from, { gross: totals.gross, tickets: totals.tickets, vatBase: vatBase.ok ? vatBase.value : null, eventKind: kind, categories });
     if (!tax.ok) return { ...base, ok: false, gap: tax.gap, ruleId: s.ruleId };
-    return { ...base, ok: true, amount: tax.amount, formula: tax.formula, byPlatform: share(tax.amount), from: r.from, applies: tax.applies };
+    return { ...base, ok: true, amount: tax.amount, formula: tax.formula, byPlatform: share(tax.amount), from: r.from, applies: tax.applies, na: !tax.applies };
   }));
 
   if (fxGap) {
-    lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: false, gap: fxGap, ruleId: FX_RULE });
+    lines.push({ id: "tva", label: t("TVA", "VAT"), authority: t("ANAF, D300 prin contabil", "ANAF, D300 via your accountant"), ok: false, gap: fxGap, ruleId: FX_RULE });
   } else if (noVat && vat.ok) {
-    lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: true, amount: 0, formula: "nu se aplică (firma nu e înregistrată în scopuri de TVA, conform ANAF)", byPlatform: share(0), from: vat.from });
+    lines.push({ id: "tva", label: t("TVA", "VAT"), authority: t("ANAF, D300 prin contabil", "ANAF, D300 via your accountant"), ok: true, amount: 0, formula: t("nu se aplică (firma nu e înregistrată în scopuri de TVA, conform ANAF)", "not applicable (the company isn't VAT-registered, per ANAF)"), byPlatform: share(0), from: vat.from, na: true });
   } else if (vat.ok && vatBase.ok) {
     const amount = round2(totals.gross - vatBase.value);
-    lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: true, amount, formula: `${totals.gross} × ${vat.value.procent}/${100 + vat.value.procent}`, byPlatform: share(amount), from: vat.from });
+    lines.push({ id: "tva", label: t("TVA", "VAT"), authority: t("ANAF, D300 prin contabil", "ANAF, D300 via your accountant"), ok: true, amount, formula: `${num1(totals.gross)} × ${vat.value.procent}/${100 + vat.value.procent}`, byPlatform: share(amount), from: vat.from });
   } else {
-    lines.push({ id: "tva", label: "TVA", authority: "ANAF, D300 prin contabil", ok: false, gap: vat.ok ? "" : vat.gap, ruleId: "tva.bilete.cota" });
+    lines.push({ id: "tva", label: t("TVA", "VAT"), authority: t("ANAF, D300 prin contabil", "ANAF, D300 via your accountant"), ok: false, gap: vat.ok ? "" : vat.gap, ruleId: "tva.bilete.cota" });
   }
 
   // Eveniment în altă țară: taxele românești pe bilete nu se aplică; obligațiile de acolo vin din pachetul țării.

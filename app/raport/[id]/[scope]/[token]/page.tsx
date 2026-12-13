@@ -7,7 +7,10 @@ import { pace } from "@/server/calc/insights";
 import { cash } from "@/server/calc/bani";
 import { validShare } from "@/server/public-link";
 import { today } from "@/server/legal/rules";
-import { dateRo, dayMonth, lei } from "@/components/format";
+import { dateRo, dayMonth, lei, money as fmtMoney } from "@/components/format";
+import { t } from "@/i18n";
+import { unit } from "@/money";
+import { LangSwitch } from "@/components/LangSwitch";
 
 export const dynamic = "force-dynamic";
 
@@ -35,53 +38,53 @@ export default async function Raport({ params }: { params: Promise<{ id: string;
   return (
     <div className="pg-raport" style={{ ["--accent" as string]: accent }}>
       <div className="rh">
-        <span className="tag">raport live · {scope === "bilete" ? "bilete" : scope === "vanzari" ? "vânzări" : "complet"}</span>
+        <div className="rt"><span className="tag">{t("raport live", "live report")} · {scope === "bilete" ? t("bilete", "tickets") : scope === "vanzari" ? t("vânzări", "sales") : t("complet", "full")}</span><LangSwitch /></div>
         <h1>{e.name}</h1>
         <p>{[e.venue, e.city].filter(Boolean).join(", ")} · {dateRo(e.starts_at)}</p>
       </div>
       <section className="kp">
-        <div><span>Bilete vândute</span><b>{lei(pc.sold)}{pc.capacity ? <small> / {lei(pc.capacity)}</small> : null}</b><em>{pc.capacity ? `${Math.round((pc.sold / pc.capacity) * 100)}% din sală` : ""}</em></div>
-        <div><span>Ultimele 7 zile</span><b>{lei(pc.week.t)}</b><em>{pc.prevWeek.t ? `${pc.week.t >= pc.prevWeek.t ? "+" : "−"}${Math.abs(Math.round(((pc.week.t - pc.prevWeek.t) / pc.prevWeek.t) * 100))}% față de săptămâna dinainte` : ""}</em></div>
-        <div><span>Prognoză la eveniment</span><b>{lei(Math.round(pc.projected))}</b><em>{pc.daysLeft ? `mai sunt ${pc.daysLeft} zile` : "vânzare încheiată"}</em></div>
-        {rep ? <div><span>Încasări brute</span><b>{lei(Math.round(rep.totals.gross))}<small> lei</small></b><em>din {rep.platforms.length} canale</em></div> : null}
+        <div><span>{t("Bilete vândute", "Tickets sold")}</span><b>{lei(pc.sold)}{pc.capacity ? <small> / {lei(pc.capacity)}</small> : null}</b><em>{pc.capacity ? t(`${Math.round((pc.sold / pc.capacity) * 100)}% din sală`, `${Math.round((pc.sold / pc.capacity) * 100)}% of capacity`) : ""}</em></div>
+        <div><span>{t("Ultimele 7 zile", "Last 7 days")}</span><b>{lei(pc.week.t)}</b><em>{pc.prevWeek.t ? `${pc.week.t >= pc.prevWeek.t ? "+" : "−"}${Math.abs(Math.round(((pc.week.t - pc.prevWeek.t) / pc.prevWeek.t) * 100))}% ${t("față de săptămâna dinainte", "vs the week before")}` : ""}</em></div>
+        <div><span>{t("Prognoză la eveniment", "Forecast at the event")}</span><b>{lei(Math.round(pc.projected))}</b><em>{pc.daysLeft ? t(`mai sunt ${pc.daysLeft} zile`, `${pc.daysLeft} days to go`) : t("vânzare încheiată", "sales closed")}</em></div>
+        {rep ? <div><span>{t("Încasări brute", "Gross revenue")}</span><b>{lei(Math.round(rep.totals.gross))}<small> {unit("RON")}</small></b><em>{t(`din ${rep.platforms.length} canale`, `from ${rep.platforms.length} channels`)}</em></div> : null}
       </section>
       {pc.points.length > 1 ? (
         <section className="panel">
-          <h3>Ritmul vânzărilor</h3>
-          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Bilete vândute cumulat și prognoza">
+          <h3>{t("Ritmul vânzărilor", "Sales pace")}</h3>
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t("Bilete vândute cumulat și prognoza", "Cumulative tickets sold and forecast")}>
             {pc.capacity ? <line x1="10" x2={W - 10} y1={Y(pc.capacity)} y2={Y(pc.capacity)} stroke="#635A6C" strokeDasharray="3 4" /> : null}
             <path d={path(pc.points)} fill="none" stroke="var(--accent)" strokeWidth="2.6" />
             {pc.forecast.length ? <path d={path([pc.points[pc.points.length - 1], ...pc.forecast])} fill="none" stroke="var(--accent)" strokeWidth="2" strokeDasharray="5 5" opacity=".7" /> : null}
           </svg>
-          <div className="lg"><span>{dayMonth(first)}</span><span>{dayMonth(ev)} · eveniment</span></div>
+          <div className="lg"><span>{dayMonth(first)}</span><span>{dayMonth(ev)} · {t("eveniment", "event")}</span></div>
         </section>
       ) : null}
       {cats.length ? (
         <section className="panel">
-          <h3>Pe categorii</h3>
+          <h3>{t("Pe categorii", "By category")}</h3>
           {cats.map((k) => (
-            <div key={k.name} className="cat"><span>{k.name}{money ? ` · ${lei(k.price)} lei` : ""}</span><b>{lei(k.sold)} / {lei(k.capacity)}</b><i style={{ ["--p" as string]: `${Math.min(100, Math.round((k.sold / Math.max(1, k.capacity)) * 100))}%` }} /></div>
+            <div key={k.name} className="cat"><span>{k.name}{money ? ` · ${fmtMoney(k.price)}` : ""}</span><b>{lei(k.sold)} / {lei(k.capacity)}</b><i style={{ ["--p" as string]: `${Math.min(100, Math.round((k.sold / Math.max(1, k.capacity)) * 100))}%` }} /></div>
           ))}
         </section>
       ) : null}
       {rep && rep.platforms.length ? (
         <section className="panel">
-          <h3>Pe canale</h3>
-          <table><tbody>{rep.platforms.map((p) => <tr key={p.platformId}><td>{p.name}</td><td>{lei(p.tickets)} bilete</td><td>{lei(Math.round(p.gross))} lei</td></tr>)}</tbody></table>
+          <h3>{t("Pe canale", "By channel")}</h3>
+          <table><tbody>{rep.platforms.map((p) => <tr key={p.platformId}><td>{p.name}</td><td>{lei(p.tickets)} {t("bilete", "tickets")}</td><td>{fmtMoney(Math.round(p.gross))}</td></tr>)}</tbody></table>
         </section>
       ) : null}
       {c ? (
         <section className="panel">
-          <h3>Bani</h3>
+          <h3>{t("Bani", "Cash")}, {unit("RON")}</h3>
           <div className="kp in">
-            <div><span>În cont</span><b>{lei(Math.round(c.inBank))}</b></div>
-            <div><span>La platforme</span><b>{lei(Math.round(c.atPlatform))}</b></div>
-            <div><span>Taxe și drepturi de plată</span><b>{lei(Math.round(c.taxesDue))}{c.taxGaps ? "+" : ""}</b></div>
-            <div><span>Liber</span><b>{lei(Math.round(c.free))}</b></div>
+            <div><span>{t("În cont", "In the bank")}</span><b>{lei(Math.round(c.inBank))}</b></div>
+            <div><span>{t("La platforme", "Held by platforms")}</span><b>{lei(Math.round(c.atPlatform))}</b></div>
+            <div><span>{t("Taxe și drepturi de plată", "Taxes and royalties due")}</span><b>{lei(Math.round(c.taxesDue))}{c.taxGaps ? "+" : ""}</b></div>
+            <div><span>{t("Liber", "Free to spend")}</span><b>{lei(Math.round(c.free))}</b></div>
           </div>
         </section>
       ) : null}
-      <footer>Raport live din HubStage, actualizat {dateRo(now)}. Cifrele vin din rapoartele confirmate ale tuturor platformelor.</footer>
+      <footer>{t(`Raport live din HubStage, actualizat ${dateRo(now)}. Cifrele vin din rapoartele confirmate ale tuturor platformelor.`, `Live report from HubStage, updated ${dateRo(now)}. Figures come from every platform's confirmed reports.`)}</footer>
     </div>
   );
 }

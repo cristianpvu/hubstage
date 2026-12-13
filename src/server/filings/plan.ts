@@ -113,7 +113,7 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     const ids = o.declaratie ? (Array.isArray(o.declaratie) ? o.declaratie : [o.declaratie]) : [];
     const lines = decl.lines.filter((l) => ids.includes(l.id));
     // Declarația nu se aplică acestui tip de eveniment (ex. Crucea Roșie la un concert): nici depunerea nu există.
-    if (lines.length && lines.every((l) => l.ok && l.amount === 0 && l.formula.startsWith("nu se aplică"))) {
+    if (lines.length && lines.every((l) => l.ok && l.na)) {
       if (existing) db.prepare("DELETE FROM filings WHERE id = ?").run(existing.id);
       continue;
     }

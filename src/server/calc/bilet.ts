@@ -2,6 +2,8 @@ import { appliesTo, declarationRules, resolveRule, today } from "../legal/rules.
 import { computeTax, type TaxValue } from "./taxe.ts";
 import { convert } from "../fx.ts";
 import { BASE } from "../../money.ts";
+import { t } from "../../i18n.ts";
+import { num1 } from "../../components/format.ts";
 
 // Ce se întâmplă cu un bilet de un anumit preț: TVA, drepturi și timbre (din regulile verificate), comisionul
 // platformei (din contracte / rapoarte) și ce rămâne pentru scenă. Folosit de Chitanță și de Simulator.
@@ -27,7 +29,7 @@ export function ticketRates(on: string = today(), eventKind?: string) {
     if (!r.ok) return [{ ...p, pct: null as number | null, perTicket: null as number | null, mode: null as string | null, gap: r.gap as string | null }];
     if (!appliesTo(r.from, eventKind)) return [];
     if (r.value.lei_per_bilet != null) return [{ ...p, pct: null, perTicket: r.value.lei_per_bilet, mode: "fix", gap: null }];
-    if (r.value.procent == null) return [{ ...p, pct: null, perTicket: null, mode: null, gap: "cota efectivă depinde de o hotărâre locală care nu e încă sursă verificată" }];
+    if (r.value.procent == null) return [{ ...p, pct: null, perTicket: null, mode: null, gap: t("cota efectivă depinde de o hotărâre locală care nu e încă sursă verificată", "the actual rate depends on a local council decision that isn't a verified source yet") }];
     const mode = r.value.se_adauga_la_pret ? "adaugat" : r.value.baza === "pret_bilet" ? "pret" : "fara_tva";
     return [{ ...p, pct: r.value.procent, perTicket: null, mode, gap: null }];
   });
@@ -43,8 +45,8 @@ export function ticketBreakdown(price: number, commissionPct: number, on: string
   // Firma neplătitoare de TVA (ANAF) nu are TVA în preț: baza e prețul întreg.
   const base = !platitorTva ? price : vat.ok ? price / (1 + vat.value.procent / 100) : null;
   const parts: TicketPart[] = !platitorTva ? [] : [vat.ok
-    ? { id: "tva", label: `TVA ${vat.value.procent}%`, ok: true, amount: round2(price - (base as number)), pct: vat.value.procent, kind: "tva" }
-    : { id: "tva", label: "TVA", ok: false, gap: vat.gap, ruleId: "tva.bilete.cota" }];
+    ? { id: "tva", label: `${t("TVA", "VAT")} ${num1(vat.value.procent)}%`, ok: true, amount: round2(price - (base as number)), pct: vat.value.procent, kind: "tva" }
+    : { id: "tva", label: t("TVA", "VAT"), ok: false, gap: vat.gap, ruleId: "tva.bilete.cota" }];
   for (const p of taxParts()) {
     const r = resolveRule<TaxValue>(p.ruleId, on);
     if (!r.ok) { parts.push({ id: p.id, label: p.label, ok: false, gap: r.gap, ruleId: p.ruleId }); continue; }
@@ -54,7 +56,7 @@ export function ticketBreakdown(price: number, commissionPct: number, on: string
       tax = c.ok ? { ...tax, amount: c.amount } : { ok: false, gap: c.gap };
     }
     if (!tax.ok) parts.push({ id: p.id, label: p.label, ok: false, gap: tax.gap, ruleId: p.ruleId });
-    else if (tax.applies) parts.push({ id: p.id, label: tax.pct != null ? `${p.label} ${String(tax.pct).replace(".", ",")}%` : p.label, ok: true, amount: tax.amount, pct: tax.pct, kind: tax.pct != null ? "drept" : "fix" });
+    else if (tax.applies) parts.push({ id: p.id, label: tax.pct != null ? `${p.label} ${num1(tax.pct)}%` : p.label, ok: true, amount: tax.amount, pct: tax.pct, kind: tax.pct != null ? "drept" : "fix" });
   }
 
   const commission = round2((price * commissionPct) / 100);

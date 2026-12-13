@@ -32,7 +32,7 @@ export default async function Artisti({ params }: { params: Promise<{ id: string
     const line = rep.lines.find((l) => l.id === w.id);
     const filing = filings.find((f) => f.obligation === `${w.id}.raport`);
     return { ...w, line, filing, due: line ? deadlineFor(w.id, event) : null };
-  }).filter((r) => r.line && !(r.line.ok && r.line.amount === 0 && r.line.formula.startsWith("nu se aplică")));
+  }).filter((r) => r.line && !(r.line.ok && r.line.na));
   const total = rows.reduce((a, r) => a + (r.line?.ok ? r.line.amount : 0), 0);
   const pending = rows.filter((r) => !r.line?.ok).length;
   const perTicket = rep.totals.tickets ? total / rep.totals.tickets : 0;

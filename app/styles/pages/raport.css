@@ -19,3 +19,4 @@
 .pg-raport td{padding:7px 0;border-bottom:1px solid var(--l)}
 .pg-raport td+td{text-align:right}
 .pg-raport footer{color:var(--d);font-size:12px}
+.pg-raport .rt{display:flex;justify-content:space-between;align-items:center;gap:12px}
