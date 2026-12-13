@@ -16,6 +16,7 @@ import { dateRo, daysBetween, dayMonth, lei, moneyList } from "@/components/form
 import { convert } from "@/server/fx";
 import { currenciesOf, unit } from "@/money";
 import { LiveSearch } from "./LiveSearch";
+import { brief } from "@/server/calc/brief";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +75,13 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
   const money = live.reduce((a, { c }) => ({ bank: a.bank + c.inBank, plat: a.plat + c.atPlatform, rate: a.rate + c.outstanding, aside: a.aside + c.setAside, free: a.free + c.free }), { bank: 0, plat: 0, rate: 0, aside: 0, free: 0 });
   const nextIn = live.flatMap(({ e, c }) => c.channels.filter((ch) => ch.atPlatform > 0 && ch.nextPayout).map((ch) => ({ e, ch }))).sort((a, b) => a.ch.nextPayout!.localeCompare(b.ch.nextPayout!))[0];
   const overdue = live.reduce((a, { c }) => a + c.rates.overdue, 0);
+
+  // De făcut azi: tot ce cere atenție pe portofoliu, din datele deja calculate mai sus.
+  const cashOf = new Map(live.map(({ e, c }) => [e.id, c]));
+  const todo = brief([...up, ...pastS.filter((s) => cashOf.has(s.e.id) || s.toRecoverRon > 0)].map((s) => ({
+    e: s.e, dec: s.dec, reviews: s.reviews, cash: cashOf.get(s.e.id),
+    deadlines: dl.filter((x) => x.d.ok && x.l && s.rep.lines.includes(x.l)).map((x) => ({ label: x.l.label, date: (x.d as { date: string }).date })),
+  })), now);
 
   // Comparație pe perioade, pe toate evenimentele (viitoare și trecute).
   const perKind = ["7", "30", "luna", "90", "custom"].includes(sp.per ?? "") ? sp.per! : "30";
@@ -149,6 +157,26 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
           <div className="fr"><span>Poți cheltui</span><b style={{ color: money.free >= 0 ? "var(--ok)" : "var(--bad)" }}>{lei(Math.round(money.free))}</b>
             <em title={live.filter(({ c }) => c.free < 0).map(({ e }) => e.name).join(", ")}>{(() => { const n = live.filter(({ c }) => c.free < 0).length; return n ? `${n} ${n === 1 ? "eveniment" : "evenimente"} pe minus până vin viramentele` : "lei, după taxe și costuri"; })()}</em></div>
         </section>
+
+        {todo.length ? (
+          <section className="panel todo" aria-label="De făcut azi">
+            <div className="ph2"><h3>De făcut azi</h3><div className="r"><span className="sub">{todo.filter((t) => t.level === "bad").length ? `${todo.filter((t) => t.level === "bad").length} urgente · ` : ""}{todo.length} în total, din toate evenimentele</span></div></div>
+            <ul>
+              {todo.slice(0, 6).map((t, i) => (
+                <li key={i} className={t.level}>
+                  <i /><span className="ev">{t.event}</span><span className="tx">{t.text}</span><Link className="btn sm ghost" href={t.href}>{t.cta}</Link>
+                </li>
+              ))}
+            </ul>
+            {todo.length > 6 ? (
+              <details><summary>încă {todo.length - 6}</summary><ul>
+                {todo.slice(6).map((t, i) => (
+                  <li key={i} className={t.level}><i /><span className="ev">{t.event}</span><span className="tx">{t.text}</span><Link className="btn sm ghost" href={t.href}>{t.cta}</Link></li>
+                ))}
+              </ul></details>
+            ) : null}
+          </section>
+        ) : null}
 
         <div className="toolbar">
           <div className="seg">

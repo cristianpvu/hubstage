@@ -59,8 +59,7 @@ const EVENTS: DemoEvent[] = [
         { id: "b3", categorie: "Transport și cazare artiști", nume: "Autocar și hotel", suma: 12000, platit: false },
       ],
       venituri: [{ id: "bv1", nume: "Program de sală vândut (estimat)", suma: 4000, incasat: false }],
-    },
-    tinta: { bilete: 2000 }
+    }
   },
   {
     id: "gala-de-craciun", name: "Gala de Crăciun", venue: "Ateneul Român", city: "București", starts_at: "2026-12-22T19:00:00",
