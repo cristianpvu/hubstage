@@ -1,7 +1,5 @@
 /* Canale: lista canalelor (cu editare la clic), vânzări de mână, cererea de rapoarte și cererile de ofertă. */
 .pg-canale section{margin-bottom:16px}
-.kpis.k4{grid-template-columns:repeat(4,1fr)}
-.kpi.warn{box-shadow:inset 2px 0 0 var(--amb)}
 
 /* lista canalelor */
 .pg-canale .chl{margin:-2px 0 4px}

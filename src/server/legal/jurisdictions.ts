@@ -9,6 +9,9 @@ import { autoVerifyRule } from "./autoverify.ts";
 import { recordChange } from "./changes.ts";
 import { activateJurisdiction, activeJurisdictions, isEu, packFor, packs, type PackObligation } from "./jurisdiction-scope.ts";
 import type { EventRow } from "../events.ts";
+import { authorityName, countryLabel, ruleLabel } from "../../i18n-data.ts";
+import { PREPARING } from "./rules.ts";
+import { t } from "../../i18n.ts";
 
 // Evenimente în altă țară: obligațiile vin din pachetul țării (data/legal/jurisdictii), ca reguli cu jurisdicție.
 // Aceeași regulă ca pentru România: o valoare intră în calcule doar verificată pe citatul literal din sursa oficială;
@@ -46,7 +49,7 @@ export function seedPacks(db: DatabaseSync) {
 }
 
 export const countryOf = (e: Pick<EventRow, "country">): string => (e.country || "RO").toUpperCase();
-export const countryName = (cc: string) => packFor(cc)?.nume ?? cc;
+export const countryName = (cc: string) => countryLabel(cc, packFor(cc)?.nume);
 
 export type ObligationView = {
   id: string; tip: PackObligation["tip"]; label: string; authority: string | null; jurisdiction: string;
@@ -66,9 +69,9 @@ export function obligationsFor(cc: string, on?: string): ObligationView[] {
       const r = resolveRule<Record<string, unknown>>(o.id, on);
       const s = o.source_id ? db.prepare("SELECT title, official_url FROM legal_sources WHERE id = ?").get(o.source_id) as { title: string; official_url: string | null } | undefined : undefined;
       out.push({
-        id: o.id, tip: o.tip, label: o.label, authority: o.autoritate ?? null, jurisdiction: code,
+        id: o.id, tip: o.tip, label: ruleLabel(o.id, o.label), authority: authorityName(o.autoritate), jurisdiction: code,
         ok: r.ok, value: r.ok ? r.value : null, from: r.ok ? r.from : null,
-        gap: r.ok ? null : o.source_id ? r.gap : "în pregătire: echipa HubStage caută sursa oficială și o completează, nu ai nimic de făcut",
+        gap: r.ok ? null : o.source_id ? r.gap : PREPARING(),
         source: s ? { title: s.title, url: s.official_url } : null,
       });
     }
@@ -86,14 +89,14 @@ export type PrepareResult = { cc: string; started: boolean; reason: string };
 export function prepareJurisdiction(cc: string): PrepareResult {
   const code = cc.toUpperCase();
   const p = packFor(code);
-  if (!p) return { cc: code, started: false, reason: "nu avem încă un pachet pentru această țară" };
+  if (!p) return { cc: code, started: false, reason: t("nu avem încă un pachet pentru această țară", "we don't cover this country yet") };
   activateJurisdiction(code);
   const missing = p.obligatii.filter((o) => !o.source_id).length;
   recordChange("gol_acoperire", `Obligațiile pentru ${p.nume} cerute pentru un eveniment${missing ? `: ${missing} fără sursă oficială încă` : ""}.`, { detail: { tara: code } });
-  if (process.env.HUBSTAGE_LEGAL_CYCLE === "off") return { cc: code, started: false, reason: "programat pentru următoarea rulare a ciclului juridic" };
-  if (!aiAvailable()) return { cc: code, started: false, reason: "programat: verificarea automată e în pauză" };
+  if (process.env.HUBSTAGE_LEGAL_CYCLE === "off") return { cc: code, started: false, reason: t("programat pentru următoarea verificare a surselor", "scheduled for the next source check") };
+  if (!aiAvailable()) return { cc: code, started: false, reason: t("programat: verificarea automată e în pauză", "scheduled: automatic checking is paused") };
   const release = acquireLock(`legal-pack-${code}`, `${hostname()}-${process.pid}`, 60 * 60 * 1000);
-  if (!release) return { cc: code, started: false, reason: "deja în lucru" };
+  if (!release) return { cc: code, started: false, reason: t("deja în lucru", "already in progress") };
   void (async () => {
     try {
       const codes = [code, ...(p.ue ? ["EU"] : [])];
@@ -106,5 +109,5 @@ export function prepareJurisdiction(cc: string): PrepareResult {
       release();
     }
   })();
-  return { cc: code, started: true, reason: "sursele oficiale se aduc și se verifică acum" };
+  return { cc: code, started: true, reason: t("sursele oficiale se aduc și se verifică acum", "the official sources are being fetched and checked now") };
 }

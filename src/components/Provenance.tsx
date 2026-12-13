@@ -20,7 +20,7 @@ export function Provenance({ from }: { from: P }) {
 }
 
 // Ce completăm noi („în pregătire…”, „o completăm noi…”) nu e o eroare a organizatorului: se arată neutru, fără roșu.
-const OURS = /^(în pregătire|o completăm noi|legea s-a modificat recent)|nu ai nimic de făcut/i;
+const OURS = /^(în pregătire|o completăm noi|legea s-a modificat recent|being prepared|we'll complete|the law changed recently)|nu ai nimic de făcut|nothing for you to do/i;
 export function Gap({ text }: { text: string }) {
   return OURS.test(text) ? <div className="gap soft">{text}</div> : <div className="gap">[{text}]</div>;
 }

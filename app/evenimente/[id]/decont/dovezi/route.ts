@@ -6,6 +6,8 @@ import { getDb, json } from "@/server/db";
 import { getEvent } from "@/server/events";
 import { decont } from "@/server/calc/decont";
 import { rateLabel } from "@/server/fx";
+import { t } from "@/i18n";
+import { periodText } from "@/components/format";
 
 const TYPES: Record<string, string> = {
   pdf: "application/pdf", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xls: "application/vnd.ms-excel",
@@ -30,17 +32,17 @@ async function sheet(title: string, header: string[], rows: (string | number | n
 
 /** Dovezile reclamației: raportul platformei (originalul, sau rândurile lui) și calculul diferenței față de contract. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await currentUser())) return new Response("Neautorizat", { status: 401 });
+  if (!(await currentUser())) return new Response(t("Neautorizat", "Unauthorized"), { status: 401 });
   const { id } = await params;
   const event = getEvent(id);
-  if (!event) return new Response("Evenimentul nu există", { status: 404 });
+  if (!event) return new Response(t("Evenimentul nu există", "Event not found"), { status: 404 });
   const url = new URL(req.url);
 
   const reportId = Number(url.searchParams.get("raport"));
   if (reportId) {
     const r = getDb().prepare("SELECT file_path, extraction FROM sales_reports WHERE id = ? AND event_id = ?").get(reportId, id) as { file_path: string | null; extraction: string | null } | undefined;
-    if (!r) return new Response("Raportul nu există", { status: 404 });
-    const name = r.file_path ?? `raport-${reportId}`;
+    if (!r) return new Response(t("Raportul nu există", "Report not found"), { status: 404 });
+    const name = r.file_path ?? `${t("raport", "report")}-${reportId}`;
     const stored = json<{ stored?: string }>(r.extraction, {}).stored;
     if (stored) {
       const dir = path.join(process.cwd(), "data", "uploads", id.replace(/[^a-z0-9-]/gi, ""));
@@ -51,7 +53,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
     const lines = getDb().prepare("SELECT sold_on, category, unit_price, tickets, gross, commission, currency FROM sales_lines WHERE report_id = ? ORDER BY sold_on, category").all(reportId) as
       { sold_on: string | null; category: string | null; unit_price: number | null; tickets: number; gross: number; commission: number | null; currency: string }[];
-    const buf = await sheet("Raport", ["Data", "Categorie", "Preț bilet", "Bilete", "Valoare brută", "Comision reținut", "Moneda"],
+    const buf = await sheet(t("Raport", "Report"), [t("Data", "Date"), t("Categorie", "Category"), t("Preț bilet", "Ticket price"), t("Bilete", "Tickets"), t("Valoare brută", "Gross value"), t("Comision reținut", "Commission withheld"), t("Moneda", "Currency")],
       lines.map((l) => [l.sold_on, l.category, l.unit_price, l.tickets, l.gross, l.commission, l.currency]));
     return file(new Uint8Array(buf), `${name.replace(/\.[^.]+$/, "")}.xlsx`, XLSX);
   }
@@ -60,15 +62,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (pid) {
     const d = decont(event);
     const pl = d.platforms.find((p) => p.platformId === pid);
-    if (!pl?.contract) return new Response("Platforma nu are contract", { status: 404 });
+    if (!pl?.contract) return new Response(t("Platforma nu are contract", "The platform has no contract"), { status: 404 });
     const rows = d.payouts.filter((p) => p.platformId === pid).map((p) => [
-      p.receivedOn ?? p.dueOn, p.reference, p.period, p.gross, p.retained, pl.contract!.procent, p.expected, p.received, p.diff, p.currency,
+      p.receivedOn ?? p.dueOn, p.reference, p.period ? periodText(p.period) : null, p.gross, p.retained, pl.contract!.procent, p.expected, p.received, p.diff, p.currency,
       p.rates.map(rateLabel).join("; ") || null,
     ]);
-    rows.push(["Total", null, null, pl.gross, pl.retained, pl.contract.procent, pl.expected, pl.received, pl.diff, pl.currency, null]);
-    const buf = await sheet("Calcul", ["Data", "Referință", "Perioadă", "Brut", "Comision reținut", "Comision contract (%)", "Așteptat", "Primit", "Diferență", "Moneda", "Curs folosit"], rows);
-    return file(new Uint8Array(buf), `calcul-diferenta-${pid}-${id}.xlsx`, XLSX);
+    rows.push([t("Total", "Total"), null, null, pl.gross, pl.retained, pl.contract.procent, pl.expected, pl.received, pl.diff, pl.currency, null]);
+    const buf = await sheet(t("Calcul", "Calculation"), [t("Data", "Date"), t("Referință", "Reference"), t("Perioadă", "Period"), t("Brut", "Gross"), t("Comision reținut", "Commission withheld"), t("Comision contract (%)", "Contract commission (%)"), t("Așteptat", "Expected"), t("Primit", "Received"), t("Diferență", "Difference"), t("Moneda", "Currency"), t("Curs folosit", "Rate used")], rows);
+    return file(new Uint8Array(buf), `${t("calcul-diferenta", "difference-calculation")}-${pid}-${id}.xlsx`, XLSX);
   }
 
-  return new Response("Cerere necunoscută", { status: 400 });
+  return new Response(t("Cerere necunoscută", "Unknown request"), { status: 400 });
 }

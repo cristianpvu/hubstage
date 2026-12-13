@@ -6,6 +6,8 @@ import { deadlineFor } from "./termene.ts";
 import { metaOf } from "./sales.ts";
 import { convert } from "../fx.ts";
 import { artistPay, budgetOf } from "./buget.ts";
+import { t } from "../../i18n.ts";
+import { money, periodText } from "../../components/format.ts";
 
 // Bani: câți bani are organizatorul ACUM și câți poate cheltui. Vânzarea nu înseamnă bani în cont: o parte stă la
 // platforme până la decont, o parte e încă la cumpărători (rate), iar din ce a intrat o parte nu e a lui (taxe,
@@ -118,7 +120,7 @@ export function cash(e: EventRow, now: string): Cash {
       platformId: p.platformId, name: p.name, color: p.color, own, gross: p.gross, outstanding, commission, owed, received, holdDays: own ? 0 : hold.get(p.platformId) ?? null,
       atPlatform: own ? 0 : r2(Math.max(0, owed - received)),
       nextPayout: own ? null : pending[0] ?? final,
-      payoutRule: own ? "bani direct la tine" : days == null ? "termen de plată necunoscut (presupunem 7 zile după eveniment)" : days === 0 ? "în ziua evenimentului" : `${days} zile după eveniment${c?.avans ? `, avans ${Math.round(c.avans)} lei` : ""}`,
+      payoutRule: own ? t("bani direct la tine", "paid straight to you") : days == null ? t("termen de plată necunoscut (presupunem 7 zile după eveniment)", "payout terms unknown (we assume 7 days after the event)") : days === 0 ? t("în ziua evenimentului", "on the event day") : t(`${days} zile după eveniment${c?.avans ? `, avans ${money(Math.round(c.avans))}` : ""}`, `${days} days after the event${c?.avans ? `, ${money(Math.round(c.avans))} advance` : ""}`),
     };
   });
 
@@ -145,15 +147,15 @@ export function cash(e: EventRow, now: string): Cash {
     if (c.own) continue;
     const sched = dec.payouts.filter((x) => x.platformId === c.platformId && x.received == null && x.dueOn && x.expected != null);
     let left = c.atPlatform;
-    for (const x of sched) { const a = Math.min(left, ron(x.expected!, x.currency)); if (a > 0) { events.push({ day: x.dueOn!, amount: a, label: `${c.name} ${x.period ?? ""}`.trim() }); left -= a; } }
-    if (left > 0.5) events.push({ day: iso(at(eventDay) + (contracts[c.platformId]?.plata_zile ?? 7) * DAY), amount: left, label: `${c.name}, decont final` });
+    for (const x of sched) { const a = Math.min(left, ron(x.expected!, x.currency)); if (a > 0) { events.push({ day: x.dueOn!, amount: a, label: `${c.name} ${x.period ? periodText(x.period) : ""}`.trim() }); left -= a; } }
+    if (left > 0.5) events.push({ day: iso(at(eventDay) + (contracts[c.platformId]?.plata_zile ?? 7) * DAY), amount: left, label: t(`${c.name}, decont final`, `${c.name}, final settlement`) });
   }
   // Ratele proprii trec prin platformă; contăm doar ce se plătește până la decontul final, ajustat cu rata de neplată observată.
   const payRate = rt.plans ? 1 - rt.defaulted / rt.plans : 1;
-  for (const u of rt.upcoming) events.push({ day: iso(Math.max(at(u.due), at(eventDay) + 7 * DAY)), amount: u.amount * payRate, label: "rate de la cumpărători" });
+  for (const u of rt.upcoming) events.push({ day: iso(Math.max(at(u.due), at(eventDay) + 7 * DAY)), amount: u.amount * payRate, label: t("rate de la cumpărători", "buyer instalments") });
   // Costurile încă neplătite din Buget (la eveniment) și restul de plată către artist (a doua zi după eveniment).
-  if (costsDue > 0) events.push({ day: eventDay, amount: -costsDue, label: "costuri de plătit (Buget)" });
-  if (artistDue > 0) events.push({ day: iso(at(eventDay) + DAY), amount: -artistDue, label: "rest de plată artist" });
+  if (costsDue > 0) events.push({ day: eventDay, amount: -costsDue, label: t("costuri de plătit (Buget)", "costs to pay (Budget)") });
+  if (artistDue > 0) events.push({ day: iso(at(eventDay) + DAY), amount: -artistDue, label: t("rest de plată artist", "artist balance") });
   for (const l of rep.lines) {
     if (!l.ok || !l.amount) continue;
     const d = deadlineFor(l.id, e, now);

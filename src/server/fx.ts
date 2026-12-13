@@ -1,5 +1,7 @@
 import { getDb } from "./db.ts";
 import { BASE } from "../money.ts";
+import { locale, t } from "../i18n.ts";
+import { dateRo } from "../components/format.ts";
 
 // Cursurile de schimb: doar cursurile de referință publicate de BNR (curs.bnr.ro), păstrate în fx_rates cu ziua lor.
 // O conversie spune mereu ce curs a folosit (monedă, zi, valoare), ca să poată fi verificată.
@@ -91,7 +93,7 @@ export function rateOn(currency: string, day: string): RateResult {
   const age = row ? (Date.parse(d) - Date.parse(row.day)) / 86400000 : Infinity;
   const res: RateResult = row && age <= MAX_AGE_DAYS
     ? { ok: true, currency, day: row.day, ron: row.ron }
-    : { ok: false, gap: `cursul BNR pentru ${currency} din ${d.split("-").reverse().join(".")} nu e încă adus` };
+    : { ok: false, gap: t(`cursul BNR pentru ${currency} din ${dateRo(d)} nu e încă adus`, `the BNR rate for ${currency} on ${dateRo(d)} hasn't been fetched yet`) };
   if (cache.size > 5000) cache.clear();
   cache.set(key, res);
   return res;
@@ -112,4 +114,4 @@ export function convert(amount: number, from: string, to: string, day: string): 
 
 /** „1 EUR = 5,0968 lei (BNR, 11.12.2026)”: cursul folosit, scris pentru om. */
 export const rateLabel = (r: Rate) =>
-  `1 ${r.currency} = ${r.ron.toLocaleString("ro-RO", { maximumFractionDigits: 4 })} lei (BNR, ${r.day.split("-").reverse().join(".")})`;
+  `1 ${r.currency} = ${r.ron.toLocaleString(locale(), { maximumFractionDigits: 4 })} ${t("lei", "RON")} (BNR, ${dateRo(r.day)})`;

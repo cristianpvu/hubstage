@@ -38,3 +38,15 @@ export const moneyList = (m: Record<string, number>, dec = false) => {
   const keys = Object.keys(m).filter((c) => Math.abs(m[c]) > 0.004).sort((a, b) => (a === "RON" ? -1 : b === "RON" ? 1 : a.localeCompare(b)));
   return keys.length ? keys.map((c) => money(m[c], c, dec)).join(" + ") : money(0);
 };
+
+/**
+ * Perioada unui virament: „2026-12-01/2026-12-07” → „1 dec – 7 dec”, „toata” → „toată vânzarea”.
+ * Perioadele vechi, scrise ca text („1 dec – 7 dec”), se traduc lună cu lună.
+ */
+export function periodText(p: string): string {
+  const m = /^(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})$/.exec(p);
+  if (m) return `${dayMonth(m[1])} – ${dayMonth(m[2])}`;
+  if (p === "toata" || p === "toată vânzarea") return lang() === "ro" ? "toată vânzarea" : "whole sale";
+  if (lang() === "ro") return p;
+  return p.replace(/\b(ian|feb|mar|apr|mai|iun|iul|aug|sep|oct|nov|dec)\b/g, (x) => MONTHS.en[MONTHS.ro.indexOf(x)] ?? x);
+}

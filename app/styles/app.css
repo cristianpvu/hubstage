@@ -318,3 +318,10 @@ textarea.ctl{height:auto;min-height:78px;padding:9px 11px;resize:vertical;line-h
 .alert b{color:#FF8A96;font-weight:600}
 .alert.ok{background:rgba(95,224,181,.06);border-color:rgba(95,224,181,.25)}
 .alert.ok b{color:#7fe6c3}
+/* Rânduri de KPI cu 3 sau 4 carduri, folosite pe mai multe pagini */
+.kpis.k4{grid-template-columns:repeat(4,1fr)}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}
+.kpi.warn{box-shadow:inset 2px 0 0 var(--amb)}
+@media (max-width:1100px){.kpis.k4,.kpis.k3{grid-template-columns:1fr 1fr}}
+/* Meniul evenimentului: 13 secțiuni; mai strâns ca să încapă fără derulare pe ecranele obișnuite */
+@media (max-width:1560px){header nav{gap:13px;font-size:13px}header nav a.grp{margin-left:5px}header nav a.grp::before{left:-10px}}

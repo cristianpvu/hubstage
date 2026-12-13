@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
+import { t } from "@/i18n";
 import { getDb } from "@/server/db";
 import { packFor, prepareJurisdiction } from "@/server/legal/jurisdictions";
 import { addEngagement, removeEngagement, setCertificate } from "@/server/calc/artisti-straini";
@@ -24,7 +25,7 @@ async function run(id: string, f: () => string | void, anchor = "") {
 export async function setCountryAction(id: string, form: FormData) {
   await run(id, () => {
     const cc = String(form.get("country") ?? "RO").toUpperCase();
-    if (cc !== "RO" && !packFor(cc)) throw new Error("țară necunoscută");
+    if (cc !== "RO" && !packFor(cc)) throw new Error(t("Nu acoperim încă această țară.", "We don't cover this country yet."));
     getDb().prepare("UPDATE events SET country = ? WHERE id = ?").run(cc, id);
   });
 }

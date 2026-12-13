@@ -5,6 +5,8 @@ import { pace } from "./insights.ts";
 import { metaOf } from "./sales.ts";
 import { saveMeta } from "../channels.ts";
 import { lei } from "../../components/format.ts";
+import { t } from "../../i18n.ts";
+import { money } from "../../components/format.ts";
 
 // Bugetul evenimentului: venituri și costuri, acum (din ce s-a vândut), la eveniment (după prognoză) și la sală plină.
 // Ce știm din date intră singur: încasările, comisioanele platformelor, taxele și drepturile din Declarații, bugetul de
@@ -17,6 +19,11 @@ export type IncomeLine = { id: string; nume: string; suma: number; incasat: bool
 export type Budget = { deal: Deal; costuri: CostLine[]; venituri: IncomeLine[] };
 
 export const COST_CATS = ["Sală", "Producție (sunet, lumini, scenă)", "Personal și securitate", "Marketing", "Asigurare", "Transport și cazare artiști", "Altele"] as const;
+/** Categoria se salvează în română (cheia); se afișează în limba utilizatorului. */
+export const costCatName = (c: string) => t(c, ({
+  "Sală": "Venue", "Producție (sunet, lumini, scenă)": "Production (sound, lights, stage)", "Personal și securitate": "Staff and security",
+  "Marketing": "Marketing", "Asigurare": "Insurance", "Transport și cazare artiști": "Artist travel and accommodation", "Altele": "Other",
+} as Record<string, string>)[c] ?? c);
 
 const DEFAULT: Budget = { deal: { tip: "fix", garantie: 0, procent: 0, avans: 0 }, costuri: [], venituri: [] };
 export const budgetOf = (e: EventRow): Budget => ({ ...DEFAULT, ...((metaOf(e) as { buget?: Budget }).buget ?? {}) });
@@ -57,7 +64,7 @@ export function budgetReport(e: EventRow, now: string): BudgetReport {
     const artist = artistPay(b.deal, g - commission - taxes);
     return { key, label, tickets, gross: g, otherIncome, commission, taxes, marketing: adSpend, artist, fixed, result: g + otherIncome - commission - taxes - adSpend - artist - fixed };
   };
-  const columns = [col("acum", "Acum", rep.totals.tickets), col("prognoza", "La eveniment (prognoză)", Math.round(pc.projected)), ...(capacity ? [col("plin", "Sală plină", capacity)] : [])];
+  const columns = [col("acum", t("Acum", "Now"), rep.totals.tickets), col("prognoza", t("La eveniment (prognoză)", "At the event (forecast)"), Math.round(pc.projected)), ...(capacity ? [col("plin", t("Sală plină", "Full house"), capacity)] : [])];
 
   // Pragul: cel mai mic număr de bilete la care rezultatul devine ≥ 0 (cu deal-ul și costurile de acum).
   const perTicketNet = avg * (1 - commissionShare - taxShare);
@@ -78,7 +85,7 @@ export function budgetReport(e: EventRow, now: string): BudgetReport {
     budget: b, columns, perTicketNet, breakEven, sold: rep.totals.tickets, capacity, daysToBreakEven, taxShare, commissionShare, adSpend, taxGaps: rep.gaps,
     settlement: {
       nbor, artist, avans: b.deal.avans, rest: artist - b.deal.avans,
-      basis: b.deal.tip === "fix" ? "onorariu fix" : b.deal.tip === "procent" ? `${b.deal.procent}% din încasările nete` : `cel mai mare dintre ${lei(Math.round(b.deal.garantie))} lei și ${b.deal.procent}% din încasările nete`,
+      basis: b.deal.tip === "fix" ? t("onorariu fix", "flat fee") : b.deal.tip === "procent" ? t(`${b.deal.procent}% din încasările nete`, `${b.deal.procent}% of net revenue`) : t(`cel mai mare dintre ${money(Math.round(b.deal.garantie))} și ${b.deal.procent}% din încasările nete`, `the greater of ${money(Math.round(b.deal.garantie))} and ${b.deal.procent}% of net revenue`),
     },
   };
 }
@@ -90,18 +97,18 @@ const save = (eventId: string, f: (b: Budget) => void) => saveMeta(eventId, (m) 
 export function setDeal(eventId: string, d: Partial<Record<keyof Deal, unknown>>) {
   const tip = d.tip === "procent" || d.tip === "versus" ? d.tip : "fix";
   const procent = num(d.procent);
-  if (procent > 100) throw new Error("procentul artistului trebuie să fie între 0 și 100");
+  if (procent > 100) throw new Error(t("Procentul artistului trebuie să fie între 0 și 100.", "The artist percentage must be between 0 and 100."));
   save(eventId, (b) => { b.deal = { tip, garantie: num(d.garantie), procent, avans: num(d.avans), artist: String(d.artist ?? "").trim().slice(0, 80) || undefined }; });
 }
 export function addCost(eventId: string, c: { categorie: string; nume: string; suma: unknown; platit: boolean }) {
   const suma = num(c.suma);
-  if (!suma) throw new Error("suma costului lipsește");
+  if (!suma) throw new Error(t("Scrie suma costului.", "Enter the cost amount."));
   const nume = c.nume.trim().slice(0, 80) || c.categorie;
   save(eventId, (b) => { b.costuri = [...b.costuri, { id: Math.random().toString(36).slice(2, 9), categorie: (COST_CATS as readonly string[]).includes(c.categorie) ? c.categorie : "Altele", nume, suma, platit: c.platit }]; });
 }
 export function addIncome(eventId: string, v: { nume: string; suma: unknown; incasat: boolean }) {
   const suma = num(v.suma);
-  if (!suma || !v.nume.trim()) throw new Error("scrie de unde vin banii și suma (ex. Sponsor principal, 50000)");
+  if (!suma || !v.nume.trim()) throw new Error(t("Scrie de unde vin banii și suma (ex. Sponsor principal, 50000).", "Enter where the money comes from and the amount (e.g. Main sponsor, 50000)."));
   save(eventId, (b) => { b.venituri = [...b.venituri, { id: Math.random().toString(36).slice(2, 9), nume: v.nume.trim().slice(0, 80), suma, incasat: v.incasat }]; });
 }
 export function removeLine(eventId: string, id: string) {

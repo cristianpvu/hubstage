@@ -8,7 +8,7 @@ import { demoPublicare } from "./publicare.ts";
 // Aici NU există nicio cotă legală: comisioanele sunt termeni contractuali cu platformele (date ale evenimentului),
 // iar taxele se calculează doar din regulile verificate (src/server/legal/rules.ts).
 
-export const DEMO_VERSION = 6;
+export const DEMO_VERSION = 7;
 
 type Cat = { name: string; price: number; capacity: number };
 type Contract = { procent: number; ref: string; moneda?: string };
@@ -403,7 +403,7 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
       const pending = afterEvent || (e.pendingPlatforms ?? []).includes(s.platform);
       const amount = Math.round((gross - Math.round(gross * s.retained) / 100) * 100) / 100;
       const ref = s.kind === "pdf" ? `SET-${dShort(end).replace(" ", "")}` : `OP ${String(50000 + Math.floor(r() * 40000))}`;
-      const period = s.kind === "link" ? "toată vânzarea" : `${dShort(wk[0])} – ${dShort(end)}`;
+      const period = s.kind === "link" ? "toata" : `${wk[0].slice(0, 10)}/${end.slice(0, 10)}`;
       const dueOn = afterEvent ? iso(Date.parse(e.starts_at.slice(0, 10)) + (PAYOUT_DAYS[s.platform] ?? 14) * DAY) : pending ? iso(Date.parse(e.starts_at.slice(0, 10)) + 4 * DAY) : iso(Date.parse(end) + 2 * DAY);
       payIns.run(e.id, s.platform, id, pending ? null : ref, period, dueOn, pending ? null : dueOn, pending ? null : amount, e.contracts[s.platform]?.moneda ?? cur);
     });

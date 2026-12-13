@@ -1,5 +1,7 @@
 import { getDb, json } from "../db.ts";
 import { comparable, containsQuote, quoteIn } from "./text.ts";
+import { t } from "../../i18n.ts";
+import { dateRo } from "../../components/format.ts";
 
 // Textul unei versiuni de lege nu se mai schimbă după ce e salvat (o modificare = versiune nouă), așa că forma lui
 // normalizată se calculează o singură dată pe proces. Fără asta, fiecare citire de regulă normaliza din nou tot actul.
@@ -63,23 +65,27 @@ export function appliesTo(from: Pick<Provenance, "appliesTo">, kind: string | un
   return !from.appliesTo.length || from.appliesTo.includes("toate") || (kind != null && from.appliesTo.includes(kind));
 }
 
+/** Mesajul neutru pentru o regulă încă nefinalizată: nu e o problemă a organizatorului. */
+export const PREPARING = () => t("în pregătire: echipa HubStage o completează din sursa oficială, nu ai nimic de făcut", "being prepared: the HubStage team is completing it from the official source, nothing for you to do");
+
 export type Resolved<T> = { ok: true; value: T; from: Provenance } | { ok: false; ruleId: string; label: string; gap: string };
 
 /** Valoarea unei reguli, doar dacă e verificată pe versiunea curentă a sursei și e în vigoare la data cerută. */
 export function resolveRule<T = Record<string, unknown>>(id: string, on: string = today()): Resolved<T> {
   const db = getDb();
   const r = db.prepare("SELECT * FROM rules WHERE id = ?").get(id) as RuleRow | undefined;
-  if (!r) return { ok: false, ruleId: id, label: id, gap: "regula nu există în registru" };
+  // Regula încă neadusă în registru (ex. pachetul unei țări neactivat): pentru organizator e tot „în pregătire”.
+  if (!r) return { ok: false, ruleId: id, label: id, gap: PREPARING() };
   const fail = (gap: string): Resolved<T> => ({ ok: false, ruleId: id, label: r.label, gap });
 
   // Golurile le vede organizatorul: mesaje neutre, fără detaliile verificării (motivul exact e în Surse, pentru echipă).
-  if (r.status === "neverificat" || r.status === "propus") return fail("în pregătire: echipa HubStage o completează din sursa oficială, nu ai nimic de făcut");
-  if (r.status === "de_reverificat") return fail("legea s-a modificat recent; valoarea nouă se completează din textul oficial");
+  if (r.status === "neverificat" || r.status === "propus") return fail(PREPARING());
+  if (r.status === "de_reverificat") return fail(t("legea s-a modificat recent; valoarea nouă se completează din textul oficial", "the law changed recently; the new value is being filled in from the official text"));
   if (!r.source_id || !r.quote || !r.verified_on_version || !r.verified_by || !r.verified_at) {
-    return fail("e marcată verificată, dar îi lipsește sursa, citatul sau verificatorul");
+    return fail(t("e marcată verificată, dar îi lipsește sursa, citatul sau verificatorul", "it's marked verified but is missing its source, quote or verifier"));
   }
-  if (r.valid_from && on < r.valid_from) return fail(`intră în vigoare abia pe ${r.valid_from}`);
-  if (r.valid_to && on > r.valid_to) return fail(`nu mai e în vigoare din ${r.valid_to}`);
+  if (r.valid_from && on < r.valid_from) return fail(t(`intră în vigoare abia pe ${dateRo(r.valid_from)}`, `only takes effect on ${dateRo(r.valid_from)}`));
+  if (r.valid_to && on > r.valid_to) return fail(t(`nu mai e în vigoare din ${dateRo(r.valid_to)}`, `no longer in force since ${dateRo(r.valid_to)}`));
 
   const src = db
     .prepare(
@@ -87,13 +93,13 @@ export function resolveRule<T = Record<string, unknown>>(id: string, on: string 
        JOIN legal_source_versions v ON v.source_id = s.id AND v.is_current = 1 WHERE s.id = ?`,
     )
     .get(r.source_id) as { title: string; official_url: string | null; version_id: number } | undefined;
-  if (!src) return fail("sursa nu a fost încă sincronizată");
-  if (src.version_id !== r.verified_on_version) return fail("a fost verificată pe o versiune mai veche a sursei");
+  if (!src) return fail(t("sursa nu a fost încă sincronizată", "the source hasn't been synced yet"));
+  if (src.version_id !== r.verified_on_version) return fail(t("a fost verificată pe o versiune mai veche a sursei", "it was verified against an older version of the source"));
   // Verificarea finală, la fiecare citire: citatul trebuie să existe literal în textul în vigoare.
-  if (!quoteIn(hayOf(src.version_id), r.quote)) return fail("citatul nu se mai găsește în textul în vigoare");
+  if (!quoteIn(hayOf(src.version_id), r.quote)) return fail(t("citatul nu se mai găsește în textul în vigoare", "the quote is no longer in the text in force"));
 
   const value = json<T | null>(r.value, null);
-  if (value === null) return fail("nu are valoare completată");
+  if (value === null) return fail(t("nu are valoare completată", "it has no value filled in"));
   return {
     ok: true,
     value,
