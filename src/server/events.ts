@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDb } from "./db.ts";
 import { decont } from "./calc/decont.ts";
+import { dayMonth } from "../components/format.ts";
 
 export type EventRow = {
   id: string; name: string; venue: string | null; city: string | null; starts_at: string;
@@ -15,10 +16,8 @@ export function getEvent(id: string): EventRow | undefined {
   return getDb().prepare("SELECT * FROM events WHERE id = ?").get(id) as EventRow | undefined;
 }
 
-const MONTHS = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
 export function shortDate(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return dayMonth(iso.slice(0, 10));
 }
 
 export function pill(e: EventRow) {

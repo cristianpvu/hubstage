@@ -4,21 +4,22 @@ import { today } from "@/server/legal/rules";
 import { currentUser, isAdmin } from "@/server/session";
 import { AccountMenu } from "./AccountMenu";
 import { EventSwitcher } from "./EventSwitcher";
+import { t } from "@/i18n";
 
 export type EventPill = { id: string; name: string; meta: string; badges?: { decont?: number; rapoarte?: number } };
 
 // Meniul unui eveniment; „Surse” apare doar acolo (și pe pagina Surse generală). „Avize” e ecranul nou față de prototip; restul sunt cele din design.
-const TABS = [
-  ["tablou", "Tablou"],
-  ["rapoarte", "Rapoarte"],
-  ["canale", "Canale"],
-  ["declaratii", "Declarații"],
-  ["decont", "Decont"],
-  ["simulator", "Simulator"],
-  ["chitanta", "Chitanță"],
-  ["artisti", "Artiști"],
-  ["avize", "Avize"],
-  ["depuneri", "Depuneri"],
+const TABS = () => [
+  ["tablou", t("Tablou", "Dashboard")],
+  ["rapoarte", t("Rapoarte", "Reports")],
+  ["canale", t("Canale", "Channels")],
+  ["declaratii", t("Declarații", "Taxes")],
+  ["decont", t("Decont", "Settlement")],
+  ["simulator", t("Simulator", "Simulator")],
+  ["chitanta", t("Chitanță", "Receipt")],
+  ["artisti", t("Artiști", "Artists")],
+  ["avize", t("Avize", "Permits")],
+  ["depuneri", t("Depuneri", "Filings")],
 ] as const;
 
 export function Logo() {
@@ -36,7 +37,7 @@ export async function Header({ event, active }: { event?: EventPill; active?: st
       <Logo />
       <nav>
         {event
-          ? TABS.map(([slug, label]) => {
+          ? TABS().map(([slug, label]) => {
               const badge = event.badges?.[slug as "decont" | "rapoarte"];
               return (
                 <Link key={slug} href={`/evenimente/${event.id}/${slug}`} className={active === slug ? "on" : undefined}>
@@ -47,7 +48,7 @@ export async function Header({ event, active }: { event?: EventPill; active?: st
           : null}
         {isAdmin(user) && (event || active === "surse") ? (
           <Link href={event ? `/evenimente/${event.id}/surse` : "/surse"} className={active === "surse" ? "on" : undefined}>
-            Surse
+            {t("Surse", "Sources")}
           </Link>
         ) : null}
       </nav>

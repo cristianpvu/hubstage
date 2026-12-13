@@ -8,9 +8,12 @@ import { redirect } from "next/navigation";
 import { getDb, json, tx } from "@/server/db";
 import type { EventMeta, Extraction } from "@/server/calc/sales";
 import { extractReport, normName, replacePrevious } from "@/server/ingest/extract";
+import { t } from "@/i18n";
 
 const KIND: Record<string, string> = { pdf: "pdf", xls: "xls", xlsx: "xls", csv: "xls", png: "captura", jpg: "captura", jpeg: "captura", webp: "captura", heic: "captura" };
 const MAX = 20 * 1024 * 1024;
+// „În coadă” e și starea raportului (vezi reportState), deci textul român rămâne cel de aici.
+const QUEUED = { ro: "În coadă pentru citire…", en: "Queued for reading…" };
 
 /**
  * Încarcă rapoarte: fișierul se păstrează în data/uploads/<eveniment>/ și primește un raport „de verificat”.
@@ -23,12 +26,12 @@ export async function uploadReports(eventId: string, form: FormData) {
   const link = String(form.get("link") ?? "").trim();
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   const db = getDb();
-  if (!db.prepare("SELECT 1 FROM platforms WHERE id = ?").get(platform)) throw new Error("Alege platforma de pe care vine raportul.");
-  const pending = (stored?: string): Extraction & { pending: boolean; stored?: string } => ({ pending: true, note: "În coadă pentru extragere…", stored });
+  if (!db.prepare("SELECT 1 FROM platforms WHERE id = ?").get(platform)) throw new Error(t("Alege platforma de pe care vine raportul.", "Choose the platform the report comes from."));
+  const pending = (stored?: string): Extraction & { pending: boolean; stored?: string } => ({ pending: true, note: QUEUED.ro, note_en: QUEUED.en, stored });
   const created: number[] = [];
   let last = 0;
   if (link) {
-    if (!/^https:\/\//.test(link)) throw new Error("Linkul trebuie să înceapă cu https://");
+    if (!/^https:\/\//.test(link)) throw new Error(t("Linkul trebuie să înceapă cu https://", "The link must start with https://"));
     last = Number(db.prepare("INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, extraction) VALUES (?, ?, 'link', ?, ?)").run(eventId, platform, link, JSON.stringify(pending())).lastInsertRowid);
     created.push(last);
   }
@@ -36,10 +39,10 @@ export async function uploadReports(eventId: string, form: FormData) {
     const dir = path.join(process.cwd(), "data", "uploads", eventId.replace(/[^a-z0-9-]/gi, ""));
     await mkdir(dir, { recursive: true });
     for (const f of files) {
-      if (f.size > MAX) throw new Error(`${f.name} depășește 20 MB.`);
+      if (f.size > MAX) throw new Error(t(`${f.name} depășește 20 MB.`, `${f.name} is larger than 20 MB.`));
       const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
       const kind = KIND[ext];
-      if (!kind) throw new Error(`${f.name}: acceptăm PDF, Excel/CSV sau imagini.`);
+      if (!kind) throw new Error(t(`${f.name}: acceptăm PDF, Excel/CSV sau imagini.`, `${f.name}: we accept PDF, Excel/CSV or images.`));
       const safe = f.name.replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-120);
       const stored = `${Date.now()}-${safe}`;
       await writeFile(path.join(dir, stored), Buffer.from(await f.arrayBuffer()));
@@ -47,7 +50,7 @@ export async function uploadReports(eventId: string, form: FormData) {
       created.push(last);
     }
   }
-  if (!last) throw new Error("Alege un fișier sau lipește un link.");
+  if (!last) throw new Error(t("Alege un fișier sau lipește un link.", "Choose a file or paste a link."));
   // În fundal, pe rând (puntea / API-ul nu trebuie încărcate cu zece cereri deodată).
   void (async () => { for (const id of created) await extractReport(id); })();
   revalidatePath(`/evenimente/${eventId}`, "layout");
@@ -59,7 +62,7 @@ export async function confirmReport(eventId: string, reportId: number, form: For
   await requireUser();
   tx((db) => {
     const r = db.prepare("SELECT extraction FROM sales_reports WHERE id = ? AND event_id = ?").get(reportId, eventId) as { extraction: string | null } | undefined;
-    if (!r) throw new Error("Raportul nu există.");
+    if (!r) throw new Error(t("Raportul nu există.", "This report doesn't exist."));
     const ex = json<Extraction>(r.extraction, {});
     let category: string | null = null;
     ex.fields = (ex.fields ?? []).map((f, i) => {
@@ -100,8 +103,8 @@ export async function reextractReport(eventId: string, reportId: number) {
   await requireUser();
   const db = getDb();
   const r = db.prepare("SELECT status, extraction FROM sales_reports WHERE id = ? AND event_id = ?").get(reportId, eventId) as { status: string; extraction: string | null } | undefined;
-  if (!r || r.status !== "de_verificat") throw new Error("Doar rapoartele de verificat se pot extrage din nou.");
-  db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify({ ...json<object>(r.extraction, {}), pending: true, note: "În coadă pentru extragere…" }), reportId);
+  if (!r || r.status !== "de_verificat") throw new Error(t("Doar rapoartele de verificat se pot citi din nou.", "Only reports awaiting review can be read again."));
+  db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify({ ...json<object>(r.extraction, {}), pending: true, note: QUEUED.ro, note_en: QUEUED.en }), reportId);
   void extractReport(reportId);
   revalidatePath(`/evenimente/${eventId}`, "layout");
   redirect(`/evenimente/${eventId}/rapoarte`);

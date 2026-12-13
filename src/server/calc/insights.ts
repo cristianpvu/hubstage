@@ -4,6 +4,8 @@ import { BASE } from "../../money.ts";
 import { listEvents, type EventRow } from "../events.ts";
 import { allPlatforms, categorySales, metaOf } from "./sales.ts";
 import { saveMeta } from "../channels.ts";
+import { t as tr } from "../../i18n.ts";
+import { dayMonth, lei as fmt } from "../../components/format.ts";
 
 // Analiza vânzărilor pentru Tablou: ritmul cumulat față de țintă, prognoza până în ziua evenimentului, comparația cu
 // o ediție anterioară (aliniată pe „zile până la eveniment”), ziua săptămânii, categoriile care se termină și
@@ -117,10 +119,10 @@ export function comparables(e: EventRow): { e: EventRow; score: number }[] {
     .sort((a, b) => b.score - a.score || b.e.starts_at.localeCompare(a.e.starts_at));
 }
 
-const WD = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"];
-/** Bilete pe ziua săptămânii (luni = 0). */
+const WD = () => tr("luni marți miercuri joi vineri sâmbătă duminică", "Monday Tuesday Wednesday Thursday Friday Saturday Sunday").split(" ");
+/** Bilete pe ziua săptămânii (luni = 0). `day` = numele zilei, în limba interfeței. */
 export function weekdayMix(eventId: string): { day: string; t: number }[] {
-  const out = WD.map((day) => ({ day, t: 0 }));
+  const out = WD().map((day) => ({ day, t: 0 }));
   for (const r of perDay(eventId)) out[(new Date(r.day).getUTCDay() + 6) % 7].t += r.t;
   return out;
 }
@@ -155,44 +157,43 @@ export function platformTrends(e: EventRow, lastDay: string): PlatformTrend[] {
 }
 
 export type Observation = { tone: "ok" | "warn" | "bad" | "info"; text: string };
-const fmt = (n: number) => new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 0 }).format(n);
-const dm = (d: string) => `${Number(d.slice(8, 10))} ${["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"][Number(d.slice(5, 7)) - 1]}`;
+const dm = dayMonth;
 
 /** Ce ar observa un om care se uită la cifre: ritm, țintă, categorii, platforme, ziua bună, efectul unui moment de marketing. */
 export function observations(e: EventRow, now: string, cmp?: EventRow | null): Observation[] {
   const p = pace(e, now);
   const out: Observation[] = [];
-  if (!p.sold) return [{ tone: "info", text: "Încă nu sunt vânzări confirmate. Observațiile apar după primul raport." }];
+  if (!p.sold) return [{ tone: "info", text: tr("Încă nu sunt vânzări confirmate. Observațiile apar după primul raport.", "No confirmed sales yet. Observations appear after the first report.") }];
 
   if (p.prevWeek.t) {
     const g = ((p.week.t - p.prevWeek.t) / p.prevWeek.t) * 100;
-    out.push({ tone: g >= 0 ? "ok" : "warn", text: `Ultimele 7 zile: ${fmt(p.week.t)} bilete, ${g >= 0 ? "+" : "−"}${fmt(Math.abs(g))}% față de săptămâna dinainte.` });
+    out.push({ tone: g >= 0 ? "ok" : "warn", text: tr(`Ultimele 7 zile: ${fmt(p.week.t)} bilete, ${g >= 0 ? "+" : "−"}${fmt(Math.abs(g))}% față de săptămâna dinainte.`, `Last 7 days: ${fmt(p.week.t)} tickets, ${g >= 0 ? "+" : "−"}${fmt(Math.abs(g))}% vs the week before.`) });
   }
   if (p.daysLeft > 0 && p.target) {
-    if (p.rateNeeded == null) out.push({ tone: "ok", text: `Ținta de ${fmt(p.target)} bilete e atinsă.` });
-    else if (p.rate7 >= p.rateNeeded) out.push({ tone: "ok", text: `Pe drumul bun: vinzi ${fmt(p.rate7)} pe zi, ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} ca să ajungi la ${fmt(p.target)}.` });
-    else out.push({ tone: "warn", text: `Sub țintă: la ${fmt(p.rate7)} bilete pe zi ajungi la ~${fmt(p.projected)}. Pentru ${fmt(p.target)} ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} pe zi, adică ×${(p.rateNeeded / Math.max(p.rate7, 0.1)).toFixed(1)}.` });
+    if (p.rateNeeded == null) out.push({ tone: "ok", text: tr(`Ținta de ${fmt(p.target)} bilete e atinsă.`, `The ${fmt(p.target)}-ticket target is reached.`) });
+    else if (p.rate7 >= p.rateNeeded) out.push({ tone: "ok", text: tr(`Pe drumul bun: vinzi ${fmt(p.rate7)} pe zi, ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} ca să ajungi la ${fmt(p.target)}.`, `On track: you sell ${fmt(p.rate7)} a day and need ${fmt(Math.ceil(p.rateNeeded))} to reach ${fmt(p.target)}.`) });
+    else out.push({ tone: "warn", text: tr(`Sub țintă: la ${fmt(p.rate7)} bilete pe zi ajungi la ~${fmt(p.projected)}. Pentru ${fmt(p.target)} ai nevoie de ${fmt(Math.ceil(p.rateNeeded))} pe zi, adică ×${(p.rateNeeded / Math.max(p.rate7, 0.1)).toFixed(1)}.`, `Behind target: at ${fmt(p.rate7)} tickets a day you reach ~${fmt(p.projected)}. For ${fmt(p.target)} you need ${fmt(Math.ceil(p.rateNeeded))} a day, i.e. ×${(p.rateNeeded / Math.max(p.rate7, 0.1)).toFixed(1)}.`) });
   }
   for (const c of categoryForecast(e, now)) {
-    if (c.sold >= c.capacity && c.capacity) out.push({ tone: "ok", text: `${c.name} e sold-out. Poți deschide o categorie nouă sau crește prețul la următoarea.` });
-    else if (c.soldOutOn) out.push({ tone: "warn", text: `${c.name} se termină în jur de ${dm(c.soldOutOn)} (${fmt(c.pct)}% vândut, ${fmt(c.rate)} pe zi). Pregătește tier-ul următor de preț.` });
-    else if (c.pct < 25 && p.daysLeft > 0 && p.daysLeft < 21 && c.capacity) out.push({ tone: "bad", text: `${c.name} merge greu: ${fmt(c.pct)}% vândut cu ${p.daysLeft} zile înainte. Merită o promoție țintită pe categoria asta.` });
+    if (c.sold >= c.capacity && c.capacity) out.push({ tone: "ok", text: tr(`${c.name} e sold-out. Poți deschide o categorie nouă sau crește prețul la următoarea.`, `${c.name} is sold out. Open a new category or raise the price on the next one.`) });
+    else if (c.soldOutOn) out.push({ tone: "warn", text: tr(`${c.name} se termină în jur de ${dm(c.soldOutOn)} (${fmt(c.pct)}% vândut, ${fmt(c.rate)} pe zi). Pregătește tier-ul următor de preț.`, `${c.name} sells out around ${dm(c.soldOutOn)} (${fmt(c.pct)}% sold, ${fmt(c.rate)} a day). Get the next price tier ready.`) });
+    else if (c.pct < 25 && p.daysLeft > 0 && p.daysLeft < 21 && c.capacity) out.push({ tone: "bad", text: tr(`${c.name} merge greu: ${fmt(c.pct)}% vândut cu ${p.daysLeft} zile înainte. Merită o promoție țintită pe categoria asta.`, `${c.name} is slow: ${fmt(c.pct)}% sold with ${p.daysLeft} days to go. A targeted promotion on it is worth it.`) });
   }
   const pt = platformTrends(e, p.points.at(-1)!.day);
-  if (pt.length > 1 && pt[0].week) out.push({ tone: "info", text: `${pt[0].name} aduce ${fmt(pt[0].share)}% din vânzările săptămânii.` });
+  if (pt.length > 1 && pt[0].week) out.push({ tone: "info", text: tr(`${pt[0].name} aduce ${fmt(pt[0].share)}% din vânzările săptămânii.`, `${pt[0].name} brings ${fmt(pt[0].share)}% of this week's sales.`) });
   const fast = pt.filter((x) => x.growth != null && x.prev >= 5).sort((a, b) => b.growth! - a.growth!)[0];
-  if (fast && fast.growth! > 25) out.push({ tone: "ok", text: `${fast.name} a crescut cu ${fmt(fast.growth!)}% într-o săptămână.` });
+  if (fast && fast.growth! > 25) out.push({ tone: "ok", text: tr(`${fast.name} a crescut cu ${fmt(fast.growth!)}% într-o săptămână.`, `${fast.name} grew ${fmt(fast.growth!)}% in a week.`) });
   const wd = weekdayMix(e.id);
   const best = [...wd].sort((a, b) => b.t - a.t)[0];
   const avg = wd.reduce((a, d) => a + d.t, 0) / 7;
-  if (best.t > avg * 1.3) out.push({ tone: "info", text: `${best.day[0].toUpperCase()}${best.day.slice(1)} e ziua cea mai bună (${fmt((best.t / Math.max(1, avg) - 1) * 100)}% peste medie). Programează anunțurile și reclamele pentru ea.` });
+  if (best.t > avg * 1.3) out.push({ tone: "info", text: tr(`${best.day[0].toUpperCase()}${best.day.slice(1)} e ziua cea mai bună (${fmt((best.t / Math.max(1, avg) - 1) * 100)}% peste medie). Programează anunțurile și reclamele pentru ea.`, `${best.day} is the best day (${fmt((best.t / Math.max(1, avg) - 1) * 100)}% above average). Schedule announcements and ads for it.`) });
   for (const mo of metaOf(e).momente ?? []) {
     const rows = perDay(e.id);
     const before = windowSum(rows, iso(at(mo.data) - DAY), 3).t / 3;
     const after = windowSum(rows, iso(at(mo.data) + 2 * DAY), 3).t / 3;
     if (before > 0 && at(mo.data) + 2 * DAY <= at(now)) {
       const g = ((after - before) / before) * 100;
-      out.push({ tone: g > 0 ? "ok" : "info", text: `„${mo.eticheta}” (${dm(mo.data)}): ${g >= 0 ? "+" : "−"}${fmt(Math.abs(g))}% bilete pe zi în cele 3 zile de după, față de cele 3 dinainte.` });
+      out.push({ tone: g > 0 ? "ok" : "info", text: tr(`„${mo.eticheta}” (${dm(mo.data)}): ${g >= 0 ? "+" : "−"}${fmt(Math.abs(g))}% bilete pe zi în cele 3 zile de după, față de cele 3 dinainte.`, `“${mo.eticheta}” (${dm(mo.data)}): ${g >= 0 ? "+" : "−"}${fmt(Math.abs(g))}% tickets a day in the 3 days after, vs the 3 days before.`) });
     }
   }
   if (cmp) {
@@ -201,10 +202,10 @@ export function observations(e: EventRow, now: string, cmp?: EventRow | null): O
     const same = mine && other.filter((x) => x.t <= mine.t).at(-1);
     if (mine && same) {
       const d = mine.pct - same.pct;
-      out.push({ tone: d >= 0 ? "ok" : "warn", text: `Față de ${cmp.name}, la ${-mine.t} zile înainte: ${fmt(mine.pct)}% din sală vs ${fmt(same.pct)}% (${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))} puncte).` });
+      out.push({ tone: d >= 0 ? "ok" : "warn", text: tr(`Față de ${cmp.name}, la ${-mine.t} zile înainte: ${fmt(mine.pct)}% din sală vs ${fmt(same.pct)}% (${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))} puncte).`, `Vs ${cmp.name}, ${-mine.t} days out: ${fmt(mine.pct)}% of capacity vs ${fmt(same.pct)}% (${d >= 0 ? "+" : "−"}${fmt(Math.abs(d))} points).`) });
     } else if (mine && other.length) {
       const fin = other.at(-1)!;
-      out.push({ tone: "info", text: `${cmp.name} a pornit vânzarea cu ${-other[0].t} zile înainte și a încheiat la ${fmt(fin.pct)}% din sală (${fmt(fin.sold)} bilete). Tu ești la ${fmt(mine.pct)}% cu ${-mine.t} zile înainte.` });
+      out.push({ tone: "info", text: tr(`${cmp.name} a pornit vânzarea cu ${-other[0].t} zile înainte și a încheiat la ${fmt(fin.pct)}% din sală (${fmt(fin.sold)} bilete). Tu ești la ${fmt(mine.pct)}% cu ${-mine.t} zile înainte.`, `${cmp.name} went on sale ${-other[0].t} days out and finished at ${fmt(fin.pct)}% of capacity (${fmt(fin.sold)} tickets). You're at ${fmt(mine.pct)}% with ${-mine.t} days to go.`) });
     }
   }
   return out;
@@ -222,15 +223,15 @@ export function exportLines(eventId: string) {
 
 /** Ținta organizatorului: bilete și/sau lei. Gol = înapoi la capacitate. */
 export function setTarget(eventId: string, t: { bilete: number | null; lei: number | null }) {
-  for (const v of [t.bilete, t.lei]) if (v != null && (!Number.isFinite(v) || v < 0)) throw new Error("ținta trebuie să fie un număr pozitiv");
+  for (const v of [t.bilete, t.lei]) if (v != null && (!Number.isFinite(v) || v < 0)) throw new Error(tr("Ținta trebuie să fie un număr pozitiv.", "The target must be a positive number."));
   saveMeta(eventId, (m) => { m.tinta = { ...(t.bilete ? { bilete: Math.round(t.bilete) } : {}), ...(t.lei ? { lei: Math.round(t.lei) } : {}) }; });
 }
 
 /** Un moment de marketing (anunț line-up, campanie, schimbare de preț), marcat pe grafic și măsurat în observații. */
 export function addMoment(eventId: string, mo: Moment) {
   const eticheta = mo.eticheta.trim().slice(0, 60);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(mo.data)) throw new Error("data momentului lipsește");
-  if (eticheta.length < 2) throw new Error("scrie ce s-a întâmplat (ex. „Anunț headliner”)");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(mo.data)) throw new Error(tr("Alege data momentului.", "Choose the date of the moment."));
+  if (eticheta.length < 2) throw new Error(tr("Scrie ce s-a întâmplat (ex. „Anunț headliner”).", "Describe what happened (e.g. “Headliner announced”)."));
   saveMeta(eventId, (m) => { m.momente = [...(m.momente ?? []), { data: mo.data, eticheta }].sort((a, b) => a.data.localeCompare(b.data)).slice(-20); });
 }
 

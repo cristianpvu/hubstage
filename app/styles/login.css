@@ -28,3 +28,9 @@
 .login .err{color:#FF8A96;font-size:13px;margin:-2px 0 0}
 .login .form .btn:disabled{opacity:.7;cursor:progress}
 .login .form .btn.ghost{cursor:pointer;font-family:inherit}
+.login .side .top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.lang-sw{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--l);border-radius:99px;background:var(--s1)}
+.lang-sw button{background:none;border:0;border-radius:99px;padding:5px 12px;color:var(--m);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.lang-sw button.on{background:var(--s2);color:var(--t)}
+.lang-sw button:not(.on):hover{color:var(--t)}
+.lang-sw button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}

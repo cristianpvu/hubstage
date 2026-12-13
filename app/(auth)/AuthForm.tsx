@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { demoLogin, login, signup, type FormState } from "@/server/actions/auth";
+import { t } from "@/i18n";
 
 export function AuthForm({ mode, next, demo }: { mode: "login" | "signup"; next?: string; demo?: boolean }) {
   const [state, action, pending] = useActionState<FormState, FormData>(mode === "login" ? login : signup, {});
   const isLogin = mode === "login";
   return (
     <form className="form" action={action} noValidate>
-      <h1>{isLogin ? "Intră în cont" : "Creează cont"}</h1>
-      <p className="lead">Vânzările, taxele și deconturile tuturor evenimentelor tale, într-un singur loc.</p>
+      <h1>{isLogin ? t("Intră în cont", "Sign in") : t("Creează cont", "Create account")}</h1>
+      <p className="lead">{t("Vânzările, taxele și deconturile tuturor evenimentelor tale, într-un singur loc.", "Sales, taxes and settlements for all your events, in one place.")}</p>
       {next ? <input type="hidden" name="next" value={next} /> : null}
       {!isLogin ? (
         <div className="fld">
-          <label htmlFor="nm">Nume</label>
+          <label htmlFor="nm">{t("Nume", "Name")}</label>
           <input className="in" id="nm" name="name" autoComplete="name" defaultValue={state.values?.name} required />
         </div>
       ) : null}
@@ -23,21 +24,23 @@ export function AuthForm({ mode, next, demo }: { mode: "login" | "signup"; next?
         <input className="in" id="em" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} required />
       </div>
       <div className="fld">
-        <label htmlFor="pw">Parolă</label>
+        <label htmlFor="pw">{t("Parolă", "Password")}</label>
         <input className="in" id="pw" name="password" type="password" autoComplete={isLogin ? "current-password" : "new-password"} required minLength={isLogin ? undefined : 8} />
       </div>
       {state.error ? <p className="err" role="alert">{state.error}</p> : null}
       <button className="btn" type="submit" disabled={pending}>
-        {pending ? (isLogin ? "Se verifică…" : "Se creează contul…") : isLogin ? "Intră în cont" : "Creează cont"}
+        {pending ? (isLogin ? t("Se verifică…", "Signing in…") : t("Se creează contul…", "Creating account…")) : isLogin ? t("Intră în cont", "Sign in") : t("Creează cont", "Create account")}
       </button>
       {demo ? (
         <>
-          <div className="or">sau</div>
-          <button className="btn ghost" type="submit" formAction={demoLogin} formNoValidate disabled={pending}>Vezi demo</button>
+          <div className="or">{t("sau", "or")}</div>
+          <button className="btn ghost" type="submit" formAction={demoLogin} formNoValidate disabled={pending}>{t("Vezi demo", "View demo")}</button>
         </>
       ) : null}
       <p className="sm">
-        {isLogin ? <>Nu ai cont? <Link href="/inregistrare">Creează un cont</Link></> : <>Ai deja cont? <Link href="/login">Intră în cont</Link></>}
+        {isLogin
+          ? <>{t("Nu ai cont?", "No account yet?")} <Link href="/inregistrare">{t("Creează un cont", "Create one")}</Link></>
+          : <>{t("Ai deja cont?", "Already have an account?")} <Link href="/login">{t("Intră în cont", "Sign in")}</Link></>}
       </p>
     </form>
   );

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { getEvent } from "@/server/events";
 import {
-  acceptOffer, addChannel, addManualSales, createRfq, recordOffer, rejectOffer, removeChannel, requestReports, saveChannelTerms, simulateOffers,
+  acceptOffer, addChannel, ownKindName, addManualSales, createRfq, recordOffer, rejectOffer, removeChannel, requestReports, saveChannelTerms,
 } from "@/server/channels";
 
 // Acțiunile ecranului Canale. Erorile de validare se întorc în pagină (?eroare=), ca organizatorul să vadă ce lipsește.
@@ -23,7 +23,9 @@ export async function addChannelAction(id: string, form: FormData) {
   const user = await requireUser();
   const pick = String(form.get("pick") ?? "");
   await run(id, () => pick === "__nou" || pick === "__propriu"
-    ? addChannel(id, user.id, { name: String(form.get(pick === "__nou" ? "name" : "own") ?? ""), kind: pick === "__propriu" ? "proprie" : "platforma" })
+    ? addChannel(id, user.id, pick === "__nou"
+      ? { name: String(form.get("name") ?? ""), kind: "platforma" }
+      : { name: ownKindName(String(form.get("own") ?? "")), kind: "proprie" })
     : addChannel(id, user.id, { id: pick }), "#canale");
 }
 
@@ -66,11 +68,6 @@ export async function createRfqAction(id: string, form: FormData) {
 export async function recordOfferAction(id: string, offerId: number, form: FormData) {
   await requireUser();
   await run(id, () => recordOffer(offerId, { commission: num(form.get("commission")) ?? NaN, buyer_fee: num(form.get("buyer_fee")), payout_days: num(form.get("payout_days")), notes: String(form.get("notes") ?? "") }), "#broker");
-}
-
-export async function simulateOffersAction(id: string, rfqId: number) {
-  await requireUser();
-  await run(id, () => simulateOffers(rfqId), "#broker");
 }
 
 export async function acceptOfferAction(id: string, offerId: number) {

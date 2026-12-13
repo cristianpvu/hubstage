@@ -1,13 +1,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getDb, json, tx } from "./db.ts";
-import { demoMode } from "./demo-mode.ts";
 import type { EventRow } from "./events.ts";
 import type { EventMeta } from "./calc/sales.ts";
 import { filingDir } from "./filings/plan.ts";
 import { renderDoc } from "./filings/pdf.ts";
 import { organizationOf } from "./company.ts";
-import { dateRo, lei } from "../components/format.ts";
+import { dateRo, lei, money, num1 } from "../components/format.ts";
+import { t } from "../i18n.ts";
 
 // Canalele de vânzare ale unui eveniment, fără nicio dependență externă:
 //   - orice platformă: din catalog, una adăugată de organizator (doar numele) sau vânzarea proprie (casă, site, intrare);
@@ -18,13 +18,17 @@ import { dateRo, lei } from "../components/format.ts";
 
 export type Channel = { id: string; name: string; color: string | null; kind: "platforma" | "proprie"; owner_id: number | null; email: string | null };
 
-export const OWN_KINDS = ["Casa de bilete", "Site propriu", "Bilete la intrare", "Invitații / protocol"];
+/** Tipurile de vânzare proprie; numele canalului se scrie în limba în care e creat. */
+export const OWN_KINDS = ["casa", "site", "intrare", "invitatii"] as const;
+export const ownKindName = (k: string) => ({
+  casa: t("Casa de bilete", "Box office"), site: t("Site propriu", "Own website"), intrare: t("Bilete la intrare", "Door sales"), invitatii: t("Invitații / protocol", "Guest list"),
+})[k] ?? k;
 
 const metaOfRow = (e: EventRow) => json<EventMeta>(e.meta, {});
 export function saveMeta(eventId: string, f: (m: EventMeta) => void) {
   const db = getDb();
   const e = db.prepare("SELECT meta FROM events WHERE id = ?").get(eventId) as { meta: string } | undefined;
-  if (!e) throw new Error("evenimentul nu există");
+  if (!e) throw new Error(t("Evenimentul nu există.", "The event doesn't exist."));
   const m = json<EventMeta>(e.meta, {});
   f(m);
   db.prepare("UPDATE events SET meta = ? WHERE id = ?").run(JSON.stringify(m), eventId);
@@ -51,7 +55,7 @@ export function addChannel(eventId: string, userId: number, input: { id?: string
   let id = input.id ?? "";
   if (!id) {
     const name = (input.name ?? "").trim();
-    if (name.length < 2) throw new Error("Scrie numele platformei sau al canalului.");
+    if (name.length < 2) throw new Error(t("Scrie numele platformei sau al canalului.", "Enter the platform or channel name."));
     const existing = db.prepare("SELECT id FROM platforms WHERE lower(name) = lower(?) AND (owner_id IS NULL OR owner_id = ?)").get(name, userId) as { id: string } | undefined;
     id = existing?.id ?? `${slug(name) || "canal"}-${userId}-${Date.now().toString(36).slice(-4)}`;
     if (!existing) {
@@ -59,14 +63,14 @@ export function addChannel(eventId: string, userId: number, input: { id?: string
       db.prepare("INSERT INTO platforms (id, name, color, kind, owner_id, email) VALUES (?, ?, ?, ?, ?, ?)")
         .run(id, name, COLORS[n % COLORS.length], input.kind ?? "platforma", userId, input.email?.trim() || null);
     }
-  } else if (!db.prepare("SELECT 1 FROM platforms WHERE id = ?").get(id)) throw new Error("Platforma nu există.");
+  } else if (!db.prepare("SELECT 1 FROM platforms WHERE id = ?").get(id)) throw new Error(t("Platforma nu există.", "The platform doesn't exist."));
   saveMeta(eventId, (m) => { m.platforms = [...new Set([...(m.platforms ?? []), id])]; });
   return id;
 }
 
 export function removeChannel(eventId: string, platformId: string) {
   if (getDb().prepare("SELECT 1 FROM sales_reports WHERE event_id = ? AND platform_id = ? AND status = 'confirmat'").get(eventId, platformId)) {
-    throw new Error("Canalul are vânzări confirmate; nu îl putem scoate din eveniment.");
+    throw new Error(t("Canalul are vânzări confirmate; nu îl putem scoate din eveniment.", "This channel has confirmed sales, so it can't be removed from the event."));
   }
   saveMeta(eventId, (m) => { m.platforms = (m.platforms ?? []).filter((p) => p !== platformId); });
 }
@@ -74,8 +78,8 @@ export function removeChannel(eventId: string, platformId: string) {
 /** Contactul și comisionul din contract pentru un canal al evenimentului (introduse de organizator). */
 export function saveChannelTerms(eventId: string, platformId: string, input: { email?: string; procent?: number | null }) {
   const email = input.email?.trim() || undefined;
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Adresa de email nu pare corectă.");
-  if (input.procent != null && (input.procent < 0 || input.procent > 50)) throw new Error("Comisionul trebuie să fie între 0 și 50%.");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(t("Adresa de email nu pare corectă.", "That email address doesn't look right."));
+  if (input.procent != null && (input.procent < 0 || input.procent > 50)) throw new Error(t("Comisionul trebuie să fie între 0 și 50%.", "The commission must be between 0 and 50%."));
   saveMeta(eventId, (m) => {
     const c = { ...(m.contracts?.[platformId] ?? { procent: 0 }) };
     if (input.procent != null) c.procent = input.procent;
@@ -89,20 +93,24 @@ export function saveChannelTerms(eventId: string, platformId: string, input: { e
  * „declarat de organizator”: nu există un document al platformei în spate, deci nu are verificările unui raport citit.
  */
 export function addManualSales(eventId: string, platformId: string, user: { email: string }, row: { category: string; tickets: number; price: number; commission: number; date: string }) {
-  if (!row.category.trim()) throw new Error("Alege categoria.");
-  if (!(row.tickets > 0) || !Number.isInteger(row.tickets)) throw new Error("Numărul de bilete trebuie să fie un număr întreg pozitiv.");
-  if (!(row.price >= 0)) throw new Error("Prețul nu e valid.");
-  if (!(row.commission >= 0)) throw new Error("Comisionul nu e valid.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(row.date)) throw new Error("Data vânzării lipsește.");
+  if (!row.category.trim()) throw new Error(t("Alege categoria.", "Choose a category."));
+  if (!(row.tickets > 0) || !Number.isInteger(row.tickets)) throw new Error(t("Numărul de bilete trebuie să fie un număr întreg pozitiv.", "The number of tickets must be a whole positive number."));
+  if (!(row.price >= 0)) throw new Error(t("Prețul nu e valid.", "The price isn't valid."));
+  if (!(row.commission >= 0)) throw new Error(t("Comisionul nu e valid.", "The commission isn't valid."));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(row.date)) throw new Error(t("Alege data vânzării.", "Choose the sale date."));
   const gross = Math.round(row.price * row.tickets * 100) / 100;
   tx((db) => {
     const extraction = {
-      metoda: "manual", confidence: 100, rows: 1, note: `introdus de mână de ${user.email} · declarat de organizator`,
-      fields: [{ label: "Sursă", value: "declarat de organizator (fără document de la platformă)", sure: true }],
+      metoda: "manual", confidence: 100, rows: 1,
+      note: `introdus de mână de ${user.email} · declarat de organizator`, note_en: `entered manually by ${user.email} · declared by the organizer`,
+      fields: [{
+        key: "sursa", label: "Sursă", value: "declarat de organizator (fără document de la platformă)", sure: true,
+        en: { label: "Source", value: "declared by the organizer (no platform document)" },
+      }],
       auto: { confirmat: new Date().toISOString(), motiv: "introdus de organizator" },
     };
     const id = Number(db.prepare("INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, extraction, status) VALUES (?, ?, 'manual', ?, ?, 'confirmat')")
-      .run(eventId, platformId, `vânzări introduse de mână · ${row.category}`, JSON.stringify(extraction)).lastInsertRowid);
+      .run(eventId, platformId, `${t("vânzări introduse de mână", "manual sales")} · ${row.category}`, JSON.stringify(extraction)).lastInsertRowid);
     // Moneda: a contractului cu canalul, altfel a evenimentului (prețurile categoriilor sunt în ea).
     const meta = JSON.parse((db.prepare("SELECT meta FROM events WHERE id = ?").get(eventId) as { meta: string } | undefined)?.meta ?? "{}") as EventMeta;
     const currency = meta.contracts?.[platformId]?.moneda ?? meta.currency ?? "RON";
@@ -115,7 +123,8 @@ export function addManualSales(eventId: string, platformId: string, user: { emai
 export function csvTemplate(e: EventRow): string {
   const cats = metaOfRow(e).categories ?? [];
   const lines = ["data;eveniment;categorie;pret_unitar;nr_bilete;valoare_bruta;comision"];
-  for (const c of cats.length ? cats : [{ name: "Categorie", price: 0 }]) lines.push(`${dateRo(new Date().toISOString())};${e.name};${c.name};${c.price};0;0;0`);
+  const d = new Date().toISOString().slice(0, 10);
+  for (const c of cats.length ? cats : [{ name: t("Categorie", "Category"), price: 0 }]) lines.push(`${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)};${e.name};${c.name};${c.price};0;0;0`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -135,7 +144,8 @@ function recipientsFor(e: EventRow, platformIds: string[]): { to: Recipient[]; w
   return { to, without };
 }
 
-// Trimiterea reală (SMTP) se leagă aici când ieșim din demo; până atunci mesajul rămâne „simulat”, cu destinatarii lui.
+// Mesajul se pregătește aici, cu destinatarii lui, și se trimite din clientul de email al organizatorului (pagina îl
+// deschide gata completat). `simulated` = 1: nu a plecat prin HubStage.
 function saveMessage(e: EventRow, kind: string, subject: string, body: string, r: { to: Recipient[]; without: string[] }, by: string): number {
   return Number(getDb().prepare("INSERT INTO messages (event_id, kind, subject, body, recipients, without_email, simulated, created_by) VALUES (?, ?, ?, ?, ?, ?, 1, ?)")
     .run(e.id, kind, subject, body, JSON.stringify(r.to), JSON.stringify(r.without), by).lastInsertRowid);
@@ -145,18 +155,20 @@ function saveMessage(e: EventRow, kind: string, subject: string, body: string, r
 export function requestReports(e: EventRow, user: { email: string; name: string }, period: { from: string; to: string }, userId?: number): number {
   const channels = eventChannels(e, userId);
   const r = recipientsFor(e, channels.map((c) => c.id));
-  if (!r.to.length && !r.without.length) throw new Error("Evenimentul nu are platforme de ticketing.");
+  if (!r.to.length && !r.without.length) throw new Error(t("Evenimentul nu are platforme de ticketing.", "The event has no ticketing platforms."));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(period.from) || !/^\d{4}-\d{2}-\d{2}$/.test(period.to) || period.from > period.to) throw new Error(t("Alege o perioadă validă.", "Choose a valid period."));
   const org = userId ? organizationOf(userId) : undefined;
-  const subject = `Raport de vânzări ${e.name} · ${dateRo(period.from)} – ${dateRo(period.to)}`;
+  const where = [e.venue, e.city].filter(Boolean).join(", ");
+  const subject = t(`Raport de vânzări ${e.name} · ${dateRo(period.from)} – ${dateRo(period.to)}`, `Sales report ${e.name} · ${dateRo(period.from)} – ${dateRo(period.to)}`);
   const body = [
-    "Bună ziua,",
+    t("Bună ziua,", "Hello,"),
     "",
-    `Vă rugăm să ne transmiteți raportul de vânzări pentru evenimentul „${e.name}” (${[e.venue, e.city].filter(Boolean).join(", ")}, ${dateRo(e.starts_at)}), ` +
-      `pentru perioada ${dateRo(period.from)} – ${dateRo(period.to)}: bilete și încasări pe categorii și comisionul reținut.`,
-    "Orice format e bun (PDF, Excel, CSV sau link). Răspunsul ajunge direct la organizator.",
+    t(`Vă rugăm să ne transmiteți raportul de vânzări pentru evenimentul „${e.name}” (${where}, ${dateRo(e.starts_at)}), pentru perioada ${dateRo(period.from)} – ${dateRo(period.to)}: bilete și încasări pe categorii și comisionul reținut.`,
+      `Please send us the sales report for “${e.name}” (${where}, ${dateRo(e.starts_at)}) for ${dateRo(period.from)} – ${dateRo(period.to)}: tickets and revenue per category, and the commission withheld.`),
+    t("Orice format e bun (PDF, Excel, CSV sau link).", "Any format works (PDF, Excel, CSV or a link)."),
     "",
-    `Mulțumim,`,
-    `${user.name}${org?.denumire ? `, ${org.denumire}` : ""} · prin HubStage`,
+    t("Mulțumim,", "Thank you,"),
+    `${user.name}${org?.denumire ? `, ${org.denumire}` : ""}`,
   ].join("\n");
   return saveMessage(e, "cerere_rapoarte", subject, body, r, user.email);
 }
@@ -169,24 +181,27 @@ export const messagesOf = (eventId: string) => getDb().prepare("SELECT * FROM me
 export type OfferRow = { id: number; rfq_id: number; platform_id: string; status: string; commission: number | null; buyer_fee: number | null; payout_days: number | null; notes: string | null; simulated: number; contract_file: string | null; name: string };
 
 export function createRfq(e: EventRow, user: { email: string; name: string }, platformIds: string[], note: string, userId?: number): number {
-  if (!platformIds.length) throw new Error("Bifează cel puțin o platformă.");
+  if (!platformIds.length) throw new Error(t("Bifează cel puțin o platformă.", "Tick at least one platform."));
   const cats = metaOfRow(e).categories ?? [];
   const brief = { eveniment: e.name, data: e.starts_at.slice(0, 10), loc: [e.venue, e.city].filter(Boolean).join(", "), capacitate: e.capacity, categorii: cats, nota: note.trim() };
   const r = recipientsFor(e, platformIds);
   // platformele fără adresă primesc oricum cererea (o completăm noi); le păstrăm în listă ca să apară ofertele lor
   const org = userId ? organizationOf(userId) : undefined;
-  const subject = `Cerere de ofertă ticketing: ${e.name}, ${dateRo(e.starts_at)}`;
+  const cur = metaOfRow(e).currency ?? "RON";
+  const subject = t(`Cerere de ofertă ticketing: ${e.name}, ${dateRo(e.starts_at)}`, `Ticketing request for proposal: ${e.name}, ${dateRo(e.starts_at)}`);
   const body = [
-    "Bună ziua,",
+    t("Bună ziua,", "Hello,"),
     "",
-    `${org?.denumire ?? user.name} caută parteneri de ticketing pentru „${e.name}”, ${dateRo(e.starts_at)}, ${brief.loc}${e.capacity ? `, ${lei(e.capacity)} locuri` : ""}.`,
-    cats.length ? `Categorii: ${cats.map((c) => `${c.name} ${lei(c.price)} lei (${lei(c.capacity)} locuri)`).join("; ")}.` : "",
-    brief.nota ? `Detalii: ${brief.nota}` : "",
+    t(`${org?.denumire ?? user.name} caută parteneri de ticketing pentru „${e.name}”, ${dateRo(e.starts_at)}, ${brief.loc}${e.capacity ? `, ${lei(e.capacity)} locuri` : ""}.`,
+      `${org?.denumire ?? user.name} is looking for ticketing partners for “${e.name}”, ${dateRo(e.starts_at)}, ${brief.loc}${e.capacity ? `, ${lei(e.capacity)} capacity` : ""}.`),
+    cats.length ? t(`Categorii: ${cats.map((c) => `${c.name} ${money(c.price, cur)} (${lei(c.capacity)} locuri)`).join("; ")}.`, `Categories: ${cats.map((c) => `${c.name} ${money(c.price, cur)} (${lei(c.capacity)} seats)`).join("; ")}.`) : "",
+    brief.nota ? t(`Detalii: ${brief.nota}`, `Details: ${brief.nota}`) : "",
     "",
-    "Vă rugăm să ne transmiteți oferta: comisionul (% din încasări), taxa plătită de cumpărător pe bilet, termenul de plată a banilor după eveniment și ce includeți (marketing, control acces).",
-    "Aceeași cerere a fost trimisă mai multor platforme; ofertele sunt comparate în HubStage.",
+    t("Vă rugăm să ne transmiteți oferta: comisionul (% din încasări), taxa plătită de cumpărător pe bilet, termenul de plată a banilor după eveniment și ce includeți (marketing, control acces).",
+      "Please send your offer: commission (% of revenue), the buyer fee per ticket, when the money is paid out after the event, and what's included (marketing, access control)."),
+    t("Aceeași cerere a fost trimisă mai multor platforme.", "The same request has been sent to several platforms."),
     "",
-    `Mulțumim, ${user.name} · prin HubStage`,
+    t(`Mulțumim, ${user.name}`, `Thank you, ${user.name}`),
   ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
   return tx((db) => {
     const mid = saveMessage(e, "cerere_oferta", subject, body, r, user.email);
@@ -206,21 +221,9 @@ export function offersOf(eventId: string): { rfq: { id: number; created_at: stri
 }
 
 export function recordOffer(offerId: number, input: { commission: number; buyer_fee: number | null; payout_days: number | null; notes: string }) {
-  if (!(input.commission >= 0 && input.commission <= 50)) throw new Error("Comisionul trebuie să fie între 0 și 50%.");
+  if (!(input.commission >= 0 && input.commission <= 50)) throw new Error(t("Comisionul trebuie să fie între 0 și 50%.", "The commission must be between 0 and 50%."));
   getDb().prepare("UPDATE offers SET status = 'primita', commission = ?, buyer_fee = ?, payout_days = ?, notes = ?, simulated = 0, updated_at = datetime('now') WHERE id = ? AND status IN ('asteptare','primita')")
     .run(input.commission, input.buyer_fee, input.payout_days, input.notes.trim() || null, offerId);
-}
-
-/** Doar în demo: răspunsuri simulate, marcate ca atare (nu sunt oferte reale ale platformelor). */
-export function simulateOffers(rfqId: number) {
-  if (!demoMode()) throw new Error("Simularea ofertelor e disponibilă doar în modul demo.");
-  const db = getDb();
-  const rows = db.prepare("SELECT id FROM offers WHERE rfq_id = ? AND status = 'asteptare'").all(rfqId) as { id: number }[];
-  rows.forEach(({ id }, i) => {
-    const k = (rfqId + i) % 5;
-    db.prepare("UPDATE offers SET status = 'primita', commission = ?, buyer_fee = ?, payout_days = ?, notes = ?, simulated = 1, updated_at = datetime('now') WHERE id = ?")
-      .run([5.5, 6.5, 7, 4.9, 6][k], [3, 4.5, 0, 2.5, 5][k], [7, 14, 10, 30, 5][k], "ofertă simulată pentru demo", id);
-  });
 }
 
 /**
@@ -230,25 +233,33 @@ export function simulateOffers(rfqId: number) {
 export async function acceptOffer(offerId: number, user: { email: string; name: string }, userId?: number): Promise<void> {
   const db = getDb();
   const o = db.prepare("SELECT o.*, p.name, r.event_id FROM offers o JOIN platforms p ON p.id = o.platform_id JOIN rfqs r ON r.id = o.rfq_id WHERE o.id = ?").get(offerId) as (OfferRow & { event_id: string }) | undefined;
-  if (!o) throw new Error("Oferta nu există.");
-  if (o.status !== "primita" || o.commission == null) throw new Error("Poți accepta doar o ofertă primită, cu comisionul completat.");
+  if (!o) throw new Error(t("Oferta nu există.", "The offer doesn't exist."));
+  if (o.status !== "primita" || o.commission == null) throw new Error(t("Poți accepta doar o ofertă primită, cu comisionul completat.", "You can only accept a received offer with its commission filled in."));
   const e = db.prepare("SELECT * FROM events WHERE id = ?").get(o.event_id) as EventRow;
   const org = userId ? organizationOf(userId) : undefined;
-  const ref = `contract HubStage nr. ${o.rfq_id}/${o.id}, ${dateRo(new Date().toISOString())}`;
+  const cur = metaOfRow(e).currency ?? "RON";
+  const ref = t(`contract nr. ${o.rfq_id}/${o.id}, ${dateRo(new Date().toISOString())}`, `contract no. ${o.rfq_id}/${o.id}, ${dateRo(new Date().toISOString())}`);
   const pdf = await renderDoc({
-    title: `Contract de prestări servicii de ticketing`,
-    subtitle: `${ref}${o.simulated ? " · SIMULARE (demo)" : ""}`,
+    title: t("Contract de prestări servicii de ticketing", "Ticketing services agreement"),
+    subtitle: ref,
     sections: [
-      { rows: [["Organizator", org?.denumire ?? user.name], ["CUI", org?.cui ?? "de completat"], ["Platformă", o.name], ["Eveniment", e.name], ["Data", dateRo(e.starts_at)], ["Loc", [e.venue, e.city].filter(Boolean).join(", ")]] },
-      { heading: "Condiții comerciale (din oferta acceptată în HubStage)", rows: [
-        ["Comision", `${String(o.commission).replace(".", ",")}% din încasările brute`],
-        ["Taxa cumpărătorului", o.buyer_fee != null ? `${String(o.buyer_fee).replace(".", ",")} lei / bilet` : "—"],
-        ["Plata banilor", o.payout_days != null ? `în ${o.payout_days} zile de la eveniment` : "—"],
-        ["Rapoarte", "săptămânal și la cerere, în orice format, către organizator prin HubStage"],
+      { rows: [
+        [t("Organizator", "Organizer"), org?.denumire ?? user.name], [t("CUI", "Tax ID"), org?.cui ?? t("de completat", "to be completed")], [t("Platformă", "Platform"), o.name],
+        [t("Eveniment", "Event"), e.name], [t("Data", "Date"), dateRo(e.starts_at)], [t("Loc", "Venue"), [e.venue, e.city].filter(Boolean).join(", ")],
       ] },
-      { paragraphs: ["Platforma reține din încasări doar comisionul de mai sus. Diferențele constatate la decont se semnalează organizatorului și se corectează la plata următoare.", o.notes ? `Alte condiții: ${o.notes}` : ""].filter(Boolean) },
+      { heading: t("Condiții comerciale (din oferta acceptată)", "Commercial terms (from the accepted offer)"), rows: [
+        [t("Comision", "Commission"), t(`${num1(o.commission)}% din încasările brute`, `${num1(o.commission)}% of gross revenue`)],
+        [t("Taxa cumpărătorului", "Buyer fee"), o.buyer_fee != null ? t(`${money(o.buyer_fee, cur, true)} / bilet`, `${money(o.buyer_fee, cur, true)} per ticket`) : "—"],
+        [t("Plata banilor", "Payout"), o.payout_days != null ? t(`în ${o.payout_days} zile de la eveniment`, `within ${o.payout_days} days of the event`) : "—"],
+        [t("Rapoarte", "Reports"), t("săptămânal și la cerere, în orice format, către organizator", "weekly and on request, in any format, to the organizer")],
+      ] },
+      { paragraphs: [
+        t("Platforma reține din încasări doar comisionul de mai sus. Diferențele constatate la decont se semnalează organizatorului și se corectează la plata următoare.",
+          "The platform withholds only the commission above. Any difference found at settlement is reported to the organizer and corrected in the next payout."),
+        o.notes ? t(`Alte condiții: ${o.notes}`, `Other terms: ${o.notes}`) : "",
+      ].filter(Boolean) },
     ],
-    signature: { label: "Pentru organizator", name: org?.reprezentant ?? user.name },
+    signature: { label: t("Pentru organizator", "For the organizer"), name: org?.reprezentant ?? user.name },
   });
   const dir = filingDir(e.id);
   mkdirSync(dir, { recursive: true });

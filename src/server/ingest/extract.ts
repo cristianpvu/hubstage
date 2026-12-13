@@ -8,6 +8,8 @@ import { htmlToText } from "../legal/text.ts";
 import type { EventRow } from "../events.ts";
 import type { Extraction, EventMeta } from "../calc/sales.ts";
 import { BASE, parseCurrency, unit } from "../../money.ts";
+import { both, t, withLang } from "../../i18n.ts";
+import { lei2, num1 } from "../../components/format.ts";
 
 // Extragerea rândurilor de vânzare dintr-un raport de platformă (PDF, Excel/CSV, captură, link public).
 //
@@ -104,8 +106,8 @@ async function findStored(r: ReportRow, stored: string | undefined): Promise<str
 export const normName = (s: string) => norm(s);
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const near = (a: number, b: number, tol = 0.5) => Math.abs(a - b) <= tol;
-const pct = (n: number) => `${n.toLocaleString("ro-RO", { maximumFractionDigits: 2 })}%`;
-const amt = (n: number, cur: string) => `${n.toLocaleString("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${unit(cur)}`;
+const pct = (n: number) => `${num1(Math.round(n * 100) / 100)}%`;
+const amt = (n: number, cur: string) => `${lei2(n)} ${unit(cur)}`;
 
 // Potrivirea numelui de categorie: AI-ul poate pune „LOJA/BALC” la „Balcon” doar pentru că prețul se potrivește.
 // Acceptăm potrivirea doar dacă FIECARE variantă din numele din raport (separate prin „/”) corespunde categoriei:
@@ -163,8 +165,13 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
   const stated = read.moneda?.trim() ?? "";
   const repCur = stated ? parseCurrency(stated) : expectedCur;
   fields.push({
-    label: "Monedă",
-    value: !stated ? `${unit(expectedCur)} (raportul nu scrie moneda; e cea a ${meta.contracts?.[platformId]?.moneda ? "contractului cu platforma" : "evenimentului"})` : repCur ? `${unit(repCur)}${repCur !== evCur ? ` · evenimentul e în ${unit(evCur)}, convertim la cursul BNR` : ""}` : `„${stated}” nu e o monedă cunoscută`,
+    key: "moneda",
+    label: t("Monedă", "Currency"),
+    value: !stated
+      ? t(`${unit(expectedCur)} (raportul nu scrie moneda; e cea a ${meta.contracts?.[platformId]?.moneda ? "contractului cu platforma" : "evenimentului"})`,
+          `${unit(expectedCur)} (the report doesn't state a currency; using the ${meta.contracts?.[platformId]?.moneda ? "platform contract's" : "event's"})`)
+      : repCur ? `${unit(repCur)}${repCur !== evCur ? t(` · evenimentul e în ${unit(evCur)}, convertim la cursul BNR`, ` · the event is in ${unit(evCur)}; converted at the BNR rate`) : ""}`
+      : t(`„${stated}” nu e o monedă cunoscută`, `“${stated}” is not a known currency`),
     sure: repCur != null,
   });
   const lines: CheckedLine[] = read.linii.map((l) => {
@@ -189,16 +196,23 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
 
   // Evenimentul și platforma
   const evOk = norm(read.eveniment).includes(norm(event.name)) || norm(event.name).includes(norm(read.eveniment));
-  fields.push({ label: "Eveniment", value: read.eveniment || "nu apare", sure: evOk && !!read.eveniment });
+  fields.push({ key: "eveniment", label: t("Eveniment", "Event"), value: read.eveniment || t("nu apare", "not shown"), sure: evOk && !!read.eveniment });
   const plOk = norm(read.platforma).includes(norm(platformName)) || norm(platformName).includes(norm(read.platforma));
-  fields.push({ label: "Platformă", value: read.platforma ? `${read.platforma}${plOk ? "" : ` (ai ales ${platformName})`}` : "nu reiese", sure: plOk });
-  fields.push({ label: "Perioadă", value: `${read.perioada || "nu apare"}${read.cumulativ ? " · cumulat de la începutul vânzării; înlocuiește rapoartele anterioare de la platformă" : ""}`, sure: true });
+  fields.push({ key: "platforma", label: t("Platformă", "Platform"), value: read.platforma ? `${read.platforma}${plOk ? "" : t(` (ai ales ${platformName})`, ` (you chose ${platformName})`)}` : t("nu reiese", "unclear"), sure: plOk });
+  fields.push({
+    key: "perioada", label: t("Perioadă", "Period"),
+    value: `${read.perioada || t("nu apare", "not shown")}${read.cumulativ ? t(" · cumulat de la începutul vânzării; înlocuiește rapoartele anterioare de la platformă", " · cumulative since sales opened; replaces this platform's earlier reports") : ""}`,
+    sure: true,
+  });
 
   // Totalurile: suma rândurilor trebuie să dea totalul scris în raport
   const totOk = (read.total_bilete == null || read.total_bilete === sumT) && (read.total_brut == null || near(read.total_brut, sumG));
   fields.push({
-    label: "Total",
-    value: `${sumT} bilete · ${amt(sumG, cur)}${read.total_bilete == null && read.total_brut == null ? " · raportul nu are total; e suma rândurilor" : totOk ? "" : ` (raportul scrie ${read.total_bilete ?? "?"} bilete · ${read.total_brut != null ? amt(read.total_brut, cur) : "?"})`}`,
+    key: "total",
+    label: t("Total", "Total"),
+    value: `${sumT} ${t("bilete", "tickets")} · ${amt(sumG, cur)}${read.total_bilete == null && read.total_brut == null
+      ? t(" · raportul nu are total; e suma rândurilor", " · the report has no total; this is the sum of its rows")
+      : totOk ? "" : t(` (raportul scrie ${read.total_bilete ?? "?"} bilete · ${read.total_brut != null ? amt(read.total_brut, cur) : "?"})`, ` (the report says ${read.total_bilete ?? "?"} tickets · ${read.total_brut != null ? amt(read.total_brut, cur) : "?"})`)}`,
     sure: totOk,
   });
 
@@ -213,13 +227,16 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
     const rate = (totalCom / sumG) * 100;
     const ok = !contract || Math.abs(rate - contract.procent) <= 0.05;
     fields.push({
-      label: "Comision",
-      value: `${amt(totalCom, cur)} (${pct(rate)})${contract ? (ok ? ` · ca în contract` : ` · contractul spune ${pct(contract.procent)}: ${amt(totalCom - (sumG * contract.procent) / 100, cur)} în plus`) : " · fără contract în eveniment"}`,
+      key: "comision",
+      label: t("Comision", "Commission"),
+      value: `${amt(totalCom, cur)} (${pct(rate)})${contract
+        ? (ok ? t(" · ca în contract", " · as in the contract") : t(` · contractul spune ${pct(contract.procent)}: ${amt(totalCom - (sumG * contract.procent) / 100, cur)} în plus`, ` · the contract says ${pct(contract.procent)}: ${amt(totalCom - (sumG * contract.procent) / 100, cur)} too much`))
+        : t(" · fără contract în eveniment", " · no contract on the event")}`,
       // E citit sigur; dacă diferă de contract, e o constatare pentru Decont, nu o nesiguranță a citirii.
       sure: true,
     });
   } else {
-    fields.push({ label: "Comision", value: "nu apare în raport", sure: true });
+    fields.push({ key: "comision", label: t("Comision", "Commission"), value: t("nu apare în raport", "not in the report"), sure: true });
   }
 
   // Categoriile neclare: o singură alegere pe raport (UI-ul o aplică rândurilor marcate „category”)
@@ -227,14 +244,16 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
   if (unclear.length) {
     const priced = cats.filter((c) => unclear.some((l) => l.currency === evCur && near(c.price, l.unit_price, 0.01)));
     fields.push({
-      label: `Categoria „${unclear.map((l) => l.rawCategory).join("”, „")}”`,
+      key: "categorie",
+      label: t(`Categoria „${unclear.map((l) => l.rawCategory).join("”, „")}”`, `Category “${unclear.map((l) => l.rawCategory).join("”, “")}”`),
+      raw: unclear.map((l) => l.rawCategory).join(", "),
       value: unclear.map((l) => `${l.tickets} × ${l.unit_price} ${unit(l.currency)}`).join(", "),
       sure: false,
       options: (priced.length ? priced : cats).map((c) => c.name),
     });
   }
   for (const l of lines.filter((l) => l.uncertain.includes("gross"))) {
-    fields.push({ label: `Valoare ${l.rawCategory}`, value: `${l.tickets} × ${l.unit_price} = ${amt(l.tickets * l.unit_price, l.currency)}, raportul scrie ${amt(l.gross, l.currency)}`, sure: false });
+    fields.push({ key: "valoare", label: t(`Valoare ${l.rawCategory}`, `Amount ${l.rawCategory}`), value: t(`${l.tickets} × ${l.unit_price} = ${amt(l.tickets * l.unit_price, l.currency)}, raportul scrie ${amt(l.gross, l.currency)}`, `${l.tickets} × ${l.unit_price} = ${amt(l.tickets * l.unit_price, l.currency)}, the report says ${amt(l.gross, l.currency)}`), sure: false });
   }
 
   // Când avem textul exact al fișierului, fiecare cifră citită trebuie să apară în el (nu doar să se adune).
@@ -245,13 +264,29 @@ export function check(read: ReportRead, event: Pick<EventRow, "name">, meta: Eve
       ...read.linii.flatMap((l) => [l.pret_unitar, l.bilete, l.valoare_bruta, l.comision].filter((n) => !has(n))),
       ...[read.total_bilete, read.total_brut, read.total_comision].filter((n) => !has(n)),
     ];
-    fields.push({ label: "Cifrele din fișier", value: absent.length ? `nu apar în fișier: ${[...new Set(absent)].join(", ")}` : "toate cifrele citite apar exact în fișier", sure: absent.length === 0 });
+    fields.push({
+      key: "cifre", label: t("Cifrele din fișier", "Figures in the file"),
+      value: absent.length ? t(`nu apar în fișier: ${[...new Set(absent)].join(", ")}`, `not found in the file: ${[...new Set(absent)].join(", ")}`) : t("toate cifrele citite apar exact în fișier", "every figure read appears exactly in the file"),
+      sure: absent.length === 0,
+    });
   }
 
   const unsure = fields.filter((f) => !f.sure).length + lines.filter((l) => l.uncertain.length).length;
   // Blochează confirmarea automată doar ce trebuie decis de organizator.
   const blocking = fields.filter((f) => !f.sure).map((f) => f.label);
-  return { lines, fields, sumT, sumG, confidence: Math.max(30, 100 - unsure * 8), blocking };
+  // Ce n-a ieșit, în afară de o categorie nouă (pe care o alege organizatorul): o citire probabil greșită.
+  const misread = fields.some((f) => !f.sure && f.key !== "categorie");
+  return { lines, fields, sumT, sumG, confidence: Math.max(30, 100 - unsure * 8), blocking, misread };
+}
+
+/**
+ * Aceleași verificări, cu textele câmpurilor în ambele limbi (se salvează cu raportul; pagina îl arată în limba celui
+ * care o deschide). Logica folosește cheile câmpurilor, nu textele.
+ */
+function checkBoth(...a: Parameters<typeof check>) {
+  const ro = withLang("ro", () => check(...a));
+  const en = withLang("en", () => check(...a));
+  return { ...ro, fields: ro.fields.map((f, i) => ({ ...f, en: { label: en.fields[i].label, value: en.fields[i].value } })) };
 }
 
 // ── Citire directă (fără AI) pentru tabele cu antet recunoscut: Excel / CSV de la platforme ──
@@ -343,13 +378,16 @@ export async function extractReport(reportId: number): Promise<void> {
   if (!r) return;
   const report = r; // pentru funcția save de mai jos (TypeScript nu păstrează îngustarea în funcții interne)
   const prev = json<Extraction & { stored?: string; pending?: boolean }>(r.extraction, {});
-  const setNote = (note: string, pending: boolean) =>
-    db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify({ ...prev, pending, note }), reportId);
+  // Notele se salvează în ambele limbi; `note` (română) rămâne și cheia stării („se citește”, „în coadă”).
+  const setNote = (fn: () => string, pending: boolean) => {
+    const n = both(fn);
+    db.prepare("UPDATE sales_reports SET extraction = ? WHERE id = ?").run(JSON.stringify({ ...prev, pending, note: n.ro, note_en: n.en }), reportId);
+  };
 
   const event = db.prepare("SELECT * FROM events WHERE id = ?").get(r.event_id) as EventRow;
   const meta = json<EventMeta>(event.meta, {});
   const platform = db.prepare("SELECT name FROM platforms WHERE id = ?").get(r.platform_id) as { name: string };
-  setNote("Se citește raportul…", true);
+  setNote(() => t("Se citește raportul…", "Reading the report…"), true);
 
   try {
     const { docs, files } = await loadInput(r, prev.stored);
@@ -359,10 +397,10 @@ export async function extractReport(reportId: number): Promise<void> {
     // întrebare de categorie pentru organizator), nu mai cerem nimic AI-ului: mai sigur, mai rapid, fără abonament.
     const direct = sourceText && r.source_kind !== "link" ? readTabular(sourceText, meta.categories ?? []) : null;
     if (direct) {
-      const cd = check(direct, event, meta, r.platform_id, platform.name, sourceText);
-      if (!cd.blocking.some((b) => !b.startsWith("Categoria")) || !aiAvailable()) return void save(direct, cd, 0, "citit direct din fișier, fără AI");
+      const cd = checkBoth(direct, event, meta, r.platform_id, platform.name, sourceText);
+      if (!cd.misread || !aiAvailable()) return void save(direct, cd, 0, () => t("citit direct din fișier, fără AI", "read straight from the file, without AI"));
     }
-    if (!aiAvailable()) return void setNote("AI-ul e oprit (AI_PROVIDER). Raportul e păstrat și așteaptă extragerea.", true);
+    if (!aiAvailable()) return void setNote(() => t("Citirea automată e oprită. Raportul e păstrat și se citește când pornește.", "Automatic reading is off. The report is kept and will be read when it's back on."), true);
     const readOnce = (extra = "") => structured(
       SYSTEM, docs,
       `Raport încărcat pentru evenimentul „${event.name}” (${event.venue ?? ""}, ${event.starts_at.slice(0, 10)}), platforma aleasă: ${platform.name}.\n` +
@@ -371,33 +409,37 @@ export async function extractReport(reportId: number): Promise<void> {
       ReportRead, files,
     );
     let read = await readOnce();
-    if (!read) return void setNote("Răspunsul AI nu a avut structura cerută. Încearcă din nou.", true);
-    if (!read.linii.length) return void setNote(`Nu am găsit rânduri de vânzare în raport.${read.observatii ? ` ${read.observatii}` : ""}`, true);
+    if (!read) return void setNote(() => t("Raportul nu s-a putut citi. Încearcă din nou.", "The report couldn't be read. Try again."), true);
+    const obs = read.observatii;
+    if (!read.linii.length) return void setNote(() => t(`Nu am găsit rânduri de vânzare în raport.${obs ? ` ${obs}` : ""}`, `No sales rows found in the report.${obs ? ` ${obs}` : ""}`), true);
 
     // O categorie nouă e o întrebare pentru organizator; orice altă nepotrivire (totaluri, valori, eveniment)
     // înseamnă probabil o citire greșită, așa că raportul se citește încă o dată și se păstrează citirea care se adună.
-    let c = check(read, event, meta, r.platform_id, platform.name, sourceText);
-    const misread = (x: typeof c) => x.blocking.some((b) => !b.startsWith("Categoria"));
+    let c = checkBoth(read, event, meta, r.platform_id, platform.name, sourceText);
     let reads = 1;
-    if (misread(c)) {
-      setNote("Citim raportul a doua oară…", true);
+    if (c.misread) {
+      setNote(() => t("Citim raportul a doua oară…", "Reading the report a second time…"), true);
       reads = 2;
       const again = await readOnce("\nE a doua citire: prima nu s-a adunat. Verifică fiecare cifră; suma rândurilor trebuie să dea totalul scris în raport.");
       if (again?.linii.length) {
-        const c2 = check(again, event, meta, r.platform_id, platform.name, sourceText);
+        const c2 = checkBoth(again, event, meta, r.platform_id, platform.name, sourceText);
         if (c2.blocking.length < c.blocking.length) { read = again; c = c2; }
       }
     }
     save(read, c, reads);
   } catch (e) {
-    setNote(`Extragerea a eșuat: ${e instanceof Error ? e.message : String(e)}`, true);
+    const msg = e instanceof Error ? e.message : String(e);
+    setNote(() => t(`Citirea a eșuat: ${msg}`, `Reading failed: ${msg}`), true);
   }
 
-  function save(read: ReportRead, c: ReturnType<typeof check>, reads: number, how?: string) {
+  function save(read: ReportRead, c: ReturnType<typeof checkBoth>, reads: number, how?: () => string) {
     const auto = c.blocking.length === 0;
+    const h = how ? both(how) : null;
     const extraction: Extraction & { stored?: string; cumulative?: boolean; auto?: unknown; reads?: number; metoda?: string } = {
       stored: prev.stored, confidence: c.confidence, reads, rows: c.lines.length, source_text: read.text_sursa.slice(0, 40),
-      note: [how, read.observatii].filter(Boolean).join(" · ") || undefined, fields: c.fields, cumulative: read.cumulativ,
+      note: [h?.ro, read.observatii].filter(Boolean).join(" · ") || undefined,
+      note_en: [h?.en, read.observatii].filter(Boolean).join(" · ") || undefined,
+      fields: c.fields, cumulative: read.cumulativ,
       metoda: reads === 0 ? "direct" : "ai",
       auto: auto ? { confirmat: new Date().toISOString(), motiv: "toate verificările au trecut" } : { asteapta: c.blocking },
     };

@@ -13,13 +13,14 @@ import { dateRo, daysBetween, dayMonth, lei, moneyList } from "@/components/form
 import { convert } from "@/server/fx";
 import { currenciesOf, unit } from "@/money";
 import { LiveSearch } from "./LiveSearch";
+import { plural, t } from "@/i18n";
 
 export const dynamic = "force-dynamic";
 
-const STATUS: Record<string, [string, string]> = {
-  vanzare: ["ok", "în vânzare"], presale: ["warn", "presale"], ciorna: ["", "ciornă"],
-  inchis: ["ok", "închis"], decont_deschis: ["warn", "decont deschis"],
-};
+const STATUS = (): Record<string, [string, string]> => ({
+  vanzare: ["ok", t("în vânzare", "on sale")], presale: ["warn", "presale"], ciorna: ["", t("ciornă", "draft")],
+  inchis: ["ok", t("închis", "closed")], decont_deschis: ["warn", t("decont deschis", "settlement open")],
+});
 
 function summary(e: EventRow) {
   const rep = computeDeclarations(e.id);
@@ -79,95 +80,110 @@ export default async function Evenimente({ searchParams }: { searchParams: Promi
       <div className="wrap pg-evenimente">
         <div className="ph">
           <div>
-            <h1>Evenimente</h1>
-            <p>{upcoming.length} în vânzare sau presale{drafts.length ? `, ${drafts.length} ${drafts.length === 1 ? "ciornă" : "ciorne"}` : ""}. Alege un eveniment ca să-i deschizi tabloul.</p>
+            <h1>{t("Evenimente", "Events")}</h1>
+            <p>
+              {t(`${upcoming.length} în vânzare sau presale`, `${upcoming.length} on sale or in presale`)}
+              {drafts.length ? `, ${drafts.length} ${plural(drafts.length, ["ciornă", "ciorne"], ["draft", "drafts"])}` : ""}
+              {t(". Alege un eveniment ca să-i deschizi tabloul.", ". Pick an event to open its dashboard.")}
+            </p>
           </div>
         </div>
-        <section className="sum" aria-label="Rezumat">
+        <section className="sum" aria-label={t("Rezumat", "Summary")}>
           <div className="c money">
-            <span className="lb">Încasat din evenimentele viitoare{up.some((s) => s.ron.converted) ? ", cu vânzările în valută la cursul BNR" : ""}</span>
-            <b className="big">{lei(gross)}<small>lei</small></b>
+            <span className="lb">
+              {t("Încasat din evenimentele viitoare", "Gross sales, upcoming events")}
+              {up.some((s) => s.ron.converted) ? t(", cu vânzările în valută la cursul BNR", ", foreign-currency sales at the BNR rate") : ""}
+            </span>
+            <b className="big">{lei(gross)}<small>{unit("RON")}</small></b>
             <div className="trend">
-              <svg viewBox={`0 0 ${TW} ${TH}`} preserveAspectRatio="none" role="img" aria-label={`Încasări zilnice, ultimele ${trend.length} zile`}>
+              <svg viewBox={`0 0 ${TW} ${TH}`} preserveAspectRatio="none" role="img" aria-label={t(`Încasări zilnice, ultimele ${trend.length} zile`, `Daily sales, last ${trend.length} days`)}>
                 <defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: "var(--accent)" }} stopOpacity=".45" /><stop offset="1" style={{ stopColor: "var(--accent)" }} stopOpacity="0" /></linearGradient></defs>
                 <path d={`${line} L${TW},${TH} L0,${TH} Z`} fill="url(#tg)" />
                 <path d={line} fill="none" style={{ stroke: "var(--accent)" }} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
               </svg>
               <div className="tl">
-                <span>Ultimele {trend.length} de zile</span>
-                <span><b>{lei(week)} lei</b> în ultimele 7 zile{prevWeek ? <em className={week >= prevWeek ? "up" : "dn"}>{week >= prevWeek ? "+" : "−"}{Math.abs(Math.round(((week - prevWeek) / prevWeek) * 100))}% față de săptămâna precedentă</em> : null}</span>
+                <span>{t(`Ultimele ${trend.length} de zile`, `Last ${trend.length} days`)}</span>
+                <span>
+                  <b>{lei(week)} {unit("RON")}</b> {t("în ultimele 7 zile", "in the last 7 days")}
+                  {prevWeek ? <em className={week >= prevWeek ? "up" : "dn"}>{week >= prevWeek ? "+" : "−"}{Math.abs(Math.round(((week - prevWeek) / prevWeek) * 100))}% {t("față de săptămâna precedentă", "vs the previous week")}</em> : null}
+                </span>
               </div>
             </div>
           </div>
           <div className="c">
-            <span className="lb">Bilete vândute</span>
+            <span className="lb">{t("Bilete vândute", "Tickets sold")}</span>
             <b className="big">{lei(tickets)}<small>/{lei(capacity)}</small></b>
             <div className="meter"><i style={{ width: `${capacity ? Math.min(100, (tickets / capacity) * 100) : 0}%` }} /></div>
-            <p className="nt">{capacity ? `${Math.round((tickets / capacity) * 100)}% din locurile puse în vânzare` : "fără capacitate"}</p>
+            <p className="nt">{capacity ? t(`${Math.round((tickets / capacity) * 100)}% din locurile puse în vânzare`, `${Math.round((tickets / capacity) * 100)}% of seats on sale`) : t("fără capacitate", "no capacity set")}</p>
           </div>
           <div className="c">
-            <span className="lb">Termene în următoarele 14 zile</span>
+            <span className="lb">{t("Termene în următoarele 14 zile", "Deadlines in the next 14 days")}</span>
             <b className="big">{unknown && !soon.length ? "—" : soon.length}</b>
-            <p className="nt">{unknown && !soon.length ? `${unknown} termene în pregătire` : soon[0]?.d.ok ? `Cel mai apropiat: ${soon[0].l.label}, ${dayMonth(soon[0].d.date)}` : "Niciun termen apropiat"}</p>
+            <p className="nt">
+              {unknown && !soon.length
+                ? t(`${unknown} termene în pregătire`, `${unknown} deadlines being prepared`)
+                : soon[0]?.d.ok ? t(`Cel mai apropiat: ${soon[0].l.label}, ${dayMonth(soon[0].d.date)}`, `Next: ${soon[0].l.label}, ${dayMonth(soon[0].d.date)}`)
+                : t("Niciun termen apropiat", "Nothing due soon")}
+            </p>
           </div>
           <div className={`c${recover > 0 ? " bad" : ""}`}>
-            <span className="lb">De recuperat de la platforme</span>
-            <b className="big">{lei(recover)}<small>lei</small></b>
+            <span className="lb">{t("De recuperat de la platforme", "To recover from platforms")}</span>
+            <b className="big">{lei(recover)}<small>{unit("RON")}</small></b>
             {diffEvents.length ? (
               <div className="rec">
                 {[...diffEvents].sort((a, b) => b.toRecoverRon - a.toRecoverRon).slice(0, 3).map((s) => (
                   <Link key={s.e.id} href={`/evenimente/${s.e.id}/decont`}><span>{s.e.name}</span><em>{moneyList(s.dec.toRecoverBy)}</em></Link>
                 ))}
-                {diffEvents.length > 3 ? <span className="more">și încă {diffEvents.length - 3} {diffEvents.length - 3 === 1 ? "eveniment" : "evenimente"}</span> : null}
+                {diffEvents.length > 3 ? <span className="more">{t("și încă", "and")} {diffEvents.length - 3} {t(diffEvents.length - 3 === 1 ? "eveniment" : "evenimente", diffEvents.length - 3 === 1 ? "more event" : "more events")}</span> : null}
               </div>
-            ) : <p className="nt">Deconturile sunt corecte.</p>}
+            ) : <p className="nt">{t("Deconturile sunt corecte.", "All settlements match the contracts.")}</p>}
           </div>
         </section>
 
         <div className="toolbar">
           <div className="seg">
-            <Link href={link({ f: undefined })} className={f === "viitoare" ? "on" : undefined}>Viitoare {upcoming.length}</Link>
-            {drafts.length ? <Link href={link({ f: "ciorne" })} className={f === "ciorne" ? "on" : undefined}>Ciorne {drafts.length}</Link> : null}
-            <Link href={link({ f: "trecute" })} className={f === "trecute" ? "on" : undefined}>Trecute {past.length}</Link>
-            <Link href={link({ f: "toate" })} className={f === "toate" ? "on" : undefined}>Toate</Link>
+            <Link href={link({ f: undefined })} className={f === "viitoare" ? "on" : undefined}>{t("Viitoare", "Upcoming")} {upcoming.length}</Link>
+            {drafts.length ? <Link href={link({ f: "ciorne" })} className={f === "ciorne" ? "on" : undefined}>{t("Ciorne", "Drafts")} {drafts.length}</Link> : null}
+            <Link href={link({ f: "trecute" })} className={f === "trecute" ? "on" : undefined}>{t("Trecute", "Past")} {past.length}</Link>
+            <Link href={link({ f: "toate" })} className={f === "toate" ? "on" : undefined}>{t("Toate", "All")}</Link>
           </div>
           <span className="sp" />
           <LiveSearch initial={sp.q ?? ""} />
-          <Link className="btn" href="/evenimente/nou">Adaugă eveniment</Link>
+          <Link className="btn" href="/evenimente/nou">{t("Adaugă eveniment", "Add event")}</Link>
         </div>
 
         <div className="grid" id="grid">
           {shown.map((s) => {
             const sold = s.e.capacity ? Math.round((s.own.tickets / s.e.capacity) * 100) : 0;
-            const st = STATUS[s.meta.status ?? "vanzare"] ?? STATUS.vanzare;
+            const st = STATUS()[s.meta.status ?? "vanzare"] ?? STATUS().vanzare;
             return (
               <Link key={s.e.id} className="ec" href={`/evenimente/${s.e.id}/tablou`} style={{ ["--accent" as string]: s.e.accent }} data-q={[s.e.name, s.e.venue, s.e.city].filter(Boolean).join(" ")}>
                 <div className="th"><Poster event={s.e} /><div className="st"><span className={`tag ${st[0]}`}>{st[1]}</span></div></div>
                 <div className="bd">
                   <h3><i />{s.e.name}</h3>
                   <div className="mt">{[s.e.venue, s.e.city].filter(Boolean).join(", ")} · {dateRo(s.e.starts_at)}</div>
-                  <div className="bar" aria-label={`${sold}% vândut`}><i style={{ width: `${Math.min(100, sold)}%` }} /></div>
+                  <div className="bar" aria-label={t(`${sold}% vândut`, `${sold}% sold`)}><i style={{ width: `${Math.min(100, sold)}%` }} /></div>
                   <div className="nums">
-                    <div><span>Vândut</span><b>{s.e.capacity ? `${sold}%` : "—"}</b></div>
-                    <div><span>Bilete</span><b>{lei(s.own.tickets)}</b></div>
-                    <div><span>Brut, {unit(s.own.currency)}</span><b>{lei(s.own.gross)}</b></div>
+                    <div><span>{t("Vândut", "Sold")}</span><b>{s.e.capacity ? `${sold}%` : "—"}</b></div>
+                    <div><span>{t("Bilete", "Tickets")}</span><b>{lei(s.own.tickets)}</b></div>
+                    <div><span>{t("Brut", "Gross")}, {unit(s.own.currency)}</span><b>{lei(s.own.gross)}</b></div>
                   </div>
                 </div>
                 <div className="ft">
                   <span className="pl">
                     {s.rep.platforms.map((p) => <i key={p.platformId} style={{ background: p.color ?? "var(--accent)" }} />)}
-                    <span style={{ marginLeft: 6 }}>{s.rep.platforms.length ? `${s.rep.platforms.length} ${s.rep.platforms.length === 1 ? "platformă" : "platforme"}` : "niciun raport încă"}</span>
+                    <span style={{ marginLeft: 6 }}>{s.rep.platforms.length ? `${s.rep.platforms.length} ${plural(s.rep.platforms.length, ["platformă", "platforme"], ["platform", "platforms"])}` : t("niciun raport încă", "no reports yet")}</span>
                   </span>
-                  {s.alerts ? <span className="tag bad">{s.alerts} {s.alerts > 1 ? "probleme" : "problemă"}</span> : <span className="tag">la zi</span>}
+                  {s.alerts ? <span className="tag bad">{s.alerts} {plural(s.alerts, ["problemă", "probleme"], ["issue", "issues"])}</span> : <span className="tag">{t("la zi", "up to date")}</span>}
                 </div>
               </Link>
             );
           })}
           {f !== "trecute" ? (
-            <Link className="new" href="/evenimente/nou"><span className="plus">+</span><b>Adaugă eveniment</b><span>Încarcă afișul. Ne ocupăm noi de rest.</span></Link>
+            <Link className="new" href="/evenimente/nou"><span className="plus">+</span><b>{t("Adaugă eveniment", "Add event")}</b><span>{t("Încarcă afișul. Ne ocupăm noi de rest.", "Upload the poster. We'll handle the rest.")}</span></Link>
           ) : null}
         </div>
-        <p className="sub" id="grid-empty" hidden={shown.length > 0} style={{ marginTop: 8 }}>Niciun eveniment nu se potrivește filtrelor.</p>
+        <p className="sub" id="grid-empty" hidden={shown.length > 0} style={{ marginTop: 8 }}>{t("Niciun eveniment nu se potrivește filtrelor.", "No events match these filters.")}</p>
       </div>
     </>
   );

@@ -8,12 +8,13 @@ import { computeDeclarations, FX_RULE } from "@/server/calc/declaratii";
 import { deadlineFor } from "@/server/calc/termene";
 import { today } from "@/server/legal/rules";
 import { filingsOf, obligations } from "@/server/filings/plan";
-import { daysBetween, dayMonth, lei, lei2, money, moneyList } from "@/components/format";
+import { daysBetween, dayMonth, lei, lei2, money, moneyList, monthLong, monthShort } from "@/components/format";
+import { t } from "@/i18n";
+import { unit } from "@/money";
 
 export const dynamic = "force-dynamic";
 
-const MONTHS = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
-const SHORT = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const iso = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
 const shiftMonth = (ym: string, by: number) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + by, 1)).toISOString().slice(0, 7);
 
@@ -57,7 +58,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
 
   const inDays = (d: string) => daysBetween(now, d);
   const toEvent = inDays(eventDay);
-  const zile = (n: number) => (Math.abs(n) === 1 ? "zi" : "zile");
+  const zile = (n: number) => (Math.abs(n) === 1 ? t("zi", "day") : t("zile", "days"));
 
   return (
     <>
@@ -68,14 +69,14 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
             <div className="ring" aria-hidden="true" />
             {next ? (
               <>
-                <span className="k">Următorul termen</span>
+                <span className="k">{t("Următorul termen", "Next deadline")}</span>
                 <div className="days">{inDays(next.date)}<small>{zile(inDays(next.date))}</small></div>
                 <h2>{nextAll.map((x) => x.l.label).join(", ")}</h2>
-                <p>{dayMonth(next.date)}{nextAll.every((x) => x.l.ok) ? ` · ${lei(Math.round(nextAll.reduce((a, x) => a + (x.l.ok ? x.l.amount : 0), 0)))} lei, din toate platformele` : ""}</p>
+                <p>{dayMonth(next.date)}{nextAll.every((x) => x.l.ok) ? ` · ${money(Math.round(nextAll.reduce((a, x) => a + (x.l.ok ? x.l.amount : 0), 0)))}${t(", din toate platformele", ", across all platforms")}` : ""}</p>
               </>
             ) : (
               <>
-                <span className="k">{toEvent >= 0 ? "Până la eveniment" : "De la eveniment"}</span>
+                <span className="k">{toEvent >= 0 ? t("Până la eveniment", "Until the event") : t("De la eveniment", "Since the event")}</span>
                 <div className="days">{Math.abs(toEvent)}<small>{zile(toEvent)}</small></div>
                 <h2>{event.name}</h2>
                 <p>{dayMonth(eventDay)}{event.venue ? ` · ${event.venue}` : ""}</p>
@@ -87,21 +88,21 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
           <section className="panel month">
             <div className="mh">
               <div className="nav">
-                <Link href={`?m=${shiftMonth(ym, -1)}`} scroll={false} aria-label="Luna trecută">‹</Link>
-                <b>{MONTHS[mo]}{y !== Number(now.slice(0, 4)) ? ` ${y}` : ""}</b>
-                <Link href={`?m=${shiftMonth(ym, 1)}`} scroll={false} aria-label="Luna următoare">›</Link>
+                <Link href={`?m=${shiftMonth(ym, -1)}`} scroll={false} aria-label={t("Luna trecută", "Previous month")}>‹</Link>
+                <b>{cap(monthLong(mo))}{y !== Number(now.slice(0, 4)) ? ` ${y}` : ""}</b>
+                <Link href={`?m=${shiftMonth(ym, 1)}`} scroll={false} aria-label={t("Luna următoare", "Next month")}>›</Link>
               </div>
-              <span className="due">De plătit{rep.gaps && rep.dueTotal ? ", ce se poate calcula" : ""} <b>{rep.dueTotal ? `${lei(Math.round(rep.dueTotal))} lei` : "—"}</b></span>
+              <span className="due">{t("De plătit", "To pay")}{rep.gaps && rep.dueTotal ? t(", ce se poate calcula", ", as far as known") : ""} <b>{rep.dueTotal ? money(Math.round(rep.dueTotal)) : "—"}</b></span>
             </div>
             <div className="cal">
-              {["L", "Ma", "Mi", "J", "V", "S", "D"].map((d) => <span key={d} className="dn">{d}</span>)}
+              {t("L Ma Mi J V S D", "Mo Tu We Th Fr Sa Su").split(" ").map((d) => <span key={d} className="dn">{d}</span>)}
               {cells.map((d) => {
                 const dl = byDay.get(d) ?? [];
                 const cls = ["c", d.slice(0, 7) === ym ? "cur" : "", d === now ? "today" : "", d === eventDay ? "ev" : ""].filter(Boolean).join(" ");
                 return (
                   <div key={d} className={cls} title={dl.length ? dl.map((x) => x.l.label).join(", ") : undefined}>
                     {Number(d.slice(8, 10))}
-                    {d === eventDay ? <em>evenimentul</em> : null}
+                    {d === eventDay ? <em>{t("evenimentul", "event")}</em> : null}
                     {dl.length ? <div className="dl">{dl.map((x) => <i key={x.l.id} />)}</div> : null}
                   </div>
                 );
@@ -111,14 +112,13 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
         </div>
 
         <div className="sec">
-          <h3>Toate declarațiile, în ordinea termenelor</h3>
+          <h3>{t("Toate declarațiile, în ordinea termenelor", "All tax returns, by deadline")}</h3>
           <span className="sub">
-            {rep.lines.length} declarații · {lei(rep.totals.tickets)} bilete · {rep.fxGap || Object.keys(rep.totals.by).length > 1 ? moneyList(rep.totals.by) : money(rep.totals.gross)} încasați
-            {rep.fx?.rates.length && !rep.fxGap ? ` (în lei: ${money(rep.totals.gross)}, la cursul BNR din ziua fiecărei vânzări)` : ""}
-            {rep.profile.firma ? ` · pentru ${rep.profile.firma}` : ""}
-            {rep.profile.platitorTva === null ? "" : rep.profile.platitorTva ? ", plătitoare de TVA" : ", neplătitoare de TVA"}
-            {rep.profile.tipEveniment ? ` · ${rep.profile.tipEveniment}` : ""}
-            {admin ? <> · <Link href={`/evenimente/${event.id}/surse`}>Editează regulile</Link></> : null}
+            {t(`${rep.lines.length} declarații`, `${rep.lines.length} returns`)} · {lei(rep.totals.tickets)} {t("bilete", "tickets")} · {rep.fxGap || Object.keys(rep.totals.by).length > 1 ? moneyList(rep.totals.by) : money(rep.totals.gross)} {t("încasați", "taken")}
+            {rep.fx?.rates.length && !rep.fxGap ? t(` (în lei: ${money(rep.totals.gross)}, la cursul BNR din ziua fiecărei vânzări)`, ` (${money(rep.totals.gross)} at the BNR rate on each sale day)`) : ""}
+            {rep.profile.firma ? t(` · pentru ${rep.profile.firma}`, ` · for ${rep.profile.firma}`) : ""}
+            {rep.profile.platitorTva === null ? "" : rep.profile.platitorTva ? t(", plătitoare de TVA", ", VAT-registered") : t(", neplătitoare de TVA", ", not VAT-registered")}
+            {admin ? <> · <Link href={`/evenimente/${event.id}/surse`}>{t("Editează regulile", "Edit the rules")}</Link></> : null}
           </span>
         </div>
         <div className="list">
@@ -128,7 +128,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
               <details key={l.id} className={`it${na ? " na" : ""}`}>
                 <summary>
                   <div className="date">
-                    {d.ok && !na ? <><b>{Number(d.date.slice(8, 10))}</b><span>{SHORT[Number(d.date.slice(5, 7)) - 1]}</span></> : <b className="none">—</b>}
+                    {d.ok && !na ? <><b>{Number(d.date.slice(8, 10))}</b><span>{monthShort(Number(d.date.slice(5, 7)) - 1)}</span></> : <b className="none">—</b>}
                   </div>
                   <div className="what">
                     <h4>{l.label}</h4>
@@ -142,20 +142,20 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
                     return (
                       // <a> simplu: o navigare completă, ca depunerea să fie :target și să apară evidențiată
                       <a className={`go${ready ? " ready" : sent ? " sent" : ""}`} href={`/evenimente/${id}/depuneri#o-${fl.obligation}`}>
-                        {sent ? (fl.status === "aprobat" ? "Aprobat" : "Depus") : ready ? "Trimite" : "Depune"}
+                        {sent ? (fl.status === "aprobat" ? t("Aprobat", "Approved") : t("Depus", "Filed")) : ready ? t("Trimite", "Send") : t("Depune", "File")}
                       </a>
                     );
                   })()}
                   <div className="amt">
-                    {na ? <span className="tag">nu se aplică</span>
-                      : !l.ok ? <span className="tag">{l.ruleId === FX_RULE ? "curs valutar" : "în verificare"}</span>
-                      : <><b>{lei(Math.round(l.amount))}</b><span>{left != null && left >= 0 && left <= 8 ? <em>în {left} {zile(left)}</em> : "lei"}</span></>}
+                    {na ? <span className="tag">{t("nu se aplică", "not applicable")}</span>
+                      : !l.ok ? <span className="tag">{l.ruleId === FX_RULE ? t("curs valutar", "exchange rate") : t("în verificare", "being verified")}</span>
+                      : <><b>{lei(Math.round(l.amount))}</b><span>{left != null && left >= 0 && left <= 8 ? <em>{t(`în ${left} ${zile(left)}`, `in ${left} ${zile(left)}`)}</em> : unit("RON")}</span></>}
                   </div>
                 </summary>
                 <div className="more">
                   {l.ok ? (
                     <>
-                      {!na ? <p className="f">{l.formula} = <b>{lei2(l.amount)} lei</b></p> : null}
+                      {!na ? <p className="f">{l.formula} = <b>{money(l.amount, "RON", true)}</b></p> : null}
                       {!na && rep.platforms.length ? (
                         <div className="pls">
                           {rep.platforms.map((p) => <span key={p.platformId}><i style={{ background: p.color ?? event.accent }} />{p.name} <b>{lei(l.byPlatform[p.platformId] ?? 0)}</b></span>)}
@@ -164,7 +164,7 @@ export default async function Declaratii({ params, searchParams }: { params: Pro
                       <Provenance from={l.from} />
                     </>
                   ) : <Gap text={l.gap} />}
-                  {!d.ok && !na ? <Gap text={`termen: ${d.gap}`} /> : null}
+                  {!d.ok && !na ? <Gap text={`${t("termen", "deadline")}: ${d.gap}`} /> : null}
                 </div>
               </details>
             );

@@ -3,23 +3,29 @@ import "../../../styles/pages/canale.css";
 import { Header } from "@/components/Header";
 import { requireUser } from "@/server/session";
 import { requireEvent, pill } from "@/server/events";
-import { metaOf } from "@/server/calc/sales";
-import { platformTotals } from "@/server/calc/declaratii";
-import { catalog, eventChannels, messagesOf, offersOf, OWN_KINDS, type OfferRow } from "@/server/channels";
-import { demoMode } from "@/server/demo-mode";
+import { eventCurrency, eventTotals, metaOf, platformSales } from "@/server/calc/sales";
+import { catalog, eventChannels, messagesOf, offersOf, OWN_KINDS, ownKindName, type OfferRow } from "@/server/channels";
 import { today } from "@/server/legal/rules";
-import { dateRo, lei, num1 } from "@/components/format";
+import { dateRo, lei, money, num1 } from "@/components/format";
+import { unit } from "@/money";
+import { plural, t } from "@/i18n";
 import {
   acceptOfferAction, addChannelAction, createRfqAction, manualSalesAction, recordOfferAction, rejectOfferAction, removeChannelAction,
-  requestReportsAction, saveTermsAction, simulateOffersAction,
+  requestReportsAction, saveTermsAction,
 } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const OFFER: Record<string, { label: string; tag: string }> = {
-  asteptare: { label: "așteaptă răspuns", tag: "warn" }, primita: { label: "ofertă primită", tag: "ok" },
-  acceptata: { label: "acceptată · contract", tag: "ok" }, respinsa: { label: "respinsă", tag: "" },
-};
+const offerState = (s: string) => ({
+  asteptare: { label: t("așteaptă răspuns", "awaiting reply"), tag: "warn" },
+  primita: { label: t("ofertă primită", "offer received"), tag: "ok" },
+  acceptata: { label: t("acceptată · contract", "accepted · contract"), tag: "ok" },
+  respinsa: { label: t("respinsă", "declined"), tag: "" },
+})[s] ?? { label: s, tag: "" };
+
+/** Linkul care deschide mesajul gata completat în clientul de email al organizatorului. */
+const mailto = (to: string[], subject: string, body: string) =>
+  `mailto:${to.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
 export default async function Canale({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ eroare?: string }> }) {
   const { id } = await params;
@@ -27,9 +33,11 @@ export default async function Canale({ params, searchParams }: { params: Promise
   const event = await requireEvent(id);
   const user = await requireUser();
   const meta = metaOf(event);
+  const cur = eventCurrency(event);
   const channels = eventChannels(event, user.id);
   const others = catalog(user.id).filter((c) => !channels.some((x) => x.id === c.id) && c.kind === "platforma");
-  const totals = Object.fromEntries(platformTotals(id).platforms.map((p) => [p.platformId, p]));
+  const sales = Object.fromEntries(platformSales(event, cur).map((p) => [p.platformId, p]));
+  const totals = eventTotals(event);
   const contracts = meta.contracts ?? {};
   const cats = meta.categories ?? [];
   const messages = messagesOf(id);
@@ -37,6 +45,9 @@ export default async function Canale({ params, searchParams }: { params: Promise
   const now = today();
   const weekAgo = new Date(Date.parse(now) - 7 * 86400000).toISOString().slice(0, 10);
   const ticketing = channels.filter((c) => c.kind === "platforma");
+  const own = channels.length - ticketing.length;
+  const withContract = ticketing.filter((c) => contracts[c.id]?.procent != null && contracts[c.id]!.procent > 0);
+  const missingContact = ticketing.filter((c) => !(contracts[c.id]?.email ?? c.email));
 
   return (
     <>
@@ -44,157 +55,199 @@ export default async function Canale({ params, searchParams }: { params: Promise
       <div className="wrap pg-canale">
         <div className="ph">
           <div>
-            <h1>Canale de vânzare</h1>
-            <p>Orice platformă, chiar și una pe care n-o cunoaștem, plus vânzarea ta proprie. Vânzările intră prin rapoarte, șablon CSV sau de mână.</p>
+            <h1>{t("Canale", "Channels")}</h1>
+            <p>{t(
+              "Toate locurile de unde vin vânzările: platforme din catalog, platforme noi (doar numele) și vânzarea ta proprie.",
+              "Everywhere your sales come from: catalog platforms, any other platform (just its name) and your own direct sales.",
+            )}</p>
           </div>
         </div>
-        {eroare ? <div className="panel" style={{ borderColor: "var(--bad)", marginBottom: 16 }}><span className="tag bad">nu s-a putut</span> {eroare}</div> : null}
+
+        {eroare ? <div className="alert" role="alert"><b>{t("Nu s-a putut salva.", "Couldn't save.")}</b>{eroare}</div> : null}
+
+        <div className="kpis k4">
+          <div className="kpi">
+            <span>{t("Canale de vânzare", "Sales channels")}</span><b>{channels.length}</b>
+            <em>{t(`${ticketing.length} ${ticketing.length === 1 ? "platformă" : "platforme"}${own ? `, ${own} ${own === 1 ? "vânzare proprie" : "vânzări proprii"}` : ""}`, `${ticketing.length} ${ticketing.length === 1 ? "platform" : "platforms"}${own ? `, ${own} direct` : ""}`)}</em>
+          </div>
+          <div className="kpi"><span>{t("Bilete vândute", "Tickets sold")}</span><b>{lei(totals.tickets)}</b><em>{t("pe toate canalele", "across all channels")}</em></div>
+          <div className="kpi"><span>{t("Încasat brut", "Gross sales")}</span><b>{lei(totals.gross)}<small>{unit(cur)}</small></b><em>{totals.gross ? t(`comision mediu ${num1((totals.commission / totals.gross) * 100)}%`, `average commission ${num1((totals.commission / totals.gross) * 100)}%`) : t("încă fără vânzări", "no sales yet")}</em></div>
+          <div className={`kpi${missingContact.length ? " warn" : ""}`}>
+            <span>{t("Contracte și contacte", "Contracts and contacts")}</span><b>{withContract.length}<small>/{ticketing.length}</small></b>
+            <em>{missingContact.length ? t(`${missingContact.length} fără emailul contactului`, `${missingContact.length} missing a contact email`) : t("toate complete", "all complete")}</em>
+          </div>
+        </div>
 
         <section id="canale" className="panel">
-          <div className="ph2"><h3>Canalele evenimentului</h3><div className="r"><span className="tag">{channels.length} canale</span></div></div>
-          <div className="scroll">
-            <table className="dt">
-              <thead><tr><th className="l">Canal</th><th>Bilete</th><th>Încasări</th><th className="l">Contract și contact</th><th /></tr></thead>
-              <tbody>
-                {channels.map((c) => {
-                  const t = totals[c.id];
-                  const k = contracts[c.id];
+          <div className="ph2"><h3>{t("Canalele evenimentului", "Event channels")}</h3><div className="r"><span className="tag">{channels.length}</span></div></div>
+          <div className="chl">
+            <div className="chl-h">
+              <span>{t("Canal", "Channel")}</span><span>{t("Bilete", "Tickets")}</span><span>{t("Brut", "Gross")}, {unit(cur)}</span>
+              <span>{t("Pondere", "Share")}</span><span>{t("Comision", "Commission")}</span><span>{t("Contact pentru rapoarte", "Reporting contact")}</span><span />
+            </div>
+            {channels.map((c) => {
+              const s = sales[c.id];
+              const k = contracts[c.id];
+              const email = k?.email ?? c.email;
+              const share = totals.gross && s ? Math.round((s.gross / totals.gross) * 100) : 0;
+              const kind = c.kind === "proprie" ? t("vânzare proprie", "direct sales") : c.owner_id ? t("adăugată de tine", "added by you") : t("din catalog", "from the catalog");
+              return (
+                <details key={c.id} className="ch">
+                  <summary>
+                    <span className="nm"><i className="dot" style={{ background: c.color ?? "var(--accent)" }} /><b>{c.name}</b><small>{kind}</small></span>
+                    <span className="n">{s ? lei(s.tickets) : "—"}</span>
+                    <span className="n">{s ? lei(s.gross) : "—"}</span>
+                    <span className="sh"><i style={{ width: `${share}%`, background: c.color ?? "var(--accent)" }} /><em>{share}%</em></span>
+                    <span className="n">{c.kind === "proprie" ? "—" : k?.procent ? `${num1(k.procent)}%` : <span className="tag warn">{t("lipsește", "missing")}</span>}</span>
+                    <span className="em">{c.kind === "proprie" ? <span className="muted">{t("nu e cazul", "not needed")}</span> : email ? email : <span className="tag warn">{t("adaugă emailul", "add email")}</span>}</span>
+                    <span className="ed">{t("Editează", "Edit")}</span>
+                  </summary>
+                  <div className="ch-body">
+                    {c.kind === "proprie" ? (
+                      <p className="note">{t("Vânzarea proprie nu are comision de platformă. Adaugă vânzările ei mai jos sau încarcă șablonul CSV la Rapoarte.", "Direct sales have no platform commission. Add them below, or upload the CSV template under Reports.")}</p>
+                    ) : (
+                      <form action={saveTermsAction.bind(null, id, c.id)} className="fields terms">
+                        <label className="fld"><span>{t("Comision din contract, %", "Contract commission, %")}</span>
+                          <input className="ctl" type="text" name="procent" inputMode="decimal" placeholder="6,5" defaultValue={k?.procent ? num1(k.procent) : ""} /></label>
+                        <label className="fld"><span>{t("Emailul contactului de la platformă", "Platform contact email")}</span>
+                          <input className="ctl" type="email" name="email" placeholder={t("rapoarte@platforma.ro", "reports@platform.com")} defaultValue={k?.email ?? ""} /></label>
+                        <div className="acts"><button className="btn">{t("Salvează", "Save")}</button></div>
+                        {k?.ref ? <p className="note full">{t("Contract", "Contract")}: {k.ref}</p> : null}
+                      </form>
+                    )}
+                    {s ? null : (
+                      <form action={removeChannelAction.bind(null, id, c.id)} className="rm">
+                        <button className="btn ghost sm">{t(`Scoate ${c.name} din eveniment`, `Remove ${c.name} from this event`)}</button>
+                      </form>
+                    )}
+                  </div>
+                </details>
+              );
+            })}
+            {!channels.length ? <p className="note" style={{ padding: "14px 0" }}>{t("Evenimentul nu are încă niciun canal. Adaugă primul mai jos.", "No channels yet. Add the first one below.")}</p> : null}
+          </div>
+          <form action={addChannelAction.bind(null, id)} className="fields add">
+            <label className="fld"><span>{t("Adaugă un canal", "Add a channel")}</span>
+              <select className="ctl" name="pick" defaultValue={others[0]?.id ?? "__nou"}>
+                {others.length ? <optgroup label={t("Platforme", "Platforms")}>{others.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup> : null}
+                <option value="__nou">{t("Altă platformă…", "Another platform…")}</option>
+                <option value="__propriu">{t("Vânzare proprie…", "Direct sales…")}</option>
+              </select></label>
+            <label className="fld"><span>{t("Numele platformei (dacă e alta)", "Platform name (if another)")}</span>
+              <input className="ctl" type="text" name="name" placeholder={t("ex. Bilete.ro", "e.g. Bilete.ro")} /></label>
+            <label className="fld"><span>{t("Tipul vânzării proprii", "Kind of direct sales")}</span>
+              <select className="ctl" name="own" defaultValue={OWN_KINDS[0]}>{OWN_KINDS.map((k) => <option key={k} value={k}>{ownKindName(k)}</option>)}</select></label>
+            <div className="acts"><button className="btn">{t("Adaugă canalul", "Add channel")}</button></div>
+          </form>
+        </section>
+
+        <div className="g2c">
+          <section id="manual" className="panel">
+            <div className="ph2">
+              <h3>{t("Vânzări introduse de mână", "Enter sales manually")}</h3>
+              <div className="r"><Link className="btn ghost sm" href={`/evenimente/${id}/canale/sablon`}>{t("Șablon CSV", "CSV template")}</Link></div>
+            </div>
+            <form action={manualSalesAction.bind(null, id)} className="fields manual">
+              <label className="fld"><span>{t("Canal", "Channel")}</span>
+                <select className="ctl" name="platform">{channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+              <label className="fld"><span>{t("Categorie", "Category")}</span>
+                <select className="ctl" name="category">{cats.map((c) => <option key={c.name} value={c.name}>{c.name} · {money(c.price, cur)}</option>)}</select></label>
+              <label className="fld"><span>{t("Data vânzării", "Sale date")}</span><input className="ctl" type="date" name="date" defaultValue={now} /></label>
+              <label className="fld"><span>{t("Bilete", "Tickets")}</span><input className="ctl" type="text" name="tickets" inputMode="numeric" placeholder="0" required /></label>
+              <label className="fld"><span>{t("Preț pe bilet", "Price per ticket")}, {unit(cur)}</span><input className="ctl" type="text" name="price" inputMode="decimal" defaultValue={cats[0] ? String(cats[0].price) : ""} required /></label>
+              <label className="fld"><span>{t("Comision reținut", "Commission withheld")}, {unit(cur)}</span><input className="ctl" type="text" name="commission" inputMode="decimal" placeholder="0" /></label>
+              <div className="acts full"><button className="btn">{t("Adaugă vânzările", "Add sales")}</button></div>
+            </form>
+            <p className="note">
+              {t("Pentru casa de bilete, site-ul propriu sau o platformă fără rapoarte. Apar în vânzări ca „declarat de organizator”. Pentru multe rânduri, completează șablonul CSV și încarcă-l la ", "For your box office, own website or a platform without reports. They show in sales as “declared by the organizer”. For many rows, fill in the CSV template and upload it under ")}
+              <Link href={`/evenimente/${id}/rapoarte`}>{t("Rapoarte", "Reports")}</Link>.
+            </p>
+          </section>
+
+          <section id="mesaje" className="panel">
+            <div className="ph2"><h3>{t("Cere rapoartele de la toate platformele", "Request reports from every platform")}</h3></div>
+            <form action={requestReportsAction.bind(null, id)} className="fields period">
+              <label className="fld"><span>{t("De la", "From")}</span><input className="ctl" type="date" name="from" defaultValue={weekAgo} /></label>
+              <label className="fld"><span>{t("Până la", "To")}</span><input className="ctl" type="date" name="to" defaultValue={now} /></label>
+              <div className="acts"><button className="btn">{t(`Pregătește mesajul (${ticketing.length})`, `Prepare the message (${ticketing.length})`)}</button></div>
+            </form>
+            <p className="note">{t("Un singur mesaj, pentru toate platformele evenimentului. Îl deschizi gata completat în emailul tău și îl trimiți de acolo; răspunsurile vin direct la tine.", "One message for every platform on the event. It opens ready to send in your email; replies come straight to you.")}</p>
+            {messages.length ? (
+              <ul className="msgs">
+                {messages.slice(0, 5).map((m) => {
+                  const to = JSON.parse(m.recipients) as { nume: string; email: string }[];
+                  const without = JSON.parse(m.without_email) as string[];
                   return (
-                    <tr key={c.id}>
-                      <td className="l"><b><i style={{ display: "inline-block", width: 9, height: 9, borderRadius: 9, background: c.color ?? "var(--accent)", marginRight: 7 }} />{c.name}</b>
-                        <span className="sub2">{c.kind === "proprie" ? "vânzare proprie" : c.owner_id ? "platformă adăugată de tine" : "platformă din catalog"}</span></td>
-                      <td>{t ? lei(t.tickets) : "—"}</td>
-                      <td>{t ? `${lei(t.gross)} lei` : "—"}</td>
-                      <td className="l">
-                        {c.kind === "proprie" ? <span className="sub">fără comision de platformă</span> : (
-                          <form action={saveTermsAction.bind(null, id, c.id)} className="row">
-                            <input type="text" name="procent" inputMode="decimal" className="w80" placeholder="%" defaultValue={k?.procent ? String(k.procent).replace(".", ",") : ""} aria-label="Comision din contract, %" />
-                            <input type="text" name="email" className="w220" placeholder="emailul contactului de la platformă" defaultValue={k?.email ?? ""} aria-label="Emailul contactului" />
-                            <button className="btn ghost">Salvează</button>
-                            {k?.ref ? <span className="sub">{k.ref}</span> : null}
-                          </form>
-                        )}
-                      </td>
-                      <td>{t ? null : <form action={removeChannelAction.bind(null, id, c.id)}><button className="btn ghost" aria-label={`Scoate ${c.name}`}>Scoate</button></form>}</td>
-                    </tr>
+                    <li key={m.id}>
+                      <details>
+                        <summary>
+                          <span className="ic">{m.kind === "cerere_oferta" ? "RFP" : "@"}</span>
+                          <span className="tx"><b>{m.subject}</b><small>{dateRo(m.created_at)} · {to.length ? to.map((r) => r.nume).join(", ") : t("fără destinatari", "no recipients")}</small></span>
+                          {to.length ? <a className="btn ghost sm" href={mailto(to.map((r) => r.email), m.subject, m.body)}>{t("Deschide în email", "Open in email")}</a> : null}
+                        </summary>
+                        {without.length ? <p className="note warn">{t(`Fără adresă: ${without.join(", ")}. Adaugă emailul contactului în lista de canale.`, `No address for ${without.join(", ")}. Add the contact email in the channel list.`)}</p> : null}
+                        <pre>{m.body}</pre>
+                      </details>
+                    </li>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-          <form action={addChannelAction.bind(null, id)} className="row" style={{ marginTop: 14 }}>
-            <select name="pick" defaultValue={others[0]?.id ?? "__nou"} aria-label="Ce canal adaugi">
-              {others.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              <option value="__nou">Altă platformă (scrii numele)…</option>
-              <option value="__propriu">Vânzare proprie…</option>
-            </select>
-            <input type="text" name="name" className="w220" placeholder="numele platformei, dacă e alta" />
-            <select name="own" defaultValue={OWN_KINDS[0]} aria-label="Tipul vânzării proprii">{OWN_KINDS.map((k) => <option key={k}>{k}</option>)}</select>
-            <button className="btn">Adaugă canal</button>
-          </form>
-          <p className="sub" style={{ marginTop: 8 }}>Nu depindem de nicio integrare: dacă platforma ta nu e în listă, scrii doar numele. Comisionul din contract e verificat apoi la fiecare decont.</p>
-        </section>
-
-        <section id="manual" className="panel">
-          <div className="ph2"><h3>Adaugă vânzări de mână</h3><div className="r"><Link className="btn ghost" href={`/evenimente/${id}/canale/sablon`}>Descarcă șablonul CSV</Link></div></div>
-          <form action={manualSalesAction.bind(null, id)} className="row">
-            <select name="platform" aria-label="Canal">{channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-            <select name="category" aria-label="Categorie">{cats.map((c) => <option key={c.name} value={c.name}>{c.name} · {lei(c.price)} lei</option>)}</select>
-            <input type="text" name="tickets" inputMode="numeric" className="w80" placeholder="bilete" required aria-label="Bilete" />
-            <input type="text" name="price" inputMode="decimal" className="w80" placeholder="preț" defaultValue={cats[0] ? String(cats[0].price) : ""} required aria-label="Preț pe bilet" />
-            <input type="text" name="commission" inputMode="decimal" className="w120" placeholder="comision (lei)" aria-label="Comision reținut, lei" />
-            <input type="date" name="date" defaultValue={now} aria-label="Data vânzării" />
-            <button className="btn">Adaugă</button>
-          </form>
-          <p className="sub" style={{ marginTop: 8 }}>
-            Pentru casa de bilete, site-ul propriu sau o platformă fără rapoarte. Apar în vânzări marcate „declarat de organizator”.
-            Pentru multe rânduri, completează șablonul și încarcă-l la <Link href={`/evenimente/${id}/rapoarte`} style={{ borderBottom: "1px solid var(--accent)" }}>Rapoarte</Link>: se citește direct, fără AI.
-          </p>
-        </section>
-
-        <section id="mesaje" className="panel">
-          <div className="ph2"><h3>Un singur mesaj către toate platformele</h3></div>
-          <form action={requestReportsAction.bind(null, id)} className="row">
-            <span className="sub">Cere raportul de vânzări pentru</span>
-            <input type="date" name="from" defaultValue={weekAgo} aria-label="De la" />
-            <span className="sub">–</span>
-            <input type="date" name="to" defaultValue={now} aria-label="Până la" />
-            <button className="btn">Cere rapoartele de la toate ({ticketing.length})</button>
-          </form>
-          <p className="sub" style={{ marginTop: 8 }}>Pleacă de la HubStage, în numele tău, către toate platformele evenimentului; răspunsurile vin la tine.{demoMode() ? " În demo, mesajele se păstrează aici, fără să fie trimise." : ""}</p>
-          {messages.length ? messages.slice(0, 6).map((m) => {
-            const to = JSON.parse(m.recipients) as { nume: string; email: string }[];
-            const without = JSON.parse(m.without_email) as string[];
-            return (
-              <details key={m.id} className="msg">
-                <summary>
-                  <b>{m.subject}</b> <span className="sub">· {m.kind === "cerere_oferta" ? "cerere de ofertă" : "cerere de rapoarte"} · {dateRo(m.created_at)}</span>{" "}
-                  <span className="tag ok">{m.simulated ? "trimis (simulare)" : "trimis"}</span>
-                </summary>
-                <p className="sub" style={{ marginTop: 6 }}>
-                  Către: {to.length ? to.map((r) => `${r.nume} <${r.email}>`).join(", ") : "—"}
-                  {without.length ? ` · fără adresă încă: ${without.join(", ")} (adaugă emailul contactului mai sus)` : ""}
-                </p>
-                <pre>{m.body}</pre>
-              </details>
-            );
-          }) : null}
-        </section>
+              </ul>
+            ) : null}
+          </section>
+        </div>
 
         <section id="broker" className="panel">
-          <div className="ph2"><h3>Alege platforme noi: cerere de ofertă către toate deodată</h3></div>
-          <form action={createRfqAction.bind(null, id)}>
-            <div className="row">
-              {catalog(user.id).filter((c) => c.kind === "platforma").map((c) => (
-                <label key={c.id} className="chk"><input type="checkbox" name="platforms" value={c.id} defaultChecked={!channels.some((x) => x.id === c.id)} />{c.name}</label>
-              ))}
+          <div className="ph2"><h3>{t("Cere oferte de la platforme noi", "Get offers from new platforms")}</h3></div>
+          <form action={createRfqAction.bind(null, id)} className="rfq">
+            <div className="fld"><span>{t("Către", "To")}</span>
+              <div className="picks">
+                {catalog(user.id).filter((c) => c.kind === "platforma").map((c) => (
+                  <label key={c.id} className="pick"><input type="checkbox" name="platforms" value={c.id} defaultChecked={!channels.some((x) => x.id === c.id)} /><i className="dot" style={{ background: c.color ?? "var(--accent)" }} />{c.name}</label>
+                ))}
+              </div>
             </div>
-            <div className="row" style={{ marginTop: 10 }}>
-              <input type="text" name="extra" className="w220" placeholder="alte platforme, separate prin virgulă" />
-              <input type="text" name="note" style={{ flex: 1, minWidth: 220 }} placeholder="ce vrei de la ei (exclusivitate, marketing, control acces, termen de plată)" />
-              <button className="btn">Trimite cererea de ofertă</button>
+            <div className="fields two">
+              <label className="fld"><span>{t("Alte platforme", "Other platforms")}</span><input className="ctl" type="text" name="extra" placeholder={t("separate prin virgulă", "comma-separated")} /></label>
+              <label className="fld"><span>{t("Ce vrei de la ei", "What you need from them")}</span><input className="ctl" type="text" name="note" placeholder={t("exclusivitate, marketing, control acces, termen de plată", "exclusivity, marketing, access control, payout terms")} /></label>
             </div>
+            <div className="acts"><button className="btn">{t("Pregătește cererea de ofertă", "Prepare the request")}</button></div>
           </form>
-          <p className="sub" style={{ marginTop: 8 }}>Trimitem un singur brief (eveniment, dată, sală, categorii, prețuri) tuturor platformelor bifate. Ofertele se compară aici; cea acceptată devine contractul evenimentului.</p>
+          <p className="note">{t("Același brief (eveniment, dată, sală, categorii, prețuri) pentru toate platformele bifate. Notezi ofertele aici, le compari, iar cea acceptată devine contractul evenimentului.", "The same brief (event, date, venue, categories, prices) for every ticked platform. Record the offers here, compare them, and the accepted one becomes the event contract.")}</p>
 
           {rfqs.map(({ rfq, offers }) => {
             const best = Math.min(...offers.filter((o) => o.commission != null && o.status !== "respinsa").map((o) => o.commission!));
-            const waiting = offers.some((o) => o.status === "asteptare");
             return (
-              <div key={rfq.id} style={{ marginTop: 16 }}>
-                <div className="ph2">
-                  <h3 style={{ fontSize: 14 }}>Cererea din {dateRo(rfq.created_at)} · {offers.length} platforme</h3>
-                  <div className="r">{waiting && demoMode() ? <form action={simulateOffersAction.bind(null, id, rfq.id)}><button className="btn ghost">Simulează răspunsurile (demo)</button></form> : null}</div>
-                </div>
+              <div key={rfq.id} className="rfq-res">
+                <div className="rfq-h"><b>{t(`Cererea din ${dateRo(rfq.created_at)}`, `Request of ${dateRo(rfq.created_at)}`)}</b><span className="tag">{offers.length} {plural(offers.length, ["platformă", "platforme"], ["platform", "platforms"])}</span></div>
                 <div className="scroll">
                   <table className="dt offers">
-                    <thead><tr><th className="l">Platformă</th><th>Comision</th><th>Taxa cumpărătorului</th><th>Plata banilor</th><th className="l">Stare</th><th className="l" /></tr></thead>
+                    <thead><tr><th className="l">{t("Platformă", "Platform")}</th><th>{t("Comision", "Commission")}</th><th>{t("Taxa cumpărătorului", "Buyer fee")}</th><th>{t("Plata banilor", "Payout")}</th><th className="l">{t("Stare", "Status")}</th><th className="l" /></tr></thead>
                     <tbody>
                       {offers.map((o: OfferRow) => {
-                        const st = OFFER[o.status] ?? { label: o.status, tag: "" };
+                        const st = offerState(o.status);
                         return (
                           <tr key={o.id} className={o.commission === best && o.status === "primita" ? "best" : undefined}>
-                            <td className="l"><b style={{ fontFamily: "inherit", fontSize: 14 }}>{o.name}</b>{o.notes ? <span className="sub2">{o.notes}</span> : null}</td>
-                            <td>{o.commission != null ? <b>{num1(o.commission)}%</b> : "—"}</td>
-                            <td>{o.buyer_fee != null ? `${num1(o.buyer_fee)} lei` : "—"}</td>
-                            <td>{o.payout_days != null ? `${o.payout_days} zile` : "—"}</td>
-                            <td className="l"><span className={`tag ${st.tag}`}>{st.label}</span>{o.simulated ? <span className="sub2">simulare</span> : null}</td>
+                            <td className="l"><b className="pn">{o.name}</b>{o.notes ? <span className="sub2">{o.notes}</span> : null}</td>
+                            <td>{o.commission != null ? <b className="big">{num1(o.commission)}%</b> : "—"}</td>
+                            <td>{o.buyer_fee != null ? money(o.buyer_fee, cur, true) : "—"}</td>
+                            <td>{o.payout_days != null ? t(`${o.payout_days} zile`, `${o.payout_days} days`) : "—"}</td>
+                            <td className="l"><span className={`tag ${st.tag}`}>{st.label}</span></td>
                             <td className="l">
                               {o.status === "asteptare" ? (
-                                <form action={recordOfferAction.bind(null, id, o.id)} className="row">
-                                  <input type="text" name="commission" inputMode="decimal" className="w80" placeholder="%" required aria-label="Comision" />
-                                  <input type="text" name="buyer_fee" inputMode="decimal" className="w80" placeholder="lei/bilet" aria-label="Taxa cumpărătorului" />
-                                  <input type="text" name="payout_days" inputMode="numeric" className="w80" placeholder="zile" aria-label="Zile până la plată" />
+                                <form action={recordOfferAction.bind(null, id, o.id)} className="offer-in">
+                                  <input className="ctl" type="text" name="commission" inputMode="decimal" placeholder={t("comision %", "commission %")} required aria-label={t("Comision", "Commission")} />
+                                  <input className="ctl" type="text" name="buyer_fee" inputMode="decimal" placeholder={t(`taxă, ${unit(cur)}`, `fee, ${unit(cur)}`)} aria-label={t("Taxa cumpărătorului", "Buyer fee")} />
+                                  <input className="ctl" type="text" name="payout_days" inputMode="numeric" placeholder={t("zile", "days")} aria-label={t("Zile până la plată", "Days to payout")} />
                                   <input type="hidden" name="notes" value="" />
-                                  <button className="btn ghost">Notează oferta</button>
+                                  <button className="btn ghost sm">{t("Notează", "Record")}</button>
                                 </form>
                               ) : o.status === "primita" ? (
-                                <div className="row">
-                                  <form action={acceptOfferAction.bind(null, id, o.id)}><button className="btn">Acceptă și generează contractul</button></form>
-                                  <form action={rejectOfferAction.bind(null, id, o.id)}><button className="btn ghost">Respinge</button></form>
+                                <div className="acts" style={{ justifyContent: "flex-start" }}>
+                                  <form action={acceptOfferAction.bind(null, id, o.id)}><button className="btn sm">{t("Acceptă și generează contractul", "Accept and create the contract")}</button></form>
+                                  <form action={rejectOfferAction.bind(null, id, o.id)}><button className="btn ghost sm">{t("Respinge", "Decline")}</button></form>
                                 </div>
                               ) : o.contract_file ? (
-                                <a className="btn ghost" href={`/api/filings/${id}/${encodeURIComponent(o.contract_file)}`} target="_blank" rel="noreferrer">Contractul (PDF)</a>
+                                <a className="btn ghost sm" href={`/api/filings/${id}/${encodeURIComponent(o.contract_file)}`} target="_blank" rel="noreferrer">{t("Contractul (PDF)", "Contract (PDF)")}</a>
                               ) : null}
                             </td>
                           </tr>

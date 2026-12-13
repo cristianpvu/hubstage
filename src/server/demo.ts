@@ -270,7 +270,11 @@ function seedSales(db: DatabaseSync, e: DemoEvent) {
         const lastCat = e.categories[e.categories.length - 1];
         const t = rows.filter((x) => x.cat === lastCat).reduce((a, x) => a + x.tickets, 0);
         extraction.fields = [
-          { label: "Categoria „LOJA/BALC”", value: `${t} × ${lastCat.price} lei`, sure: false, options: e.categories.map((c) => c.name), choice: lastCat.name },
+          {
+            key: "categorie", raw: "LOJA/BALC", label: "Categoria „LOJA/BALC”", value: `${t} × ${lastCat.price} lei`,
+            en: { label: "Category “LOJA/BALC”", value: `${t} × ${lastCat.price} RON` },
+            sure: false, options: e.categories.map((c) => c.name), choice: lastCat.name,
+          },
         ];
       }
 

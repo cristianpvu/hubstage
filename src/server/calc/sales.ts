@@ -2,6 +2,7 @@ import { getDb, json } from "../db.ts";
 import type { EventRow } from "../events.ts";
 import { convert } from "../fx.ts";
 import { addTo, BASE, type Money } from "../../money.ts";
+import { lang } from "../../i18n.ts";
 
 // Vânzările unui eveniment, așa cum le cer ecranele din design: pe zile, pe categorii, ultimele rânduri, rapoartele.
 // Contează doar rapoartele confirmate (automat sau de organizator) (status = 'confirmat'), la fel ca în declarații.
@@ -168,11 +169,20 @@ export function lastReportByPlatform(eventId: string): Record<string, ReportRow>
   return out;
 }
 
+/** Un câmp verificat al unui raport. `label`/`value` în română; `en` în engleză (rapoartele citite de acum încolo). */
+export type ExtractionField = {
+  key?: string; label: string; value: string; sure: boolean; options?: string[]; choice?: string; raw?: string;
+  en?: { label: string; value: string };
+};
 export type Extraction = {
-  confidence?: number; rows?: number; source_text?: string[]; note?: string;
-  fields?: { label: string; value: string; sure: boolean; options?: string[]; choice?: string }[];
+  confidence?: number; rows?: number; source_text?: string[]; note?: string; note_en?: string;
+  fields?: ExtractionField[];
 };
 export const extractionOf = (r: Pick<ReportRow, "extraction">) => json<Extraction>(r.extraction, {});
+/** Textul unui câmp, în limba interfeței. */
+export const fieldText = (f: ExtractionField) => (lang() === "en" && f.en ? f.en : { label: f.label, value: f.value });
+/** Nota unui raport, în limba interfeței. */
+export const noteText = (ex: Extraction) => (lang() === "en" ? ex.note_en ?? ex.note : ex.note);
 
 /**
  * Unde e un raport în flux: se citește, a intrat în vânzări, așteaptă o singură alegere (o categorie nouă),

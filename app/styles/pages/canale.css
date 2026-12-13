@@ -1,13 +1,76 @@
-/* Canale: canalele de vânzare, vânzările introduse de mână, mesajele către platforme și brokerul de ticketing. */
-.pg-canale section{margin-bottom:18px}
-.pg-canale .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pg-canale input[type=date],.pg-canale input[type=number],.pg-canale select{background:var(--s2);border:1px solid var(--l);border-radius:8px;color:var(--t);font:inherit;padding:7px 10px;height:34px}
-.pg-canale input[type=text]{height:34px;padding:7px 10px}
-.pg-canale .w80{width:80px!important}.pg-canale .w120{width:120px!important}.pg-canale .w220{width:220px!important}
-.pg-canale .msg{border-top:1px solid var(--l);padding:12px 0}
-.pg-canale .msg pre{white-space:pre-wrap;font:inherit;font-size:13px;color:var(--m);margin-top:6px}
-.pg-canale .offers td b{font-family:var(--disp);font-size:20px}
-.pg-canale .best{outline:1px solid color-mix(in srgb,var(--ok) 50%,transparent);border-radius:8px}
-.pg-canale .chk{display:inline-flex;gap:6px;align-items:center;background:var(--s2);border:1px solid var(--l);border-radius:99px;padding:5px 12px;font-size:13px}
-.pg-canale .chk input{accent-color:var(--pink)}
-@media (max-width:700px){.pg-canale .w220{width:100%!important}}
+/* Canale: lista canalelor (cu editare la clic), vânzări de mână, cererea de rapoarte și cererile de ofertă. */
+.pg-canale section{margin-bottom:16px}
+.kpis.k4{grid-template-columns:repeat(4,1fr)}
+.kpi.warn{box-shadow:inset 2px 0 0 var(--amb)}
+
+/* lista canalelor */
+.pg-canale .chl{margin:-2px 0 4px}
+.pg-canale .chl-h,.pg-canale .ch>summary{display:grid;grid-template-columns:minmax(190px,1.5fr) .6fr .8fr 1fr .7fr minmax(200px,1.5fr) 70px;gap:14px;align-items:center}
+.pg-canale .chl-h{padding:0 6px 8px;border-bottom:1px solid var(--l2);font-size:12px;color:var(--d);font-weight:500}
+.pg-canale .chl-h span:nth-child(2),.pg-canale .chl-h span:nth-child(3),.pg-canale .chl-h span:nth-child(5){text-align:right}
+.pg-canale .ch{border-bottom:1px solid var(--l2)}
+.pg-canale .ch>summary{list-style:none;cursor:pointer;padding:12px 6px;border-radius:8px;font-size:13px}
+.pg-canale .ch>summary::-webkit-details-marker{display:none}
+.pg-canale .ch>summary:hover{background:rgba(255,255,255,.025)}
+.pg-canale .ch .nm{display:flex;align-items:center;min-width:0;flex-wrap:wrap;column-gap:0}
+.pg-canale .ch .nm b{font-weight:600}
+.pg-canale .ch .nm small{flex-basis:100%;padding-left:16px;color:var(--d);font-size:11.5px}
+.pg-canale .ch .n{text-align:right;font-variant-numeric:tabular-nums}
+.pg-canale .ch .sh{display:flex;align-items:center;gap:8px}
+.pg-canale .ch .sh i{display:block;height:5px;border-radius:99px;min-width:2px;opacity:.9}
+.pg-canale .ch .sh em{font-style:normal;color:var(--m);font-size:12px}
+.pg-canale .ch .em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m)}
+.pg-canale .ch .muted{color:var(--d)}
+.pg-canale .ch .ed{justify-self:end;font-size:12px;color:var(--d);display:inline-flex;align-items:center;gap:6px}
+.pg-canale .ch .ed::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.pg-canale .ch[open] .ed::after{transform:rotate(225deg) translate(-1px,-1px)}
+.pg-canale .ch>summary:hover .ed{color:var(--t)}
+.pg-canale .ch-body{padding:4px 6px 16px 22px;display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.pg-canale .terms{grid-template-columns:180px minmax(240px,360px) auto;flex:1}
+.pg-canale .terms .full{grid-column:1/-1}
+.pg-canale .rm{margin-left:auto}
+.pg-canale .add{grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(160px,.8fr) auto;margin-top:14px;padding-top:14px;border-top:1px dashed var(--l)}
+
+/* vânzări de mână și mesaje */
+.pg-canale .g2c{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.pg-canale .g2c section{margin-bottom:16px}
+.pg-canale .manual{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+.pg-canale .manual .full{grid-column:1/-1}
+.pg-canale .period{grid-template-columns:1fr 1fr auto;margin-bottom:12px}
+.pg-canale .msgs{list-style:none;margin-top:14px;border-top:1px solid var(--l2)}
+.pg-canale .msgs li{border-bottom:1px solid var(--l2)}
+.pg-canale .msgs summary{list-style:none;display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer}
+.pg-canale .msgs summary::-webkit-details-marker{display:none}
+.pg-canale .msgs .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.05);color:var(--m);font-size:10.5px;font-weight:700;flex:none}
+.pg-canale .msgs .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.pg-canale .msgs .tx b{font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-canale .msgs .tx small{color:var(--d);font-size:11.5px}
+.pg-canale .msgs pre{white-space:pre-wrap;font:inherit;font-size:12.5px;color:var(--m);background:rgba(0,0,0,.18);border:1px solid var(--l2);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.pg-canale .note.warn{color:#ffc488;margin-bottom:8px}
+
+/* cereri de ofertă */
+.pg-canale .rfq{display:flex;flex-direction:column;gap:14px;margin-bottom:12px}
+.pg-canale .picks{display:flex;flex-wrap:wrap;gap:6px}
+.pg-canale .pick{display:inline-flex;align-items:center;gap:0;height:32px;padding:0 12px 0 10px;border:1px solid var(--l);border-radius:8px;font-size:13px;cursor:pointer;color:var(--m);user-select:none}
+.pg-canale .pick input{accent-color:var(--accent);margin-right:9px}
+.pg-canale .pick:has(input:checked){color:var(--t);background:rgba(255,255,255,.04);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.pg-canale .fields.two{grid-template-columns:1fr 2fr}
+.pg-canale .rfq .acts{justify-content:flex-start}
+.pg-canale .rfq-res{margin-top:18px;padding-top:16px;border-top:1px solid var(--l2)}
+.pg-canale .rfq-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pg-canale .rfq-h b{font-weight:600;font-size:13px}
+.pg-canale .offers .pn{font-weight:600}
+.pg-canale .offers .big{font-family:var(--disp);font-size:20px;font-weight:800}
+.pg-canale .offers tr.best td{background:rgba(95,224,181,.05)}
+.pg-canale .offers tr.best td:first-child{box-shadow:inset 2px 0 0 var(--ok)}
+.pg-canale .offer-in{display:flex;gap:6px;align-items:center}
+.pg-canale .offer-in .ctl{width:96px;height:30px}
+
+@media (max-width:1180px){
+  .pg-canale .g2c{grid-template-columns:1fr}
+  .pg-canale .chl-h{display:none}
+  .pg-canale .ch>summary{grid-template-columns:1fr auto auto;row-gap:6px}
+  .pg-canale .ch .sh,.pg-canale .ch .em{grid-column:1/-1}
+  .pg-canale .add,.pg-canale .terms{grid-template-columns:1fr 1fr}
+  .kpis.k4{grid-template-columns:1fr 1fr}
+}

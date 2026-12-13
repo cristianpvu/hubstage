@@ -14,11 +14,13 @@ import { today } from "@/server/legal/rules";
 import { categoryForecast, comparables, curveByT, observations, pace, platformTrends, weekdayMix } from "@/server/calc/insights";
 
 import { targetAction, momentAction, removeMomentAction } from "./actions";
+import { plural, t } from "@/i18n";
 
 export const dynamic = "force-dynamic";
 
-const RANGES = [["1", "Azi"], ["7", "7 zile"], ["30", "30 de zile"], ["0", "Toată vânzarea"]] as const;
-const KIND: Record<string, string> = { link: "link public", pdf: "PDF", xls: "XLS", captura: "captură" };
+const RANGES = ["1", "7", "30", "0"] as const;
+const rangeLabel = (v: string) => ({ "1": t("Azi", "Today"), "7": t("7 zile", "7 days"), "30": t("30 de zile", "30 days"), "0": t("Toată vânzarea", "All time") })[v];
+const KIND = (): Record<string, string> => ({ link: t("link public", "public link"), pdf: "PDF", xls: "XLS", captura: t("captură", "screenshot"), manual: t("de mână", "manual") });
 const PAGE = 8;
 const colorOf = (c: string | null) => c ?? "var(--accent)";
 
@@ -33,7 +35,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   const { id } = await params;
   const sp = await searchParams;
   const event = await requireEvent(id);
-  const range = RANGES.some(([v]) => v === sp.zile) ? Number(sp.zile) : 30;
+  const range = RANGES.some((v) => v === sp.zile) ? Number(sp.zile) : 30;
   const unitSel = sp.unit === "bilete" ? "tickets" : "gross";
   const page = Math.max(1, Number(sp.p) || 1);
 
@@ -144,17 +146,22 @@ export default async function Tablou({ params, searchParams }: { params: Promise
   type Todo = { href: string; ic: string; tone: "p" | "a" | "o"; title: string; sub: string; tag: string; tagTone: string };
   const todos: Todo[] = [];
   for (const p of dec.platforms.filter((x) => x.status === "diferenta")) {
-    todos.push({ href: `/evenimente/${id}/decont`, ic: "!", tone: "p", title: `${p.name} a reținut ${money(-p.diff, p.currency)} în plus`, sub: "Mailul de reclamație e gata scris", tag: "decont", tagTone: "bad" });
+    todos.push({ href: `/evenimente/${id}/decont`, ic: "!", tone: "p", title: t(`${p.name} a reținut ${money(-p.diff, p.currency)} în plus`, `${p.name} kept ${money(-p.diff, p.currency)} too much`), sub: t("Mailul de reclamație e gata scris", "The claim email is ready to send"), tag: t("decont", "settlement"), tagTone: "bad" });
   }
   for (const r of toReview) {
     const ask = reportState(r) === "intrebare";
-    todos.push({ href: `/evenimente/${id}/rapoarte?f=rezolvat`, ic: ask ? "?" : "!", tone: "a", title: `${pname(r.platform_id)}: ${ask ? "o categorie nouă de potrivit" : "raportul nu se adună"}`, sub: ask ? "Alegi o dată, ținem minte pentru data viitoare" : "Îl citim din nou sau ceri altul de la platformă", tag: "raport", tagTone: "warn" });
+    todos.push({
+      href: `/evenimente/${id}/rapoarte?f=rezolvat`, ic: ask ? "?" : "!", tone: "a",
+      title: `${pname(r.platform_id)}: ${ask ? t("o categorie nouă de potrivit", "a new category to match") : t("raportul nu se adună", "the report doesn't add up")}`,
+      sub: ask ? t("Alegi o dată, ținem minte pentru data viitoare", "Choose once and we'll remember it next time") : t("Îl citim din nou sau ceri altul de la platformă", "We re-read it, or you ask the platform for a new one"),
+      tag: t("raport", "report"), tagTone: "warn",
+    });
   }
   if (rep.gaps) {
-    todos.push({ href: `/evenimente/${event.id}/declaratii`, ic: String(rep.gaps), tone: "a", title: `${rep.gaps} declarații în pregătire`, sub: "Le completăm noi din sursele oficiale; nu ai nimic de făcut", tag: "declarații", tagTone: "warn" });
+    todos.push({ href: `/evenimente/${event.id}/declaratii`, ic: String(rep.gaps), tone: "a", title: t(`${rep.gaps} declarații în pregătire`, `${rep.gaps} tax returns being prepared`), sub: t("Le completăm noi din sursele oficiale; nu ai nimic de făcut", "We complete them from official sources; nothing for you to do"), tag: t("declarații", "taxes"), tagTone: "warn" });
   }
   for (const p of dec.platforms.filter((x) => x.status === "fara_contract")) {
-    todos.push({ href: `/evenimente/${id}/decont`, ic: "%", tone: "o", title: `${p.name}: lipsește comisionul din contract`, sub: "Fără el nu putem verifica decontul", tag: "contract", tagTone: "" });
+    todos.push({ href: `/evenimente/${id}/decont`, ic: "%", tone: "o", title: t(`${p.name}: lipsește comisionul din contract`, `${p.name}: contract commission missing`), sub: t("Fără el nu putem verifica decontul", "We need it to check the settlement"), tag: "contract", tagTone: "" });
   }
 
   const q = (o: Record<string, string | number | undefined>) => {
@@ -172,40 +179,54 @@ export default async function Tablou({ params, searchParams }: { params: Promise
       <div className="wrap pg-tablou">
         <div className="ph">
           <div>
-            <h1>Tablou</h1>
+            <h1>{t("Tablou", "Dashboard")}</h1>
             <p>
-              {lastUpdate ? `Actualizat ${dayMonth(lastUpdate)} la ${lastUpdate.slice(11, 16)}, din ${Object.keys(lastRep).length} ${Object.keys(lastRep).length === 1 ? "sursă" : "surse"}.` : "Niciun raport încă."}
-              {daysLeft > 0 ? ` Mai sunt ${daysLeft} ${daysLeft === 1 ? "zi" : "zile"} până la eveniment.` : daysLeft === 0 ? " Evenimentul e azi." : " Evenimentul a avut loc."}
+              {lastUpdate
+                ? t(`Actualizat ${dayMonth(lastUpdate)} la ${lastUpdate.slice(11, 16)}, din ${Object.keys(lastRep).length} ${plural(Object.keys(lastRep).length, ["sursă", "surse"], ["", ""])}.`,
+                    `Updated ${dayMonth(lastUpdate)} at ${lastUpdate.slice(11, 16)}, from ${Object.keys(lastRep).length} ${plural(Object.keys(lastRep).length, ["", ""], ["source", "sources"])}.`)
+                : t("Niciun raport încă.", "No reports yet.")}
+              {daysLeft > 0
+                ? t(` Mai sunt ${daysLeft} ${daysLeft === 1 ? "zi" : "zile"} până la eveniment.`, ` ${daysLeft} ${daysLeft === 1 ? "day" : "days"} to go.`)
+                : daysLeft === 0 ? t(" Evenimentul e azi.", " The event is today.") : t(" Evenimentul a avut loc.", " The event has taken place.")}
             </p>
           </div>
         </div>
         <div className="toolbar">
           <div className="seg">
-            {RANGES.map(([v, label]) => (
-              <Link key={v} href={q({ zile: v === "30" ? undefined : v, p: undefined })} className={String(range) === v ? "on" : undefined}>{label}</Link>
+            {RANGES.map((v) => (
+              <Link key={v} href={q({ zile: v === "30" ? undefined : v, p: undefined })} className={String(range) === v ? "on" : undefined}>{rangeLabel(v)}</Link>
             ))}
           </div>
           {plats.map((p) => (
             <span key={p.platformId} className="chip on"><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</span>
           ))}
           <span className="sp" />
-          <a className="btn" href={`/evenimente/${id}/tablou/export`}>Export CSV</a>
-          <Link className="btn" href={`/evenimente/${id}/rapoarte`}>Importă raport</Link>
+          <a className="btn ghost" href={`/evenimente/${id}/tablou/export`}>{t("Export CSV", "Export CSV")}</a>
+          <Link className="btn" href={`/evenimente/${id}/rapoarte`}>{t("Importă raport", "Import report")}</Link>
         </div>
 
         <div className="kpis">
-          <div className="kpi"><span>Încasat brut</span><b>{lei(totals.gross)}<small>{unit(cur)}</small></b><em className="up">{totals.gaps.length ? `fără ${foreign.map((c) => money(totals.by[c], c)).join(", ")}: lipsește cursul BNR` : foreign.length ? `din care ${foreign.map((c) => money(totals.by[c], c)).join(", ")}, la cursul BNR` : `${signed(lastDay)} în ultima zi`}</em><Spark values={cum(dayTotals)} color="#5FE0B5" /></div>
-          <div className="kpi"><span>Bilete vândute</span><b>{lei(totals.tickets)}{capacity ? <small>/{lei(capacity)}</small> : null}</b><em className="up">{capacity ? `${num1((totals.tickets / capacity) * 100)}% din sală` : "fără capacitate"}</em><Spark values={cum(dayTickets)} color="#5FE0B5" /></div>
+          <div className="kpi">
+            <span>{t("Încasat brut", "Gross sales")}</span><b>{lei(totals.gross)}<small>{unit(cur)}</small></b>
+            <em className="up">
+              {totals.gaps.length
+                ? t(`fără ${foreign.map((c) => money(totals.by[c], c)).join(", ")}: lipsește cursul BNR`, `excluding ${foreign.map((c) => money(totals.by[c], c)).join(", ")}: BNR rate missing`)
+                : foreign.length ? t(`din care ${foreign.map((c) => money(totals.by[c], c)).join(", ")}, la cursul BNR`, `incl. ${foreign.map((c) => money(totals.by[c], c)).join(", ")} at the BNR rate`)
+                : t(`${signed(lastDay)} în ultima zi`, `${signed(lastDay)} on the last day`)}
+            </em>
+            <Spark values={cum(dayTotals)} color="#5FE0B5" />
+          </div>
+          <div className="kpi"><span>{t("Bilete vândute", "Tickets sold")}</span><b>{lei(totals.tickets)}{capacity ? <small>/{lei(capacity)}</small> : null}</b><em className="up">{capacity ? t(`${num1((totals.tickets / capacity) * 100)}% din sală`, `${num1((totals.tickets / capacity) * 100)}% of capacity`) : t("fără capacitate", "no capacity set")}</em><Spark values={cum(dayTickets)} color="#5FE0B5" /></div>
           {taxesKnown ? (
-            <div className="kpi"><span>Taxe datorate</span><b>{lei(rep.dueTotal)}<small>lei</small></b><em>{rep.totals.gross ? `${num1((rep.dueTotal / rep.totals.gross) * 100)}% din brut` : ""}</em></div>
+            <div className="kpi"><span>{t("Taxe datorate", "Taxes due")}</span><b>{lei(rep.dueTotal)}<small>{unit("RON")}</small></b><em>{rep.totals.gross ? t(`${num1((rep.dueTotal / rep.totals.gross) * 100)}% din brut`, `${num1((rep.dueTotal / rep.totals.gross) * 100)}% of gross`) : ""}</em></div>
           ) : (
-            <Link className="kpi" href={`/evenimente/${id}/declaratii`}><span>Taxe datorate</span><b>{rep.dueTotal ? lei(rep.dueTotal) : "—"}{rep.dueTotal ? <small>lei, parțial</small> : null}</b><em>{rep.gaps ? `${rep.gaps} declarații în pregătire` : "toate declarațiile calculate"}</em></Link>
+            <Link className="kpi" href={`/evenimente/${id}/declaratii`}><span>{t("Taxe datorate", "Taxes due")}</span><b>{rep.dueTotal ? lei(rep.dueTotal) : "—"}{rep.dueTotal ? <small>{t("lei, parțial", "RON, partial")}</small> : null}</b><em>{rep.gaps ? t(`${rep.gaps} declarații în pregătire`, `${rep.gaps} tax returns being prepared`) : t("toate declarațiile calculate", "all tax returns calculated")}</em></Link>
           )}
-          <div className="kpi"><span>Net estimat</span><b>{net == null ? "—" : lei(net)}{net == null ? null : <small>{unit(cur)}</small>}</b><em>{net == null ? "după ce sunt gata toate declarațiile" : "după taxe și comisioane"}</em></div>
+          <div className="kpi"><span>{t("Net estimat", "Estimated net")}</span><b>{net == null ? "—" : lei(net)}{net == null ? null : <small>{unit(cur)}</small>}</b><em>{net == null ? t("după ce sunt gata toate declarațiile", "once all tax returns are ready") : t("după taxe și comisioane", "after taxes and commissions")}</em></div>
           {dec.toRecover > 0 ? (
-            <Link className="kpi hot" href={`/evenimente/${id}/decont`}><span>De recuperat</span><b>{lei(dec.toRecover)}<small>{unit(cur)}</small></b><em className="dn">{currenciesOf(dec.toRecoverBy).some((c) => c !== cur) ? `${moneyList(dec.toRecoverBy)}, ` : ""}{dec.platforms.filter((p) => p.status === "diferenta").map((p) => p.name).join(", ")}, comision greșit</em></Link>
+            <Link className="kpi hot" href={`/evenimente/${id}/decont`}><span>{t("De recuperat", "To recover")}</span><b>{lei(dec.toRecover)}<small>{unit(cur)}</small></b><em className="dn">{currenciesOf(dec.toRecoverBy).some((c) => c !== cur) ? `${moneyList(dec.toRecoverBy)}, ` : ""}{dec.platforms.filter((p) => p.status === "diferenta").map((p) => p.name).join(", ")}, {t("comision greșit", "wrong commission")}</em></Link>
           ) : (
-            <Link className="kpi" href={`/evenimente/${id}/decont`}><span>De recuperat</span><b>0<small>{unit(cur)}</small></b><em>{dec.waiting ? `${dec.waiting} viramente așteptate` : "deconturi corecte"}</em></Link>
+            <Link className="kpi" href={`/evenimente/${id}/decont`}><span>{t("De recuperat", "To recover")}</span><b>0<small>{unit(cur)}</small></b><em>{dec.waiting ? t(`${dec.waiting} viramente așteptate`, `${dec.waiting} payouts expected`) : t("deconturi corecte", "settlements match")}</em></Link>
           )}
         </div>
 
@@ -214,25 +235,25 @@ export default async function Tablou({ params, searchParams }: { params: Promise
         <div className="g2" id="ritm">
           <div className="panel">
             <div className="ph2">
-              <h3>Ritm față de țintă</h3>
+              <h3>{t("Ritm față de țintă", "Pace vs target")}</h3>
               <div className="r">
                 <div className="seg">
                   {cmpList.map((c) => <Link key={c.e.id} scroll={false} href={q({ vs: c.e.id })} className={cmp?.id === c.e.id ? "on" : undefined}>vs {c.e.name.length > 22 ? `${c.e.name.slice(0, 21)}…` : c.e.name}</Link>)}
-                  {cmpList.length ? <Link scroll={false} href={q({ vs: "niciuna" })} className={!cmp ? "on" : undefined}>fără</Link> : null}
+                  {cmpList.length ? <Link scroll={false} href={q({ vs: "niciuna" })} className={!cmp ? "on" : undefined}>{t("fără", "none")}</Link> : null}
                 </div>
               </div>
             </div>
             <div className="pace-k">
-              <div><span>Ritm 7 zile</span><b>{lei(Math.round(pc.rate7))}<small> bilete/zi</small></b>{wk != null ? <em className={wk >= 0 ? "up" : "dn"}>{signed(Math.round(wk))}% vs săpt. trecută</em> : null}</div>
-              <div><span>Necesar pentru țintă</span><b>{pc.rateNeeded == null ? "—" : lei(Math.ceil(pc.rateNeeded))}<small>{pc.rateNeeded == null ? "" : " bilete/zi"}</small></b><em className={onTrack ? "up" : "dn"}>{pc.rateNeeded == null ? (pc.daysLeft ? "țintă atinsă" : "vânzare încheiată") : onTrack ? "pe drumul bun" : "sub ritm"}</em></div>
-              <div><span>Prognoză la eveniment</span><b>{lei(Math.round(pc.projected))}<small>{pc.target ? ` / ${lei(pc.target)}` : ""}</small></b><em>{pc.target ? `${Math.round((pc.projected / pc.target) * 100)}% din țintă` : ""}</em></div>
-              <div><span>Preț mediu</span><b>{lei2(pc.avgPrice)}<small> {unit(cur)}</small></b><em>{pc.targetLei ? `${Math.round((pc.gross / pc.targetLei) * 100)}% din ținta de ${money(pc.targetLei, cur)}` : `${money(pc.gross, cur)} încasat`}</em></div>
+              <div><span>{t("Ritm 7 zile", "7-day pace")}</span><b>{lei(Math.round(pc.rate7))}<small> {t("bilete/zi", "tickets/day")}</small></b>{wk != null ? <em className={wk >= 0 ? "up" : "dn"}>{signed(Math.round(wk))}% {t("vs săpt. trecută", "vs last week")}</em> : null}</div>
+              <div><span>{t("Necesar pentru țintă", "Needed for target")}</span><b>{pc.rateNeeded == null ? "—" : lei(Math.ceil(pc.rateNeeded))}<small>{pc.rateNeeded == null ? "" : ` ${t("bilete/zi", "tickets/day")}`}</small></b><em className={onTrack ? "up" : "dn"}>{pc.rateNeeded == null ? (pc.daysLeft ? t("țintă atinsă", "target reached") : t("vânzare încheiată", "sales closed")) : onTrack ? t("pe drumul bun", "on track") : t("sub ritm", "behind pace")}</em></div>
+              <div><span>{t("Prognoză la eveniment", "Forecast at event")}</span><b>{lei(Math.round(pc.projected))}<small>{pc.target ? ` / ${lei(pc.target)}` : ""}</small></b><em>{pc.target ? t(`${Math.round((pc.projected / pc.target) * 100)}% din țintă`, `${Math.round((pc.projected / pc.target) * 100)}% of target`) : ""}</em></div>
+              <div><span>{t("Preț mediu", "Average price")}</span><b>{lei2(pc.avgPrice)}<small> {unit(cur)}</small></b><em>{pc.targetLei ? t(`${Math.round((pc.gross / pc.targetLei) * 100)}% din ținta de ${money(pc.targetLei, cur)}`, `${Math.round((pc.gross / pc.targetLei) * 100)}% of the ${money(pc.targetLei, cur)} target`) : t(`${money(pc.gross, cur)} încasat`, `${money(pc.gross, cur)} taken`)}</em></div>
             </div>
             {pc.points.length ? (
-              <svg className="pace" viewBox={`0 0 ${RW} ${RH}`} preserveAspectRatio="none" role="img" aria-label={`Bilete cumulate: ${pc.sold}, prognoză ${Math.round(pc.projected)}, țintă ${pc.target}`}>
+              <svg className="pace" viewBox={`0 0 ${RW} ${RH}`} preserveAspectRatio="none" role="img" aria-label={t(`Bilete cumulate: ${pc.sold}, prognoză ${Math.round(pc.projected)}, țintă ${pc.target}`, `Cumulative tickets: ${pc.sold}, forecast ${Math.round(pc.projected)}, target ${pc.target}`)}>
                 {[0.25, 0.5, 0.75].map((g) => <line key={g} x1={PAD} x2={RW - PAD} y1={Y(yMax * g)} y2={Y(yMax * g)} stroke="#2E2735" />)}
-                {capacity && capacity !== pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(capacity)} y2={Y(capacity)} stroke="#635A6C" strokeDasharray="2 4" /><text x={RW - PAD} y={Y(capacity) - 5} textAnchor="end" fill="#635A6C" fontSize="11">capacitate {lei(capacity)}</text></> : null}
-                {pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(pc.target)} y2={Y(pc.target)} stroke="var(--amb)" strokeDasharray="6 5" /><text x={PAD + 4} y={Y(pc.target) - 6} fill="var(--amb)" fontSize="11">țintă {lei(pc.target)}</text></> : null}
+                {capacity && capacity !== pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(capacity)} y2={Y(capacity)} stroke="#635A6C" strokeDasharray="2 4" /><text x={RW - PAD} y={Y(capacity) - 5} textAnchor="end" fill="#635A6C" fontSize="11">{t("capacitate", "capacity")} {lei(capacity)}</text></> : null}
+                {pc.target ? <><line x1={PAD} x2={RW - PAD} y1={Y(pc.target)} y2={Y(pc.target)} stroke="var(--amb)" strokeDasharray="6 5" /><text x={PAD + 4} y={Y(pc.target) - 6} fill="var(--amb)" fontSize="11">{t("țintă", "target")} {lei(pc.target)}</text></> : null}
                 {cmpCurve.length > 1 ? <path d={path(cmpCurve)} fill="none" stroke="#8A8194" strokeWidth="1.6" strokeDasharray="1 0" opacity=".7" /> : null}
                 <path d={areaPath} fill="var(--accent)" opacity=".12" />
                 <path d={actualPath} fill="none" stroke="var(--accent)" strokeWidth="2.6" />
@@ -242,40 +263,40 @@ export default async function Tablou({ params, searchParams }: { params: Promise
                 ))}
                 {pc.points.length ? <circle cx={X(pc.points[pc.points.length - 1].day)} cy={Y(pc.sold)} r="4.5" fill="var(--accent)" /> : null}
                 <text x={PAD} y={RH - 3} fill="#635A6C" fontSize="11">{dayMonth(firstDay)}</text>
-                <text x={RW - PAD} y={RH - 3} textAnchor="end" fill="#635A6C" fontSize="11">{dayMonth(eventDay)} · eveniment</text>
+                <text x={RW - PAD} y={RH - 3} textAnchor="end" fill="#635A6C" fontSize="11">{dayMonth(eventDay)} · {t("eveniment", "event")}</text>
               </svg>
-            ) : <p className="sub" style={{ padding: "40px 0" }}>Curba apare după primul raport confirmat.</p>}
+            ) : <p className="sub" style={{ padding: "40px 0" }}>{t("Curba apare după primul raport confirmat.", "The curve appears after the first confirmed report.")}</p>}
             <div className="leg">
-              <span><i className="dot" style={{ background: "var(--accent)" }} />vândut</span>
-              {fcPath ? <span><i className="dot proj" />prognoză la ritmul ultimei săptămâni</span> : null}
-              {cmp && cmpCurve.length > 1 ? <span><i className="dot" style={{ background: "#8A8194" }} />{cmp.name}, aliniat pe zile până la eveniment</span> : null}
-              {moments.length ? <span><i className="dot" style={{ background: "var(--pink)" }} />momente de marketing</span> : null}
+              <span><i className="dot" style={{ background: "var(--accent)" }} />{t("vândut", "sold")}</span>
+              {fcPath ? <span><i className="dot proj" />{t("prognoză la ritmul ultimei săptămâni", "forecast at last week's pace")}</span> : null}
+              {cmp && cmpCurve.length > 1 ? <span><i className="dot" style={{ background: "#8A8194" }} />{cmp.name}, {t("aliniat pe zile până la eveniment", "aligned on days to event")}</span> : null}
+              {moments.length ? <span><i className="dot" style={{ background: "var(--pink)" }} />{t("momente de marketing", "marketing moments")}</span> : null}
             </div>
             <details className="pace-edit">
-              <summary>Ținta și momentele de marketing</summary>
+              <summary>{t("Ținta și momentele de marketing", "Target and marketing moments")}</summary>
               <div className="pace-forms">
                 <form action={targetAction.bind(null, id)}>
-                  <label>Țintă bilete<input name="bilete" inputMode="numeric" defaultValue={metaOf(event).tinta?.bilete ?? ""} placeholder={capacity ? String(capacity) : "ex. 5000"} /></label>
-                  <label>Țintă încasări ({unit(cur)})<input name="lei" inputMode="numeric" defaultValue={metaOf(event).tinta?.lei ?? ""} placeholder="opțional" /></label>
-                  <button className="btn">Salvează ținta</button>
+                  <label>{t("Țintă bilete", "Ticket target")}<input name="bilete" inputMode="numeric" defaultValue={metaOf(event).tinta?.bilete ?? ""} placeholder={capacity ? String(capacity) : t("ex. 5000", "e.g. 5000")} /></label>
+                  <label>{t("Țintă încasări", "Revenue target")} ({unit(cur)})<input name="lei" inputMode="numeric" defaultValue={metaOf(event).tinta?.lei ?? ""} placeholder={t("opțional", "optional")} /></label>
+                  <button className="btn">{t("Salvează ținta", "Save target")}</button>
                 </form>
                 <form action={momentAction.bind(null, id)}>
-                  <label>Data<input type="date" name="data" defaultValue={now} /></label>
-                  <label>Ce s-a întâmplat<input name="eticheta" placeholder="Anunț headliner, campanie Meta, tier 2…" maxLength={60} /></label>
-                  <button className="btn">Adaugă momentul</button>
+                  <label>{t("Data", "Date")}<input type="date" name="data" defaultValue={now} /></label>
+                  <label>{t("Ce s-a întâmplat", "What happened")}<input name="eticheta" placeholder={t("Anunț headliner, campanie Meta, tier 2…", "Headliner announced, Meta campaign, tier 2…")} maxLength={60} /></label>
+                  <button className="btn">{t("Adaugă momentul", "Add moment")}</button>
                 </form>
               </div>
               {moments.length ? (
                 <ul className="moments">
                   {moments.map((mo, i) => (
-                    <li key={i}><span>{dayMonth(mo.data)}</span>{mo.eticheta}<form action={removeMomentAction.bind(null, id, i)}><button className="x" aria-label={`Șterge ${mo.eticheta}`}>×</button></form></li>
+                    <li key={i}><span>{dayMonth(mo.data)}</span>{mo.eticheta}<form action={removeMomentAction.bind(null, id, i)}><button className="x" aria-label={t(`Șterge ${mo.eticheta}`, `Remove ${mo.eticheta}`)}>×</button></form></li>
                   ))}
                 </ul>
               ) : null}
             </details>
           </div>
           <div className="panel">
-            <div className="ph2"><h3>Ce se vede în cifre</h3><div className="r"><span className="tag">{obs.length}</span></div></div>
+            <div className="ph2"><h3>{t("Ce se vede în cifre", "What the numbers say")}</h3><div className="r"><span className="tag">{obs.length}</span></div></div>
             <ul className="obs">
               {obs.map((o, i) => <li key={i}><i style={{ background: TONE[o.tone] }} />{o.text}</li>)}
             </ul>
@@ -284,50 +305,50 @@ export default async function Tablou({ params, searchParams }: { params: Promise
 
         <div className="g3b">
           <div className="panel">
-            <div className="ph2"><h3>Categorii: când se termină</h3></div>
+            <div className="ph2"><h3>{t("Categorii: când se termină", "Categories: when they sell out")}</h3></div>
             <table className="dt">
-              <thead><tr><th className="l">Categorie</th><th>Vândut</th><th>Ritm/zi</th><th className="l">Sold-out</th></tr></thead>
+              <thead><tr><th className="l">{t("Categorie", "Category")}</th><th>{t("Vândut", "Sold")}</th><th>{t("Ritm/zi", "Per day")}</th><th className="l">Sold-out</th></tr></thead>
               <tbody>
                 {catF.map((c) => (
                   <tr key={c.name}>
                     <td className="l">{c.name}<span className="sub2">{money(c.price, cur)}</span></td>
                     <td><span className="mini"><i style={{ width: `${Math.min(100, Math.round(c.pct))}%` }} /></span>{Math.round(c.pct)}%</td>
                     <td>{num1(c.rate)}</td>
-                    <td className="l">{c.sold >= c.capacity && c.capacity ? <span className="tag ok">sold-out</span> : c.soldOutOn ? <span className="tag warn">~{dayMonth(c.soldOutOn)}</span> : <span className="sub2">nu înainte de eveniment</span>}</td>
+                    <td className="l">{c.sold >= c.capacity && c.capacity ? <span className="tag ok">sold-out</span> : c.soldOutOn ? <span className="tag warn">~{dayMonth(c.soldOutOn)}</span> : <span className="sub2">{t("nu înainte de eveniment", "not before the event")}</span>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="panel">
-            <div className="ph2"><h3>Ziua săptămânii</h3></div>
+            <div className="ph2"><h3>{t("Ziua săptămânii", "Day of the week")}</h3></div>
             <div className="wd">
-              {wd.map((d) => <div key={d.day}><i style={{ height: `${Math.max(3, (d.t / wdMax) * 100)}%`, background: d.t === wdMax ? "var(--pink)" : undefined }} /><span>{d.day.slice(0, 2)}</span><b>{lei(d.t)}</b></div>)}
+              {wd.map((d) => <div key={d.day}><i style={{ height: `${Math.max(3, (d.t / wdMax) * 100)}%`, background: d.t === wdMax ? "var(--pink)" : undefined }} /><span>{t(d.day.slice(0, 2), d.day.slice(0, 3))}</span><b>{lei(d.t)}</b></div>)}
             </div>
           </div>
           <div className="panel">
-            <div className="ph2"><h3>Canale, ultimele 7 zile</h3></div>
+            <div className="ph2"><h3>{t("Canale, ultimele 7 zile", "Channels, last 7 days")}</h3></div>
             <div className="ptr">
               {pTrend.map((p) => (
                 <div key={p.pid}>
                   <span><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</span>
                   <b>{lei(p.week)}</b>
-                  <em className={p.growth == null ? "" : p.growth >= 0 ? "up" : "dn"}>{p.growth == null ? "nou" : `${signed(Math.round(p.growth))}%`}</em>
+                  <em className={p.growth == null ? "" : p.growth >= 0 ? "up" : "dn"}>{p.growth == null ? t("nou", "new") : `${signed(Math.round(p.growth))}%`}</em>
                   <i className="bar" style={{ ["--p" as string]: `${Math.round(p.share)}%`, ["--c" as string]: colorOf(p.color) }} />
                 </div>
               ))}
-              {!pTrend.length ? <p className="sub">Fără vânzări în ultima săptămână.</p> : null}
+              {!pTrend.length ? <p className="sub">{t("Fără vânzări în ultima săptămână.", "No sales in the last week.")}</p> : null}
             </div>
           </div>
         </div>
         <div className="g2">
           <div className="panel">
             <div className="ph2">
-              <h3>Vânzări pe zile</h3>
-              <div className="r"><div className="seg"><Link href={q({ unit: undefined })} scroll={false} className={unitSel === "gross" ? "on" : undefined}>{cur === "RON" ? "Lei" : cur}</Link><Link href={q({ unit: "bilete" })} scroll={false} className={unitSel === "tickets" ? "on" : undefined}>Bilete</Link></div></div>
+              <h3>{t("Vânzări pe zile", "Daily sales")}</h3>
+              <div className="r"><div className="seg"><Link href={q({ unit: undefined })} scroll={false} className={unitSel === "gross" ? "on" : undefined}>{cur === "RON" ? t("Lei", "RON") : cur}</Link><Link href={q({ unit: "bilete" })} scroll={false} className={unitSel === "tickets" ? "on" : undefined}>{t("Bilete", "Tickets")}</Link></div></div>
             </div>
             {n ? (
-              <svg id="bars" viewBox="0 0 900 230" preserveAspectRatio="none" role="img" aria-label="Vânzări zilnice pe platforme">
+              <svg id="bars" viewBox="0 0 900 230" preserveAspectRatio="none" role="img" aria-label={t("Vânzări zilnice pe platforme", "Daily sales by platform")}>
                 {[1, 2, 3].map((g) => <line key={g} x1="0" x2={W} y1={H - (H * g) / 4} y2={H - (H * g) / 4} stroke="#2E2735" />)}
                 {stack.map((vals, d) => {
                   const x = (d * W) / n + (W / n - bw) / 2;
@@ -340,46 +361,46 @@ export default async function Tablou({ params, searchParams }: { params: Promise
                 })}
                 {series.days.map((d, i) => (i % ticksEvery === 0 ? <text key={d} x={((i * W) / n + 4).toFixed(1)} y="228" fill="#635A6C" fontSize="11" fontFamily="Figtree">{dayMonth(d)}</text> : null))}
               </svg>
-            ) : <p className="sub" style={{ padding: "40px 0" }}>Niciun raport cu vânzări pe zile în perioada aleasă.</p>}
+            ) : <p className="sub" style={{ padding: "40px 0" }}>{t("Niciun raport cu vânzări pe zile în perioada aleasă.", "No daily sales reported in this period.")}</p>}
             <div className="leg">
               {series.series.map((x) => <span key={x.pid}><i className="dot" style={{ background: pcolor(x.pid) }} />{pname(x.pid)}</span>)}
-              {n > 1 ? <span style={{ marginLeft: "auto" }}>Vârful: {dayMonth(series.days[peakIdx])}, {unitSel === "gross" ? money(peakVal, cur) : `${lei(peakVal)} bilete`}</span> : null}
+              {n > 1 ? <span style={{ marginLeft: "auto" }}>{t("Vârful", "Peak")}: {dayMonth(series.days[peakIdx])}, {unitSel === "gross" ? money(peakVal, cur) : `${lei(peakVal)} ${t("bilete", "tickets")}`}</span> : null}
             </div>
           </div>
           <div className="panel hall">
             {venue ? (
               <>
-                <div className="ph2"><h3>{venue.name}</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
-                <svg id="seats" viewBox={viewBox} role="img" aria-label={`Harta sălii ${venue.name}: ${totals.tickets} din ${capacity} locuri vândute`}>
+                <div className="ph2"><h3>{venue.name}</h3><div className="r"><span className="tag">{lei(free)} {t("libere", "available")}</span></div></div>
+                <svg id="seats" viewBox={viewBox} role="img" aria-label={t(`Harta sălii ${venue.name}: ${totals.tickets} din ${capacity} locuri vândute`, `${venue.name} seat map: ${totals.tickets} of ${capacity} seats sold`)}>
                   {seats.map((p, i) => <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="2.4" style={{ fill: owner[i] ? pcolor(owner[i]!) : "#2E2735" }} />)}
                 </svg>
-                <div className="stage">SCENA</div>
+                <div className="stage">{t("SCENA", "STAGE")}</div>
               </>
             ) : (
               <>
-                <div className="ph2"><h3>Bilete</h3><div className="r"><span className="tag">{lei(free)} libere</span></div></div>
+                <div className="ph2"><h3>{t("Bilete", "Tickets")}</h3><div className="r"><span className="tag">{lei(free)} {t("libere", "available")}</span></div></div>
                 {capacity ? (
                   <>
                     <div className="fill-head">
                       <b>{Math.round((totals.tickets / capacity) * 100)}<small>%</small></b>
                       <span>
-                        {lei(totals.tickets)} din {lei(capacity)} de bilete, fără loc numerotat.
+                        {t(`${lei(totals.tickets)} din ${lei(capacity)} de bilete, fără loc numerotat.`, `${lei(totals.tickets)} of ${lei(capacity)} tickets, general admission.`)}
                         {upcoming && last7 > 0
                           ? soldOutIn !== null && soldOutIn <= daysLeft
-                            ? ` La ritmul din ultima săptămână (${lei(Math.round(last7))} pe zi) se vând toate în ${soldOutIn} ${soldOutIn === 1 ? "zi" : "zile"}.`
-                            : ` La ritmul din ultima săptămână (${lei(Math.round(last7))} pe zi) ajungi la ${Math.round((projected / capacity) * 100)}% până la eveniment.`
+                            ? t(` La ritmul din ultima săptămână (${lei(Math.round(last7))} pe zi) se vând toate în ${soldOutIn} ${soldOutIn === 1 ? "zi" : "zile"}.`, ` At last week's pace (${lei(Math.round(last7))} a day) it sells out in ${soldOutIn} ${soldOutIn === 1 ? "day" : "days"}.`)
+                            : t(` La ritmul din ultima săptămână (${lei(Math.round(last7))} pe zi) ajungi la ${Math.round((projected / capacity) * 100)}% până la eveniment.`, ` At last week's pace (${lei(Math.round(last7))} a day) you reach ${Math.round((projected / capacity) * 100)}% by the event.`)
                           : null}
                       </span>
                     </div>
-                    <div className="waffle" role="img" aria-label={`${totals.tickets} din ${capacity} bilete vândute`}>
+                    <div className="waffle" role="img" aria-label={t(`${totals.tickets} din ${capacity} bilete vândute`, `${totals.tickets} of ${capacity} tickets sold`)}>
                       {cells.map((c, i) => <i key={i} className={c === "proj" ? "proj" : undefined} style={c && c !== "proj" ? { background: pcolor(c) } : undefined} />)}
                     </div>
                     <div className="leg">
-                      <span>un pătrățel = {lei(Math.round(per))} bilete</span>
-                      {upcoming && projected > totals.tickets ? <span><i className="dot proj" />estimat până la eveniment</span> : null}
+                      <span>{t(`un pătrățel = ${lei(Math.round(per))} bilete`, `one square = ${lei(Math.round(per))} tickets`)}</span>
+                      {upcoming && projected > totals.tickets ? <span><i className="dot proj" />{t("estimat până la eveniment", "forecast by the event")}</span> : null}
                     </div>
                   </>
-                ) : <p className="sub">Adaugă capacitatea ca să vezi cât s-a vândut din ea.</p>}
+                ) : <p className="sub">{t("Adaugă capacitatea ca să vezi cât s-a vândut din ea.", "Add the capacity to see how much of it has sold.")}</p>}
               </>
             )}
             {cats.length ? (
@@ -394,10 +415,10 @@ export default async function Tablou({ params, searchParams }: { params: Promise
 
         <div className="g3">
           <div className="panel">
-            <div className="ph2"><h3>Platforme</h3></div>
+            <div className="ph2"><h3>{t("Platforme", "Platforms")}</h3></div>
             <div className="scroll">
               <table className="dt">
-                <thead><tr><th>Platformă</th><th className="l">Sursă</th><th>Bilete</th><th className="s">Brut</th><th>Comision</th><th>Net</th><th>Pondere</th><th className="l">Stare</th></tr></thead>
+                <thead><tr><th>{t("Platformă", "Platform")}</th><th className="l">{t("Sursă", "Source")}</th><th>{t("Bilete", "Tickets")}</th><th className="s">{t("Brut", "Gross")}</th><th>{t("Comision", "Commission")}</th><th>Net</th><th>{t("Pondere", "Share")}</th><th className="l">{t("Stare", "Status")}</th></tr></thead>
                 <tbody>
                   {plats.map((p) => {
                     const other = currenciesOf(p.by).filter((c) => c !== cur);
@@ -409,7 +430,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
                     return (
                       <tr key={p.platformId} className={bad ? "sel" : undefined}>
                         <td><i className="dot" style={{ background: colorOf(p.color) }} />{p.name}</td>
-                        <td className="l">{lr ? KIND[lr.source_kind] ?? lr.source_kind : "—"}{lr ? <span className="sub2">{dayMonth(lr.received_at)}</span> : null}</td>
+                        <td className="l">{lr ? KIND()[lr.source_kind] ?? lr.source_kind : "—"}{lr ? <span className="sub2">{dayMonth(lr.received_at)}</span> : null}</td>
                         <td>{lei(p.tickets)}</td>
                         <td>{lei(p.gross)}{other.length ? <span className="sub2">{other.map((c) => money(p.by[c], c)).join(" + ")}</span> : null}</td>
                         <td style={bad ? { color: "var(--bad)" } : undefined}>{p.gross ? num1((p.commission / p.gross) * 100) : 0}%</td>
@@ -417,9 +438,9 @@ export default async function Tablou({ params, searchParams }: { params: Promise
                         <td><span className="mini"><i style={{ width: `${share}%` }} /></span>{share}%</td>
                         <td className="l">
                           {bad ? <span className="tag bad">{signed(d!.diff)} {unit(d!.currency)}</span>
-                            : review ? <span className="tag warn">{review} de verificat</span>
-                            : lr?.source_kind === "link" ? <span className="tag ok">sincronizat</span>
-                            : <span className="tag ok">corect</span>}
+                            : review ? <span className="tag warn">{review} {t("de verificat", "to review")}</span>
+                            : lr?.source_kind === "link" ? <span className="tag ok">{t("sincronizat", "synced")}</span>
+                            : <span className="tag ok">{t("corect", "correct")}</span>}
                         </td>
                       </tr>
                     );
@@ -433,20 +454,20 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             </div>
           </div>
           <div className="panel">
-            <div className="ph2"><h3>De rezolvat</h3><div className="r"><span className="tag">{todos.length}</span></div></div>
+            <div className="ph2"><h3>{t("De rezolvat", "To do")}</h3><div className="r"><span className="tag">{todos.length}</span></div></div>
             <div className="todo">
-              {todos.length ? todos.map((t, i) => (
-                <Link key={i} href={t.href}><span className={`ic ${t.tone}`}>{t.ic}</span><div><b>{t.title}</b><span>{t.sub}</span></div><span className={`tag ${t.tagTone}`}>{t.tag}</span></Link>
-              )) : <p className="sub">Nimic de rezolvat.</p>}
+              {todos.length ? todos.map((td, i) => (
+                <Link key={i} href={td.href}><span className={`ic ${td.tone}`}>{td.ic}</span><div><b>{td.title}</b><span>{td.sub}</span></div><span className={`tag ${td.tagTone}`}>{td.tag}</span></Link>
+              )) : <p className="sub">{t("Nimic de rezolvat.", "Nothing to do.")}</p>}
             </div>
           </div>
         </div>
 
         <div className="panel">
-          <div className="ph2"><h3>Ultimele vânzări</h3></div>
+          <div className="ph2"><h3>{t("Ultimele vânzări", "Latest sales")}</h3></div>
           <div className="scroll">
             <table className="dt">
-              <thead><tr><th className="l">Data</th><th className="l">Platformă</th><th className="l">Categorie</th><th>Bilete</th><th>Valoare</th><th>Comision</th><th className="l">Raport</th><th className="l">Stare</th></tr></thead>
+              <thead><tr><th className="l">{t("Data", "Date")}</th><th className="l">{t("Platformă", "Platform")}</th><th className="l">{t("Categorie", "Category")}</th><th>{t("Bilete", "Tickets")}</th><th>{t("Valoare", "Amount")}</th><th>{t("Comision", "Commission")}</th><th className="l">{t("Raport", "Report")}</th><th className="l">{t("Stare", "Status")}</th></tr></thead>
               <tbody>
                 {lines.rows.map((l) => {
                   const d = dec.platforms.find((x) => x.platformId === l.platform_id);
@@ -460,7 +481,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
                       <td>{money(l.gross, l.currency)}</td>
                       <td style={d?.status === "diferenta" ? { color: "var(--bad)" } : undefined}>{l.commission == null ? "—" : lei2(l.commission)}</td>
                       <td className="l">{l.file_path ?? `#${l.report_id}`}</td>
-                      <td className="l">{l.status !== "confirmat" ? <span className="tag warn">de verificat</span> : unsure ? <span className="tag warn">nesigur</span> : <span className="tag ok">confirmat</span>}</td>
+                      <td className="l">{l.status !== "confirmat" ? <span className="tag warn">{t("de verificat", "to review")}</span> : unsure ? <span className="tag warn">{t("nesigur", "uncertain")}</span> : <span className="tag ok">{t("confirmat", "confirmed")}</span>}</td>
                     </tr>
                   );
                 })}
@@ -468,7 +489,7 @@ export default async function Tablou({ params, searchParams }: { params: Promise
             </table>
           </div>
           <div className="pager">
-            <span>{lines.total ? `${(page - 1) * PAGE + 1}–${Math.min(lines.total, page * PAGE)} din ${lei(lines.total)} de rânduri` : "Niciun rând de vânzare încă"}</span>
+            <span>{lines.total ? t(`${(page - 1) * PAGE + 1}–${Math.min(lines.total, page * PAGE)} din ${lei(lines.total)} de rânduri`, `${(page - 1) * PAGE + 1}–${Math.min(lines.total, page * PAGE)} of ${lei(lines.total)} rows`) : t("Niciun rând de vânzare încă", "No sales rows yet")}</span>
             <Pager page={page} pages={pages} href={(p) => q({ p })} />
           </div>
         </div>

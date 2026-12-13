@@ -2,15 +2,21 @@ import type { Metadata } from "next";
 import "./styles/app.css";
 import "./styles/posters.css";
 import { AccentFavicon } from "@/components/AccentFavicon";
+import { lang, t } from "@/i18n";
 
-export const metadata: Metadata = {
-  title: "HubStage",
-  description: "Back-office-ul organizatorului de evenimente: vânzări, declarații, deconturi și avize, cu surse oficiale.",
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: "HubStage",
+    description: t(
+      "Back-office-ul organizatorului de evenimente: vânzări, declarații, deconturi și avize, cu surse oficiale.",
+      "The back office for event organizers: sales, tax returns, settlements and permits, backed by official sources.",
+    ),
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ro">
+    <html lang={lang()}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { t } from "@/i18n";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
@@ -28,7 +29,7 @@ export function LiveSearch({ initial }: { initial: string }) {
   }, [q]);
   return (
     <label className="search">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Caută eveniment" aria-label="Caută eveniment" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Caută eveniment", "Search events")} aria-label={t("Caută eveniment", "Search events")} />
     </label>
   );
 }

@@ -8,14 +8,15 @@ import { getDb } from "@/server/db";
 import { getVenue, zoneCapacities } from "@/server/venues";
 import { CURRENCIES } from "@/money";
 import { addChannel } from "@/server/channels";
+import { t } from "@/i18n";
 
 const Cat = z.object({ name: z.string().trim().min(1), price: z.number().positive(), capacity: z.number().int().nonnegative() });
 const Input = z.object({
-  name: z.string().trim().min(2, "Scrie numele evenimentului."),
+  name: z.string().trim().min(2, { error: () => t("Scrie numele evenimentului.", "Enter the event name.") }),
   venueId: z.string().optional(),
   venue: z.string().trim().max(120).optional(),
   city: z.string().trim().max(80).optional(),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Alege data evenimentului."),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: () => t("Alege data evenimentului.", "Choose the event date.") }),
   time: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal("")),
   capacity: z.number().int().positive().optional(),
   organizer: z.string().trim().max(120).optional(),
@@ -34,14 +35,18 @@ const slug = (s: string) =>
 export async function createEvent(raw: unknown): Promise<{ error: string } | void> {
   const user = await requireUser();
   const r = Input.safeParse(raw);
-  if (!r.success) return { error: r.error.issues[0]?.message ?? "Verifică câmpurile." };
+  if (!r.success) {
+    const i = r.error.issues[0];
+    const own = i && (i.path[0] === "name" || i.path[0] === "date");
+    return { error: own ? i.message : t("Verifică câmpurile completate.", "Check the fields you filled in.") };
+  }
   const v = r.data;
   const db = getDb();
   const known = new Set((db.prepare("SELECT id FROM platforms").all() as { id: string }[]).map((p) => p.id));
   let id = slug(v.name);
   for (let n = 2; db.prepare("SELECT 1 FROM events WHERE id = ?").get(id); n++) id = `${slug(v.name)}-${n}`;
   const hall = v.venueId !== undefined ? getVenue(v.venueId) : undefined;
-  if (v.venueId !== undefined && !hall) return { error: "Alege sala sau bifează „Fără loc numerotat”." };
+  if (v.venueId !== undefined && !hall) return { error: t("Alege sala sau bifează „Fără loc numerotat”.", "Choose a venue or tick “General admission”.") };
   const categories = hall
     ? zoneCapacities(hall.zones).map((z) => ({ ...z, price: v.categories.find((c) => c.name === z.name)?.price })).filter((c): c is typeof c & { price: number } => c.price !== undefined)
     : v.categories;
@@ -53,7 +58,7 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
   );
   // Platformele pe care nu le avem în catalog și vânzarea proprie devin canale ale evenimentului (doar numele ajunge).
   for (const name of v.extra ?? []) addChannel(id, user.id, { name });
-  if (v.own) addChannel(id, user.id, { name: "Vânzare proprie", kind: "proprie" });
+  if (v.own) addChannel(id, user.id, { name: t("Vânzare proprie", "Direct sales"), kind: "proprie" });
   revalidatePath("/evenimente");
   redirect(`/evenimente/${id}/tablou`);
 }

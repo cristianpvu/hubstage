@@ -11,7 +11,7 @@
     "legal:sync": "tsx scripts/legal-sync.ts",
     "legal:ask": "tsx scripts/legal-ask.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "HUBSTAGE_LANG=ro tsx --test tests/*.test.ts",
     "legal:propose": "tsx scripts/legal-propose.ts",
     "ai:bridge": "tsx scripts/ai-bridge.ts",
     "samples": "tsx scripts/make-samples.ts",
