@@ -30,16 +30,17 @@ export function AuthForm({ mode, next, demo }: { mode: "login" | "signup"; next?
         <input className="in" id="pw" name="password" type="password" autoComplete={isLogin ? "current-password" : "new-password"} required minLength={isLogin ? undefined : 8} />
       </div>
       {state.error ? <p className="err" role="alert">{state.error}</p> : null}
-      <button className="btn" type="submit" disabled={busy} aria-busy={busy}>
-        {busy ? <span className="spin" aria-hidden="true" /> : null}
-        {demoBusy ? t("Se încarcă demo-ul…", "Loading the demo…")
-          : pending ? (isLogin ? t("Se verifică…", "Signing in…") : t("Se creează contul…", "Creating account…"))
+      <button className="btn" type="submit" disabled={busy} aria-busy={pending}>
+        {pending ? <span className="spin" aria-hidden="true" /> : null}
+        {pending ? (isLogin ? t("Se verifică…", "Signing in…") : t("Se creează contul…", "Creating account…"))
           : isLogin ? t("Intră în cont", "Sign in") : t("Creează cont", "Create account")}
       </button>
       {demo ? (
         <>
           <div className="or">{t("sau", "or")}</div>
-          <button className="btn ghost" type="button" disabled={busy} onClick={() => startDemo(async () => { await demoLogin(); })}>{t("Vezi demo", "View demo")}</button>
+          <button className="btn ghost" type="button" disabled={busy} aria-busy={demoBusy} onClick={() => startDemo(async () => { await demoLogin(); })}>
+            {demoBusy ? <><span className="spin" aria-hidden="true" />{t("Se încarcă demo-ul…", "Loading the demo…")}</> : t("Vezi demo", "View demo")}
+          </button>
         </>
       ) : null}
       <p className="sm">

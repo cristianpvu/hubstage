@@ -17,7 +17,7 @@
 .login .form .btn:not(.ghost):hover{filter:brightness(1.1)}
 .login .or{display:flex;align-items:center;gap:12px;color:var(--d);font-size:12px}
 .login .or::before,.login .or::after{content:"";flex:1;height:1px;background:var(--l)}
-.login .form .btn.ghost{gap:10px}
+.login .form .btn.ghost{gap:0}
 .login .g{width:16px;height:16px;border-radius:50%;background:conic-gradient(#EA4335 0 25%,#FBBC05 0 50%,#34A853 0 75%,#4285F4 0);-webkit-mask:radial-gradient(circle,transparent 4px,#000 4.5px);mask:radial-gradient(circle,transparent 4px,#000 4.5px)}
 .login .sm{font-size:13px;color:var(--m)}
 .login .sm a{color:var(--t);font-weight:500;border-bottom:1px solid color-mix(in srgb,var(--accent) 60%,transparent)}
