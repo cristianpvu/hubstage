@@ -5,7 +5,7 @@ import { engagementsOf } from "./artisti-straini.ts";
 import { metaOf } from "./sales.ts";
 import type { Decont } from "./decont.ts";
 import type { Cash } from "./bani.ts";
-import { dayMonth, money } from "../../components/format.ts";
+import { dayMonth, lei, money } from "../../components/format.ts";
 import { plural, t } from "../../i18n.ts";
 
 // „De făcut azi”: ce cere atenție pe tot portofoliul, din toate sursele pe care HubStage le vede deja (rapoarte, contracte,
@@ -54,7 +54,7 @@ export function brief(rows: BriefInput[], now: string): BriefItem[] {
       for (const s of stale) push("warn", t(`Ultimul raport de la ${s.name} e din ${dayMonth(s.last)}: cifrele de acolo pot fi vechi.`, `The last report from ${s.name} is from ${dayMonth(s.last)}: those figures may be out of date.`), "/canale", t("Cere raportul", "Request report"));
 
       for (const o of observations(e, now)) {
-        if (o.kind === "prea_ieftin") push("warn", t(`Vinzi prea ieftin: la ritmul de acum biletele se termină cu ${o.days} de zile înainte de eveniment. Ai loc de o treaptă de preț.`, `You're underpricing: at the current pace tickets run out ${o.days} days before the event. There's room for a price tier.`), "/tablou", t("Vezi ritmul", "See pace"));
+        if (o.kind === "prea_ieftin") push("warn", t(`Vinzi prea ieftin: biletele se termină cu ${o.days} de zile înainte.${o.gain ? ` +10% la preț aduce ~${lei(o.gain)} lei net.` : ""}`, `You're underpricing: tickets run out ${o.days} days early.${o.gain ? ` +10% on price brings ~${lei(o.gain)} RON net.` : ""}`), "/tablou", t("Vezi ritmul", "See pace"));
         // „Sub țintă” doar când organizatorul și-a pus o țintă (altfel ținta implicită e sala plină).
         else if (o.kind === "sub_tinta" && metaOf(e).tinta) push("warn", o.text, "/tablou", t("Vezi ritmul", "See pace"));
       }
