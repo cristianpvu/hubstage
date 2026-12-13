@@ -71,7 +71,7 @@ export default async function Artisti({ params }: { params: Promise<{ id: string
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 18, alignItems: "start", marginTop: 8 }}>
                   <div>
-                    <div className="big" style={{ fontSize: 40 }}>{l.ok ? lei(Math.round(l.amount)) : "—"}{l.ok ? <small style={{ fontSize: 15, color: "var(--m)", marginLeft: 6 }}>{unit("RON")}</small> : null}</div>
+                    <div className="big" style={{ fontSize: 40, display: "flex", alignItems: "baseline", whiteSpace: "nowrap" }}>{l.ok ? lei(Math.round(l.amount)) : "—"}{l.ok ? <small style={{ fontSize: 15, color: "var(--m)", marginLeft: 6 }}>{unit("RON")}</small> : null}</div>
                     <p className="sub" style={{ marginTop: 8 }}>
                       {r.due?.ok ? `${t("termen", "due")} ${dateRo(r.due.date)}` : t("termen în pregătire", "deadline being prepared")}
                       {r.filing?.recipient ? <><br />{t("către", "to")} {r.filing.recipient}</> : null}

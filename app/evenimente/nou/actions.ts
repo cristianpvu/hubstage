@@ -60,7 +60,7 @@ export async function createEvent(raw: unknown): Promise<{ error: string } | voi
     ? zoneCapacities(hall.zones).map((z) => ({ ...z, price: v.categories.find((c) => c.name === z.name)?.price })).filter((c): c is typeof c & { price: number } => c.price !== undefined)
     : v.categories;
   const capacity = hall ? hall.capacity : v.capacity ?? (v.categories.reduce((a, c) => a + c.capacity, 0) || null);
-  if (!v.free && !categories.length && !v.platforms.length && !v.own && !(v.extra ?? []).length) return { error: "Adaugă cel puțin o categorie de bilete sau bifează „Intrare liberă”." };
+  if (!v.free && !categories.length && !v.platforms.length && !v.own && !(v.extra ?? []).length) return { error: t("Adaugă cel puțin o categorie de bilete sau bifează „Intrare liberă”.", "Add at least one ticket category or tick “Free entry”.") };
   db.prepare("INSERT INTO events (id, name, venue, city, starts_at, capacity, accent, kind, outdoor, meta, venue_id, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
     id, v.name, hall?.name ?? (v.venue || null), hall?.city ?? (v.city || null), `${v.date}T${v.time || "19:00"}:00`, capacity, v.accent.toUpperCase(), v.kind, v.outdoor ? 1 : 0,
     JSON.stringify({

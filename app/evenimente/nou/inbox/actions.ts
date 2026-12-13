@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { draftFromEmail } from "@/server/intake-draft";
 
-// Un email redirecționat (în demo: lipit aici) devine o ciornă de eveniment, cu sursa păstrată.
+// Un email lipit aici devine o ciornă de eveniment, cu sursa păstrată.
 export async function inboxAction(form: FormData) {
   const user = await requireUser();
   let q = "";
