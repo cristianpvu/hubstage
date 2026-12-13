@@ -1,0 +1,8 @@
+.pg-plat .kpis{margin-bottom:18px}
+.pg-plat .kpi b{font-size:30px}
+.pg-plat .share{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 12px;gap:2px}
+.pg-plat .share i{display:block;height:100%}
+.pg-plat .share-l{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--m)}
+.pg-plat .share-l i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.pg-plat .share-l b{color:var(--t);margin-left:4px}
+.pg-plat .panel{margin-bottom:18px}
