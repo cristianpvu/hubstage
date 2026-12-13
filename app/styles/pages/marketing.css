@@ -26,3 +26,5 @@
 .pg-mk .mini-k b{font-family:var(--disp);font-size:20px;color:var(--t)}
 .pg-mk .days{width:100%;height:110px;display:block}
 @media (max-width:900px){.pg-mk .g2{grid-template-columns:1fr}.pg-mk .bars div{grid-template-columns:100px 1fr 80px}}
+.pg-mk .ph p .lnk{color:var(--t);border-bottom:1px solid color-mix(in srgb,var(--accent) 70%,transparent);white-space:nowrap}
+.pg-mk .alert{margin-bottom:16px}

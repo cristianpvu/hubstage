@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { getEvent } from "@/server/events";
 import { today } from "@/server/legal/rules";
+import { t } from "@/i18n";
 import {
   FIELDS, addContact, confirmImport, createLink, deleteSegment, fileToText, filtersFrom, saveSegment, savePixels, segments,
   sendCampaign, setLinkSpend, startImport, describe, type Field, type Filters, type Mapping,
@@ -31,9 +32,9 @@ export async function uploadAudienceAction(form: FormData) {
   const user = await requireUser();
   await run(form, async () => {
     const eventId = String(form.get("event") ?? "");
-    if (!getEvent(eventId)) throw new Error("alege evenimentul la care au cumpărat");
+    if (!getEvent(eventId)) throw new Error(t("Alege evenimentul la care au cumpărat.", "Choose the event they bought for."));
     const file = form.get("file");
-    if (!(file instanceof File) || !file.size) throw new Error("alege fișierul exportat din platformă (CSV sau XLSX)");
+    if (!(file instanceof File) || !file.size) throw new Error(t("Alege fișierul exportat din platformă (CSV sau XLSX).", "Choose the file exported from the platform (CSV or XLSX)."));
     const text = await fileToText(file.name, Buffer.from(await file.arrayBuffer()));
     const platform = String(form.get("platform") ?? "") || null;
     return `import=${startImport(user.id, eventId, platform, file.name, text)}`;
@@ -49,7 +50,7 @@ export async function confirmImportAction(id: number, form: FormData) {
       if (v !== "") mapping[f] = Number(v);
     }
     const r = confirmImport(id, user.id, mapping);
-    return `importat=${encodeURIComponent(`${r.noi} contacte noi, ${r.existente} unite cu cele existente, ${r.comenzi} comenzi${r.sarite ? `, ${r.sarite} rânduri sărite` : ""}`)}`;
+    return `importat=${encodeURIComponent(t(`${r.noi} contacte noi, ${r.existente} unite cu cele existente, ${r.comenzi} comenzi${r.sarite ? `, ${r.sarite} rânduri sărite` : ""}.`, `${r.noi} new contacts, ${r.existente} matched with existing ones, ${r.comenzi} orders${r.sarite ? `, ${r.sarite} rows skipped` : ""}.`))}`;
   }, "#import");
 }
 
@@ -60,7 +61,7 @@ export async function addContactAction(form: FormData) {
       email: String(form.get("email") ?? ""), prenume: String(form.get("prenume") ?? ""), nume: String(form.get("nume") ?? ""),
       oras: String(form.get("oras") ?? ""), consent: form.get("consent") === "on", eventId: String(form.get("event") ?? "") || undefined,
     });
-    return "importat=" + encodeURIComponent("contact adăugat");
+    return "importat=" + encodeURIComponent(t("Contact adăugat.", "Contact added."));
   }, "#import");
 }
 
@@ -88,9 +89,9 @@ export async function campaignAction(form: FormData) {
     // Fără eveniment, opțiunea „” = filtrul curent din pagina de segmente (câmpurile f_*).
     const fromPage = filtersFrom((k) => String(form.get(`f_${k}`) ?? ""));
     let filters: Filters = eventId ? { eveniment: eventId } : fromPage;
-    let name = ev ? `Cumpărători ${ev.name}` : Object.keys(fromPage).some((k) => fromPage[k as keyof Filters] != null) ? describe(fromPage, (x) => getEvent(x)?.name ?? x).slice(0, 80) : "Tot publicul";
-    if (segId === "toti") { filters = {}; name = "Tot publicul"; }
-    else if (segId === "fara") { filters = { faraEveniment: eventId ?? undefined }; name = ev ? `Publicul meu fără bilet la ${ev.name}` : name; }
+    let name = ev ? t(`Cumpărători ${ev.name}`, `${ev.name} buyers`) : Object.keys(fromPage).some((k) => fromPage[k as keyof Filters] != null) ? describe(fromPage, (x) => getEvent(x)?.name ?? x).slice(0, 80) : t("Tot publicul", "Whole audience");
+    if (segId === "toti") { filters = {}; name = t("Tot publicul", "Whole audience"); }
+    else if (segId === "fara") { filters = { faraEveniment: eventId ?? undefined }; name = ev ? t(`Publicul meu fără bilet la ${ev.name}`, `My audience without a ticket for ${ev.name}`) : name; }
     else if (segId) {
       const s = segments(user.id).find((x) => String(x.id) === segId);
       if (s) { filters = s.filters; name = s.name; }
@@ -99,7 +100,7 @@ export async function campaignAction(form: FormData) {
       eventId, subject: String(form.get("subject") ?? ""), body: String(form.get("body") ?? ""), filters, segmentName: name,
       target: String(form.get("target") ?? "") || null, schedule: String(form.get("schedule") ?? "") || null, now: today(),
     });
-    return "trimis=" + encodeURIComponent(`${r.recipients} destinatari${r.excluded ? ` (${r.excluded} excluși: fără consimțământ)` : ""} · simulat, nu a plecat niciun email`);
+    return "trimis=" + encodeURIComponent(t(`Campania e gata pentru ${r.recipients} destinatari${r.excluded ? ` (${r.excluded} excluși: fără consimțământ)` : ""}. Descarcă lista (CSV) din tabelul de campanii și trimite-o din programul tău de newsletter.`, `The campaign is ready for ${r.recipients} recipients${r.excluded ? ` (${r.excluded} excluded: no consent)` : ""}. Download the list (CSV) from the campaigns table and send it from your newsletter tool.`));
   }, "#campanii");
 }
 

@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import { getDb, json, tx } from "./db.ts";
 import { kvGet, kvSet } from "./kv.ts";
 import { parseNum } from "./ingest/extract.ts";
+import { t } from "../i18n.ts";
 
 // Marketing: publicul organizatorului adunat din exporturile tuturor platformelor (un contact = un email, oricâte
 // platforme), segmente, newslettere (simulate în demo, doar către cei cu consimțământ), linkuri de tracking proprii
@@ -24,6 +25,12 @@ export const FIELDS = {
   data: "Data comenzii", utm_source: "utm_source", utm_medium: "utm_medium", utm_campaign: "utm_campaign", promo: "Cod promo",
 } as const;
 export type Field = keyof typeof FIELDS;
+const FIELDS_EN: Record<Field, string> = {
+  email: "Email", prenume: "First name", nume: "Last name", nume_complet: "Full name", telefon: "Phone", oras: "City",
+  consimtamant: "Marketing consent", comanda: "Order no.", categorie: "Category", cantitate: "Tickets", suma: "Amount",
+  data: "Order date", utm_source: "utm_source", utm_medium: "utm_medium", utm_campaign: "utm_campaign", promo: "Promo code",
+};
+export const fieldLabel = (f: Field) => t(FIELDS[f], FIELDS_EN[f]);
 
 // Antete în română, engleză și germană, cum apar în exporturile platformelor. Ordinea contează: câmpurile specifice întâi.
 const HEAD: [Field, RegExp][] = [
@@ -65,7 +72,7 @@ export async function fileToText(name: string, buf: Buffer): Promise<string> {
     return rows.join("\n");
   }
   if (ext === "csv" || ext === "txt" || !ext) return buf.toString("utf8").replace(/^﻿/, "");
-  throw new Error("importul acceptă CSV sau XLSX (exportul de cumpărători al platformei)");
+  throw new Error(t("Importul acceptă CSV sau XLSX (exportul de cumpărători al platformei).", "Import accepts CSV or XLSX (the platform's buyer export)."));
 }
 
 export function splitRows(text: string): string[][] {
@@ -115,7 +122,7 @@ export type ImportResult = { randuri: number; noi: number; existente: number; co
  */
 export function importAudience(o: { owner: number; eventId: string; platformId: string | null; rows: string[][]; header: number; mapping: Mapping; importId?: number; demo?: boolean }): ImportResult {
   const m = o.mapping;
-  if (m.email == null) throw new Error("alege coloana cu emailul: fără ea nu putem uni cumpărătorii între platforme");
+  if (m.email == null) throw new Error(t("Alege coloana cu emailul: fără ea nu putem uni cumpărătorii între platforme.", "Choose the email column: without it we can't match buyers across platforms."));
   const res: ImportResult = { randuri: 0, noi: 0, existente: 0, comenzi: 0, sarite: 0, faraConsimtamant: 0, motive: [] };
   const get = (r: string[], f: Field) => (m[f] != null ? (r[m[f]!] ?? "").trim() : "");
   return tx((db) => {
@@ -135,7 +142,7 @@ export function importAudience(o: { owner: number; eventId: string; platformId: 
       if (!r.some((c) => c)) continue;
       res.randuri++;
       const email = normEmail(get(r, "email"));
-      if (!validEmail(email)) { res.sarite++; if (res.motive.length < 5) res.motive.push(`rândul ${res.randuri}: email lipsă sau greșit`); continue; }
+      if (!validEmail(email)) { res.sarite++; if (res.motive.length < 5) res.motive.push(t(`rândul ${res.randuri}: email lipsă sau greșit`, `row ${res.randuri}: missing or invalid email`)); continue; }
       let first = get(r, "prenume") || null, last = get(r, "nume") || null;
       const full = get(r, "nume_complet");
       if (!first && !last && full) { const p = full.split(/\s+/); first = p[0] ?? null; last = p.slice(1).join(" ") || null; }
@@ -158,9 +165,9 @@ export function importAudience(o: { owner: number; eventId: string; platformId: 
 }
 
 export function startImport(owner: number, eventId: string, platformId: string | null, fileName: string, text: string): number {
-  if (text.length > 8_000_000) throw new Error("fișierul e prea mare (peste 8 MB de text)");
+  if (text.length > 8_000_000) throw new Error(t("Fișierul e prea mare (peste 8 MB de text).", "The file is too large (over 8 MB of text)."));
   const rows = splitRows(text);
-  if (rows.length < 2) throw new Error("fișierul nu are rânduri de cumpărători");
+  if (rows.length < 2) throw new Error(t("Fișierul nu are rânduri de cumpărători.", "The file has no buyer rows."));
   const { mapping } = autoMap(rows);
   return Number(getDb().prepare("INSERT INTO audience_imports (owner_id, event_id, platform_id, file_name, raw, mapping) VALUES (?, ?, ?, ?, ?, ?)")
     .run(owner, eventId, platformId, fileName, text, JSON.stringify(mapping)).lastInsertRowid);
@@ -176,7 +183,7 @@ export function importsOf(eventId: string, owner: number): ImportRow[] {
 
 export function confirmImport(id: number, owner: number, mapping: Mapping): ImportResult {
   const imp = getImport(id, owner);
-  if (!imp || imp.status !== "previzualizare" || !imp.raw) throw new Error("importul nu mai există sau a fost deja făcut");
+  if (!imp || imp.status !== "previzualizare" || !imp.raw) throw new Error(t("Importul nu mai există sau a fost deja făcut.", "This import no longer exists or is already done."));
   const rows = splitRows(imp.raw);
   const { header } = autoMap(rows);
   const res = importAudience({ owner: imp.owner_id, eventId: imp.event_id, platformId: imp.platform_id, rows, header, mapping, importId: id });
@@ -254,17 +261,17 @@ export function applyFilters(ps: Profile[], f: Filters, now: string): Profile[] 
 /** Descrierea omenească a unui segment: „au fost la Jazz · VIP · ≥ 300 lei”. */
 export function describe(f: Filters, eventName: (id: string) => string): string {
   const out: string[] = [];
-  if (f.eveniment) out.push(`au cumpărat la ${eventName(f.eveniment)}`);
-  if (f.faraEveniment) out.push(`fără bilet la ${eventName(f.faraEveniment)}`);
-  if (f.platforma) out.push(`prin ${f.platforma}`);
-  if (f.oras) out.push(`din ${f.oras}`);
-  if (f.categorie) out.push(`categoria ${f.categorie}`);
-  if (f.sursa) out.push(`veniți din ${f.sursa}`);
-  if (f.minCheltuit) out.push(`au cheltuit ≥ ${f.minCheltuit} lei`);
-  if (f.minEvenimente) out.push(`la ≥ ${f.minEvenimente} evenimente`);
-  if (f.ultimeleZile) out.push(`au cumpărat în ultimele ${f.ultimeleZile} zile`);
-  if (f.consimtamant) out.push(f.consimtamant === "da" ? "cu consimțământ" : "fără consimțământ");
-  return out.length ? out.join(" · ") : "tot publicul";
+  if (f.eveniment) out.push(t(`au cumpărat la ${eventName(f.eveniment)}`, `bought for ${eventName(f.eveniment)}`));
+  if (f.faraEveniment) out.push(t(`fără bilet la ${eventName(f.faraEveniment)}`, `no ticket for ${eventName(f.faraEveniment)}`));
+  if (f.platforma) out.push(t(`prin ${f.platforma}`, `via ${f.platforma}`));
+  if (f.oras) out.push(t(`din ${f.oras}`, `from ${f.oras}`));
+  if (f.categorie) out.push(t(`categoria ${f.categorie}`, `category ${f.categorie}`));
+  if (f.sursa) out.push(t(`veniți din ${f.sursa}`, `came from ${f.sursa}`));
+  if (f.minCheltuit) out.push(t(`au cheltuit ≥ ${f.minCheltuit} lei`, `spent ≥ ${f.minCheltuit} RON`));
+  if (f.minEvenimente) out.push(t(`la ≥ ${f.minEvenimente} evenimente`, `at ≥ ${f.minEvenimente} events`));
+  if (f.ultimeleZile) out.push(t(`au cumpărat în ultimele ${f.ultimeleZile} zile`, `bought in the last ${f.ultimeleZile} days`));
+  if (f.consimtamant) out.push(f.consimtamant === "da" ? t("cu consimțământ", "with consent") : t("fără consimțământ", "without consent"));
+  return out.length ? out.join(" · ") : t("tot publicul", "whole audience");
 }
 
 export type Segment = { id: number; owner_id: number; name: string; filters: Filters };
@@ -274,7 +281,7 @@ export function segments(owner: number): Segment[] {
 }
 export function saveSegment(owner: number, name: string, f: Filters): number {
   const n = name.trim().slice(0, 60);
-  if (n.length < 2) throw new Error("dă un nume segmentului");
+  if (n.length < 2) throw new Error(t("Dă un nume segmentului.", "Give the segment a name."));
   return Number(getDb().prepare("INSERT INTO segments (owner_id, name, filters) VALUES (?, ?, ?)").run(owner, n, JSON.stringify(f)).lastInsertRowid);
 }
 export function deleteSegment(owner: number, id: number) {
@@ -283,7 +290,7 @@ export function deleteSegment(owner: number, id: number) {
 
 export function addContact(owner: number, c: { email: string; prenume?: string; nume?: string; oras?: string; consent: boolean; eventId?: string }) {
   const email = normEmail(c.email);
-  if (!validEmail(email)) throw new Error("adresa de email nu e validă");
+  if (!validEmail(email)) throw new Error(t("Adresa de email nu e validă.", "That email address isn't valid."));
   const rows = [["email", "prenume", "nume", "oras", "consimtamant"], [email, c.prenume ?? "", c.nume ?? "", c.oras ?? "", c.consent ? "da" : "nu"]];
   if (c.eventId) return importAudience({ owner, eventId: c.eventId, platformId: null, rows, header: 0, mapping: { email: 0, prenume: 1, nume: 2, oras: 3, consimtamant: 4 } });
   getDb().prepare("INSERT INTO contacts (owner_id, email, first_name, last_name, city, consent, consent_source) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(owner_id, email) DO UPDATE SET consent = MAX(consent, excluded.consent)")
@@ -298,10 +305,10 @@ const slug = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").to
 
 export function createLink(owner: number, l: { eventId?: string | null; label: string; target: string; source: string; medium?: string; campaign?: string; spend?: number | null }): LinkRow {
   let url: URL;
-  try { url = new URL(l.target.trim()); } catch { throw new Error("linkul de bilete nu e o adresă validă (https://…)"); }
-  if (!/^https?:$/.test(url.protocol)) throw new Error("linkul de bilete trebuie să înceapă cu http:// sau https://");
+  try { url = new URL(l.target.trim()); } catch { throw new Error(t("Linkul de bilete nu e o adresă validă (https://…).", "The ticket link isn't a valid address (https://…).")); }
+  if (!/^https?:$/.test(url.protocol)) throw new Error(t("Linkul de bilete trebuie să înceapă cu http:// sau https://", "The ticket link must start with http:// or https://"));
   const label = l.label.trim().slice(0, 80);
-  if (label.length < 2) throw new Error("dă un nume linkului (ex. „Story Instagram”)");
+  if (label.length < 2) throw new Error(t("Dă un nume linkului (ex. „Story Instagram”).", "Give the link a name (e.g. “Instagram story”)."));
   const source = slug(l.source) || "hubstage";
   const code = randomBytes(4).toString("base64url").replace(/[-_]/g, "x").slice(0, 6).toLowerCase();
   const id = Number(getDb().prepare("INSERT INTO tracking_links (owner_id, event_id, code, label, target, utm_source, utm_medium, utm_campaign, spend) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
@@ -316,7 +323,7 @@ export function links(owner: number, eventId?: string): LinkRow[] {
 }
 
 export function setLinkSpend(owner: number, id: number, spend: number | null) {
-  if (spend != null && (!Number.isFinite(spend) || spend < 0)) throw new Error("bugetul trebuie să fie o sumă pozitivă");
+  if (spend != null && (!Number.isFinite(spend) || spend < 0)) throw new Error(t("Bugetul trebuie să fie o sumă pozitivă.", "The budget must be a positive amount."));
   getDb().prepare(`UPDATE tracking_links SET spend = ? WHERE id = ? AND ${OWN}`).run(spend, id, owner);
 }
 
@@ -398,30 +405,38 @@ export function campaigns(owner: number, eventId?: string): CampaignRow[] {
 /** Îmbinarea câmpurilor: {prenume} {eveniment} {link}. Un prenume lipsă devine un salut neutru. */
 export function render(body: string, v: { prenume?: string | null; eveniment?: string; link?: string }): string {
   return body
-    .replace(/\{prenume\}/g, v.prenume?.trim() || "prietene")
+    .replace(/\{prenume\}/g, v.prenume?.trim() || t("prietene", "there"))
     .replace(/\{eveniment\}/g, v.eveniment ?? "")
     .replace(/\{link\}/g, v.link ?? "");
 }
 
 /**
  * Trimite (sau programează) o campanie: destinatarii = segmentul ∩ consimțământ. Fiecare campanie primește automat
- * un link de tracking (utm_source=newsletter), deci clicurile și vânzările ei apar în atribuire. În demo nimic nu pleacă.
+ * un link de tracking (utm_source=newsletter), deci clicurile și vânzările ei apar în atribuire. Campania se pregătește
+ * aici, iar destinatarii (doar cei cu consimțământ) se descarcă în CSV pentru programul de newsletter al organizatorului.
  */
+/** Destinatarii unei campanii (segmentul ei ∩ consimțământ), pentru exportul CSV. */
+export function campaignRecipients(owner: number, id: number, now: string): Profile[] {
+  const c = getDb().prepare(`SELECT filters FROM campaigns WHERE id = ? AND ${OWN}`).get(id, owner) as { filters: string } | undefined;
+  if (!c) return [];
+  return applyFilters(profiles(owner), { ...(JSON.parse(c.filters) as Filters), consimtamant: undefined }, now).filter((p) => p.consent === 1);
+}
+
 export function sendCampaign(owner: number, c: { eventId?: string | null; subject: string; body: string; filters: Filters; segmentName: string; target?: string | null; schedule?: string | null; now: string }): { id: number; recipients: number; excluded: number } {
   const subject = c.subject.trim().slice(0, 150), body = c.body.trim().slice(0, 20000);
-  if (subject.length < 3) throw new Error("subiectul lipsește");
-  if (body.length < 10) throw new Error("scrie mesajul");
+  if (subject.length < 3) throw new Error(t("Scrie subiectul.", "Add a subject."));
+  if (body.length < 10) throw new Error(t("Scrie mesajul.", "Write the message."));
   const inSeg = applyFilters(profiles(owner), { ...c.filters, consimtamant: undefined }, c.now);
   const recipients = inSeg.filter((p) => p.consent === 1).length;
   const excluded = inSeg.length - recipients;
-  if (!recipients) throw new Error("niciun contact din segment nu a dat consimțământ pentru marketing");
+  if (!recipients) throw new Error(t("Niciun contact din segment nu a dat consimțământ pentru marketing.", "No one in this segment has given marketing consent."));
   let linkId: number | null = null;
   if (c.target) linkId = createLink(owner, { eventId: c.eventId, label: `Newsletter: ${subject.slice(0, 50)}`, target: c.target, source: "newsletter", medium: "email", campaign: subject }).id;
   const scheduled = c.schedule && c.schedule > c.now ? c.schedule : null;
   const id = Number(getDb().prepare(
     `INSERT INTO campaigns (owner_id, event_id, subject, body, filters, segment_name, status, scheduled_for, sent_at, recipients, excluded, link_id, simulated)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-  ).run(owner, c.eventId ?? null, subject, body, JSON.stringify(c.filters), c.segmentName, scheduled ? "programata" : "trimisa", scheduled, scheduled ? null : new Date().toISOString().slice(0, 19).replace("T", " "), recipients, excluded, linkId).lastInsertRowid);
+  ).run(owner, c.eventId ?? null, subject, body, JSON.stringify(c.filters), c.segmentName, scheduled ? "programata" : "pregatita", scheduled, null, recipients, excluded, linkId).lastInsertRowid);
   if (c.eventId) {
     getDb().prepare("INSERT INTO messages (event_id, kind, subject, body, recipients, simulated, created_by) VALUES (?, 'newsletter', ?, ?, ?, 1, ?)")
       .run(c.eventId, subject, body, JSON.stringify([{ segment: c.segmentName, destinatari: recipients }]), String(owner));
@@ -434,6 +449,7 @@ export function sendCampaign(owner: number, c: { eventId?: string | null; subjec
 export type Pixels = { ga4?: string; meta?: string; tiktok?: string; gads?: string };
 const PIX: Record<keyof Pixels, RegExp> = { ga4: /^G-[A-Z0-9]{4,12}$/, meta: /^\d{8,20}$/, tiktok: /^[A-Z0-9]{10,30}$/, gads: /^AW-\d{6,14}(\/[\w-]+)?$/ };
 export const PIXEL_LABEL: Record<keyof Pixels, string> = { ga4: "Google Analytics 4 (Measurement ID)", meta: "Meta Pixel (Facebook / Instagram)", tiktok: "TikTok Pixel", gads: "Google Ads (conversie)" };
+export const pixelLabel = (k: keyof Pixels) => (k === "gads" ? t("Google Ads (conversie)", "Google Ads (conversion)") : PIXEL_LABEL[k]);
 
 export function pixelsOf(owner: number): Pixels { return json<Pixels>(kvGet(`marketing.pixels.${owner}`), {}); }
 export function savePixels(owner: number, p: Pixels) {
@@ -442,7 +458,7 @@ export function savePixels(owner: number, p: Pixels) {
     const v = (p[k] ?? "").trim().toUpperCase().replace(/^AW-/, "AW-");
     if (!v) continue;
     const val = k === "meta" ? v.replace(/\D/g, "") : v;
-    if (!PIX[k].test(val)) throw new Error(`${PIXEL_LABEL[k]}: formatul nu e recunoscut (${k === "ga4" ? "G-XXXXXXX" : k === "gads" ? "AW-123456789" : k === "meta" ? "doar cifre" : "litere și cifre"})`);
+    if (!PIX[k].test(val)) throw new Error(`${pixelLabel(k)}: ${t("formatul nu e recunoscut", "format not recognised")} (${k === "ga4" ? "G-XXXXXXX" : k === "gads" ? "AW-123456789" : k === "meta" ? t("doar cifre", "digits only") : t("litere și cifre", "letters and digits")})`);
     out[k] = val;
   }
   kvSet(`marketing.pixels.${owner}`, JSON.stringify(out));
