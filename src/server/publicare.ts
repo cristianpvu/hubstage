@@ -3,7 +3,8 @@ import type { EventRow } from "./events.ts";
 import { eventChannels, saveMeta, type Channel } from "./channels.ts";
 import { metaOf, type EventMeta } from "./calc/sales.ts";
 import { createLink, links } from "./marketing.ts";
-import { dateRo, lei } from "../components/format.ts";
+import { dateRo, lei, money } from "../components/format.ts";
+import { t } from "../i18n.ts";
 
 // Publicarea: evenimentul ajunge live pe fiecare canal din HubStage. Un singur text de prezentare (editat o dată),
 // variante pe lungimi pentru platforme, verificări înainte de publicare, stadiul fiecărui canal (cerut → configurat →
@@ -15,8 +16,7 @@ export type ChannelStatus = "ceruta" | "configurata" | "live" | "respinsa";
 export type PubChannel = { status: ChannelStatus; url?: string; cota?: number; link?: string; at?: string; motiv?: string };
 export type Publicare = { descriere?: string; varsta?: string; deschidere?: string; canale?: Record<string, PubChannel> };
 
-const STATUS_LABEL: Record<ChannelStatus, string> = { ceruta: "cerută", configurata: "configurată", live: "live", respinsa: "respinsă" };
-export const statusLabel = (s: ChannelStatus) => STATUS_LABEL[s];
+export const statusLabel = (s: ChannelStatus) => ({ ceruta: t("cerută", "requested"), configurata: t("configurată", "set up"), live: "live", respinsa: t("respinsă", "rejected") })[s];
 const pubOf = (m: EventMeta) => (m as EventMeta & { publicare?: Publicare }).publicare ?? {};
 
 // ───────────── Pachetul de listare ─────────────
@@ -32,9 +32,9 @@ export function defaultDescription(e: EventRow): string {
   const m = metaOf(e);
   const parts = [
     m.tagline ? `${e.name}: ${m.tagline}.` : `${e.name}.`,
-    `${dateRo(e.starts_at)}, de la ora ${e.starts_at.slice(11, 16)}${e.venue ? `, ${e.venue}` : ""}${e.city ? `, ${e.city}` : ""}.`,
-    m.artists?.length ? `Pe scenă: ${m.artists.join(", ")}.` : "",
-    m.gratuit ? "Intrarea e liberă." : (m.categories ?? []).length ? `Bilete: ${(m.categories ?? []).map((c) => `${c.name} ${lei(c.price)} ${(m.currency ?? "RON") === "RON" ? "lei" : m.currency}`).join(", ")}.` : "",
+    `${dateRo(e.starts_at)}, ${t("de la ora", "from")} ${e.starts_at.slice(11, 16)}${e.venue ? `, ${e.venue}` : ""}${e.city ? `, ${e.city}` : ""}.`,
+    m.artists?.length ? `${t("Pe scenă", "On stage")}: ${m.artists.join(", ")}.` : "",
+    m.gratuit ? t("Intrarea e liberă.", "Free entry.") : (m.categories ?? []).length ? `${t("Bilete", "Tickets")}: ${(m.categories ?? []).map((c) => `${c.name} ${money(c.price, m.currency ?? "RON")}`).join(", ")}.` : "",
   ];
   return parts.filter(Boolean).join(" ");
 }
@@ -56,17 +56,17 @@ export function listing(e: EventRow): Listing {
 /** Variantele de text pe lungimi: platformele au câmpuri de lungimi diferite; nu presupunem formularul exact al vreuneia. */
 export function variants(l: Listing): { id: string; label: string; max: number; text: string }[] {
   return [
-    { id: "titlu", label: "Titlu", max: 80, text: cut(l.titlu, 80) },
-    { id: "rezumat", label: "Rezumat (liste, social, newsletter)", max: 160, text: l.rezumat },
-    { id: "standard", label: "Descriere standard", max: 1000, text: cut(l.descriere, 1000) },
-    { id: "completa", label: "Descriere completă", max: 5000, text: cut(l.descriere, 5000) },
+    { id: "titlu", label: t("Titlu", "Title"), max: 80, text: cut(l.titlu, 80) },
+    { id: "rezumat", label: t("Rezumat (liste, social, newsletter)", "Summary (listings, social, newsletter)"), max: 160, text: l.rezumat },
+    { id: "standard", label: t("Descriere standard", "Standard description"), max: 1000, text: cut(l.descriere, 1000) },
+    { id: "completa", label: t("Descriere completă", "Full description"), max: 5000, text: cut(l.descriere, 5000) },
   ];
 }
 
 export function listingCsv(l: Listing): string {
   const cell = (v: unknown) => { const s = v == null ? "" : String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const head = ["Titlu", "Data", "Ora", "Locație", "Oraș", "Capacitate", "Vârstă", "Deschidere porți", "Categorie", "Preț", "Monedă", "Locuri", "Rezumat", "Descriere"];
-  const rows = (l.categorii.length ? l.categorii : [{ nume: l.gratuit ? "Intrare liberă" : "", pret: 0, moneda: "", locuri: 0 }]).map((c) =>
+  const head = t("Titlu|Data|Ora|Locație|Oraș|Capacitate|Vârstă|Deschidere porți|Categorie|Preț|Monedă|Locuri|Rezumat|Descriere", "Title|Date|Time|Venue|City|Capacity|Age|Doors open|Category|Price|Currency|Seats|Summary|Description").split("|");
+  const rows = (l.categorii.length ? l.categorii : [{ nume: l.gratuit ? t("Intrare liberă", "Free entry") : "", pret: 0, moneda: "", locuri: 0 }]).map((c) =>
     [l.titlu, l.data, l.ora, l.loc, l.oras, l.capacitate, l.varsta, l.deschidere, c.nume, c.pret || "", c.moneda, c.locuri || "", l.rezumat, l.descriere].map(cell).join(";"));
   return [head.join(";"), ...rows].join("\r\n");
 }
@@ -84,36 +84,36 @@ export type Check = { id: string; ok: boolean; level: "blocheaza" | "atentie"; t
 export function prepublishChecks(x: CheckInput): Check[] {
   const out: Check[] = [];
   const add = (id: string, ok: boolean, level: Check["level"], text: string) => out.push({ id, ok, level, text });
-  add("data", x.date >= x.today, "blocheaza", x.date >= x.today ? `Data: ${dateRo(x.date)}` : "Data evenimentului a trecut");
-  add("loc", Boolean(x.venue?.trim()), "blocheaza", x.venue?.trim() ? `Locația: ${x.venue}` : "Lipsește locația");
-  add("capacitate", (x.capacity ?? 0) > 0, "blocheaza", (x.capacity ?? 0) > 0 ? `Capacitate: ${lei(x.capacity!)} locuri` : "Lipsește capacitatea");
+  add("data", x.date >= x.today, "blocheaza", x.date >= x.today ? `${t("Data", "Date")}: ${dateRo(x.date)}` : t("Data evenimentului a trecut", "The event date has passed"));
+  add("loc", Boolean(x.venue?.trim()), "blocheaza", x.venue?.trim() ? `${t("Locația", "Venue")}: ${x.venue}` : t("Lipsește locația", "The venue is missing"));
+  add("capacitate", (x.capacity ?? 0) > 0, "blocheaza", (x.capacity ?? 0) > 0 ? t(`Capacitate: ${lei(x.capacity!)} locuri`, `Capacity: ${lei(x.capacity!)} seats`) : t("Lipsește capacitatea", "The capacity is missing"));
   if (!x.free) {
     const unpriced = x.categories.filter((c) => !(c.price > 0));
     add("preturi", x.categories.length > 0 && !unpriced.length, "blocheaza",
-      !x.categories.length ? "Nu ai nicio categorie de bilete" : unpriced.length ? `Fără preț: ${unpriced.map((c) => c.name).join(", ")}` : `${x.categories.length} categorii, toate cu preț`);
+      !x.categories.length ? t("Nu ai nicio categorie de bilete", "You have no ticket categories") : unpriced.length ? `${t("Fără preț", "No price")}: ${unpriced.map((c) => c.name).join(", ")}` : t(`${x.categories.length} categorii, toate cu preț`, `${x.categories.length} categories, all priced`));
     const sum = x.categories.reduce((a, c) => a + (c.capacity || 0), 0);
-    if (x.capacity && sum) add("categorii-capacitate", sum <= x.capacity, "blocheaza", sum <= x.capacity ? `Categoriile însumează ${lei(sum)} din ${lei(x.capacity)} locuri` : `Categoriile au ${lei(sum)} locuri, peste capacitatea de ${lei(x.capacity)}`);
+    if (x.capacity && sum) add("categorii-capacitate", sum <= x.capacity, "blocheaza", sum <= x.capacity ? t(`Categoriile însumează ${lei(sum)} din ${lei(x.capacity)} locuri`, `Categories add up to ${lei(sum)} of ${lei(x.capacity)} seats`) : t(`Categoriile au ${lei(sum)} locuri, peste capacitatea de ${lei(x.capacity)}`, `Categories have ${lei(sum)} seats, above the ${lei(x.capacity)} capacity`));
   }
   const noFee = x.channels.filter((c) => !(c.procent && c.procent > 0));
-  if (x.channels.length) add("comision", !noFee.length, "atentie", noFee.length ? `Fără comision din contract: ${noFee.map((c) => c.name).join(", ")} (fără el nu putem verifica decontul)` : "Comisionul e trecut pentru toate platformele");
+  if (x.channels.length) add("comision", !noFee.length, "atentie", noFee.length ? t(`Fără comision din contract: ${noFee.map((c) => c.name).join(", ")} (fără el nu putem verifica decontul)`, `No contract commission for ${noFee.map((c) => c.name).join(", ")} (without it we can't check the settlement)`) : t("Comisionul e trecut pentru toate platformele", "Commission is set for every platform"));
   const noTerms = x.channels.filter((c) => c.plata_zile == null);
-  if (x.channels.length) add("plata", !noTerms.length, "atentie", noTerms.length ? `Fără termen de plată: ${noTerms.map((c) => c.name).join(", ")}` : "Termenul de plată e trecut pentru toate platformele");
+  if (x.channels.length) add("plata", !noTerms.length, "atentie", noTerms.length ? `${t("Fără termen de plată", "No payout terms")}: ${noTerms.map((c) => c.name).join(", ")}` : t("Termenul de plată e trecut pentru toate platformele", "Payout terms are set for every platform"));
   const quotas = x.channels.reduce((a, c) => a + (c.cota ?? 0), 0);
-  if (quotas && x.capacity) add("cote", quotas <= x.capacity, "blocheaza", quotas <= x.capacity ? `Cotele pe canale: ${lei(quotas)} din ${lei(x.capacity)} locuri` : `Cotele pe canale însumează ${lei(quotas)}, peste capacitatea de ${lei(x.capacity)}: același loc s-ar putea vinde de două ori`);
-  add("descriere", x.description.trim().length >= 60, "atentie", x.description.trim().length >= 60 ? "Descrierea e gata" : "Descrierea e prea scurtă (sub 60 de caractere)");
-  add("afis", x.poster, "atentie", x.poster ? "Afișul e încărcat" : "Lipsește afișul");
+  if (quotas && x.capacity) add("cote", quotas <= x.capacity, "blocheaza", quotas <= x.capacity ? t(`Cotele pe canale: ${lei(quotas)} din ${lei(x.capacity)} locuri`, `Channel allocations: ${lei(quotas)} of ${lei(x.capacity)} seats`) : t(`Cotele pe canale însumează ${lei(quotas)}, peste capacitatea de ${lei(x.capacity)}: același loc s-ar putea vinde de două ori`, `Channel allocations add up to ${lei(quotas)}, above the ${lei(x.capacity)} capacity: the same seat could be sold twice`));
+  add("descriere", x.description.trim().length >= 60, "atentie", x.description.trim().length >= 60 ? t("Descrierea e gata", "The description is ready") : t("Descrierea e prea scurtă (sub 60 de caractere)", "The description is too short (under 60 characters)"));
+  add("afis", x.poster, "atentie", x.poster ? t("Afișul e încărcat", "The poster is uploaded") : t("Lipsește afișul", "The poster is missing"));
   return out;
 }
 
 /** Ce îi lipsește unui canal ca să poată fi pus live. */
 export function missingFor(c: CheckInput["channels"][number], x: Pick<CheckInput, "categories" | "free" | "poster" | "description">): string[] {
   const out: string[] = [];
-  if (!x.free && (!x.categories.length || x.categories.some((k) => !(k.price > 0)))) out.push("prețuri");
-  if (!x.poster) out.push("afiș");
-  if (x.description.trim().length < 60) out.push("descriere");
-  if (!(c.procent && c.procent > 0)) out.push("comision");
-  if (c.plata_zile == null) out.push("termen de plată");
-  if (!c.email) out.push("adresă de contact");
+  if (!x.free && (!x.categories.length || x.categories.some((k) => !(k.price > 0)))) out.push(t("prețuri", "prices"));
+  if (!x.poster) out.push(t("afiș", "poster"));
+  if (x.description.trim().length < 60) out.push(t("descriere", "description"));
+  if (!(c.procent && c.procent > 0)) out.push(t("comision", "commission"));
+  if (c.plata_zile == null) out.push(t("termen de plată", "payout terms"));
+  if (!c.email) out.push(t("adresă de contact", "contact address"));
   return out;
 }
 
@@ -147,7 +147,7 @@ export function allocation(rows: AllocInput, daysLeft: number): { rows: AllocRow
       if (give < 10) continue;
       moves.push({
         from: p.r.id, to: s.r.id, tickets: give,
-        why: `${s.r.name} vinde ${Math.round(s.r.rate14 * 10) / 10} bilete pe zi și rămâne fără cotă în ${s.r.soldOutIn ?? 0} zile; ${p.r.name} vinde ${Math.round(p.r.rate14 * 10) / 10} pe zi și ar rămâne cu ~${lei(p.n)} bilete nevândute la eveniment.`,
+        why: t(`${s.r.name} vinde ${Math.round(s.r.rate14 * 10) / 10} bilete pe zi și rămâne fără cotă în ${s.r.soldOutIn ?? 0} zile; ${p.r.name} vinde ${Math.round(p.r.rate14 * 10) / 10} pe zi și ar rămâne cu ~${lei(p.n)} bilete nevândute la eveniment.`, `${s.r.name} sells ${Math.round(s.r.rate14 * 10) / 10} tickets a day and runs out of allocation in ${s.r.soldOutIn ?? 0} days; ${p.r.name} sells ${Math.round(p.r.rate14 * 10) / 10} a day and would have ~${lei(p.n)} tickets left unsold at the event.`),
       });
       p.n -= give; need -= give;
     }
@@ -173,7 +173,8 @@ export function channelViews(e: EventRow, userId: number, now: string): ChannelV
   ).all(now, e.id) as { p: string; t: number; r: number }[]).map((x) => [x.p, x]));
   const myLinks = [...links(userId, e.id), ...(userId ? links(0, e.id) : [])];
   return eventChannels(e, userId).filter((c) => c.kind === "platforma").map((c) => {
-    const p = pub.canale?.[c.id] ?? { status: "ceruta" as const };
+    // Fără stadiu salvat: un canal care are deja vânzări confirmate e, evident, live.
+    const p: PubChannel = pub.canale?.[c.id] ?? { status: (sold.get(c.id)?.t ?? 0) > 0 ? "live" : "ceruta" };
     const ct = m.contracts?.[c.id];
     const input = { id: c.id, name: c.name, procent: ct?.procent ?? null, plata_zile: ct?.plata_zile ?? null, email: ct?.email ?? c.email ?? null, cota: p.cota ?? null };
     const lk = p.link ? myLinks.find((x) => x.code === p.link) : undefined;
@@ -208,16 +209,16 @@ export function savePublicare(eventId: string, f: (p: Publicare) => void) {
 /** Schimbă stadiul unui canal. Live cere linkul public de bilete; la primul live, creăm linkul HubStage de tracking. */
 export function setChannelStatus(e: EventRow, user: { id: number }, platformId: string, status: ChannelStatus, url?: string, motiv?: string) {
   const ch = eventChannels(e, user.id).find((c) => c.id === platformId);
-  if (!ch) throw new Error("canalul nu face parte din eveniment");
+  if (!ch) throw new Error(t("Canalul nu face parte din eveniment.", "That channel isn't part of the event."));
   let target: URL | null = null;
   if (status === "live") {
-    try { target = new URL((url ?? "").trim()); } catch { throw new Error(`Pentru „live” trece linkul public de bilete de la ${ch.name} (https://…)`); }
-    if (!/^https?:$/.test(target.protocol)) throw new Error("linkul de bilete trebuie să înceapă cu https://");
+    try { target = new URL((url ?? "").trim()); } catch { throw new Error(t(`Pentru „live” trece linkul public de bilete de la ${ch.name} (https://…).`, `To mark it live, add the public ticket link from ${ch.name} (https://…).`)); }
+    if (!/^https?:$/.test(target.protocol)) throw new Error(t("Linkul de bilete trebuie să înceapă cu https://", "The ticket link must start with https://"));
   }
   const cur = pubOf(metaOf(e)).canale?.[platformId];
   let code = cur?.link;
   if (target && (!code || cur?.url !== target.toString())) {
-    code = createLink(user.id, { eventId: e.id, label: `Bilete ${ch.name}`, target: target.toString(), source: ch.name, medium: "ticketing", campaign: "lansare" }).code;
+    code = createLink(user.id, { eventId: e.id, label: `${t("Bilete", "Tickets")} ${ch.name}`, target: target.toString(), source: ch.name, medium: "ticketing", campaign: "lansare" }).code;
   }
   savePublicare(e.id, (p) => {
     p.canale = { ...(p.canale ?? {}), [platformId]: { ...(p.canale?.[platformId] ?? {}), status, url: target?.toString() ?? cur?.url, link: code, at: new Date().toISOString(), motiv: status === "respinsa" ? motiv?.slice(0, 200) : undefined } };
@@ -225,22 +226,11 @@ export function setChannelStatus(e: EventRow, user: { id: number }, platformId: 
 }
 
 export function setQuota(eventId: string, platformId: string, cota: number | null) {
-  if (cota != null && (!Number.isInteger(cota) || cota < 0)) throw new Error("cota: un număr întreg de bilete");
+  if (cota != null && (!Number.isInteger(cota) || cota < 0)) throw new Error(t("Cota trebuie să fie un număr întreg de bilete.", "The allocation must be a whole number of tickets."));
   savePublicare(eventId, (p) => {
     const c = p.canale?.[platformId] ?? { status: "ceruta" as const };
     p.canale = { ...(p.canale ?? {}), [platformId]: { ...c, cota: cota ?? undefined } };
   });
-}
-
-/** Simulare: platformele cărora le-am cerut configurarea „răspund” că au configurat evenimentul. */
-export function simulateReplies(e: EventRow, userId: number): number {
-  const views = channelViews(e, userId, new Date().toISOString().slice(0, 10));
-  const pending = views.filter((v) => v.pub.status === "ceruta");
-  if (!pending.length) return 0;
-  savePublicare(e.id, (p) => {
-    for (const v of pending) p.canale = { ...(p.canale ?? {}), [v.channel.id]: { ...(p.canale?.[v.channel.id] ?? { status: "ceruta" }), status: "configurata", at: new Date().toISOString() } };
-  });
-  return pending.length;
 }
 
 /** Rezumatul pentru cardul „Lansare” și pentru „De rezolvat” din Tablou. */

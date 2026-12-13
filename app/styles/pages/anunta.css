@@ -55,3 +55,15 @@
 .pg-anunta .move{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--s2);border-radius:10px;padding:10px 14px;box-shadow:inset 2px 0 0 var(--amb)}
 .pg-anunta .move div{display:flex;flex-direction:column;gap:2px}
 @media (max-width:900px){.pg-anunta .lans-g{grid-template-columns:1fr}}
+/* Aliniere cu restul platformei: câmpuri .ctl, nume de canal cu bară de culoare, secțiuni cu spațiu egal */
+.pg-anunta .alert{margin-bottom:16px}
+.pg-anunta .ph2.sec{margin:26px 0 12px}
+.pg-anunta .draft{gap:12px}
+.pg-anunta .pn{font-weight:600;padding-left:10px;box-shadow:inset 3px 0 0 var(--c)}
+.pg-anunta .chs .ctl{height:30px;font-size:12.5px}
+.pg-anunta .chs select.ctl{width:130px}
+.pg-anunta .chs input.ctl{width:200px}
+.pg-anunta input.ctl.q{width:90px;height:30px;text-align:right}
+.pg-anunta .desc-r .fld{flex:1;min-width:120px}
+.pg-anunta .sentl{align-items:center}
+.pg-anunta .sentl .btn{grid-column:2;grid-row:1/3;align-self:center}
