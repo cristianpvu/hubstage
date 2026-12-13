@@ -40,5 +40,13 @@
     "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "exceljs": {
+      "archiver": "7.0.1",
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1",
+      "glob": "15.0.3"
+    }
   }
 }
