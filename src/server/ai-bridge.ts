@@ -28,10 +28,10 @@ export async function runOnBridge(kind: string, request: BridgeRequest): Promise
       | undefined;
     if (row?.status === "done") return { data: json(row.result, null), model: row.model ?? undefined, usage: json(row.usage, undefined) };
     if (row?.status === "error") {
-      const err = row.error ?? "eroare în worker";
+      const err = row.error ?? tr("eroare în worker", "worker error");
       // Limita abonamentului Claude Code: oprim toate cererile AI până la resetare (worker-ul trimite ora, dacă o știe).
       if (/session limit|usage limit|rate limit|limita abonamentului/i.test(err)) pauseAi(err);
-      throw new Error(`punte: ${err}`);
+      throw new Error(`${tr("punte", "bridge")}: ${err}`);
     }
     await sleep(400);
   }
@@ -39,7 +39,7 @@ export async function runOnBridge(kind: string, request: BridgeRequest): Promise
   db.prepare("UPDATE ai_jobs SET status = 'expirat', finished_at = datetime('now') WHERE id = ? AND status IN ('queued','running')").run(id);
   throw new Error(st.status === "queued"
     ? tr("punte: niciun worker nu a preluat cererea (pornește npm run ai:bridge pe laptop)", "bridge: no worker picked up the request (run npm run ai:bridge on the laptop)")
-    : "punte: worker-ul nu a terminat la timp");
+    : tr("punte: worker-ul nu a terminat la timp", "bridge: the worker didn't finish in time"));
 }
 
 /** Revendică cel mai vechi job în așteptare (atomic). */

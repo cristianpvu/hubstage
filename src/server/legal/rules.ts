@@ -119,14 +119,14 @@ export function resolveRule<T = Record<string, unknown>>(id: string, on: string 
 export function verifyRule(id: string, by: string, input: { quote: string; sourceRef?: string; value?: unknown }): { ok: true } | { ok: false; error: string } {
   const db = getDb();
   const r = db.prepare("SELECT * FROM rules WHERE id = ?").get(id) as RuleRow | undefined;
-  if (!r) return { ok: false, error: "regula nu există" };
-  if (!r.source_id) return { ok: false, error: "regula nu are sursă" };
+  if (!r) return { ok: false, error: t("regula nu există", "the rule doesn't exist") };
+  if (!r.source_id) return { ok: false, error: t("regula nu are sursă", "the rule has no source") };
   const v = db
     .prepare("SELECT id, text FROM legal_source_versions WHERE source_id = ? AND is_current = 1")
     .get(r.source_id) as { id: number; text: string } | undefined;
-  if (!v) return { ok: false, error: "sursa nu a fost sincronizată; rulează întâi sincronizarea" };
-  if (!containsQuote(v.text, input.quote)) return { ok: false, error: "citatul nu apare literal în textul oficial curent" };
-  if (!by.trim()) return { ok: false, error: "verificarea are nevoie de numele celui care verifică" };
+  if (!v) return { ok: false, error: t("sursa nu a fost sincronizată; rulează întâi sincronizarea", "the source hasn't been synced; run the sync first") };
+  if (!containsQuote(v.text, input.quote)) return { ok: false, error: t("citatul nu apare literal în textul oficial curent", "the quote doesn't appear literally in the current official text") };
+  if (!by.trim()) return { ok: false, error: t("verificarea are nevoie de numele celui care verifică", "verification needs the name of whoever verifies") };
 
   db.prepare(
     `UPDATE rules SET status = 'verificat', quote = ?, source_ref = COALESCE(?, source_ref), value = COALESCE(?, value),

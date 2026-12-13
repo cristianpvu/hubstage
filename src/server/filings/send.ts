@@ -90,7 +90,7 @@ async function prepareMessage(f: FilingRow, user: { email: string }): Promise<{ 
   });
   const eml = `${f.obligation}${f.period ? `-${f.period}` : ""}-mesaj.eml`;
   writeFileSync(path.join(filingDir(f.event_id), eml), info.message as Buffer);
-  docs.push({ nume: `Mesajul către ${f.recipient}`, fisier: eml, generat: true, semnatura: "niciuna" });
+  docs.push({ nume: t(`Mesajul către ${f.recipient}`, `Message to ${f.recipient}`), fisier: eml, generat: true, semnatura: "niciuna" });
   getDb().prepare("UPDATE filings SET documents = ?, updated_at = datetime('now') WHERE id = ?").run(JSON.stringify(docs), f.id);
   return { ok: true, status: "aprobat", message: t(`Aprobat. Mesajul către ${f.recipient} e gata, cu documentele atașate: deschide-l (.eml), trimite-l din emailul tău și apoi marchează-l trimis.`, `Approved. The message to ${f.recipient} is ready with the documents attached: open it (.eml), send it from your email, then mark it sent.`) };
 }

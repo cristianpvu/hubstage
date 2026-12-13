@@ -108,7 +108,7 @@ export function addManualSales(eventId: string, platformId: string, user: { emai
         key: "sursa", label: "Sursă", value: "declarat de organizator (fără document de la platformă)", sure: true,
         en: { label: "Source", value: "declared by the organizer (no platform document)" },
       }],
-      auto: { confirmat: new Date().toISOString(), motiv: "introdus de organizator" },
+      auto: { confirmat: new Date().toISOString(), motiv: t("introdus de organizator", "entered by the organizer") },
     };
     const id = Number(db.prepare("INSERT INTO sales_reports (event_id, platform_id, source_kind, file_path, extraction, status) VALUES (?, ?, 'manual', ?, ?, 'confirmat')")
       .run(eventId, platformId, `${t("vânzări introduse de mână", "manual sales")} · ${row.category}`, JSON.stringify(extraction)).lastInsertRowid);
