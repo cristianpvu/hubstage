@@ -181,6 +181,6 @@ export function contactFor(tip: string, county: string | null, locality?: string
   if (!inst) return { inst: null, contact: null, gap: t("adresa instituției competente: o completăm noi, nu ai nimic de făcut", "the competent institution's address: we'll fill it in, nothing for you to do") };
   const contact = db.prepare("SELECT * FROM institution_contacts WHERE institution_id = ? AND scop = ?").get(inst.id, inst.scop) as
     { email: string | null; page_url: string | null; quote: string | null; status: string; detail: string } | undefined;
-  if (!contact || contact.status !== "verificat") return { inst, contact: null, gap: t(`adresa ${inst.nume}: o completăm noi din pagina ei oficială, nu ai nimic de făcut`, `${authorityName(inst.nume)}'s address: we'll fill it in from its official page, nothing for you to do`) };
+  if (!contact || contact.status !== "verificat") return { inst, contact: null, gap: t(`adresa ${inst.nume}: o completăm noi din pagina ei oficială, nu ai nimic de făcut`, `the address of ${authorityName(inst.nume)}: we'll fill it in from its official page, nothing for you to do`) };
   return { inst, contact, gap: null };
 }
