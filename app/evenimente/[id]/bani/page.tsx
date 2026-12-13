@@ -57,6 +57,7 @@ export default async function Bani({ params, searchParams }: { params: Promise<{
           <div>
             <h1>Bani</h1>
             <p>Câți bani ai acum din {event.name}, unde sunt restul și când vin. Vânzarea nu înseamnă bani în cont.</p>
+            <a className="btn sm ghost" style={{ marginTop: 12 }} href={`/evenimente/${id}/bani/contabil`}>Pachet pentru contabil (Excel)</a>
           </div>
           <div style={{ textAlign: "right" }}>
             <span className="sub">În cont acum</span>
