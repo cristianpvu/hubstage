@@ -36,9 +36,9 @@ h2 em{font-style:normal;color:var(--accent)}
 .m{color:var(--m)} .ok{color:var(--ok)} .bad{color:var(--bad)} .amb{color:var(--amb)}
 
 /* capturi: fereastră de aplicație */
-.shot{position:absolute;border-radius:16px;overflow:hidden;border:1px solid #3a3242;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.02);background:#120E16}
+.shot{position:absolute;border-radius:16px;overflow:hidden;border:1px solid #3a3242;background:#120E16}
 .shot img{display:block;width:100%}
-.crop{position:absolute;border-radius:14px;border:1px solid #4a405a;box-shadow:0 24px 60px rgba(0,0,0,.6);background-repeat:no-repeat;background-color:#120E16}
+.crop{position:absolute;border-radius:14px;border:1px solid #3a3242;background-repeat:no-repeat;background-color:#120E16}
 .pin{position:absolute;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--disp);font-weight:900;font-size:22px;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(123,92,255,.25)}
 .notes{display:flex;flex-direction:column;gap:22px}
 .note{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
@@ -193,7 +193,7 @@ h2 em{font-style:normal;color:var(--accent)}
 
 .plans{position:absolute;left:88px;right:88px;top:345px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .plan{background:var(--s1);border:1px solid var(--l);border-radius:20px;padding:26px 26px 28px;display:flex;flex-direction:column}
-.plan.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 20px 60px rgba(123,92,255,.25)}
+.plan.hot{border-color:var(--accent);background:linear-gradient(160deg,rgba(123,92,255,.12),var(--s1))}
 .plan.fee{background:linear-gradient(160deg,rgba(95,224,181,.10),var(--s1))}
 .plan .pn{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .plan.fee .pn{color:var(--ok)}
@@ -329,9 +329,6 @@ h2 em{font-style:normal;color:var(--accent)}
     </div>
   </div>
   <div class="shot" style="left:620px;top:110px;width:920px"><img src="img/tablou.png"></div>
-  <div class="pin" style="left:604px;top:258px">1</div>
-  <div class="pin" style="left:604px;top:440px">2</div>
-  <div class="pin" style="left:1170px;top:350px">3</div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">În timpul vânzării</span><span class="n">05</span></div>
 </section>
 
@@ -349,9 +346,6 @@ h2 em{font-style:normal;color:var(--accent)}
   </div>
   <div class="shot" style="left:660px;top:96px;width:840px"><img src="img/bani.png"></div>
   <div class="crop" style="left:620px;top:640px;width:920px;height:169px;background-image:url(img/bani-prognoza.png);background-size:974px auto;background-position:-27px -20px"></div>
-  <div class="pin" style="left:644px;top:236px">1</div>
-  <div class="pin" style="left:644px;top:330px">2</div>
-  <div class="pin" style="left:604px;top:626px">3</div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">În timpul vânzării</span><span class="n">06</span></div>
 </section>
 
@@ -454,8 +448,6 @@ h2 em{font-style:normal;color:var(--accent)}
   </div>
   <div class="crop" style="left:620px;top:96px;width:920px;height:379px;background-image:url(img/platforme.png);background-size:974px auto;background-position:-27px -139px"></div>
   <div class="crop" style="left:620px;top:497px;width:920px;height:274px;background-image:url(img/azi.png);background-size:974px auto;background-position:-27px -5px"></div>
-  <div class="pin" style="left:604px;top:82px">1</div>
-  <div class="pin" style="left:604px;top:483px">2</div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Centralizator</span><span class="n">12</span></div>
 </section>
 
