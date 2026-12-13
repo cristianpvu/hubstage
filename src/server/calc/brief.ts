@@ -53,8 +53,9 @@ export function brief(rows: BriefInput[], now: string): BriefItem[] {
       for (const s of stale) push("warn", `Ultimul raport de la ${s.name} e din ${dayMonth(s.last)}: cifrele de acolo pot fi vechi.`, "/canale", "Cere raportul");
 
       for (const o of observations(e, now)) {
-        const early = o.text.match(/prea ieftin.*?cu (\d+) zile înainte/);
-        if (o.tone === "warn" && early) push("warn", `Vinzi prea ieftin: la ritmul de acum biletele se termină cu ${early[1]} de zile înainte de eveniment. Ai loc de o treaptă de preț.`, "/tablou", "Vezi ritmul");
+        const early = o.text.match(/prea ieftin.*?cu (\d+) (?:de )?zile înainte/);
+        const extra = o.text.match(/~([\d.]+) lei în plus/);
+        if (o.tone === "warn" && early) push("warn", `Vinzi prea ieftin: biletele se termină cu ${early[1]} de zile înainte.${extra ? ` +10% la preț aduce ~${extra[1]} lei net.` : ""}`, "/tablou", "Vezi ritmul");
         // „Sub țintă” doar când organizatorul și-a pus o țintă (altfel ținta implicită e sala plină).
         else if (o.tone === "warn" && /^Sub țintă/.test(o.text) && metaOf(e).tinta) push("warn", o.text, "/tablou", "Vezi ritmul");
       }

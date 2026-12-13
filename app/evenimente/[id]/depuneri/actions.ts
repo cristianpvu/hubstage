@@ -29,7 +29,7 @@ export async function saveOrgAction(eventId: string, form: FormData) {
     redirect(back(eventId, `?eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`));
   }
   await planFilings(eventId, user.id);
-  redirect(back(eventId, "?mesaj=Datele+firmei+au+fost+preluate+de+la+ANAF"));
+  redirect(back(eventId, `?mesaj=${encodeURIComponent("Datele firmei au fost preluate de la ANAF")}`));
 }
 
 export async function approveAction(eventId: string, filingId: number) {
@@ -44,13 +44,13 @@ export async function uploadAction(eventId: string, filingId: number, form: Form
   const file = form.get("file");
   // „nume|||fișier”: varianta semnată a unui document generat îl înlocuiește pe acela la trimitere.
   const [name, replaces] = String(form.get("name") || "Document").split("|||");
-  if (!(file instanceof File) || !file.size) redirect(back(eventId, "?eroare=Alege+un+fișier+PDF"));
+  if (!(file instanceof File) || !file.size) redirect(back(eventId, `?eroare=${encodeURIComponent("Alege un fișier PDF")}`));
   try {
     attachUpload(filingId, name, { filename: (file as File).name, data: Buffer.from(await (file as File).arrayBuffer()) }, replaces);
   } catch (e) {
     redirect(back(eventId, `?eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`));
   }
-  redirect(back(eventId, "?mesaj=Document+încărcat"));
+  redirect(back(eventId, `?mesaj=${encodeURIComponent("Document încărcat")}`));
 }
 
 // ───────────── Modul demo: semnătură, documente și plată simulate ─────────────
@@ -59,13 +59,13 @@ export async function signDemoAction(eventId: string, filingId: number) {
   const user = await requireUser();
   const org = getDb().prepare("SELECT reprezentant FROM organizations WHERE user_id = ?").get(user.id) as { reprezentant: string | null } | undefined;
   await signDemo(filingId, org?.reprezentant ?? user.name);
-  redirect(back(eventId, "?mesaj=Documentele+au+fost+semnate+electronic+(simulare)"));
+  redirect(back(eventId, `?mesaj=${encodeURIComponent("Documentele au fost semnate electronic (simulare)")}`));
 }
 
 export async function demoUploadAction(eventId: string, filingId: number, form: FormData) {
   await requireUser();
   await demoUpload(filingId, String(form.get("name")));
-  redirect(back(eventId, "?mesaj=Document+demo+adăugat"));
+  redirect(back(eventId, `?mesaj=${encodeURIComponent("Document demo adăugat")}`));
 }
 
 export async function payDemoAction(eventId: string, filingId: number, form: FormData) {
