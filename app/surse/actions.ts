@@ -7,6 +7,7 @@ import { verifyRule, rejectRule } from "@/server/legal/rules";
 import { proposeRule } from "@/server/legal/propose";
 import { syncSource } from "@/server/legal/sync";
 import { ask, type AskResult } from "@/server/legal/ask";
+import { t } from "@/i18n";
 
 function backTo(form: FormData): string {
   const back = String(form.get("back") ?? "");
@@ -34,7 +35,7 @@ export async function verifyAction(form: FormData) {
 
 export async function rejectAction(form: FormData) {
   const user = await requireUser();
-  rejectRule(String(form.get("id")), user.name, String(form.get("reason") || "respins din Surse"));
+  rejectRule(String(form.get("id")), user.name, String(form.get("reason") || t("respins din Surse", "rejected in Sources")));
   refresh(backTo(form));
 }
 

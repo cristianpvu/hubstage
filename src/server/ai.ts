@@ -158,7 +158,7 @@ export async function citedAnswer(system: string, documents: Doc[], question: st
     case "bridge": {
       const out = await runOnBridge("cited_answer", { system, documents, prompt: question, json_schema: jsonSchema(CitedAnswerSchema) });
       const parsed = CitedAnswerSchema.safeParse(out.data);
-      if (!parsed.success) throw new Error(`punte: răspuns fără forma cerută (${parsed.error.issues[0]?.message})`);
+      if (!parsed.success) throw new Error(tr(`punte: răspuns fără forma cerută (${parsed.error.issues[0]?.message})`, `bridge: answer without the required shape (${parsed.error.issues[0]?.message})`));
       return {
         segments: parsed.data.segments.map((s) => ({ text: s.text, citations: s.citations.map((c) => ({ documentIndex: c.document_index, citedText: c.cited_text })) })),
         model: out.model ?? "claude-code",

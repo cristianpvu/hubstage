@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { kvGet, kvSet } from "../kv.ts";
+import { t } from "../../i18n.ts";
 
 // Pachetele de jurisdicție (data/legal/jurisdictii/<cc>.json) și ce jurisdicții urmărește ciclul juridic.
 // România mereu; un pachet străin intră în sincronizare și verificare doar după ce cineva are nevoie de el
@@ -53,7 +54,7 @@ export function activeJurisdictions(): string[] {
 }
 
 export function activateJurisdiction(cc: string) {
-  if (!CODE.test(cc) || !packFor(cc)) throw new Error("nu avem încă un pachet pentru această țară");
+  if (!CODE.test(cc) || !packFor(cc)) throw new Error(t("nu avem încă un pachet pentru această țară", "we don't cover this country yet"));
   const cur = new Set(activeJurisdictions());
   cur.add(cc);
   kvSet(KEY, JSON.stringify([...cur].sort()));

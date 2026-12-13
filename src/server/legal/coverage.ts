@@ -7,6 +7,7 @@ import { declarationRules, deadlineRuleFor, resolveRule } from "./rules.ts";
 import { recordChange } from "./changes.ts";
 import { obligations } from "../filings/plan.ts";
 import { institutions } from "../contacts.ts";
+import { t } from "../../i18n.ts";
 
 // Harta acoperirii: tot ce îi dăm organizatorului (o sumă, un termen, un aviz, o depunere, o adresă) trebuie să se
 // sprijine pe o sursă oficială, adusă la zi, și pe o regulă verificată. Aici se verifică, în cod, la fiecare ciclu:
@@ -26,11 +27,11 @@ const MAX_SYNC_AGE_H = 48;                       // o sursă neverificată pe Po
 const ruleState = (id: string) => {
   const r = getDb().prepare("SELECT id, status, label, verification FROM rules WHERE id = ?").get(id) as
     { id: string; status: string; label: string; verification: string | null } | undefined;
-  if (!r) return { ok: false, detail: `regula ${id} nu există în registru` };
+  if (!r) return { ok: false, detail: t(`regula ${id} nu există în registru`, `rule ${id} isn't in the registry`) };
   const res = resolveRule(id);
-  if (res.ok) return { ok: true, detail: `verificată pe ${res.from.sourceTitle ?? "sursă"}${res.from.sourceRef ? `, ${res.from.sourceRef}` : ""}` };
+  if (res.ok) return { ok: true, detail: `${t("verificată pe", "verified on")} ${res.from.sourceTitle ?? t("sursă", "source")}${res.from.sourceRef ? `, ${res.from.sourceRef}` : ""}` };
   const motiv = json<{ motiv?: string }>(r.verification, {}).motiv;
-  return { ok: false, detail: `regula ${id} e „${r.status}”${motiv ? `: ${motiv}` : ""}` };
+  return { ok: false, detail: t(`regula ${id} e „${r.status}”`, `rule ${id} is “${r.status}”`) + (motiv ? `: ${motiv}` : "") };
 };
 
 export function computeCoverage(): Coverage {
@@ -51,8 +52,8 @@ export function computeCoverage(): Coverage {
     const ok = Boolean(s.fetched) && (s.adapter === "manual" || ageH <= MAX_SYNC_AGE_H);
     add({
       key: `sursa:${s.id}`, area: "surse", label: s.title, ok,
-      detail: !s.fetched ? "textul oficial nu a fost adus încă" : ok ? `verificată pe sursa oficială acum ${Math.round(ageH)} h`
-        : `nu a mai putut fi verificată de ${Number.isFinite(ageH) ? `${Math.round(ageH)} h` : "la adăugare"} (${s.last ?? "fără rulări"})`,
+      detail: !s.fetched ? t("textul oficial nu a fost adus încă", "the official text hasn't been fetched yet") : ok ? t(`verificată pe sursa oficială acum ${Math.round(ageH)} h`, `checked against the official source ${Math.round(ageH)} h ago`)
+        : t(`nu a mai putut fi verificată de ${Number.isFinite(ageH) ? `${Math.round(ageH)} h` : "la adăugare"} (${s.last ?? "fără rulări"})`, `couldn't be checked for ${Number.isFinite(ageH) ? `${Math.round(ageH)} h` : "since it was added"} (${s.last ?? "no runs"})`),
     });
   }
 
@@ -67,17 +68,17 @@ export function computeCoverage(): Coverage {
   }
   for (const d of declarationRules()) {
     const st = ruleState(d.ruleId);
-    add({ key: `declaratie:${d.ruleId}`, area: "declaratii", label: `${d.label}: cota / suma`, ok: st.ok, detail: st.detail });
+    add({ key: `declaratie:${d.ruleId}`, area: "declaratii", label: `${d.label}: ${t("cota / suma", "rate / amount")}`, ok: st.ok, detail: st.detail });
   }
   for (const [declId, label] of decls) {
     const dl = deadlineRuleFor(declId);
-    const st = dl ? ruleState(dl) : { ok: false, detail: "nicio regulă de termen nu acoperă această declarație" };
-    add({ key: `termen:${declId}`, area: "termene", label: `${label}: termenul`, ok: st.ok, detail: st.detail });
+    const st = dl ? ruleState(dl) : { ok: false, detail: t("nicio regulă de termen nu acoperă această declarație", "no deadline rule covers this declaration") };
+    add({ key: `termen:${declId}`, area: "termene", label: `${label}: ${t("termenul", "deadline")}`, ok: st.ok, detail: st.detail });
   }
 
   // 3. Avizele: regula care spune când e obligatoriu fiecare.
   for (const p of db.prepare("SELECT id, name, rule_id FROM permit_types ORDER BY id").all() as { id: string; name: string; rule_id: string | null }[]) {
-    const st = p.rule_id ? ruleState(p.rule_id) : { ok: false, detail: "avizul nu are regulă asociată" };
+    const st = p.rule_id ? ruleState(p.rule_id) : { ok: false, detail: t("avizul nu are regulă asociată", "the permit has no rule attached") };
     add({ key: `aviz:${p.id}`, area: "avize", label: p.name, ok: st.ok, detail: st.detail });
   }
 
@@ -88,8 +89,8 @@ export function computeCoverage(): Coverage {
   for (const o of obligations()) {
     const problems: string[] = [];
     if (o.termen_regula && !ruleState(o.termen_regula).ok) problems.push(ruleState(o.termen_regula).detail);
-    for (const d of [o.declaratie].flat().filter(Boolean) as string[]) if (!decls.has(d)) problems.push(`declarația ${d} nu are regulă de calcul`);
-    add({ key: `depunere:${o.id}`, area: "depuneri", label: o.nume, ok: !problems.length, detail: problems.join("; ") || "termen și sume din reguli verificate" });
+    for (const d of [o.declaratie].flat().filter(Boolean) as string[]) if (!decls.has(d)) problems.push(t(`declarația ${d} nu are regulă de calcul`, `declaration ${d} has no calculation rule`));
+    add({ key: `depunere:${o.id}`, area: "depuneri", label: o.nume, ok: !problems.length, detail: problems.join("; ") || t("termen și sume din reguli verificate", "deadline and amounts from verified rules") });
   }
 
   // 5. Instituțiile: pentru fiecare tip la care depunem, acoperirea pe județe / localități și adresele verificate.
@@ -104,12 +105,12 @@ export function computeCoverage(): Coverage {
       (!i.localitati || i.localitati.includes(loc) || (loc === "București" && [1, 2, 3, 4, 5, 6].every((s) => ofTip.some((j) => j.localitati?.includes(`București Sector ${s}`)))));
     const uncovered = Object.entries(localitati).filter(([loc, county]) => !ofTip.some((i) => covers(i, loc, county))).map(([loc]) => loc);
     add({
-      key: `institutii:${tip}:acoperire`, area: "institutii", label: `${tip.toUpperCase()}: instituția competentă pentru fiecare localitate`, ok: !uncovered.length,
-      detail: uncovered.length ? `lipsește pentru ${uncovered.length} din ${Object.keys(localitati).length} localități: ${uncovered.slice(0, 8).join(", ")}${uncovered.length > 8 ? "…" : ""}` : `toate cele ${counties.length} județe acoperite`,
+      key: `institutii:${tip}:acoperire`, area: "institutii", label: `${tip.toUpperCase()}: ${t("instituția competentă pentru fiecare localitate", "the competent institution for every locality")}`, ok: !uncovered.length,
+      detail: uncovered.length ? t(`lipsește pentru ${uncovered.length} din ${Object.keys(localitati).length} localități`, `missing for ${uncovered.length} of ${Object.keys(localitati).length} localities`) + `: ${uncovered.slice(0, 8).join(", ")}${uncovered.length > 8 ? "…" : ""}` : t(`toate cele ${counties.length} județe acoperite`, `all ${counties.length} counties covered`),
     });
     add({
-      key: `institutii:${tip}:adrese`, area: "institutii", label: `${tip.toUpperCase()}: adresa de depunere verificată pe pagina oficială`, ok: verified.length === ofTip.length,
-      detail: `${verified.length} din ${ofTip.length} verificate${verified.length < ofTip.length ? `; lipsesc: ${ofTip.filter((i) => !verified.includes(i)).slice(0, 6).map((i) => `${i.nume} (${contacts.get(i.id)?.detail?.slice(0, 80) ?? "neverificată încă"})`).join("; ")}` : ""}`,
+      key: `institutii:${tip}:adrese`, area: "institutii", label: `${tip.toUpperCase()}: ${t("adresa de depunere verificată pe pagina oficială", "filing address verified on the official page")}`, ok: verified.length === ofTip.length,
+      detail: `${t(`${verified.length} din ${ofTip.length} verificate`, `${verified.length} of ${ofTip.length} verified`)}${verified.length < ofTip.length ? `; ${t("lipsesc", "missing")}: ${ofTip.filter((i) => !verified.includes(i)).slice(0, 6).map((i) => `${i.nume} (${contacts.get(i.id)?.detail?.slice(0, 80) ?? t("neverificată încă", "not verified yet")})`).join("; ")}` : ""}`,
     });
   }
 
