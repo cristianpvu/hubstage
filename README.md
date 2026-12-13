@@ -69,4 +69,8 @@ demo), tsx (rulare scripturi și teste), @anthropic-ai/sdk (apelurile către Cla
   iar rapoartele Excel/CSV se citesc direct, fără AI.
 - La dezvoltare: codul a fost scris de echipă cu asistența extinsă a Claude Code (Anthropic). Research-ul de piață și
   de reglementare a fost făcut cu agenți Claude, cu sursele păstrate.
-- Nu folosim voci, imagini sau nume de artiști generate cu AI.
+- Video-ul de prezentare (`docs/prezentare/HubStage.mp4`): vocea e sintetică, generată cu ElevenLabs (vocea de
+  catalog „Nick”, model Eleven v4), nu e clona vocii unei persoane reale; efectele sonore sunt generate tot cu
+  ElevenLabs. Video-ul e marcat pe ecran „Voce generată cu AI”, conform Art. 9.2 din regulament și Regulamentului (UE)
+  2024/1689. Muzica e de pe Mixkit (licența Mixkit Free).
+- Nu generăm cu AI vocea, imaginea sau asemănarea unor persoane reale și nu folosim nume de artiști.

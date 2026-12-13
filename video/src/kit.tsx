@@ -166,3 +166,10 @@ export const Pop: React.FC<{ delay?: number; children: React.ReactNode; style?: 
   const s = spring({ frame: f - delay, fps, config: { damping: 14, stiffness: 160 } });
   return <div style={{ transform: `scale(${s})`, opacity: Math.min(1, s * 1.5), ...style }}>{children}</div>;
 };
+
+/** Marcajul cerut de regulament (Art. 9.2, Regulamentul UE 2024/1689): vocea e generată cu AI. */
+export const AiLabel: React.FC = () => (
+  <div style={{ position: "absolute", right: 32, bottom: 16, fontFamily: BODY, fontSize: 18, fontWeight: 500, color: C.m, background: "rgba(14,10,18,.7)", padding: "4px 12px", borderRadius: 8, pointerEvents: "none" }}>
+    Voce generată cu AI (ElevenLabs)
+  </div>
+);

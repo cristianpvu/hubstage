@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from "remotion";
-import { Captions, clamp } from "./kit";
+import { AiLabel, Captions, clamp } from "./kit";
 import { Bani, Broker, Central, Decont, Finale, Hook, Impact, Lege, Platforms, Reveal, Surse, Tablou, Taxes } from "./scenes";
 import VO from "./vo.json";
 import { LINES } from "./lines";
@@ -43,6 +43,7 @@ export const HubStage: React.FC = () => {
           </Sequence>
         );
       })}
+      <AiLabel />
       <Audio src={staticFile("music/mixkit-132.mp3")} volume={(f) => 0.09 * interpolate(f, [0, 20, TOTAL - 90, TOTAL - 5], [0, 1, 1, 0], clamp)} />
     </AbsoluteFill>
   );
