@@ -191,7 +191,7 @@ h2 em{font-style:normal;color:var(--accent)}
 .crop{z-index:2}
 .pin{z-index:3}
 
-.plans{position:absolute;left:88px;right:88px;top:345px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.plans{position:absolute;left:88px;right:88px;top:385px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .plan{background:var(--s1);border:1px solid var(--l);border-radius:20px;padding:26px 26px 28px;display:flex;flex-direction:column}
 .plan.hot{border-color:var(--accent);background:linear-gradient(160deg,rgba(123,92,255,.12),var(--s1))}
 .plan.fee{background:linear-gradient(160deg,rgba(95,224,181,.10),var(--s1))}
@@ -211,6 +211,8 @@ h2 em{font-style:normal;color:var(--accent)}
 .roi .rl.tot{border-bottom:none;padding-top:18px}
 .roi .rl.tot span{font-weight:700}
 .roi .rl.tot b{font-size:52px}
+.roi .rl.opt{border-bottom:none;border-top:1px dashed var(--l);margin-top:8px;color:var(--m);font-size:17px}
+.roi .rl.opt b{color:var(--m);font-size:30px}
 .roi .why{display:flex;flex-direction:column;gap:22px}
 .roi .why b{display:block;font-size:22px;margin-bottom:6px}
 .roi .why span{font-size:17px;color:var(--m);line-height:1.5;display:block}
@@ -498,39 +500,38 @@ h2 em{font-style:normal;color:var(--accent)}
 <!-- model de business -->
 <section class="s">
   <span class="k">Model de business</span>
-  <h2>Plătești puțin. Doar când câștigi.</h2>
-  <p class="lead" style="max-width:1000px">Nicio taxă în plus pe bilet: fanul plătește deja 40% taxe. Organizatorul plătește un abonament mic, după câte evenimente are în vânzare, și un procent doar din banii pe care HubStage îi aduce înapoi.</p>
+  <h2>Gratuit pentru cei mici. Corect pentru restul.</h2>
+  <p class="lead" style="max-width:1050px">Nicio taxă în plus pe bilet și niciun procent din banii tăi: fanul plătește deja 40% taxe. Plătești o sumă fixă pe eveniment, după mărimea lui, sau un abonament dacă organizezi des.</p>
   <div class="plans">
-    <div class="plan"><span class="pn">Start</span><div class="pp">0 <small>lei</small></div><span class="pw">1 eveniment activ</span>
-      <ul><li>Tablou, Bani, Buget</li><li>Declarații calculate, cu sursa legală</li><li>Rapoarte în orice format</li></ul></div>
-    <div class="plan hot"><span class="pn">Organizator</span><div class="pp">249 <small>lei / lună</small></div><span class="pw">până la 10 evenimente active · ~50 €</span>
-      <ul><li>Tot din Start, plus Decont și broker</li><li>Rapoarte pentru parteneri, pachet pentru contabil</li><li>Marketing, Lansare, Internațional</li></ul></div>
-    <div class="plan"><span class="pn">Festival / agenție</span><div class="pp">990 <small>lei / lună</small></div><span class="pw">evenimente nelimitate · ~200 €</span>
-      <ul><li>Echipă cu roluri, mai multe firme</li><li>Mai multe țări și monede</li><li>Asistență prioritară, export pentru BI</li></ul></div>
-    <div class="plan fee"><span class="pn">Din succes</span><div class="pp">15<small>%</small></div><span class="pw">doar din banii recuperați</span>
-      <ul><li>Comision reținut peste contract, recuperat prin Decont</li><li>10% din economia pe primul an, dacă schimbi oferta prin broker</li><li>Nimic de plătit dacă nu se recuperează nimic</li></ul></div>
+    <div class="plan"><span class="pn">Eveniment mic</span><div class="pp">0 <small>lei</small></div><span class="pw">până la 500 de bilete</span>
+      <ul><li>Toate funcțiile de bază: Tablou, Bani, Buget, Declarații, Decont</li><li>Pentru teatre independente, cluburi mici, debutanți</li></ul></div>
+    <div class="plan hot"><span class="pn">Pe eveniment</span><div class="pp">99 <small>lei</small></div><span class="pw">500–3.000 de bilete · 299 lei peste 3.000</span>
+      <ul><li>Plătești o dată, abia după primul raport de vânzări</li><li>Acoperă tot ciclul, până după decont și declarații</li></ul></div>
+    <div class="plan"><span class="pn">Nelimitat</span><div class="pp">199 <small>lei / lună</small></div><span class="pw">oricâte evenimente · anual, 2 luni gratuite</span>
+      <ul><li>Pentru cluburi și promotori cu evenimente săptămânale</li><li>Echipă, rapoarte pentru parteneri, pachet pentru contabil</li></ul></div>
+    <div class="plan fee"><span class="pn">Festivaluri, agenții</span><div class="pp">anual</div><span class="pw">ofertă după volum</span>
+      <ul><li>Mai multe firme, țări și monede</li><li>Roluri în echipă, export pentru BI, asistență dedicată</li></ul></div>
   </div>
-  <p class="src">Repere de preț (pagini oficiale, dec. 2026): Showtool 45–150 €/lună, doar panou peste platforme · RealCount 15–250 $/lună · TicketCounts 0–39 $/lună, doar rapoarte pe email · SmartBill 6–16 €/lună, facturare. Abonamentul se plătește doar în lunile cu evenimente active.</p>
+  <p class="src">Banii recuperați de la platforme rămân 100% ai organizatorului. Repere (pagini oficiale, dec. 2026): Showtool 45–150 €/lună, doar panou peste platforme · RealCount 15–250 $/lună · TicketCounts 0–39 $/lună · SmartBill 6–16 €/lună.</p>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Business</span><span class="n">16</span></div>
 </section>
 
 <!-- de ce merge -->
 <section class="s">
   <span class="k">De ce merge, pentru ambele părți</span>
-  <h2>Se plătește singur din prima lună.</h2>
+  <h2>Costul, recuperat de câteva ori.</h2>
   <div class="roi">
-    <div class="card"><span class="m">Exemplul Nopți Albe, din demo</span>
+    <div class="card"><span class="m">Exemplul Nopți Albe, din demo · 12.000 de bilete</span>
       <div class="rl"><span>Comision recuperat de la Entertix</span><b class="ok">+1.186 lei</b></div>
       <div class="rl"><span>Ofertă aleasă pe costul real, nu pe procent</span><b class="ok">+562 lei</b></div>
-      <div class="rl"><span>Preț +10% pe biletele rămase, după taxe</span><b class="ok">+26.061 lei</b></div>
-      <div class="rl"><span>Abonament Organizator, o lună</span><b class="bad">−249 lei</b></div>
-      <div class="rl"><span>Din succes: 15% din 1.186 + 10% din 562</span><b class="bad">−234 lei</b></div>
-      <div class="rl tot"><span>Rămâne organizatorului</span><b class="ok">+27.326 lei</b></div>
+      <div class="rl"><span>HubStage pentru tot evenimentul</span><b class="bad">−299 lei</b></div>
+      <div class="rl tot"><span>Câștig sigur, din date</span><b class="ok">+1.449 lei</b></div>
+      <div class="rl opt"><span>Dacă aplici sfatul de preț (+10% pe biletele rămase)</span><b>+26.061 lei</b></div>
     </div>
     <div class="why">
-      <div><b>Pentru organizator</b><span>Plătește mai puțin decât un panou străin care doar adună cifre și primește în plus taxele, decontul și contabilul. Procentul din succes vine doar din bani pe care altfel nu i-ar fi văzut.</span></div>
-      <div><b>Pentru noi</b><span>Venit lunar recurent, plus o parte variabilă care crește cu valoarea adusă. Costuri mici: un singur server, AI folosit doar pe rapoartele care nu sunt tabele.</span></div>
-      <div><b>Mai târziu, fără conflict de interese</b><span>Avansuri pe banii ținuți de platforme, printr-o bancă parteneră (Bani arată deja când e nevoie de ei). Platformele pot plăti o taxă fixă pentru cererile de ofertă, niciodată un procent pe bilet și niciodată pentru clasament.</span></div>
+      <div><b>Pentru organizator</b><span>299 de lei înseamnă 0,03% din încasările unui eveniment de 12.000 de bilete, mai puțin decât un panou străin pe o singură lună. Evenimentele mici nu plătesc nimic.</span></div>
+      <div><b>Pentru noi</b><span>Plata vine odată cu vânzările, deci crește cu fiecare eveniment adus pe platformă. Costurile sunt mici: un singur server, AI doar pe rapoartele care nu sunt tabele. Gratuitul aduce organizatorii; cei care cresc trec la plată.</span></div>
+      <div><b>Mai târziu, fără conflict de interese</b><span>Avansuri pe banii ținuți de platforme, printr-o bancă parteneră, pentru săptămânile pe minus pe care Bani le arată deja. Platformele pot plăti o taxă fixă pentru cererile de ofertă, niciodată pentru clasament.</span></div>
     </div>
   </div>
   <div class="foot"><span class="logo">HUB<span class="st">STAGE</span></span><span class="sec">Business</span><span class="n">17</span></div>
