@@ -4,7 +4,9 @@
 set -euo pipefail
 
 if [[ "${1:-}" != "--local" ]]; then
-  exec ssh -F /dev/null "$HUBSTAGE_SSH" 'cd /var/www/hubstage && bash scripts/deploy.sh --local'
+  # Serverul și cheia vin din mediu, nu din repo:  HUBSTAGE_SSH=user@host [HUBSTAGE_SSH_KEY=~/.ssh/cheie] ./scripts/deploy.sh
+  : "${HUBSTAGE_SSH:?setează HUBSTAGE_SSH=user@host}"
+  exec ssh -F /dev/null ${HUBSTAGE_SSH_KEY:+-i "$HUBSTAGE_SSH_KEY"} "$HUBSTAGE_SSH" 'cd /var/www/hubstage && bash scripts/deploy.sh --local'
 fi
 
 export PATH="$HOME/.local/node-hubstage/bin:$PATH"

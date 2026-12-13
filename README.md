@@ -5,7 +5,7 @@ Roticket într-un singur loc, declarațiile (UCMR-ADA, CREDIDAM, UPFR, timbru mu
 Roșie, TVA), deconturile platformelor, simulatorul de rentabilitate, chitanța publică și avizele, toate legate de
 textul legal în vigoare.
 
-Arhitectura, regulile de acuratețe și împărțirea muncii: [ARHITECTURA.md](ARHITECTURA.md). Designul: [design/](design/README.md).
+Arhitectura, regulile de acuratețe și împărțirea muncii: [ARHITECTURA.md](ARHITECTURA.md).
 
 ## Pornire
 
@@ -34,7 +34,7 @@ Confirmarea regulilor (din „propus” în „verificat”) o face un om, în a
 ## Ecrane
 
 `/evenimente` → alegi un eveniment → Tablou, Rapoarte, Declarații, Decont, Simulator, Chitanță, Avize. `/surse` e
-registrul juridic: acte, versiuni, reguli, verificare și asistentul. Prototipul static e la `/prototip/login.html`.
+registrul juridic: acte, versiuni, reguli, verificare și asistentul.
 
 ## Server (demo comun)
 

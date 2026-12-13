@@ -13,3 +13,7 @@ node_modules/
 data/filings/
 .claude/worktrees/
 data/backups/
+
+# exporturi locale, nu intră în repo
+hubstage-conversatie*.md
+*.bundle

@@ -107,7 +107,6 @@ src/server/
   calc/bilet.ts              un bilet desfăcut pe taxe, din regulile verificate (Chitanță, Simulator)
   permits.ts, events.ts
 data/legal/                  sources.json, rules.json, permits.json (+ manual/ pentru texte fără API)
-design/                      prototipul static și capturile: REFERINȚA vizuală (servit și la /prototip)
 tests/                       testele motorului juridic
 ```
 

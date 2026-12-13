@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-// Animația de la login (design/design/login.html + assets/login.js): culoarea trece lin, în OKLab, prin culori de
+// Animația de la login: culoarea trece lin, în OKLab, prin culori de
 // eveniment (4 s pe fiecare, 2,6 s trecerea) și scrie --accent; valurile sunt un mănunchi de linii care nu se încrucișează.
 const PAL = ["#7B5CFF", "#3D6BFF", "#00B3C7", "#12A877", "#FF6B1A", "#F2384A", "#FF4F8B"];
 const HOLD = 4000, FADE = 2600;

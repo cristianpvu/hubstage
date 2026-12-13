@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { venuesFile, zoneCapacities } from "./venues.ts";
 import { demoPublicare } from "./publicare.ts";
 
-// Datele demo din design (design/design/*.html): evenimente, vânzări pe zile și categorii, rapoarte, viramente.
+// Datele demo: evenimente, vânzări pe zile și categorii, rapoarte, viramente.
 // Totul e fictiv și marcat `demo` în meta sau în extraction, ca să poată fi șters oricând fără să atingă date reale.
 // Aici NU există nicio cotă legală: comisioanele sunt termeni contractuali cu platformele (date ale evenimentului),
 // iar taxele se calculează doar din regulile verificate (src/server/legal/rules.ts).
