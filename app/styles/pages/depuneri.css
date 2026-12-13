@@ -1,0 +1,35 @@
+/* Depuneri: firma, apoi depunerile în ordinea termenelor; fiecare cu documentele, ce lipsește și pasul următor. */
+.pg-dep .kpis{margin-bottom:16px}
+.pg-dep .panel{margin-bottom:16px}
+.pg-dep .orgd{display:grid;grid-template-columns:1.4fr .7fr 2fr .7fr;gap:16px;margin-top:4px}
+.pg-dep .orgd dt{font-size:12px;color:var(--d);margin-bottom:3px}
+.pg-dep .orgd dd{font-size:13.5px;color:var(--t);font-weight:500}
+.pg-dep .fil{list-style:none;display:flex;flex-direction:column}
+.pg-dep .fil>li{display:grid;grid-template-columns:52px 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--l2)}
+.pg-dep .fil>li:first-child{border-top:0;padding-top:6px}
+.pg-dep .fil>li.closed{opacity:.62}
+.pg-dep .due{display:flex;flex-direction:column;align-items:center;justify-content:center;height:52px;border-radius:10px;border:1px solid var(--l);color:var(--m)}
+.pg-dep .due b{font-size:19px;line-height:1;color:var(--t);font-weight:700}
+.pg-dep .due span{font-size:11px;margin-top:3px;text-transform:lowercase}
+.pg-dep .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.pg-dep h4{font-size:15px;font-weight:600;margin-bottom:4px}
+.pg-dep h4 .per{color:var(--d);font-weight:500}
+.pg-dep .top p{font-size:12.5px;color:var(--m)}
+.pg-dep .top p.src{color:var(--d);margin-top:3px}
+.pg-dep .top p.src a{color:var(--m);border-bottom:1px solid color-mix(in srgb,var(--accent) 60%,transparent)}
+.pg-dep .docs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pg-dep .doc{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 10px 5px 6px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--l2);color:var(--m);transition:border-color .15s,color .15s}
+.pg-dep .doc:hover{border-color:var(--l);color:var(--t)}
+.pg-dep .doc em{font-style:normal;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--t)}
+.pg-dep .miss{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:5px}
+.pg-dep .miss li{font-size:12.5px;color:var(--m);padding-left:14px;position:relative}
+.pg-dep .miss li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;border:1.5px solid var(--amb)}
+.pg-dep .err{font-size:12.5px;color:#FF8A96;margin-top:10px}
+.pg-dep .ok{font-size:12.5px;color:var(--ok);margin-top:10px}
+.pg-dep .acts{justify-content:flex-start;margin-top:14px;align-items:flex-start}
+.pg-dep .pay{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.pg-dep .pay .fld{width:190px}
+.pg-dep details.up{align-self:center}
+.pg-dep .upf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.pg-dep .upf .ctl{width:320px}
+@media (max-width:900px){.pg-dep .orgd{grid-template-columns:1fr 1fr}.pg-dep form.fields{grid-template-columns:1fr!important}}

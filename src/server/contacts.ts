@@ -6,6 +6,8 @@ import { aiAvailable, aiPausedUntil, structured } from "./ai.ts";
 import { politeFetch } from "./legal/portal-legislativ.ts";
 import { containsQuote, htmlToText, normalize } from "./legal/text.ts";
 import { recordChange } from "./legal/changes.ts";
+import { t } from "../i18n.ts";
+import { authorityName } from "../i18n-data.ts";
 
 // Contactele instituțiilor (unde se depune un aviz ISU, o declarație UCMR-ADA, un decont de impozit pe spectacole),
 // cu același principiu ca regulile: nimic scris de mână, totul citit de pe pagina oficială și verificat în cod.
@@ -176,9 +178,9 @@ export async function refreshContacts(ids?: string[]) {
 export function contactFor(tip: string, county: string | null, locality?: string | null) {
   const db = getDb();
   const inst = institutions().find((i) => i.tip === tip && (i.judete.includes("*") || (county && i.judete.includes(county))) && (!i.localitati || (locality && i.localitati.includes(locality))));
-  if (!inst) return { inst: null, contact: null, gap: "adresa instituției competente: o completăm noi, nu ai nimic de făcut" };
+  if (!inst) return { inst: null, contact: null, gap: t("adresa instituției competente: o completăm noi, nu ai nimic de făcut", "the competent institution's address: we'll fill it in, nothing for you to do") };
   const contact = db.prepare("SELECT * FROM institution_contacts WHERE institution_id = ? AND scop = ?").get(inst.id, inst.scop) as
     { email: string | null; page_url: string | null; quote: string | null; status: string; detail: string } | undefined;
-  if (!contact || contact.status !== "verificat") return { inst, contact: null, gap: `adresa ${inst.nume}: o completăm noi din pagina ei oficială, nu ai nimic de făcut` };
+  if (!contact || contact.status !== "verificat") return { inst, contact: null, gap: t(`adresa ${inst.nume}: o completăm noi din pagina ei oficială, nu ai nimic de făcut`, `${authorityName(inst.nume)}'s address: we'll fill it in from its official page, nothing for you to do`) };
   return { inst, contact, gap: null };
 }

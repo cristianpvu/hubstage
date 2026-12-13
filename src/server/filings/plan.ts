@@ -8,6 +8,7 @@ import { organizationOf, type Organization } from "../company.ts";
 import { renderDoc, type DocSpec } from "./pdf.ts";
 import type { EventRow } from "../events.ts";
 import { planWithholding } from "../calc/artisti-straini.ts";
+import { t } from "../../i18n.ts";
 
 // Planul de depuneri al unui eveniment: pentru fiecare obligație din data/legal/depuneri.json pregătim tot ce se poate
 // pregăti automat (documentele completate, destinatarul verificat, termenul, suma) și spunem exact ce lipsește.
@@ -25,6 +26,8 @@ export type FilingRow = {
 };
 export type FilingDoc = { nume: string; fisier: string; generat: boolean; semnatura: string };
 
+/** Ce lipsește până la semnătură; pagina îl recunoaște după prefix, deci e o constantă (în limba curentă). */
+export const SIGNATURE_MISSING = () => t("semnătura electronică calificată a reprezentantului pe documente (încarcă documentele semnate)", "the representative's qualified e-signature on the documents (upload the signed documents)");
 export const obligations = (): Obligation[] => JSON.parse(readFileSync(path.resolve("data/legal/depuneri.json"), "utf8")).depuneri;
 export const filingDir = (eventId: string) => path.join(process.cwd(), "data", "filings", eventId.replace(/[^a-z0-9-]/gi, ""));
 
@@ -79,7 +82,7 @@ function owner(e: EventRow, actingUserId?: number): { org: Organization | undefi
 export async function planFilings(eventId: string, actingUserId?: number): Promise<FilingRow[]> {
   const db = getDb();
   const e = db.prepare("SELECT * FROM events WHERE id = ?").get(eventId) as EventRow | undefined;
-  if (!e) throw new Error("evenimentul nu există");
+  if (!e) throw new Error(t("Evenimentul nu există.", "Event not found."));
   const meta = json<{ sector?: string; judet?: string }>(e.meta, {});
   const { org } = owner(e, actingUserId);
   const decl = computeDeclarations(eventId);
@@ -106,7 +109,7 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     // Obligația se aplică? (ex. avizul ISU: regula verificată spune când e obligatoriu)
     if (o.regula_obligatie) {
       const r = resolveRule(o.regula_obligatie);
-      if (!r.ok) missing.push(`dacă e obligatoriu pentru acest eveniment: ${r.gap}`);
+      if (!r.ok) missing.push(t(`dacă e obligatoriu pentru acest eveniment: ${r.gap}`, `whether it's required for this event: ${r.gap}`));
     }
 
     // Suma, din Declarații
@@ -117,10 +120,10 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
       if (existing) db.prepare("DELETE FROM filings WHERE id = ?").run(existing.id);
       continue;
     }
-    if (ids.length && decl.totals.gross <= 0 && !decl.fxGap) missing.push("nu există încă vânzări confirmate pentru eveniment (Rapoarte)");
+    if (ids.length && decl.totals.gross <= 0 && !decl.fxGap) missing.push(t("nu există încă vânzări confirmate pentru eveniment (Rapoarte)", "there are no confirmed sales for the event yet (Reports)"));
     // Documentele scriu încasările în lei: cu vânzări în valută neconvertibile, totalul lor n-ar fi complet.
-    if (ids.length && decl.fxGap && !lines.some((l) => !l.ok && l.gap === decl.fxGap)) missing.push(`încasările în lei: ${decl.fxGap}`);
-    for (const l of lines) if (!l.ok) missing.push(`suma ${l.label}: ${l.gap}`);
+    if (ids.length && decl.fxGap && !lines.some((l) => !l.ok && l.gap === decl.fxGap)) missing.push(t(`încasările în lei: ${decl.fxGap}`, `revenue in RON: ${decl.fxGap}`));
+    for (const l of lines) if (!l.ok) missing.push(t(`suma ${l.label}: ${l.gap}`, `${l.label} amount: ${l.gap}`));
     const amount = lines.reduce((a, l) => a + (l.ok ? l.amount : 0), 0);
 
     // Termenul
@@ -134,18 +137,18 @@ export async function planFilings(eventId: string, actingUserId?: number): Promi
     // Destinatarul (doar contacte verificate pe pagina oficială)
     let recipient: string | null = null, institutionId: string | null = null;
     if (o.canal === "email" && o.institutie) {
-      if (o.institutie === "ditl" && e.city === "București" && !meta.sector) missing.push("sectorul în care are loc evenimentul (pentru direcția de taxe competentă)");
+      if (o.institutie === "ditl" && e.city === "București" && !meta.sector) missing.push(t("sectorul în care are loc evenimentul (pentru direcția de taxe competentă)", "the Bucharest sector of the event (for the competent tax office)"));
       else {
         const c = contactFor(o.institutie, county, locality);
         institutionId = c.inst?.id ?? null;
-        if (c.contact?.email) recipient = c.contact.email; else missing.push(c.gap ?? "adresa instituției");
+        if (c.contact?.email) recipient = c.contact.email; else missing.push(c.gap ?? t("adresa instituției", "the institution's address"));
       }
     }
-    if (o.canal === "contabil") { recipient = org?.email_contabil ?? null; if (!recipient) missing.push("emailul contabilului (o singură dată, în datele firmei)"); }
+    if (o.canal === "contabil") { recipient = org?.email_contabil ?? null; if (!recipient) missing.push(t("emailul contabilului (o singură dată, în datele firmei)", "your accountant's email (once, in the company details)")); }
 
     // Firma, semnătura, documentele organizatorului
-    if (!org) missing.push("datele firmei: CUI-ul (restul se completează automat de la ANAF)");
-    if (o.semnatura === "calificata") missing.push("semnătura electronică calificată a reprezentantului pe documente (încarcă documentele semnate)");
+    if (!org) missing.push(t("datele firmei: CUI-ul (restul se completează automat de la ANAF)", "company details: the tax ID (CUI); the rest is filled in from ANAF"));
+    if (o.semnatura === "calificata") missing.push(SIGNATURE_MISSING());
     const uploads = existing ? json<FilingDoc[]>(existing.documents, []).filter((d) => !d.generat) : [];
     for (const u of o.incarcari) if (!uploads.some((d) => d.nume === u.nume)) missing.push(u.nume);
 

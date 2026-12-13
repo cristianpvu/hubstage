@@ -1,4 +1,5 @@
 import { getDb } from "./db.ts";
+import { t } from "../i18n.ts";
 
 // Datele firmei din registrul public ANAF (serviciul gratuit „PlatitorTvaRest”), după CUI. Organizatorul nu
 // completează denumirea, adresa sau statutul de plătitor de TVA: le luăm de la sursă și le păstrăm ca dovadă.
@@ -23,17 +24,17 @@ export function validCui(cui: string): boolean {
 
 export async function lookupCompany(cuiInput: string): Promise<Company> {
   const cui = normalizeCui(cuiInput);
-  if (!cui) throw new Error("CUI invalid (cifra de control nu se potrivește)");
+  if (!cui) throw new Error(t("CUI-ul nu e valid (cifra de control nu se potrivește).", "That tax ID (CUI) isn't valid: the check digit doesn't match."));
   const res = await fetch(ANAF_TVA, {
     method: "POST",
     headers: { "Content-Type": "application/json", "User-Agent": "HubStage/0.1" },
     body: JSON.stringify([{ cui: Number(cui), data: new Date().toISOString().slice(0, 10) }]),
     signal: AbortSignal.timeout(20_000),
   });
-  if (!res.ok) throw new Error(`ANAF a răspuns HTTP ${res.status}`);
+  if (!res.ok) throw new Error(t(`ANAF nu răspunde acum (HTTP ${res.status}). Încearcă din nou peste câteva minute.`, `ANAF isn't responding right now (HTTP ${res.status}). Try again in a few minutes.`));
   const j = (await res.json()) as { found?: Record<string, unknown>[] };
   const f = j.found?.[0] as { date_generale?: Record<string, string>; inregistrare_scop_Tva?: { scpTVA?: boolean }; adresa_sediu_social?: Record<string, string> } | undefined;
-  if (!f?.date_generale) throw new Error("CUI-ul nu apare în registrul ANAF");
+  if (!f?.date_generale) throw new Error(t("CUI-ul nu apare în registrul ANAF.", "That tax ID (CUI) isn't in the ANAF register."));
   const g = f.date_generale, s = f.adresa_sediu_social ?? {};
   return {
     cui,

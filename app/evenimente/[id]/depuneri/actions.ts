@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { planFilings } from "@/server/filings/plan";
-import { approveAndSend, attachUpload, signDemo, demoUpload, payDemo } from "@/server/filings/send";
-import { getDb } from "@/server/db";
+import { approveAndSend, attachUpload, markPaid, markSent } from "@/server/filings/send";
+import { t } from "@/i18n";
 import { saveOrganization } from "@/server/company";
 
 const back = (id: string, q = "") => `/evenimente/${id}/depuneri${q}`;
@@ -29,7 +29,7 @@ export async function saveOrgAction(eventId: string, form: FormData) {
     redirect(back(eventId, `?eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`));
   }
   await planFilings(eventId, user.id);
-  redirect(back(eventId, "?mesaj=Datele+firmei+au+fost+preluate+de+la+ANAF"));
+  redirect(back(eventId, `?mesaj=${encodeURIComponent(t("Datele firmei au fost preluate de la ANAF.", "Company details loaded from ANAF."))}`));
 }
 
 export async function approveAction(eventId: string, filingId: number) {
@@ -44,37 +44,37 @@ export async function uploadAction(eventId: string, filingId: number, form: Form
   const file = form.get("file");
   // „nume|||fișier”: varianta semnată a unui document generat îl înlocuiește pe acela la trimitere.
   const [name, replaces] = String(form.get("name") || "Document").split("|||");
-  if (!(file instanceof File) || !file.size) redirect(back(eventId, "?eroare=Alege+un+fișier+PDF"));
+  if (!(file instanceof File) || !file.size) redirect(back(eventId, `?eroare=${encodeURIComponent(t("Alege un fișier PDF.", "Choose a PDF file."))}`));
   try {
     attachUpload(filingId, name, { filename: (file as File).name, data: Buffer.from(await (file as File).arrayBuffer()) }, replaces);
   } catch (e) {
     redirect(back(eventId, `?eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`));
   }
-  redirect(back(eventId, "?mesaj=Document+încărcat"));
+  redirect(back(eventId, `?mesaj=${encodeURIComponent(t("Document încărcat.", "Document uploaded."))}`));
 }
 
-// ───────────── Modul demo: semnătură, documente și plată simulate ─────────────
-
-export async function signDemoAction(eventId: string, filingId: number) {
+export async function markSentAction(eventId: string, filingId: number, form: FormData) {
   const user = await requireUser();
-  const org = getDb().prepare("SELECT reprezentant FROM organizations WHERE user_id = ?").get(user.id) as { reprezentant: string | null } | undefined;
-  await signDemo(filingId, org?.reprezentant ?? user.name);
-  redirect(back(eventId, "?mesaj=Documentele+au+fost+semnate+electronic+(simulare)"));
-}
-
-export async function demoUploadAction(eventId: string, filingId: number, form: FormData) {
-  await requireUser();
-  await demoUpload(filingId, String(form.get("name")));
-  redirect(back(eventId, "?mesaj=Document+demo+adăugat"));
-}
-
-export async function payDemoAction(eventId: string, filingId: number, form: FormData) {
-  const user = await requireUser();
-  let msg: string;
+  let q: string;
   try {
-    msg = `mesaj=${encodeURIComponent(`Plată autorizată și executată (simulare), ref. ${payDemo(filingId, String(form.get("bank")), Number(form.get("amount")), user)}`)}`;
+    markSent(filingId, user, String(form.get("ref") ?? ""));
+    q = `mesaj=${encodeURIComponent(t("Depunerea e marcată trimisă.", "Filing marked as sent."))}`;
   } catch (e) {
-    msg = `eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`;
+    q = `eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`;
   }
-  redirect(back(eventId, `?${msg}`));
+  revalidatePath(back(eventId));
+  redirect(back(eventId, `?${q}`));
+}
+
+export async function markPaidAction(eventId: string, filingId: number, form: FormData) {
+  const user = await requireUser();
+  let q: string;
+  try {
+    markPaid(filingId, String(form.get("bank")), Number(String(form.get("amount") ?? "").replace(",", ".")), String(form.get("ref") ?? ""), user);
+    q = `mesaj=${encodeURIComponent(t("Plata e marcată făcută.", "Payment marked as made."))}`;
+  } catch (e) {
+    q = `eroare=${encodeURIComponent(e instanceof Error ? e.message : String(e))}`;
+  }
+  revalidatePath(back(eventId));
+  redirect(back(eventId, `?${q}`));
 }
