@@ -1,0 +1,16 @@
+{
+  "name": "hubstage-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts HubStage out/hubstage.mp4 --crf=18"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.535",
+    "@remotion/google-fonts": "4.0.535",
+    "remotion": "4.0.535",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}
